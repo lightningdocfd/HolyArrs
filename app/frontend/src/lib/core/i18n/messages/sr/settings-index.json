@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist кључ api кључ листе",
 	"settings.index.outside-lists.never-card.never-add-list.label": "Листа никад-не-додај",
 	"settings.index.outside-lists.never-card.never-add-list.words": "никад не додај изузимање блокирај листа",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "Извори",
 	"settings.index.sources.page.sources.words": "индексер torznab newznab rss трекер usenet додај извор",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Проверавај фидове Извора на сваких",

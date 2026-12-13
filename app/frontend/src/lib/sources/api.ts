@@ -117,7 +117,7 @@ export function formFrom(s: SourceView): SourceForm {
 	return {
 		...f,
 		name: s.name,
-		format: s.format === 'bridge' ? 'torznab' : s.format,
+		format: s.format === 'bridge' || s.format === 'irc' ? 'torznab' : s.format,
 		site: s.site ?? '',
 		site_user: s.site_user ?? '',
 		site_login: s.site_login === 'cookie' ? 'cookie' : 'passkey',

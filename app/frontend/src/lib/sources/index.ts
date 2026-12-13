@@ -15,3 +15,6 @@ export { reasonWords } from './health.ts';
 export { uses } from './api.ts';
 export { sendToChoices } from './api.ts';
 export type { SourceForm } from './api.ts';
+export type * from './irc-types.ts';
+export { default as IrcNetworkCard } from './IrcNetworkCard.svelte';
+export { default as IrcNetworkForm } from './IrcNetworkForm.svelte';

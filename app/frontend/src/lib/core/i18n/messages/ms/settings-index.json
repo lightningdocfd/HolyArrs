@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist kunci api senarai",
 	"settings.index.outside-lists.never-card.never-add-list.label": "Senarai jangan tambah",
 	"settings.index.outside-lists.never-card.never-add-list.words": "jangan tambah pengecualian senarai sekat",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "Sumber",
 	"settings.index.sources.page.sources.words": "pengindeks torznab newznab rss penjejak usenet tambah sumber",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Semak suapan Sumber setiap",

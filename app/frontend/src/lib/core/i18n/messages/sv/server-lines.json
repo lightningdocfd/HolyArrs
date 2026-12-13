@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "filen för den här Versionen finns på disken igen; skanna om titeln först",
 	"server.library.version-library-folder-unread": "biblioteksmappen för den här Versionen går inte att läsa eller är tom; kontrollera att enheten är ansluten",
 	"server.mediaservers.plugin-not-running": "tillägget körs inte",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "tillägget gav {n} rader tittarhistorik, tidigare {had}; de gamla behålls"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "tillägget gav {n} rader tittarhistorik, tidigare {had}; de gamla behålls",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

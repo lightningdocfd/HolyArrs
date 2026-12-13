@@ -1,0 +1,131 @@
+// What the IRC announce routes (/api/v1/irc/networks) answer and take.
+
+export type IrcState = 'idle' | 'connecting' | 'connected' | 'failed' | 'stopped';
+
+export interface IrcChannel {
+	id: number;
+	network_id: number;
+	name: string;
+	has_key: boolean;
+	invite_command: string;
+	enabled: boolean;
+	joined: boolean;
+	last_error: string;
+}
+
+export interface IrcNetwork {
+	id: number;
+	name: string;
+	server: string;
+	tls: boolean;
+	nick: string;
+	username: string;
+	real_name: string;
+	enabled: boolean;
+	allow_local_network: boolean;
+	has_server_password: boolean;
+	sasl_account: string;
+	has_sasl_password: boolean;
+	has_nickserv_password: boolean;
+	state: IrcState;
+	last_error: string;
+	last_event_at: string | null;
+	connected_at: string | null;
+	channels: IrcChannel[];
+}
+
+export interface IrcStatus {
+	network_id: number;
+	name: string;
+	enabled: boolean;
+	state: IrcState;
+	running: boolean;
+	last_error: string;
+	last_event_at: string | null;
+	connected_at: string | null;
+	last_announce_at: string | null;
+	channels: { id: number; name: string; enabled: boolean; joined: boolean; reason: string }[];
+	rules: { id: number; name: string; enabled: boolean; last_announce_at: string | null; last_error: string }[];
+	counts: {
+		channels: number;
+		channels_joined: number;
+		rules: number;
+		rules_enabled: number;
+		announces_handled: number;
+		announces_dropped: number;
+	};
+}
+
+export interface IrcDefinition {
+	name?: string;
+	channels: string[];
+	announcers: string[];
+	lines: { pattern: string; optional?: boolean }[];
+	url: string;
+	fields?: Record<string, string>;
+	secret_fields?: string[];
+	accept_notice?: boolean;
+	multiline_timeout_ms?: number;
+}
+
+export interface IrcRule {
+	id: number;
+	network_id: number;
+	source_id: number;
+	name: string;
+	enabled: boolean;
+	definition: IrcDefinition;
+	has_passkey: boolean;
+	kinds: string[];
+	priority: number;
+	tags: string[] | null;
+	downloader_id: number | null;
+	allow_local_network: boolean;
+	last_announce_at: string | null;
+	last_error: string;
+}
+
+export interface IrcNetworkForm {
+	name: string;
+	server: string;
+	tls: boolean;
+	nick: string;
+	username: string;
+	real_name: string;
+	enabled: boolean;
+	allow_local_network: boolean;
+	server_password: string;
+	clear_server_password: boolean;
+	sasl_account: string;
+	sasl_password: string;
+	clear_sasl: boolean;
+	nickserv_password: string;
+	clear_nickserv_password: boolean;
+}
+
+export interface IrcChannelForm {
+	name: string;
+	key: string;
+	clear_key: boolean;
+	invite_command: string;
+	enabled: boolean;
+}
+
+export interface IrcRuleForm {
+	name: string;
+	enabled: boolean;
+	channels: string[];
+	// announcers are typed one per line.
+	announcers: string;
+	lines: { pattern: string; optional: boolean }[];
+	url: string;
+	accept_notice: boolean;
+	multiline_seconds: number | '';
+	passkey: string;
+	clear_passkey: boolean;
+	kinds: string[];
+	priority: number;
+	tags: string[];
+	downloader_id: number;
+	allow_local_network: boolean;
+}

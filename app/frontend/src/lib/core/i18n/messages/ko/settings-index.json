@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist 키 api 키 목록 mdblist key api key lists",
 	"settings.index.outside-lists.never-card.never-add-list.label": "추가 금지 목록",
 	"settings.index.outside-lists.never-card.never-add-list.words": "추가 금지 제외 차단 목록 never add exclusion block list",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "소스",
 	"settings.index.sources.page.sources.words": "인덱서 torznab newznab rss 트래커 usenet 소스 추가 indexer torznab newznab rss tracker usenet add source",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "소스 피드 확인 주기",

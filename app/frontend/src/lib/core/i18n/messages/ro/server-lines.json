@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "fișierul acestei Versiuni este din nou pe disc; scanează mai întâi titlul din nou",
 	"server.library.version-library-folder-unread": "folderul de bibliotecă al acestei Versiuni nu poate fi citit sau este gol; verifică dacă unitatea lui este conectată",
 	"server.mediaservers.plugin-not-running": "pluginul nu rulează",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "pluginul a dat {n} rânduri din istoricul de vizionare, față de {had}; cele vechi sunt păstrate"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "pluginul a dat {n} rânduri din istoricul de vizionare, față de {had}; cele vechi sunt păstrate",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

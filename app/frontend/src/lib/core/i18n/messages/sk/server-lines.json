@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "súbor tejto Verzie je znova na disku; najprv titul znova preskenujte",
 	"server.library.version-library-folder-unread": "priečinok knižnice tejto Verzie sa nedá prečítať alebo je prázdny; skontrolujte, či je jeho disk pripojený",
 	"server.mediaservers.plugin-not-running": "doplnok nebeží",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "doplnok vrátil {n} riadkov histórie pozerania, predtým {had}; staré zostávajú"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "doplnok vrátil {n} riadkov histórie pozerania, predtým {had}; staré zostávajú",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

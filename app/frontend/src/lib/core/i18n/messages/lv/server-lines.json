@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "šīs Versijas fails atkal ir diskā; vispirms vēlreiz skenējiet nosaukumu",
 	"server.library.version-library-folder-unread": "šīs Versijas bibliotēkas mapi nevar nolasīt vai tā ir tukša; pārbaudiet, vai tās disks ir pievienots",
 	"server.mediaservers.plugin-not-running": "spraudnis nedarbojas",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "spraudnis deva {n} skatīšanās vēstures rindas, iepriekš {had}; vecās tiek saglabātas"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "spraudnis deva {n} skatīšanās vēstures rindas, iepriekš {had}; vecās tiek saglabātas",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

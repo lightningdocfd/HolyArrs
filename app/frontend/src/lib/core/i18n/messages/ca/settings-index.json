@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist clau api llistes",
 	"settings.index.outside-lists.never-card.never-add-list.label": "Llista de no afegir mai",
 	"settings.index.outside-lists.never-card.never-add-list.words": "no afegir mai exclusió llista de bloqueig",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "Fonts",
 	"settings.index.sources.page.sources.words": "indexador torznab newznab rss tracker usenet afegeix font",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Comprova els feeds de les Fonts cada",

@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist atslēga api atslēga saraksti key",
 	"settings.index.outside-lists.never-card.never-add-list.label": "Nekad nepievienošanas saraksts",
 	"settings.index.outside-lists.never-card.never-add-list.words": "nekad nepievienot izslēgšana bloķēšanas saraksts never add exclusion",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "Avoti",
 	"settings.index.sources.page.sources.words": "indeksētājs torznab newznab rss trakeris usenet pievienot avotu indexer tracker",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Pārbaudīt Avotu plūsmas ik pēc",

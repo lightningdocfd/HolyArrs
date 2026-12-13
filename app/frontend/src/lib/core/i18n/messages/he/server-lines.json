@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "הקובץ של הגרסה הזו שוב בדיסק; קודם סרקו שוב את הכותר",
 	"server.library.version-library-folder-unread": "אי אפשר לקרוא את תיקיית הספרייה של הגרסה הזו או שהיא ריקה; בדקו שהכונן שלה מחובר",
 	"server.mediaservers.plugin-not-running": "התוסף לא פועל",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "התוסף החזיר {n} שורות היסטוריית צפייה, לעומת {had}; השורות הישנות נשמרות"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "התוסף החזיר {n} שורות היסטוריית צפייה, לעומת {had}; השורות הישנות נשמרות",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

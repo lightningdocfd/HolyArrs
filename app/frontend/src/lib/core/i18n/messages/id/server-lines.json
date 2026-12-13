@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "file Versi ini ada di disk lagi; pindai ulang judulnya dulu",
 	"server.library.version-library-folder-unread": "folder pustaka Versi ini tidak bisa dibaca atau kosong; pastikan drive-nya terhubung",
 	"server.mediaservers.plugin-not-running": "plugin tidak berjalan",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "plugin memberi {n} baris riwayat tontonan, turun dari {had}; yang lama tetap disimpan"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "plugin memberi {n} baris riwayat tontonan, turun dari {had}; yang lama tetap disimpan",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

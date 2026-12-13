@@ -58,6 +58,8 @@ export default defineConfig({
 		{ name: 'requests', testMatch: ['**/requests/asking.spec.ts', '**/requests/decisions.spec.ts'], use: { ...devices['Pixel 7'] }, dependencies: ['setup'] },
 		// Sources: add, test, a wrong key, pause, the health page, an rss feed.
 		{ name: 'sources', testMatch: '**/sources/sources.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
+		// IRC announce: a network, channel and rule added against a fake IRC network, joined, an announce read, Restart, the held-back page, a phone and accessibility.
+		{ name: 'irc', testMatch: '**/sources/irc.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
 		// Search: Choose a release, Held and Turned down, Home, Settings > Search.
 		{ name: 'search', testMatch: '**/downloads/search.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['movies', 'downloads'] },
 		{ name: 'ai', testMatch: '**/ai/ai.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },

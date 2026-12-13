@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist कुंजी api कुंजी सूचियां",
 	"settings.index.outside-lists.never-card.never-add-list.label": "कभी-न-जोड़ें सूची",
 	"settings.index.outside-lists.never-card.never-add-list.words": "कभी न जोड़ें बहिष्कार ब्लॉक सूची",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "सोर्स",
 	"settings.index.sources.page.sources.words": "इंडेक्सर torznab newznab rss ट्रैकर usenet सोर्स जोड़ें",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "सोर्स फ़ीड कितने अंतराल पर जांचें",

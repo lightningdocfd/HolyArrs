@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "このバージョンのファイルはディスクに戻っています。先にタイトルを再スキャンしてください",
 	"server.library.version-library-folder-unread": "このバージョンのライブラリフォルダーが読み取れないか空です。ドライブが接続されているか確認してください",
 	"server.mediaservers.plugin-not-running": "プラグインが動いていません",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "プラグインの視聴履歴が {n} 行でした（以前は {had} 行）。古い行はそのまま残します"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "プラグインの視聴履歴が {n} 行でした（以前は {had} 行）。古い行はそのまま残します",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

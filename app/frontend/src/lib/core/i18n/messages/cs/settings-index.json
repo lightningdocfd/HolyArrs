@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist klíč api klíč seznamy",
 	"settings.index.outside-lists.never-card.never-add-list.label": "Seznam Nikdy nepřidávat",
 	"settings.index.outside-lists.never-card.never-add-list.words": "nikdy nepřidávat vyloučení blokovací seznam",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "Zdroje",
 	"settings.index.sources.page.sources.words": "indexer torznab newznab rss tracker usenet přidat zdroj",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Kontrolovat kanály Zdrojů každých",

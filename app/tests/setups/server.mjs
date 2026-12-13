@@ -36,7 +36,7 @@ const stopFakes = startFakes();
 // runs often, so a title noted by a page is looked up within seconds.
 // Features held back from the release (internal/feature) are switched on here so their specs keep running,
 // and so is the lab switch that offers the lab's fake Subtitle sites.
-const heldOn = 'ai_apps,plex_watchlists,row_title_stats,alert_channels_more,subtitle_sites,emby_signin,go_back,lab';
+const heldOn = 'ai_apps,plex_watchlists,row_title_stats,alert_channels_more,subtitle_sites,emby_signin,go_back,lab,irc_announce';
 const trailerEnv = { HOLYARRS_YOUTUBE_URL: youtubeURL(), HOLYARRS_TRAILER_PASS_FIRST: '2s', HOLYARRS_TRAILER_PASS_EVERY: '3s' };
 const plex = `http://127.0.0.1:${plexPort}`;
 const child = spawn(bin, ['-config', config, '-addr', `127.0.0.1:${port}`], {

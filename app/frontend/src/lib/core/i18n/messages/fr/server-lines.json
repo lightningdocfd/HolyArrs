@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "le fichier de cette version est de nouveau sur le disque ; analysez d'abord à nouveau le titre",
 	"server.library.version-library-folder-unread": "le dossier de bibliothèque de cette version est illisible ou vide ; vérifiez que son disque est connecté",
 	"server.mediaservers.plugin-not-running": "le plugin ne tourne pas",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "le plugin a donné {n} lignes d'historique de visionnage, contre {had} avant ; les anciennes sont gardées"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "le plugin a donné {n} lignes d'historique de visionnage, contre {had} avant ; les anciennes sont gardées",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

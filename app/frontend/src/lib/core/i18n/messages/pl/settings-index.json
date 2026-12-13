@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist klucz api klucz listy",
 	"settings.index.outside-lists.never-card.never-add-list.label": "Lista wykluczeń",
 	"settings.index.outside-lists.never-card.never-add-list.words": "nigdy nie dodawaj wykluczenie blokada lista",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "Źródła",
 	"settings.index.sources.page.sources.words": "indekser torznab newznab rss tracker usenet dodaj źródło",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Sprawdzaj kanały Źródeł co",

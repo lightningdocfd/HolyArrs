@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "ملف هذه النسخة موجود على القرص من جديد؛ أعد فحص العنوان أولًا",
 	"server.library.version-library-folder-unread": "تعذرت قراءة مجلد المكتبة لهذه النسخة أو أنه فارغ؛ تأكد من توصيل قرصه",
 	"server.mediaservers.plugin-not-running": "الإضافة لا تعمل",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "أعطت الإضافة {n} من صفوف سجل المشاهدة بعد أن كانت {had}؛ تم الاحتفاظ بالصفوف القديمة"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "أعطت الإضافة {n} من صفوف سجل المشاهدة بعد أن كانت {had}؛ تم الاحتفاظ بالصفوف القديمة",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

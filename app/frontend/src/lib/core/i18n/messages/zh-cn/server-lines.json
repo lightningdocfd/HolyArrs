@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "这个版本的文件又回到磁盘上了；请先重新扫描该影片",
 	"server.library.version-library-folder-unread": "无法读取这个版本的媒体库文件夹，或它是空的；请检查它所在的磁盘是否已连接",
 	"server.mediaservers.plugin-not-running": "插件未运行",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "插件给出了 {n} 行观看记录，之前为 {had} 行；旧记录已保留"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "插件给出了 {n} 行观看记录，之前为 {had} 行；旧记录已保留",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

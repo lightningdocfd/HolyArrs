@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "이 버전의 파일이 디스크에 다시 있습니다. 먼저 타이틀을 다시 스캔하세요",
 	"server.library.version-library-folder-unread": "이 버전의 라이브러리 폴더를 읽을 수 없거나 비어 있습니다. 드라이브가 연결되어 있는지 확인하세요",
 	"server.mediaservers.plugin-not-running": "플러그인이 실행 중이 아닙니다",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "플러그인이 시청 기록 {n}행을 보냈습니다(이전 {had}행). 이전 기록은 유지됩니다"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "플러그인이 시청 기록 {n}행을 보냈습니다(이전 {had}행). 이전 기록은 유지됩니다",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

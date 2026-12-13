@@ -167,6 +167,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist avain api-avain listat",
 	"settings.index.outside-lists.never-card.never-add-list.label": "Älä lisää -lista",
 	"settings.index.outside-lists.never-card.never-add-list.words": "älä lisää poissulku estolista",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "Lähteet",
 	"settings.index.sources.page.sources.words": "indeksoija torznab newznab rss tracker usenet lisää lähde",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Tarkista lähteiden syötteet joka",

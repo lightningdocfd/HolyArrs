@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "plik tej Odmiany znów jest na dysku; najpierw przeskanuj tytuł ponownie",
 	"server.library.version-library-folder-unread": "nie można odczytać folderu biblioteki tej Odmiany albo jest on pusty; sprawdź, czy jego dysk jest podłączony",
 	"server.mediaservers.plugin-not-running": "wtyczka nie działa",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "wtyczka podała {n} wierszy historii oglądania, wcześniej {had}; stare zostają"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "wtyczka podała {n} wierszy historii oglądania, wcześniej {had}; stare zostają",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

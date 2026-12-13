@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "ไฟล์ของเวอร์ชันนี้กลับมาอยู่บนดิสก์แล้ว ให้สแกนเรื่องนี้ใหม่ก่อน",
 	"server.library.version-library-folder-unread": "อ่านโฟลเดอร์คลังของเวอร์ชันนี้ไม่ได้หรือโฟลเดอร์ว่างเปล่า ตรวจสอบว่าไดรฟ์เชื่อมต่ออยู่",
 	"server.mediaservers.plugin-not-running": "ปลั๊กอินไม่ได้ทำงาน",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "ปลั๊กอินส่งประวัติการดู {n} แถว ลดลงจาก {had} แถว จึงเก็บแถวเดิมไว้"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "ปลั๊กอินส่งประวัติการดู {n} แถว ลดลงจาก {had} แถว จึงเก็บแถวเดิมไว้",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

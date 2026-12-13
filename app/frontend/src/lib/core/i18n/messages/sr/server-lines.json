@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "датотека ове Верзије је поново на диску; прво поново скенирајте наслов",
 	"server.library.version-library-folder-unread": "фасцикла библиотеке ове Верзије не може да се чита или је празна; проверите да ли је њен диск повезан",
 	"server.mediaservers.plugin-not-running": "додатак није покренут",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "додатак је дао {n} редова историје гледања, пре {had}; стари се чувају"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "додатак је дао {n} редова историје гледања, пре {had}; стари се чувају",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

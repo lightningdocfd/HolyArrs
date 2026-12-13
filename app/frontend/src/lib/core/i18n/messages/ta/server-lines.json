@@ -2514,5 +2514,13 @@
 	"server.library.this-version-s-file-is-back": "இந்தப் பதிப்பின் கோப்பு மீண்டும் வட்டில் உள்ளது; முதலில் தலைப்பை மீண்டும் ஸ்கேன் செய்யுங்கள்",
 	"server.library.version-library-folder-unread": "இந்தப் பதிப்பின் நூலகக் கோப்புறையைப் படிக்க முடியவில்லை அல்லது அது காலியாக உள்ளது; அதன் இயக்ககம் இணைக்கப்பட்டுள்ளதா எனப் பாருங்கள்",
 	"server.mediaservers.plugin-not-running": "செருகுநிரல் இயங்கவில்லை",
-	"server.mediaservers.the-plugin-gave-watch-history-rows": "செருகுநிரல் பார்த்த வரலாற்றின் {n} வரிசைகளைத் தந்தது, முன்பு {had}; பழையவை வைக்கப்படுகின்றன"
+	"server.mediaservers.the-plugin-gave-watch-history-rows": "செருகுநிரல் பார்த்த வரலாற்றின் {n} வரிசைகளைத் தந்தது, முன்பு {had}; பழையவை வைக்கப்படுகின்றன",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }
