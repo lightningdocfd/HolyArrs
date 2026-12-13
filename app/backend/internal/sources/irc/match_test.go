@@ -247,7 +247,7 @@ func TestMatchFields(t *testing.T) {
 		{"percent 50", "T | 1 MB | 1 |  | 50 | ", 1000000, false, false, ""},
 		{"bad size flagged", "T | lots | 1 |  |  | ", 0, true, false, ""},
 		{"no size", "T |  | 1 |  |  | ", 0, false, false, ""},
-		{"base32 hash", "T | 1 MB | 1 |  |  | ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", 1000000, false, false, "abcdefghijklmnopqrstuvwxyz234567"},
+		{"base32 hash", "T | 1 MB | 1 |  |  | ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", 1000000, false, false, "00443214c74254b635cf84653a56d7c675be77df"},
 		{"bad hash dropped", "T | 1 MB | 1 |  |  | not-a-hash", 1000000, false, false, ""},
 		{"hex hash with bad digit", "T | 1 MB | 1 |  |  | " + strings.Repeat("g", 40), 1000000, false, false, ""},
 	}

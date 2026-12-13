@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net"
-	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -13,12 +12,6 @@ import (
 
 // knownBug skips a test that documents a confirmed defect. Setting
 // ADV2_RUN_BUGS=1 runs the body so the failure can be reproduced.
-func knownBug(t *testing.T, why string) {
-	t.Helper()
-	if os.Getenv("ADV2_RUN_BUGS") == "" {
-		t.Skip("BUG: " + why)
-	}
-}
 
 // waitSeen polls until the client has sent at least n lines with the prefix.
 func (fc *fakeConn) waitSeen(prefix string, n int, d time.Duration) bool {
@@ -50,7 +43,6 @@ func (h *harness) drainEvents() []Event {
 // retry flag set. A later KICK then finds the flag and skips its own
 // rejoin, so the channel stays empty until the slow timer runs out.
 func TestAdv2StalePendingFlagSwallowsKickRejoin(t *testing.T) {
-	knownBug(t, "slowRetry pending flag outlives a successful join, so a KICK is not rejoined until SlowRetry (15 min) passes")
 	h := newHarness(t, func(c *Config) { c.Timing.SlowRetry = time.Hour }).start()
 	fc := h.srv.accept()
 	fc.register("grab")
@@ -69,7 +61,6 @@ func TestAdv2StalePendingFlagSwallowsKickRejoin(t *testing.T) {
 // Same stale flag, reached through the join-not-confirmed timer and a late
 // echo of our JOIN.
 func TestAdv2StalePendingAfterLateEchoSwallowsKick(t *testing.T) {
-	knownBug(t, "join-not-confirmed arms slowRetry; a late JOIN echo leaves pending set and a later KICK is not rejoined")
 	h := newHarness(t, func(c *Config) {
 		c.Timing.JoinConfirm = 20 * time.Millisecond
 		c.Timing.SlowRetry = time.Hour
@@ -91,7 +82,6 @@ func TestAdv2StalePendingAfterLateEchoSwallowsKick(t *testing.T) {
 // also leaves a timer behind. Anyone who is in the channel can send the
 // flood.
 func TestAdv2InviteFloodDoesNotStormJoin(t *testing.T) {
-	knownBug(t, "each INVITE for an unjoined configured channel writes another JOIN and arms another confirm timer")
 	h := newHarness(t, func(c *Config) {
 		c.Timing.JoinConfirm = time.Hour
 		c.Timing.SlowRetry = time.Hour
@@ -111,7 +101,6 @@ func TestAdv2InviteFloodDoesNotStormJoin(t *testing.T) {
 // The writer blocks the session goroutine while the limiter spaces lines, so
 // an INVITE flood also stops PONG replies and the server drops us.
 func TestAdv2InviteFloodDoesNotStallPong(t *testing.T) {
-	knownBug(t, "INVITE flood queues JOINs behind the send limiter on the session goroutine, delaying PONG")
 	h := newHarness(t, func(c *Config) {
 		c.Timing.JoinConfirm = time.Hour
 		c.Timing.SendBurst = 2
@@ -599,7 +588,8 @@ func TestAdv2CallbacksReenterClient(t *testing.T) {
 	fc.send(":Bot!u@h PRIVMSG #announce :hello")
 	h.message()
 	fc.syncPing("a")
-	if seen.Load() != 1 || h.cl.CaseMapping() != CaseASCII {
+	// One event at session start and one for the announced mapping.
+	if seen.Load() != 2 || h.cl.CaseMapping() != CaseASCII {
 		t.Fatalf("case mapping callback not seen: %d", seen.Load())
 	}
 }
@@ -630,7 +620,6 @@ func TestAdv2CallbackCancelsContext(t *testing.T) {
 // A panic in OnEvent for a disconnect, which Run itself emits, must not
 // take the process down like a panic inside a session does not.
 func TestAdv2PanicInRunLevelEvent(t *testing.T) {
-	knownBug(t, "a panic in OnEvent for Disconnected or Fatal, emitted by Run outside the session, is not recovered")
 	h := newHarness(t, func(c *Config) {
 		c.OnEvent = func(e Event) {
 			if e.Kind == EventDisconnected {

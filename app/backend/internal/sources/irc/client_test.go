@@ -384,6 +384,7 @@ func TestInviteMessageJoinsOnlyConfigured(t *testing.T) {
 	fc := h.srv.accept()
 	fc.register("grab")
 	fc.expect("JOIN #announce")
+	fc.send(":srv 473 grab #announce :Cannot join channel (+i)")
 	fc.send(":ChanServ!c@s INVITE grab :#announce")
 	fc.expectExact("JOIN #announce kk")
 	fc.send(":evil!e@h INVITE grab :#elsewhere")

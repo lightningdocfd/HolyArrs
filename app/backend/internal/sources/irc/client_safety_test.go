@@ -194,7 +194,7 @@ func TestEventOrder(t *testing.T) {
 	fc.send(":grab!u@h JOIN #announce")
 	var kinds []EventKind
 	timeout := time.After(waitLimit)
-	for len(kinds) < 3 {
+	for len(kinds) < 4 {
 		select {
 		case e := <-h.events:
 			kinds = append(kinds, e.Kind)
@@ -202,7 +202,7 @@ func TestEventOrder(t *testing.T) {
 			t.Fatal("events missing")
 		}
 	}
-	if kinds[0] != EventConnected || kinds[1] != EventRegistered || kinds[2] != EventJoined {
+	if kinds[0] != EventConnected || kinds[1] != EventCaseMapping || kinds[2] != EventRegistered || kinds[3] != EventJoined {
 		t.Fatalf("got %v", kinds)
 	}
 }

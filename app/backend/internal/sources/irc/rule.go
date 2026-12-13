@@ -13,7 +13,8 @@ const (
 	maxRuleLines     = 12
 	maxPatternBytes  = 2000
 	maxMessageBytes  = 2000
-	defaultMultiline = 3000 // milliseconds
+	defaultMultiline = 3000   // milliseconds
+	maxMultiline     = 600000 // milliseconds; a longer wait is a typo, and the product must not overflow
 	// maxRuleInsts caps the compiled program size of all patterns of a rule
 	// together. Matching costs about program size times text length, and a
 	// short pattern such as "(a|aa){1000}" compiles to thousands of steps
@@ -53,6 +54,40 @@ type Rule struct {
 	// variable that feeds it. A field not listed reads the variable of the
 	// same name.
 	Fields map[string]string `json:"fields,omitempty"`
+	// SecretFields names variables, such as a passkey in a download link,
+	// that are used for the URL but left out of Release.Vars. Variables
+	// whose names look like secrets (passkey, token, secret, key, pass...)
+	// are left out as well.
+	SecretFields []string `json:"secret_fields,omitempty"`
+}
+
+// releaseFields are the names Rule.Fields may map.
+var releaseFields = map[string]bool{
+	"title": true, "size": true, "category": true, "indexer": true, "uploader": true,
+	"tags": true, "infohash": true, "freeleech": true, "freeleech_percent": true,
+}
+
+// clone copies the rule so later edits by the caller cannot reach a running
+// matcher.
+func (r Rule) clone() Rule {
+	r.Channels = append([]string(nil), r.Channels...)
+	r.Announcers = append([]string(nil), r.Announcers...)
+	r.Lines = append([]LinePattern(nil), r.Lines...)
+	r.SecretFields = append([]string(nil), r.SecretFields...)
+	if r.Fields != nil {
+		f := make(map[string]string, len(r.Fields))
+		for k, v := range r.Fields {
+			f[k] = v
+		}
+		r.Fields = f
+	}
+	return r
+}
+
+// secretName says whether a variable name looks like a credential.
+func secretName(n string) bool {
+	l := strings.ToLower(n)
+	return l == "key" || strings.HasPrefix(l, "pass") || containsAny(l, "passkey", "token", "secret", "apikey", "authkey")
 }
 
 func (r Rule) invalid(format string, args ...any) error {
@@ -66,6 +101,12 @@ func (r Rule) compile() ([]*regexp.Regexp, template, error) {
 	}
 	if len(r.Lines) > maxRuleLines {
 		return nil, nil, r.invalid("more than %d lines", maxRuleLines)
+	}
+	if len(r.Channels) == 0 || len(r.Announcers) == 0 {
+		return nil, nil, r.invalid("a rule needs at least one channel and one announcer")
+	}
+	if r.MultilineTimeoutMS > maxMultiline {
+		return nil, nil, r.invalid("multiline timeout is over %d ms", maxMultiline)
 	}
 	for _, list := range [][]string{r.Channels, r.Announcers} {
 		for _, e := range list {
@@ -99,8 +140,21 @@ func (r Rule) compile() ([]*regexp.Regexp, template, error) {
 			}
 		}
 	}
+	for field, target := range r.Fields {
+		if !releaseFields[field] {
+			return nil, nil, r.invalid("unknown field %q", field)
+		}
+		if target != "" && !groups[target] {
+			return nil, nil, r.invalid("field %q maps to %q, which no pattern defines", field, target)
+		}
+	}
 	if !groups[r.variable("title")] {
 		return nil, nil, r.invalid("no title group")
+	}
+	for _, n := range r.SecretFields {
+		if !validVarName(n) {
+			return nil, nil, r.invalid("bad secret field name %q", n)
+		}
 	}
 	tpl, err := parseTemplate(r.URL)
 	if err != nil {

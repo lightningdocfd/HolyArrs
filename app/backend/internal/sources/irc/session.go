@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 const defaultChanTypes = "#&+!"
@@ -31,11 +32,12 @@ type session struct {
 	done   chan struct{}
 	wg     sync.WaitGroup
 	tmu    sync.Mutex
-	timers []*time.Timer
+	timers map[*time.Timer]struct{} // armed timers, dropped as they fire
 
 	nick      string // our nick as the server knows it
 	tryNick   string // the nick we last asked for
 	nickTries int
+	nicklen   int // longest nick the server accepts, from 005
 	cm        CaseMapping
 	chantypes string
 
@@ -48,14 +50,19 @@ type session struct {
 	registeredAt time.Time
 }
 
+// defaultNickLen is the nick length assumed until 005 says otherwise; it is
+// the common modern limit, and the protocol minimum of 9 is far too small.
+const defaultNickLen = 30
+
 func newSession(ctx context.Context, c *Client, conn net.Conn) *session {
-	lim := newLimiter(c.tim.SendBurst, c.tim.SendInterval)
+	done := make(chan struct{})
+	lim := newLimiter(c.tim.SendBurst, c.tim.SendInterval, c.cfg.Now)
 	s := &session{
 		c: c, ctx: ctx, conn: conn,
-		w:     &lineWriter{conn: conn, lim: lim, ctx: ctx},
-		lines: make(chan readResult), jobs: make(chan func() error, 16), done: make(chan struct{}),
+		w:     newLineWriter(conn, lim, c.cfg.Now, done),
+		lines: make(chan readResult), jobs: make(chan func() error, 16), done: done,
 		nick: c.cfg.Nick, tryNick: c.cfg.Nick, cm: CaseRFC1459, chantypes: defaultChanTypes,
-		chans: map[string]*chanState{},
+		chans: map[string]*chanState{}, timers: map[*time.Timer]struct{}{}, nicklen: defaultNickLen,
 	}
 	c.setCaseMapping(CaseRFC1459)
 	for _, ch := range c.cfg.Channels {
@@ -68,7 +75,7 @@ func newSession(ctx context.Context, c *Client, conn net.Conn) *session {
 func (s *session) finish() {
 	close(s.done)
 	s.tmu.Lock()
-	for _, t := range s.timers {
+	for t := range s.timers {
 		t.Stop()
 	}
 	s.tmu.Unlock()
@@ -77,15 +84,21 @@ func (s *session) finish() {
 
 // after runs fn on the session goroutine once d has passed.
 func (s *session) after(d time.Duration, fn func() error) {
-	t := time.AfterFunc(d, func() {
+	// The lock is held until the timer is recorded, so a timer that fires at
+	// once still finds itself in the set when it removes itself.
+	s.tmu.Lock()
+	defer s.tmu.Unlock()
+	var t *time.Timer
+	t = time.AfterFunc(d, func() {
+		s.tmu.Lock()
+		delete(s.timers, t)
+		s.tmu.Unlock()
 		select {
 		case s.jobs <- fn:
 		case <-s.done:
 		}
 	})
-	s.tmu.Lock()
-	s.timers = append(s.timers, t)
-	s.tmu.Unlock()
+	s.timers[t] = struct{}{}
 }
 
 func (s *session) readLoop() {
@@ -105,8 +118,12 @@ func (s *session) readLoop() {
 }
 
 func (s *session) run() error {
-	s.wg.Add(1)
+	s.wg.Add(2)
 	go s.readLoop()
+	go func() {
+		defer s.wg.Done()
+		s.w.loop()
+	}()
 	if err := s.startRegistration(); err != nil {
 		return err
 	}
@@ -118,6 +135,9 @@ func (s *session) run() error {
 			return s.ctx.Err()
 		case r := <-s.lines:
 			if r.err != nil {
+				if werr := s.w.failure(); werr != nil {
+					return fmt.Errorf("irc: write: %w", werr)
+				}
 				return fmt.Errorf("irc: read: %w", r.err)
 			}
 			s.ping = false
@@ -268,13 +288,21 @@ func (s *session) handleISupport(l Line) {
 		}
 		switch k {
 		case "CASEMAPPING":
-			cm, _ := ParseCaseMapping(strings.ToLower(v))
+			cm, known := ParseCaseMapping(strings.ToLower(v))
 			if cm != s.cm {
 				s.cm = cm
 				s.refoldChannels()
 			}
 			s.c.setCaseMapping(cm)
-			s.c.emit(Event{Kind: EventCaseMapping, CaseMapping: cm, Reason: cm.String()})
+			ev := Event{Kind: EventCaseMapping, CaseMapping: cm, Reason: cm.String()}
+			if !known {
+				ev.Err = fmt.Errorf("irc: unknown CASEMAPPING %q, using %s", v, cm)
+			}
+			s.c.emit(ev)
+		case "NICKLEN":
+			if n, err := strconv.Atoi(v); err == nil && n > 0 && n <= 200 {
+				s.nicklen = n
+			}
 		case "CHANTYPES":
 			if v != "" {
 				s.chantypes = v
@@ -289,6 +317,11 @@ func (s *session) handleWelcome(l Line) error {
 	}
 	if len(l.Params) > 0 && l.Params[0] != "" {
 		s.nick = l.Params[0]
+	}
+	if s.saslWanted() && !s.reg.saslDone {
+		// Joining now would run an unauthenticated session, which is the
+		// fallback SASL users asked never to get.
+		return fatalf("server welcomed us without completing SASL")
 	}
 	s.reg.registered = true
 	s.registeredAt = s.c.cfg.Now()
@@ -319,8 +352,22 @@ func (s *session) handleNickInUse() error {
 	if s.nickTries > maxNickRetries {
 		return &retryError{fmt.Errorf("irc: nick in use after %d tries", maxNickRetries), s.c.tim.LongRetry}
 	}
-	s.tryNick += "_"
+	s.tryNick = growNick(s.c.cfg.Nick, s.nickTries, s.nicklen)
 	return s.w.send("NICK", s.tryNick)
+}
+
+// growNick appends n underscores to the nick, cutting the nick itself so
+// the result still fits the server's length limit; an over-long nick would
+// be refused as erroneous, which ends the session.
+func growNick(base string, n, limit int) string {
+	keep := max(limit-n, 1)
+	for len(base) > keep {
+		base = base[:keep]
+	}
+	for len(base) > 0 && !utf8.ValidString(base) {
+		base = base[:len(base)-1]
+	}
+	return base + strings.Repeat("_", n)
 }
 
 const maxNickRetries = 5

@@ -529,7 +529,7 @@ func TestAdvFreeleechAndInfoHash(t *testing.T) {
 		{"-", "100.0", "-", false, ""},
 		{"-", "-", strings.Repeat("g", 40), false, ""},
 		{"-", "-", strings.Repeat("a", 39), false, ""},
-		{"-", "-", strings.Repeat("A", 32), false, strings.Repeat("a", 32)},
+		{"-", "-", strings.Repeat("A", 32), false, strings.Repeat("0", 40)},
 		{"-", "-", strings.Repeat("1", 32), false, ""},
 	}
 	for _, tc := range cases {

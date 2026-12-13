@@ -103,7 +103,7 @@ func (t template) expand(vars map[string]string) (string, error) {
 	}
 	u, err := url.Parse(out)
 	if err != nil {
-		return "", fmt.Errorf("%w: %v", ErrTemplate, err)
+		return "", fmt.Errorf("%w: %w", ErrTemplate, err)
 	}
 	if (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
 		return "", fmt.Errorf("%w: result is not an http or https address", ErrTemplate)

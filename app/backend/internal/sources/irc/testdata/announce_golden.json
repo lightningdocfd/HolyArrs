@@ -21,8 +21,7 @@
     "title": "title",
     "size": "size",
     "freeleech": "freeleech",
-    "category": "category",
-    "url": "url"
+    "category": "category"
    }
   },
   {
@@ -50,8 +49,7 @@
     "title": "title",
     "size": "size",
     "freeleech": "freeleech",
-    "category": "category",
-    "url": "url"
+    "category": "category"
    }
   },
   {
@@ -83,8 +81,7 @@
     "title": "title",
     "size": "size",
     "freeleech": "freeleech",
-    "category": "category",
-    "url": "url"
+    "category": "category"
    }
   }
  ],

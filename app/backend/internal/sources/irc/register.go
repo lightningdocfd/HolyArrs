@@ -17,6 +17,7 @@ type regState struct {
 	sentNick   bool // NICK and USER are out
 	capAnswer  bool // the CAP LS list was received in full
 	saslSent   bool
+	saslDone   bool // the server confirmed the SASL login with 903
 	registered bool
 }
 
@@ -89,11 +90,18 @@ func (s *session) handleRegistration(l Line) error {
 		if len(l.Params) > 0 && l.Params[0] == "+" && s.reg.saslSent {
 			return s.sendSASLPayload()
 		}
-	case "900":
-		// logged in; the success numeric follows
 	case "903":
+		// A replayed 903 after the welcome, or one we never asked for,
+		// must not send CAP END again.
+		if s.reg.registered || !s.reg.saslSent {
+			return nil
+		}
+		s.reg.saslDone = true
 		return s.endCaps()
 	case "904", "905", "906", "907":
+		if s.reg.registered {
+			return nil
+		}
 		return fatalf("SASL login failed (%s): %s", l.Command, lastParam(l))
 	}
 	return nil

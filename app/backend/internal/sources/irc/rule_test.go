@@ -78,7 +78,7 @@ func TestNewMatcherValidation(t *testing.T) {
 func TestRuleJSONRoundTrip(t *testing.T) {
 	r := baseRule()
 	r.MultilineTimeoutMS = 500
-	r.Fields = map[string]string{"category": "cat"}
+	r.Fields = map[string]string{"category": "id"}
 	b, err := json.Marshal(r)
 	if err != nil {
 		t.Fatal(err)

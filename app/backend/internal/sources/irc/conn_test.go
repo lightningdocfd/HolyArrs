@@ -88,7 +88,7 @@ func TestBuildLine(t *testing.T) {
 func TestLimiterBurstThenSpaced(t *testing.T) {
 	clk := &fakeClock{t: time.Unix(1000, 0)}
 	var slept []time.Duration
-	l := newLimiter(4, 500*time.Millisecond)
+	l := newLimiter(4, 500*time.Millisecond, nil)
 	l.now = clk.now
 	l.sleep = func(_ context.Context, d time.Duration) error {
 		slept = append(slept, d)
@@ -120,7 +120,7 @@ func TestLimiterBurstThenSpaced(t *testing.T) {
 }
 
 func TestLimiterCancel(t *testing.T) {
-	l := newLimiter(1, time.Hour)
+	l := newLimiter(1, time.Hour, nil)
 	if err := l.wait(context.Background()); err != nil {
 		t.Fatal(err)
 	}

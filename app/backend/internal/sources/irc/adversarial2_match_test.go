@@ -131,7 +131,6 @@ func TestAdv2MatcherStateBoundedUnderNickFlood(t *testing.T) {
 // that carries CASEMAPPING, so integrators that call SetCaseMapping on each
 // event would otherwise lose announces.
 func TestAdv2SetCaseMappingSameValueKeepsProgress(t *testing.T) {
-	knownBug(t, "SetCaseMapping rebuilds and drops all progress even when the mapping did not change")
 	clk := &fakeClock{t: time.Unix(1, 0)}
 	m := newTestMatcher(t, advMulti(), clk)
 	m.Match(adv2Msg("#announce", "Bot", "Line one: T", KindPrivmsg))
@@ -207,7 +206,6 @@ func TestAdv2CaseMappingAppliesToLaterMessages(t *testing.T) {
 // A huge multiline_timeout_ms wraps around in the Duration product, giving
 // a zero or negative timeout, so a two line announce can never complete.
 func TestAdv2HugeMultilineTimeout(t *testing.T) {
-	knownBug(t, "multiline_timeout_ms is multiplied into a Duration without a bound; 1<<60 gives 0 and MaxInt64 gives -1ms")
 	for _, ms := range []int{1 << 60, math.MaxInt64, 9300000000000, 1 << 55} {
 		r := advMulti()
 		r.MultilineTimeoutMS = ms

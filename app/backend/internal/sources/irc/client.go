@@ -10,8 +10,10 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"net"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -20,6 +22,12 @@ import (
 
 // DialFunc opens a network connection. The caller supplies one that goes
 // through the app's outbound policy.
+//
+// The client waits at most Timing.RegisterWait for it, but a function that
+// ignores its context keeps its own goroutine until it returns, so it should
+// carry its own connect timeout. An error that no retry can fix, such as a
+// destination the policy denies, should wrap ErrFatal, which survives the
+// client's own wrapping; every other error is retried with backoff.
 type DialFunc func(ctx context.Context, network, addr string) (net.Conn, error)
 
 // Channel is a channel to join.
@@ -100,13 +108,16 @@ type Config struct {
 	Dial             DialFunc
 
 	// OnEvent and OnMessage run on the connection goroutine, so they must
-	// return quickly; hand slow work to another goroutine.
+	// return quickly; hand slow work to another goroutine. A panic in one
+	// ends that connection with an error that keeps the stack; after five in
+	// a row Run stops with ErrFatal.
 	OnEvent   func(Event)
 	OnMessage func(Message)
 
 	Timing Timing
 	Now    func() time.Time
-	// Jitter returns a number in [0,1) used to spread reconnects.
+	// Jitter returns a number in [0,1) used to spread reconnects. Values
+	// outside that range, and NaN, are clamped.
 	Jitter func() float64
 
 	tlsRoots *x509.CertPool // tests only
@@ -119,9 +130,27 @@ type Client struct {
 	invites map[string]inviteCmd
 	dropped atomic.Uint64
 
+	running atomic.Bool
+
 	mu      sync.Mutex
 	casemap CaseMapping
 }
+
+// ErrRunning is returned by Run and RunOnce when the client is already
+// running; one client owns one connection at a time.
+var ErrRunning = errors.New("irc: client is already running")
+
+// maxCallbackPanics is how many panicking callbacks in a row Run tolerates.
+const maxCallbackPanics = 5
+
+// panicError is a recovered panic from a callback, with the stack where it
+// happened.
+type panicError struct {
+	Value any
+	Stack []byte
+}
+
+func (e *panicError) Error() string { return fmt.Sprintf("irc: callback panicked: %v", e.Value) }
 
 // NewClient checks the configuration. Every value that will be written to
 // the server is checked here, so a bad one fails at setup and not mid
@@ -220,29 +249,70 @@ func (c *Client) emit(e Event) {
 	}
 }
 
+// emitSafe is emit for events Run raises outside a session, where nothing
+// else would catch a panic.
+func (c *Client) emitSafe(e Event) (pe *panicError) {
+	defer func() {
+		if r := recover(); r != nil {
+			pe = &panicError{Value: r, Stack: debug.Stack()}
+		}
+	}()
+	c.emit(e)
+	return nil
+}
+
+// unit clamps a jitter value into [0,1).
+func unit(r float64) float64 {
+	switch {
+	case math.IsNaN(r) || r < 0:
+		return 0
+	case r >= 1:
+		return math.Nextafter(1, 0)
+	}
+	return r
+}
+
 // Run keeps a connection up until the context ends or a fatal condition
 // stops it. It returns the context's error, or an error that wraps
 // ErrFatal. Other failures are reported as Disconnected events and retried
 // with backoff.
 func (c *Client) Run(ctx context.Context) error {
-	attempt := 0
+	if !c.running.CompareAndSwap(false, true) {
+		return ErrRunning
+	}
+	defer c.running.Store(false)
+	attempt, panics := 0, 0
 	for {
 		registered, err := c.runOnce(ctx)
 		if ctx.Err() != nil {
-			c.emit(Event{Kind: EventDisconnected, Err: ctx.Err()})
+			c.emitSafe(Event{Kind: EventDisconnected, Err: ctx.Err()})
 			return ctx.Err()
 		}
+		var pe *panicError
+		panicked := errors.As(err, &pe)
 		if IsFatal(err) {
-			c.emit(Event{Kind: EventFatal, Err: err, Reason: err.Error()})
+			c.emitSafe(Event{Kind: EventFatal, Err: err, Reason: err.Error()})
 			return err
 		}
-		c.emit(Event{Kind: EventDisconnected, Err: err, Reason: err.Error()})
+		if p := c.emitSafe(Event{Kind: EventDisconnected, Err: err, Reason: err.Error()}); p != nil {
+			pe, panicked = p, true
+		}
+		if panicked {
+			panics++
+		} else {
+			panics = 0
+		}
+		if panics >= maxCallbackPanics {
+			err = fmt.Errorf("%w: callbacks panicked %d times in a row: %w", ErrFatal, panics, pe)
+			c.emitSafe(Event{Kind: EventFatal, Err: err, Reason: err.Error()})
+			return err
+		}
 		// Uptime counts from the welcome, so a server that accepts and
 		// then says nothing cannot keep the backoff short.
 		if !registered.IsZero() && c.cfg.Now().Sub(registered) >= c.tim.StableAfter {
 			attempt = 0
 		}
-		d := backoff(attempt, c.tim.BackoffMin, c.tim.BackoffMax, c.cfg.Jitter())
+		d := backoff(attempt, c.tim.BackoffMin, c.tim.BackoffMax, unit(c.cfg.Jitter()))
 		d = max(d, retryAfter(err))
 		attempt++
 		if err := sleepCtx(ctx, d); err != nil {
@@ -272,6 +342,10 @@ func backoff(attempt int, lo, hi time.Duration, r float64) time.Duration {
 // a reconnect might fix is returned as is; one that cannot be fixed wraps
 // ErrFatal.
 func (c *Client) RunOnce(ctx context.Context) error {
+	if !c.running.CompareAndSwap(false, true) {
+		return ErrRunning
+	}
+	defer c.running.Store(false)
 	_, err := c.runOnce(ctx)
 	return err
 }
@@ -281,15 +355,18 @@ type dialResult struct {
 	err  error
 }
 
-// dial runs the injected dial function so that a cancelled context returns
-// at once even if the function ignores it. A connection that arrives after
-// that is closed.
+// dial runs the injected dial function so that a cancelled context, or the
+// registration wait running out, returns at once even if the function
+// ignores its context. A connection that arrives after that is closed.
 func (c *Client) dial(ctx context.Context) (net.Conn, error) {
 	ch := make(chan dialResult, 1)
 	go func() {
 		conn, err := c.cfg.Dial(ctx, "tcp", c.cfg.Server)
 		ch <- dialResult{conn, err}
 	}()
+	t := time.NewTimer(c.tim.RegisterWait)
+	defer t.Stop()
+	var abandon error
 	select {
 	case r := <-ch:
 		if r.err == nil && r.conn == nil {
@@ -297,13 +374,16 @@ func (c *Client) dial(ctx context.Context) (net.Conn, error) {
 		}
 		return r.conn, r.err
 	case <-ctx.Done():
-		go func() {
-			if r := <-ch; r.conn != nil {
-				_ = r.conn.Close()
-			}
-		}()
-		return nil, ctx.Err()
+		abandon = ctx.Err()
+	case <-t.C:
+		abandon = errors.New("irc: dial timed out")
 	}
+	go func() {
+		if r := <-ch; r.conn != nil {
+			_ = r.conn.Close()
+		}
+	}()
+	return nil, abandon
 }
 
 // runOnce is RunOnce that also reports when registration finished, or the
@@ -319,21 +399,27 @@ func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) 
 	if c.cfg.TLS {
 		host, _, _ := net.SplitHostPort(c.cfg.Server)
 		tc := tls.Client(conn, &tls.Config{ServerName: host, RootCAs: c.cfg.tlsRoots, MinVersion: tls.VersionTLS12})
-		if err := tc.HandshakeContext(ctx); err != nil {
+		// A peer that accepts the connection and then says nothing must not
+		// hold the client for ever, so the handshake has its own deadline.
+		hctx, cancel := context.WithTimeout(ctx, c.tim.RegisterWait)
+		herr := tc.HandshakeContext(hctx)
+		cancel()
+		if herr != nil {
 			_ = conn.Close()
-			return time.Time{}, fmt.Errorf("irc: tls: %w", err)
+			return time.Time{}, fmt.Errorf("irc: tls: %w", herr)
 		}
 		conn = tc
 	}
+	s := newSession(ctx, c, conn)
 	// Closing the connection is what unblocks a read or write at once.
 	quitDone := make(chan struct{})
 	stop := context.AfterFunc(ctx, func() {
 		defer close(quitDone)
-		quitAndClose(conn)
+		s.w.quitAndClose()
 	})
-	s := newSession(ctx, c, conn)
 	// The cleanup is deferred so that a panicking callback still closes the
-	// socket and stops the reader; the panic becomes an ordinary error.
+	// socket and stops the reader; the panic becomes an error that keeps
+	// the stack.
 	defer func() {
 		// If the farewell has started, let it finish before the close below.
 		// When the session loop wins the race against the callback, stop
@@ -341,29 +427,22 @@ func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) 
 		if !stop() {
 			<-quitDone
 		} else if ctx.Err() != nil {
-			quitAndClose(conn)
+			s.w.quitAndClose()
 		}
 		_ = conn.Close()
 		s.finish()
 		registered = s.registeredAt
 		if r := recover(); r != nil {
-			err = fmt.Errorf("irc: callback panicked: %v", r)
+			err = &panicError{Value: r, Stack: debug.Stack()}
 		}
 		if ctx.Err() != nil {
 			err = ctx.Err()
 		}
 	}()
 	c.emit(Event{Kind: EventConnected})
+	c.emit(Event{Kind: EventCaseMapping, CaseMapping: CaseRFC1459, Reason: CaseRFC1459.String()})
 	return time.Time{}, s.run()
 }
 
 // quitWait bounds the farewell write so a stuck peer cannot delay shutdown.
 const quitWait = 200 * time.Millisecond
-
-// quitAndClose says goodbye on a best effort basis, so the server frees our
-// nick at once instead of holding a ghost until it notices the reset.
-func quitAndClose(conn net.Conn) {
-	_ = conn.SetWriteDeadline(time.Now().Add(quitWait))
-	_, _ = conn.Write([]byte("QUIT :bye\r\n"))
-	_ = conn.Close()
-}

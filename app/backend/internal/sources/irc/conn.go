@@ -68,7 +68,8 @@ func (lr *lineReader) next() (string, error) {
 }
 
 // limiter allows a burst of lines and then one per interval, so a hostile
-// template or server cannot make us flood a network.
+// template or server cannot make us flood a network. It reads time from an
+// injected clock.
 type limiter struct {
 	mu       sync.Mutex
 	burst    int
@@ -78,8 +79,11 @@ type limiter struct {
 	sleep    func(ctx context.Context, d time.Duration) error
 }
 
-func newLimiter(burst int, interval time.Duration) *limiter {
-	return &limiter{burst: burst, interval: interval, now: time.Now, sleep: sleepCtx}
+func newLimiter(burst int, interval time.Duration, now func() time.Time) *limiter {
+	if now == nil {
+		now = time.Now
+	}
+	return &limiter{burst: burst, interval: interval, now: now, sleep: sleepCtx}
 }
 
 func sleepCtx(ctx context.Context, d time.Duration) error {
@@ -93,20 +97,36 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 	}
 }
 
-// wait blocks until one more line may be sent.
-func (l *limiter) wait(ctx context.Context) error {
+// delay says how long to wait before one more line may go out.
+func (l *limiter) delay() time.Duration {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := l.now()
-	if l.tat.Before(now) {
+	tat := l.tat
+	if tat.Before(now) {
+		tat = now
+	}
+	return tat.Sub(now) - time.Duration(l.burst-1)*l.interval
+}
+
+// take records that a line is going out now.
+func (l *limiter) take() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if now := l.now(); l.tat.Before(now) {
 		l.tat = now
 	}
-	if w := l.tat.Sub(now) - time.Duration(l.burst-1)*l.interval; w > 0 {
-		if err := l.sleep(ctx, w); err != nil {
+	l.tat = l.tat.Add(l.interval)
+}
+
+// wait blocks until one more line may be sent, then takes the slot.
+func (l *limiter) wait(ctx context.Context) error {
+	if d := l.delay(); d > 0 {
+		if err := l.sleep(ctx, d); err != nil {
 			return err
 		}
 	}
-	l.tat = l.tat.Add(l.interval)
+	l.take()
 	return nil
 }
 
@@ -150,40 +170,167 @@ func compose(cmd string, forceTrail bool, params []string) (string, error) {
 	return b.String(), nil
 }
 
-// lineWriter writes validated lines through the rate limiter.
+// maxQueued bounds the lines waiting to be sent. A burst of joins fits; a
+// flood does not, and ends the session instead of growing memory.
+const maxQueued = 1024
+
+var errQueueFull = errors.New("irc: send queue full")
+var errQuitting = errors.New("irc: connection is closing")
+
+// lineWriter validates lines and hands them to a writer goroutine, which
+// spaces them with the rate limiter. Queueing keeps the session goroutine
+// reading and answering PING while a burst of joins drains. PONG has its
+// own queue that is served first and is not rate limited, because a late
+// reply to a server check gets us disconnected.
 type lineWriter struct {
 	conn net.Conn
 	lim  *limiter
-	ctx  context.Context
+	now  func() time.Time
+	out  chan string
+	prio chan string
+	done <-chan struct{}
+
+	wmu      sync.Mutex // one write at a time, and nothing after QUIT
+	quitting bool
+
+	emu sync.Mutex
+	err error
 }
 
-// send writes one line. PONG skips the limiter because a late reply to a
-// server check gets us disconnected.
+func newLineWriter(conn net.Conn, lim *limiter, now func() time.Time, done <-chan struct{}) *lineWriter {
+	if now == nil {
+		now = time.Now
+	}
+	return &lineWriter{conn: conn, lim: lim, now: now, done: done,
+		out: make(chan string, maxQueued), prio: make(chan string, 16)}
+}
+
+// send queues one line.
 func (w *lineWriter) send(cmd string, params ...string) error {
 	line, err := buildLine(cmd, params...)
 	if err != nil {
 		return err
 	}
-	return w.write(cmd, line)
+	return w.enqueue(cmd, line)
 }
 
-// sendTrailing sends a line whose last parameter is free text.
+// sendTrailing queues a line whose last parameter is free text.
 func (w *lineWriter) sendTrailing(cmd string, params ...string) error {
 	line, err := buildTrailing(cmd, params...)
 	if err != nil {
 		return err
 	}
-	return w.write(cmd, line)
+	return w.enqueue(cmd, line)
 }
 
-func (w *lineWriter) write(cmd, line string) error {
-	var err error
-	if cmd != "PONG" {
-		if err := w.lim.wait(w.ctx); err != nil {
-			return err
+func (w *lineWriter) enqueue(cmd, line string) error {
+	if err := w.failure(); err != nil {
+		return err
+	}
+	q := w.out
+	if cmd == "PONG" {
+		q = w.prio
+	}
+	select {
+	case q <- line:
+		return nil
+	default:
+		return errQueueFull
+	}
+}
+
+func (w *lineWriter) failure() error {
+	w.emu.Lock()
+	defer w.emu.Unlock()
+	return w.err
+}
+
+// fail records the first write error and closes the connection so the
+// reader stops too.
+func (w *lineWriter) fail(err error) {
+	w.emu.Lock()
+	first := w.err == nil
+	if first {
+		w.err = err
+	}
+	w.emu.Unlock()
+	if first {
+		_ = w.conn.Close()
+	}
+}
+
+func (w *lineWriter) writeLine(line string) error {
+	w.wmu.Lock()
+	defer w.wmu.Unlock()
+	if w.quitting {
+		return errQuitting
+	}
+	_ = w.conn.SetWriteDeadline(w.now().Add(writeTimeout))
+	_, err := w.conn.Write([]byte(line + "\r\n"))
+	return err
+}
+
+// loop is the writer goroutine.
+func (w *lineWriter) loop() {
+	for {
+		select {
+		case <-w.done:
+			return
+		case line := <-w.prio:
+			if !w.emit(line) {
+				return
+			}
+		case line := <-w.out:
+			if !w.paced(line) {
+				return
+			}
 		}
 	}
-	_ = w.conn.SetWriteDeadline(time.Now().Add(writeTimeout))
-	_, err = w.conn.Write([]byte(line + "\r\n"))
-	return err
+}
+
+func (w *lineWriter) emit(line string) bool {
+	if err := w.writeLine(line); err != nil {
+		if !errors.Is(err, errQuitting) {
+			w.fail(err)
+		}
+		return false
+	}
+	return true
+}
+
+// paced waits for a send slot, still answering PONGs meanwhile.
+func (w *lineWriter) paced(line string) bool {
+	for {
+		d := w.lim.delay()
+		if d <= 0 {
+			w.lim.take()
+			return w.emit(line)
+		}
+		t := time.NewTimer(d)
+		select {
+		case <-t.C:
+		case p := <-w.prio:
+			t.Stop()
+			if !w.emit(p) {
+				return false
+			}
+		case <-w.done:
+			t.Stop()
+			return false
+		}
+	}
+}
+
+// quitAndClose says goodbye on a best effort basis, so the server frees our
+// nick at once instead of holding a ghost until it notices the reset. The
+// deadline is set first so a write stuck on a silent peer lets go of the
+// write lock, and nothing is written after QUIT.
+func (w *lineWriter) quitAndClose() {
+	_ = w.conn.SetWriteDeadline(w.now().Add(quitWait))
+	w.wmu.Lock()
+	w.quitting = true
+	_ = w.conn.SetWriteDeadline(w.now().Add(quitWait))
+	_, _ = w.conn.Write([]byte("QUIT :bye\r\n"))
+	w.wmu.Unlock()
+	_ = w.conn.Close()
 }

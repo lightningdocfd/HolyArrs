@@ -52,8 +52,8 @@ func skipColour(s string, i int) int {
 	return j - 1
 }
 
-func skipDigits(s string, j, max int) int {
-	for n := 0; n < max && j < len(s) && isDigit(s[j]); n++ {
+func skipDigits(s string, j, limit int) int {
+	for n := 0; n < limit && j < len(s) && isDigit(s[j]); n++ {
 		j++
 	}
 	return j

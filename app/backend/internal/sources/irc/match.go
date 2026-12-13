@@ -1,6 +1,8 @@
 package irc
 
 import (
+	"encoding/base32"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"regexp"
@@ -34,9 +36,14 @@ type Release struct {
 // MatcherOption adjusts a Matcher.
 type MatcherOption func(*Matcher)
 
-// WithClock replaces the clock used for the multi line timeout.
+// WithClock replaces the clock used for the multi line timeout. A nil clock
+// is ignored.
 func WithClock(now func() time.Time) MatcherOption {
-	return func(m *Matcher) { m.now = now }
+	return func(m *Matcher) {
+		if now != nil {
+			m.now = now
+		}
+	}
 }
 
 // WithCaseMapping sets how channel and nick names are compared.
@@ -52,8 +59,17 @@ type progress struct {
 
 // Matcher applies one Rule to incoming messages. It keeps separate progress
 // for each announcer and channel, and is safe for concurrent use.
+//
+// Trust is by nick only: any user who holds an announcer's nick while the
+// real bot is away is believed. The message carries no host or account, so
+// a deployment that cares must make the network enforce nick ownership, or
+// check the sender before calling Match.
+//
+// The matcher is not tied to a Client. After the server announces its case
+// mapping (EventCaseMapping, or Client.CaseMapping), call SetCaseMapping.
 type Matcher struct {
 	rule     Rule
+	lastReap time.Time
 	res      []*regexp.Regexp
 	tpl      template
 	timeout  time.Duration
@@ -67,6 +83,7 @@ type Matcher struct {
 
 // NewMatcher validates the rule and returns a matcher for it.
 func NewMatcher(r Rule, opts ...MatcherOption) (*Matcher, error) {
+	r = r.clone() // the caller may keep editing its copy
 	res, tpl, err := r.compile()
 	if err != nil {
 		return nil, err
@@ -89,6 +106,9 @@ func NewMatcher(r Rule, opts ...MatcherOption) (*Matcher, error) {
 func (m *Matcher) SetCaseMapping(cm CaseMapping) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if cm == m.cm {
+		return // the server repeating its mapping must not cost progress
+	}
 	m.cm = cm
 	m.rebuild()
 }
@@ -116,7 +136,13 @@ func (m *Matcher) Match(msg Message) (*Release, error) {
 	if !m.channels[ch] || !m.nicks[nick] {
 		return nil, nil
 	}
-	if msg.Kind == KindNotice && !m.rule.AcceptNotice {
+	switch msg.Kind {
+	case "", KindPrivmsg:
+	case KindNotice:
+		if !m.rule.AcceptNotice {
+			return nil, nil
+		}
+	default:
 		return nil, nil
 	}
 	if len(msg.Text) > maxMessageBytes {
@@ -128,6 +154,7 @@ func (m *Matcher) Match(msg Message) (*Release, error) {
 	text := strings.TrimSpace(StripFormatting(msg.Text))
 	key := ch + " " + nick
 	now := m.now()
+	m.reap(now)
 	st := m.state[key]
 	if st != nil && now.After(st.deadline) {
 		st = nil
@@ -162,6 +189,20 @@ func (m *Matcher) Match(msg Message) (*Release, error) {
 	}
 	m.state[key] = st
 	return nil, nil
+}
+
+// reap drops progress whose deadline passed, at most once per timeout, so
+// state does not outlive the announces it belongs to.
+func (m *Matcher) reap(now time.Time) {
+	if now.Sub(m.lastReap) < m.timeout {
+		return
+	}
+	m.lastReap = now
+	for k, p := range m.state {
+		if now.After(p.deadline) {
+			delete(m.state, k)
+		}
+	}
 }
 
 // matchFrom tries the pattern at from and, while patterns are optional, the
@@ -212,7 +253,7 @@ func (m *Matcher) finish(msg Message, vars map[string]string) (*Release, error) 
 		Category: get("category"), Indexer: get("indexer"), Uploader: get("uploader"), Tags: get("tags"),
 		Freeleech: isFreeleech(get("freeleech"), get("freeleech_percent")),
 		InfoHash:  normalizeInfoHash(get("infohash")),
-		Vars:      vars,
+		Vars:      m.publicVars(vars),
 	}
 	if s := get("size"); s != "" {
 		var ok bool
@@ -226,10 +267,26 @@ func (m *Matcher) finish(msg Message, vars map[string]string) (*Release, error) 
 	}
 	u, err := m.tpl.expand(tvars)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrRejected, err)
+		return nil, fmt.Errorf("%w: %w", ErrRejected, err)
 	}
 	rel.URL = u
 	return rel, nil
+}
+
+// publicVars copies the variables without the ones that may hold a
+// credential, so a release can be logged or shown safely.
+func (m *Matcher) publicVars(vars map[string]string) map[string]string {
+	secret := map[string]bool{}
+	for _, n := range m.rule.SecretFields {
+		secret[n] = true
+	}
+	out := make(map[string]string, len(vars))
+	for k, v := range vars {
+		if !secret[k] && !secretName(k) {
+			out[k] = v
+		}
+	}
+	return out
 }
 
 func isFreeleech(flag, percent string) bool {
@@ -248,8 +305,8 @@ var freeleechWords = map[string]bool{
 	"\u2605": true, "\u2b50": true, "\u2713": true, "\u2714": true, "\u2705": true, "\u2611": true,
 }
 
-// normalizeInfoHash returns the lower case hash, or "" when the text is
-// neither 40 hex digits nor 32 base32 characters.
+// normalizeInfoHash returns the hash as 40 lower case hex digits, or ""
+// when the text is neither 40 hex digits nor 32 base32 characters.
 func normalizeInfoHash(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	switch len(s) {
@@ -261,12 +318,11 @@ func normalizeInfoHash(s string) string {
 		}
 		return s
 	case 32:
-		for i := 0; i < len(s); i++ {
-			if !(s[i] >= 'a' && s[i] <= 'z') && (s[i] < '2' || s[i] > '7') {
-				return ""
-			}
+		raw, err := base32.StdEncoding.DecodeString(strings.ToUpper(s))
+		if err != nil {
+			return ""
 		}
-		return s
+		return hex.EncodeToString(raw)
 	}
 	return ""
 }

@@ -17,7 +17,7 @@ Rules for any session that resumes this work:
 - [x] R4 adversarial round 2: 5 confirmed bugs (7 skipped tests in `adversarial2_*_test.go`, run with ADV2_RUN_BUGS=1), committed
 - [x] R4b independent code review of the whole package: report at `/tmp/claude-0/s/039780767769/scratchpad/review-report.md` (may vanish); findings summarised below
 - [ ] R4c long fuzz: script /tmp/claude-0/s/039780767769/scratchpad/fuzzall.sh, logs in scratchpad/fuzzlogs/ (started 03:55 UTC; first target clean). Re-run any target whose log shows a build failure from mid-edit. Commit any testdata/fuzz crashers.
-- [ ] R5 IN PROGRESS (implementer agent a2a25e35c30ed7f68 was sent the full brief at about 04:15 UTC; resume it with SendMessage if cut off, ask for its report) fix everything confirmed in R4, R4b, R4c; unskip tests
+- [x] R5 DONE (verified 6x -race under CPU contention; 22 new tests in round5_test.go; spec sections folded) -- was IN PROGRESS (implementer agent a2a25e35c30ed7f68 was sent the full brief at about 04:15 UTC; resume it with SendMessage if cut off, ask for its report) fix everything confirmed in R4, R4b, R4c; unskip tests
 - [ ] R6 stress: `-race -count=50` in chunks, CPU-contended parallel runs, `-cpu 1,2,8`, goroutine-leak check; fix flakes
 - [ ] R7 end-to-end style test of Client + Matcher together against the fake server with a realistic multi-announcer session (soak: 100k announces, memory bounded)
 - [ ] R8 second oracle pass on connection behaviours that were untested (NickServ notice wording, TLS hostname mismatch, backoff cap) if the oracle binary still exists; otherwise skip

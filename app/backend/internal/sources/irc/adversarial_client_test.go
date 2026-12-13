@@ -2,6 +2,7 @@ package irc
 
 import (
 	"context"
+	"errors"
 	"net"
 	"strings"
 	"sync"
@@ -259,20 +260,19 @@ func TestAdvCancelDuringSASLWait(t *testing.T) {
 	}
 }
 
-// Two concurrent Runs on one client must not race or deadlock.
-func TestAdvDoubleRunConcurrent(t *testing.T) {
+// A second Run on a client that is already running is refused, not run
+// beside the first on shared state.
+func TestAdvDoubleRunRefused(t *testing.T) {
 	h := newHarness(t, nil).start()
-	ctx, cancel := context.WithCancel(context.Background())
-	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() { defer wg.Done(); _ = h.cl.Run(ctx) }()
-	a := h.srv.accept()
-	b := h.srv.accept()
-	a.register("grab")
-	b.register("grab")
-	_ = h.cl.CaseMapping()
-	cancel()
-	wg.Wait()
+	fc := h.srv.accept()
+	fc.register("grab")
+	h.event(EventRegistered)
+	if err := h.cl.Run(context.Background()); !errors.Is(err, ErrRunning) {
+		t.Fatalf("got %v", err)
+	}
+	if err := h.cl.RunOnce(context.Background()); !errors.Is(err, ErrRunning) {
+		t.Fatalf("got %v", err)
+	}
 }
 
 // Expected: a repeated 001 changes nothing. Actual (if bug): IDENTIFY is

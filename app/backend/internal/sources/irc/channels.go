@@ -37,6 +37,7 @@ type chanState struct {
 	cfg      Channel
 	joined   bool
 	pending  bool // a delayed join is scheduled
+	retrySeq int  // numbers retry timers so a stale one does nothing
 	attempts int
 	joinedAt time.Time // when the current join succeeded, zero if not joined
 	blocked  bool      // refused for good, such as a bad channel mask
@@ -44,12 +45,32 @@ type chanState struct {
 	// (or the wait running out), so only one JOIN follows.
 	inviteWait bool
 	joinSeq    int // counts JOIN lines so a stale confirm timer can tell
+	// joinOutstanding is set from sending JOIN until it is echoed, refused
+	// or given up on, so a flood of INVITEs cannot queue a JOIN each.
+	joinOutstanding bool
 }
 
+// refoldChannels re-keys the channels after the mapping changed. The config
+// check uses the coarsest mapping, so two names cannot fold together under a
+// finer one; should it happen anyway the first in config order is kept and
+// the other is reported instead of silently dropped.
 func (s *session) refoldChannels() {
-	m := map[string]*chanState{}
+	byName := map[string]*chanState{}
 	for _, cs := range s.chans {
-		m[s.cm.Fold(cs.cfg.Name)] = cs
+		byName[cs.cfg.Name] = cs
+	}
+	m := map[string]*chanState{}
+	for _, ch := range s.c.cfg.Channels {
+		cs := byName[ch.Name]
+		if cs == nil {
+			continue
+		}
+		k := s.cm.Fold(ch.Name)
+		if _, dup := m[k]; dup {
+			s.c.emit(Event{Kind: EventJoinFailed, Channel: ch.Name, Reason: "same channel as an earlier one under the server's case mapping"})
+			continue
+		}
+		m[k] = cs
 	}
 	s.chans = m
 }
@@ -73,7 +94,7 @@ func (s *session) startJoins() error {
 // one it just joins. A bad template result is reported for that channel and
 // does not stop the others.
 func (s *session) join(cs *chanState) error {
-	if cs == nil || cs.joined || cs.blocked || cs.inviteWait {
+	if cs == nil || cs.joined || cs.blocked || cs.inviteWait || cs.joinOutstanding {
 		return nil
 	}
 	ic, ok := s.c.invites[cs.cfg.Name]
@@ -82,6 +103,7 @@ func (s *session) join(cs *chanState) error {
 	}
 	if err := s.w.sendTrailing("PRIVMSG", ic.target, ic.expand(s.nick, cs.cfg.Name)); err != nil {
 		s.c.emit(Event{Kind: EventJoinFailed, Channel: cs.cfg.Name, Reason: err.Error()})
+		s.retryLater(cs)
 		return nil
 	}
 	cs.inviteWait = true
@@ -111,9 +133,14 @@ func (s *session) sendJoin(cs *chanState) error {
 		return err
 	}
 	cs.joinSeq++
+	cs.joinOutstanding = true
 	seq := cs.joinSeq
 	s.after(s.c.tim.JoinConfirm, func() error {
-		if cs.joined || cs.pending || cs.blocked || cs.inviteWait || cs.joinSeq != seq {
+		if cs.joinSeq != seq {
+			return nil
+		}
+		cs.joinOutstanding = false
+		if cs.joined || cs.pending || cs.blocked || cs.inviteWait {
 			return nil
 		}
 		s.c.emit(Event{Kind: EventJoinFailed, Channel: cs.cfg.Name, Reason: "join not confirmed"})
@@ -130,8 +157,19 @@ func (s *session) slowRetry(cs *chanState) {
 	if cs.pending || cs.blocked {
 		return
 	}
+	s.scheduleRetry(cs, s.c.tim.SlowRetry)
+}
+
+// scheduleRetry arms one join attempt. A later JOIN echo, or a newer retry,
+// makes the timer do nothing, so a stale flag never blocks the next one.
+func (s *session) scheduleRetry(cs *chanState, d time.Duration) {
 	cs.pending = true
-	s.after(s.c.tim.SlowRetry, func() error {
+	cs.retrySeq++
+	seq := cs.retrySeq
+	s.after(d, func() error {
+		if !cs.pending || cs.retrySeq != seq {
+			return nil
+		}
 		cs.pending = false
 		return s.join(cs)
 	})
@@ -155,11 +193,7 @@ func (s *session) retryLater(cs *chanState) {
 	}
 	d = min(d, s.c.tim.RejoinMax)
 	cs.attempts++
-	cs.pending = true
-	s.after(d, func() error {
-		cs.pending = false
-		return s.join(cs)
-	})
+	s.scheduleRetry(cs, d)
 }
 
 func (s *session) handleChannelEvent(l Line) error {
@@ -168,6 +202,9 @@ func (s *session) handleChannelEvent(l Line) error {
 		if len(l.Params) > 0 && s.cm.Equal(l.Nick, s.nick) {
 			if cs := s.chans[s.cm.Fold(l.Params[0])]; cs != nil {
 				cs.joined = true
+				cs.joinOutstanding = false
+				cs.pending = false
+				cs.retrySeq++
 				cs.joinedAt = s.c.cfg.Now()
 			}
 			s.c.emit(Event{Kind: EventJoined, Channel: l.Params[0]})
@@ -176,6 +213,12 @@ func (s *session) handleChannelEvent(l Line) error {
 		if len(l.Params) > 0 && s.cm.Equal(l.Nick, s.nick) {
 			if cs := s.chans[s.cm.Fold(l.Params[0])]; cs != nil {
 				cs.joined = false
+				cs.joinOutstanding = false
+				// Nothing of ours parts the channel, so someone made us
+				// leave; come back the way a kick is handled.
+				if s.joining {
+					s.retryLater(cs)
+				}
 			}
 		}
 	case "NICK":
@@ -191,6 +234,7 @@ func (s *session) handleChannelEvent(l Line) error {
 			s.c.emit(Event{Kind: EventKicked, Channel: l.Params[0], Reason: reason})
 			if cs := s.chans[s.cm.Fold(l.Params[0])]; cs != nil {
 				cs.joined = false
+				cs.joinOutstanding = false
 				s.retryLater(cs)
 			}
 		}
@@ -208,7 +252,10 @@ func (s *session) handleChannelEvent(l Line) error {
 // onInvite joins at once. The invite request is not sent again, since this
 // is the answer to it.
 func (s *session) onInvite(cs *chanState) error {
-	if cs == nil || cs.joined || cs.blocked {
+	// Before joins start (the identify wait) the invite is ignored, since
+	// startJoins sends the request and JOIN itself; while a JOIN is out a
+	// repeated INVITE adds nothing.
+	if !s.joining || cs == nil || cs.joined || cs.blocked || cs.joinOutstanding {
 		return nil
 	}
 	cs.inviteWait = false
@@ -230,6 +277,7 @@ func (s *session) joinFailure(l Line) {
 	if cs == nil {
 		return
 	}
+	cs.joinOutstanding = false
 	switch code {
 	case 471, 473, 475:
 		s.retryLater(cs)
