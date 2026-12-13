@@ -1,0 +1,83 @@
+# IRC announce grabbing: implementation plan
+
+Status: planning only. Nothing is built. Gate: maintainer approval in an upstream issue (see `contributing-checklist.md` section A).
+
+## 1. Findings that change the plan
+
+### 1.1 "Reuse a lot with minimal changes" does not hold
+autobrr's IRC stack is about 6k lines in `internal/irc` (handler 2,843, service 965, channel state machine 811, and others) plus about 4k in domain, indexer and release code. The parts worth taking are small. The rest is wired into autobrr's own database layer, SSE, event bus, proxy service, filters and push actions.
+
+| Piece | Size | Portable? |
+|---|---|---|
+| Announce line parser (`domain/irc_parser.go`, `ParseLine`, named-group regex) | ~270 LOC | Yes, nearly as is |
+| IRC casemapping, HTTP proxy dial | ~230 LOC | Yes, but HolyArrs already has `core/outbound` |
+| Indexer definition YAML structs | part of 918 LOC | Yes, schema only |
+| `handler.go`, `service.go`, state machines | ~5k LOC | No: tangled with autobrr DB, SSE, health, notifications. Rewrite against HolyArrs jobs, store, secrets |
+| `release.Process`, filters, dedupe, push actions | ~2.7k LOC | No: replace with HolyArrs `sources` judge/choose/grab |
+| 126 definition YAMLs (+19 deprecated) | data | Licence and provenance unclear (no header, some cite other projects) |
+
+Result: expect a mostly new implementation that follows autobrr's behaviour, with at most the parser and schema adapted.
+
+### 1.2 Licence and CLA conflict (blocker)
+- autobrr: GPL-2.0-or-later per SPDX headers; `channel_state_machine.go` and `irc_parser.go` have no header; YAML definitions have none.
+- GPL-2.0-or-later may be used under GPLv3 and combined into an AGPL-3.0 work. Have a lawyer or the maintainer confirm.
+- The HolyArrs CLA (section 3) lets the maintainer relicense contributions commercially. Ported autobrr code cannot be relicensed that way by us. CLA sections 6 and 8 also require third-party work to be disclosed and marked "Submitted on behalf of a third-party".
+- Decision needed from the maintainer before porting a line. Recommended default: write the IRC code fresh (behavioural reference only), port nothing, author our own definitions. This removes the conflict, and the cost is small because little is portable anyway.
+
+### 1.3 Scope and precedent
+- No upstream issue or PR mentions IRC or autobrr (searched open and closed). Issues are enabled, 253 so far.
+- Upstream issue 2048 (one request fetched 9 .torrent files, "daily slot burn") shows maintainers care about tracker load. An IRC grabber must dedupe and respect the same limits.
+- Plugin route is not viable: plugins only get HTTPS/HTTP through a proxy, no raw TCP (`docs/dev/plugins.md:38-45`, `:247-262`). A built-in feature behind a held-back switch is the realistic route.
+
+## 2. Design (fits existing architecture)
+
+Module: inside `sources` (layer 6). No new module, so no `allow.go` layer change. Reuse `Searcher.OnChosen` (wired in `cmd/holyarrs/main.go`) to reach `downloads` without importing it.
+
+| Concern | Approach | Evidence |
+|---|---|---|
+| Source kind | New Source `format` value `irc`. Needs a migration that widens the CHECK (as `0121_source_sites.sql` did) | `0002_domain.sql:123` |
+| Tables | New tables owned by `sources` (networks, channels, announce rules). Next migration is `0188_<name>.sql` | `0187_plugin_media_server.sql` is latest |
+| Connection | `jobs.Loop` with `Every: 0` per enabled network, ctx-aware reconnect with backoff | `core/jobs/supervisor.go:67`; register in `cmd/holyarrs/main.go` |
+| Network dial | `outbound.PolicyDialer(...).DialContext`, then `tls.Client` | `outbound/dial.go:31`; precedent `sources/bridge.go:68` |
+| IRC client | A maintained MIT/BSD library (autobrr uses `ergochat/irc-go`; verify licence and AGPL fit) or a minimal in-house client | new go.mod dependency needs maintainer OK |
+| Credentials | NickServ/SASL/channel keys and tracker passkeys via `core/secrets` `secret_ref`, never logged | `sources/source_secrets.go` |
+| Announce to Release | Parse line, build a `found` item, then reuse the judge/choose path used by `HandleFeed`; dedupe with `releaseSeen` | `sources/feed.go:92`, `decide.go:162`, `choose.go:79`, `store_health.go:142` |
+| Torrent fetch | Authenticated HTTP via `core/outbound` using the announce URL plus passkey | existing Source HTTP clients |
+| Held-back switch | Flag `irc_announce`, listed in `core/startup/held_features.go`; routes gated with `startup.FeatureOn`; rows in `docs/dev/setup.md` and `docs/run/updates.md` | `cmd/holyarrs/modules.go:26` |
+| Routes | `sources/routes_irc.go` with permissions; update `openapi.json`, `tools/structurecheck/testdata/route-table.txt`, `docs/dev/api-routes.md` | AGENTS.md |
+| UI | Settings page beside `routes/settings/sources`; parts in `lib/sources/` via `index.ts`; text in `lib/core/i18n/messages/en/` | existing pattern |
+| E2E | `app/tests/fakes/irc.mjs` (`net.createServer`), register in `startFakes()` and `ports.mjs` | `app/tests/fakes/index.mjs` |
+
+Constraints to design around: 800-line file cap (`TestFileSizeCap`), SQL only in `store*.go`, comment hygiene, banned words (do not write "Connections", "Grabbed", "Download Client", "Discover" in UI text or docs; use the app's own words).
+
+Security defaults: TLS on, verify certificates by default (autobrr allows skip-verify; make it an explicit per-network opt-in or omit), SASL required when credentials are set (autobrr falls back silently), stop on ban and nick-loss loops, rate-limit announce handling, reject announce URLs that fail the outbound address policy.
+
+## 3. Delivery: a stack of small PRs
+
+One feature per PR. Branch each from `main`, not from this planning branch.
+
+0. Issue and forum thread (no code). Includes the licence question and the placement question.
+1. `Sources: add IRC network and channel records`: migration, types, store, secrets, held-back flag. Tests.
+2. `Sources: parse IRC announce lines`: rule format, parser, table tests. Own definitions only.
+3. `Sources: keep IRC announce channels connected`: client, `jobs.Loop`, reconnect, auth, fake IRC server tests.
+4. `Sources: grab releases announced on IRC`: found, judge, choose, grab, dedupe, torrent fetch. Integration test with fakes.
+5. `Sources: IRC announce settings page`: routes, openapi, snapshot, api-routes, UI, i18n, e2e project `sources`.
+6. `Docs: IRC announce`: user docs, held-back list, dev docs.
+
+PRs 1 to 4 may merge with the feature still off, so each ships safely.
+
+## 4. Running the work with parallel agents, cheaply
+
+- Agents get a fixed brief with file paths and the rules from the checklist, so none re-reads the docs.
+- Read-only exploration on Haiku; implementation and review on Sonnet.
+- Parallel only on disjoint files: (a) parser + tests, (b) migration + store + secrets, (c) fake IRC server, (d) docs. Client runtime (3) and grab path (4) go after (a) and (b), in series.
+- Agents write long output to files and return under 400 words.
+- Final gate run once by the main session: build, vet, test, structure, race, frontend check/lint/test, e2e `sources`.
+
+## 5. Questions for the maintainer (put in the upstream issue)
+
+1. Is IRC announce in scope at all, as a held-back feature in `sources`?
+2. Licence route: fresh implementation (recommended), or ported GPL code under some carve-out from the CLA?
+3. May we add an IRC client dependency, and which?
+4. Should definitions ship in-repo (data files) or be user-supplied?
+5. Is a stack of 6 PRs acceptable?
