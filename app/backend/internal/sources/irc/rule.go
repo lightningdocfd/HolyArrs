@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"regexp/syntax"
+	"strings"
 )
 
 // Limits on a rule, so a stored rule cannot cost much to run.
@@ -12,6 +14,11 @@ const (
 	maxPatternBytes  = 2000
 	maxMessageBytes  = 2000
 	defaultMultiline = 3000 // milliseconds
+	// maxRuleInsts caps the compiled program size of all patterns of a rule
+	// together. Matching costs about program size times text length, and a
+	// short pattern such as "(a|aa){1000}" compiles to thousands of steps
+	// and tens of megabytes, so the source length alone does not bound it.
+	maxRuleInsts = 4000
 )
 
 // ErrInvalidRule is returned by NewMatcher for a rule that cannot work.
@@ -57,11 +64,26 @@ func (r Rule) compile() ([]*regexp.Regexp, template, error) {
 	if len(r.Lines) > maxRuleLines {
 		return nil, nil, r.invalid("more than %d lines", maxRuleLines)
 	}
+	for _, list := range [][]string{r.Channels, r.Announcers} {
+		for _, e := range list {
+			if strings.TrimSpace(e) == "" {
+				return nil, nil, r.invalid("empty channel or announcer entry")
+			}
+		}
+	}
 	res := make([]*regexp.Regexp, len(r.Lines))
 	groups := map[string]bool{}
+	insts := 0
 	for i, lp := range r.Lines {
 		if len(lp.Pattern) > maxPatternBytes {
 			return nil, nil, r.invalid("line %d pattern is over %d bytes", i+1, maxPatternBytes)
+		}
+		n, err := programSize(lp.Pattern)
+		if err != nil {
+			return nil, nil, r.invalid("line %d: %v", i+1, err)
+		}
+		if insts += n; insts > maxRuleInsts {
+			return nil, nil, r.invalid("patterns are too costly to run (over %d steps)", maxRuleInsts)
 		}
 		re, err := regexp.Compile(lp.Pattern)
 		if err != nil {
@@ -81,6 +103,11 @@ func (r Rule) compile() ([]*regexp.Regexp, template, error) {
 	if err != nil {
 		return nil, nil, r.invalid("%v", err)
 	}
+	for _, n := range tpl.names() {
+		if !groups[n] {
+			return nil, nil, r.invalid("url uses {%s} but no pattern defines it", n)
+		}
+	}
 	return res, tpl, nil
 }
 
@@ -90,4 +117,18 @@ func (r Rule) variable(field string) string {
 		return v
 	}
 	return field
+}
+
+// programSize returns how many steps the pattern compiles to after repeats
+// are expanded, which is what the matcher pays for on every message.
+func programSize(pattern string) (int, error) {
+	re, err := syntax.Parse(pattern, syntax.Perl)
+	if err != nil {
+		return 0, err
+	}
+	prog, err := syntax.Compile(re.Simplify())
+	if err != nil {
+		return 0, err
+	}
+	return len(prog.Inst), nil
 }

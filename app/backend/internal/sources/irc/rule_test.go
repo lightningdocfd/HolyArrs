@@ -27,6 +27,7 @@ func TestNewMatcherValidation(t *testing.T) {
 		{"backreference refused by RE2", func(r *Rule) { r.Lines[0].Pattern = `(?P<title>a)\1` }, true},
 		{"regex too long", func(r *Rule) { r.Lines[0].Pattern = `(?P<title>a)` + strings.Repeat("b", maxPatternBytes) }, true},
 		{"regex at limit", func(r *Rule) {
+			r.URL = "https://t.example/{title}"
 			p := `(?P<title>a)`
 			r.Lines[0].Pattern = p + strings.Repeat("b", maxPatternBytes-len(p))
 		}, false},
@@ -42,13 +43,19 @@ func TestNewMatcherValidation(t *testing.T) {
 		}, false},
 		{"no title group", func(r *Rule) { r.Lines[0].Pattern = `(?P<name>.+)` }, true},
 		{"title group on a later line", func(r *Rule) {
+			r.URL = "https://t.example/{title}"
 			r.Lines = []LinePattern{{Pattern: `^a$`}, {Pattern: `(?P<title>.+)`}}
 		}, false},
 		{"title mapped to another group", func(r *Rule) {
+			r.URL = "https://t.example/{name}"
 			r.Lines[0].Pattern = `(?P<name>.+)`
 			r.Fields = map[string]string{"title": "name"}
 		}, false},
 		{"title mapped to missing group", func(r *Rule) { r.Fields = map[string]string{"title": "zzz"} }, true},
+		{"url variable no pattern defines", func(r *Rule) { r.URL = "https://t.example/{nope}" }, true},
+		{"empty announcer entry", func(r *Rule) { r.Announcers = []string{"Bot", ""} }, true},
+		{"empty channel entry", func(r *Rule) { r.Channels = []string{" "} }, true},
+		{"costly pattern", func(r *Rule) { r.Lines[0].Pattern = `(?P<title>(a|aa|aaa|aaaa){1000})(?P<id>x)` }, true},
 		{"no url", func(r *Rule) { r.URL = "" }, true},
 		{"unclosed url hole", func(r *Rule) { r.URL = "https://x/{id" }, true},
 	}

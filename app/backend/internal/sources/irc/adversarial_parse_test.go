@@ -57,16 +57,16 @@ func TestAdvParseSizeEdges(t *testing.T) {
 		{"١٢٣ MB", 0, false},
 		{"１２ MB", 0, false},
 		{"5 ＭＢ", 0, false},
-		{"9223372036854775807", 0, false},
-		{"9223372036854775808", 0, false},
-		{"8388608 TB", 0, false},
-		{"999999999999 TB", 0, false},
+		{"9223372036854775807", math.MaxInt64, true},
+		{"9223372036854775808", math.MaxInt64, true},
+		{"8388608 TB", math.MaxInt64, true},
+		{"999999999999 TB", math.MaxInt64, true},
 		{"1.5 PB", 0, false},
 		{"5 bytes", 5, true},
 		{"5 B", 5, true},
 		{"0.4 B", 0, true},
 		{"0.5 B", 1, true},
-		{strings.Repeat("9", 400), 0, false},
+		{strings.Repeat("9", 400), math.MaxInt64, true},
 		{"0." + strings.Repeat("0", 100000) + "1 MB", 0, true},
 		{strings.Repeat("0", 100000) + "1", 1, true},
 	}
@@ -98,7 +98,6 @@ func TestAdvParseSizeEdges(t *testing.T) {
 // The Kelvin sign lowercases to an ASCII k, so "KB" in that spelling is
 // read as kilobytes. Harmless, but it is a unit spelling nobody typed.
 func TestAdvParseSizeKelvinSign(t *testing.T) {
-	confirmedBug(t, "strings.ToLower folds U+212A (Kelvin) to k, so a non-ASCII unit spelling parses")
 	if _, ok := ParseSize("5 KB"); ok {
 		t.Error("Kelvin sign accepted as a unit")
 	}
@@ -106,7 +105,6 @@ func TestAdvParseSizeKelvinSign(t *testing.T) {
 
 // Byte counts above 2^53 lose precision through float64.
 func TestAdvParseSizeLargeBytesExact(t *testing.T) {
-	confirmedBug(t, "bare byte counts above 2^53 are rounded through float64 (9007199254740993 -> ...992), and values up to MaxInt64 are refused")
 	if v, ok := ParseSize("9007199254740993"); !ok || v != 9007199254740993 {
 		t.Errorf("got %d %v", v, ok)
 	}
@@ -147,7 +145,6 @@ func TestAdvStripFormattingEdges(t *testing.T) {
 // documented mIRC grammar a background only follows a foreground, so ",5"
 // stays as text.
 func TestAdvColourBackgroundNeedsForeground(t *testing.T) {
-	confirmedBug(t, "\\x03,5 strips ',5' although no foreground digit was given (documented grammar keeps it as text); can eat a leading ',N' of a title")
 	if got := StripFormatting("\x03,5x"); got != ",5x" {
 		t.Errorf("got %q", got)
 	}

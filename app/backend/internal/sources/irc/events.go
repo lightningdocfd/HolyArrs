@@ -23,6 +23,11 @@ const (
 	EventKicked
 	EventDisconnected
 	EventFatal
+	// EventCaseMapping reports the server's CASEMAPPING. Matcher is not tied
+	// to the client, so an integrator listens for this event (or reads
+	// Client.CaseMapping) and calls Matcher.SetCaseMapping, otherwise names
+	// with [ ] \ ~ would compare under the wrong mapping.
+	EventCaseMapping
 )
 
 func (k EventKind) String() string {
@@ -41,6 +46,8 @@ func (k EventKind) String() string {
 		return "disconnected"
 	case EventFatal:
 		return "fatal"
+	case EventCaseMapping:
+		return "case_mapping"
 	}
 	return "unknown"
 }
@@ -53,6 +60,8 @@ type Event struct {
 	Err     error
 	// Code is the numeric reply behind a join failure, 0 otherwise.
 	Code int
+	// CaseMapping is set on EventCaseMapping.
+	CaseMapping CaseMapping
 }
 
 // Message is channel text from PRIVMSG or NOTICE.

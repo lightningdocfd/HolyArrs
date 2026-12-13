@@ -8,9 +8,13 @@ import (
 // saslChunk is the longest AUTHENTICATE payload piece the protocol allows.
 const saslChunk = 400
 
+// maxCaps bounds how many capability names are remembered.
+const maxCaps = 512
+
 type regState struct {
 	capLS      map[string]string
 	sentNick   bool // NICK and USER are out
+	capAnswer  bool // the CAP LS list was received in full
 	saslSent   bool
 	registered bool
 }
@@ -31,7 +35,9 @@ func (s *session) startRegistration() error {
 	}
 	// Some servers ignore CAP entirely; do not wait for them forever.
 	s.after(s.c.tim.CapWait, func() error {
-		if s.reg.sentNick {
+		// Once CAP LS is answered the server is alive; a slow SASL login
+		// is then not this timer's business.
+		if s.reg.sentNick || s.reg.capAnswer {
 			return nil
 		}
 		if s.saslWanted() {
@@ -92,15 +98,24 @@ func (s *session) handleCap(l Line) error {
 	}
 	switch strings.ToUpper(l.Params[1]) {
 	case "LS":
+		if s.reg.registered || s.reg.capAnswer {
+			return nil // a capability list is only meaningful during login
+		}
 		more := l.Params[2] == "*" && len(l.Params) > 3
 		list := l.Params[len(l.Params)-1]
 		for _, item := range strings.Fields(list) {
 			name, val, _ := strings.Cut(item, "=")
-			s.reg.capLS[strings.ToLower(name)] = val
+			name = strings.ToLower(name)
+			// The list is bounded; only the one capability we use is
+			// always kept.
+			if len(s.reg.capLS) < maxCaps || name == "sasl" {
+				s.reg.capLS[name] = val
+			}
 		}
 		if more {
 			return nil
 		}
+		s.reg.capAnswer = true
 		return s.capsListed()
 	case "ACK":
 		if s.saslWanted() && hasWord(l.Params[len(l.Params)-1], "sasl") && !s.reg.saslSent {

@@ -65,3 +65,25 @@ Limits: message text over 2000 bytes is dropped before matching. Rule matching m
 ## 4. HolyArrs rules to obey
 
 Go files lowercase_with_underscores, no `util|common|shared|helpers` names, each non-test file under 800 lines, comments explain why with no `#NN`, dates, personal names, em dashes or AI-tool names, banned UI words not used in strings (Grabbed, Connections, Discover, Series, Activity, Wanted, Monitored, Cutoff, Download Client, Interactive Search, Manual Import, Collections). Never open `/home/user/autobrr`.
+
+## 5. Round 2 decisions
+
+These extend or differ from sections 1 to 4.
+
+- Rejoin and kick-rejoin delay doubles from 5 s to the 5 min cap and stays there. The count resets only when the channel had stayed joined for `StableAfter` (2 min).
+- The capability wait timer stops once CAP LS is fully answered, so a slow SASL login is not fatal. CAP LS after registration is ignored and at most 512 capability names are kept (`sasl` always kept).
+- Joins after NickServ IDENTIFY wait for a confirming notice (wording such as "now identified" or "password accepted") or numeric 900. The "please identify" prompt does not count. The short timeout still applies.
+- A repeated 001 is ignored. INVITE before 001 is ignored.
+- Reconnect backoff resets when the connection stayed up `StableAfter` after 001, not after dial. Jitter is added below the cap and subtracted at the cap so clients still spread out.
+- A panic in `OnMessage` or `OnEvent` during a session closes the connection, stops the reader and is returned as a retryable error.
+- `Dial` runs in a goroutine so cancel returns at once even if it ignores the context; a late connection is closed. A dial returning no connection and no error is an error.
+- A PING argument that cannot be echoed (control bytes, over the line limit) is skipped instead of ending the session.
+- ERROR text containing "banned", "k-line", "g-line", "z-line" or "akill" is fatal.
+- Config: nicks with spaces and channels that fold equal under rfc1459 (duplicates) are refused.
+- Rules: empty channel or announcer entries are invalid; every `{name}` in the URL template must be a group of some pattern; total compiled size of all patterns (after repeat expansion) may not exceed 4000 steps, which bounds cost per message and memory.
+- An empty template variable rejects the announce. A value of "." or ".." is escaped. `{x|raw}` values may not contain any Unicode space, control or format character.
+- A message over 2000 bytes from a matching announcer and channel resets that announcer's multi-line progress.
+- Sizes use exact arithmetic, units are matched in ASCII only, and a size beyond int64 saturates at MaxInt64.
+- Colour code: a background digit pair is stripped only after a foreground; `\x03,5` removes the control byte and keeps ",5".
+- Freeleech is also false for none, off, 0%, no%, n, null.
+- The announced CASEMAPPING is reported as `EventCaseMapping` (field `CaseMapping`) and via `Client.CaseMapping()`, because `Matcher` is not linked to the client; integrators call `Matcher.SetCaseMapping`.

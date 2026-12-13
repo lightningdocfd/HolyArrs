@@ -2,11 +2,11 @@ package irc
 
 import (
 	"math"
-	"strconv"
+	"math/big"
 	"strings"
 )
 
-var sizeUnits = map[string]float64{
+var sizeUnits = map[string]int64{
 	"": 1, "b": 1, "byte": 1, "bytes": 1,
 	"kb": 1 << 10, "kib": 1 << 10,
 	"mb": 1 << 20, "mib": 1 << 20,
@@ -17,26 +17,44 @@ var sizeUnits = map[string]float64{
 // ParseSize reads a size such as "1.5 GiB", "700MB", "1,234.5 MB" or a bare
 // byte count. Every unit is 1024 based because trackers write KB and GB
 // while meaning the binary size. It returns false for text it cannot read.
+// The arithmetic is exact so large byte counts keep every digit, and a size
+// beyond the int64 range saturates at math.MaxInt64 instead of failing.
 func ParseSize(s string) (int64, bool) {
 	s = strings.TrimSpace(s)
 	end := 0
 	for end < len(s) && (isDigit(s[end]) || s[end] == '.' || s[end] == ',') {
 		end++
 	}
-	num, unit := s[:end], strings.ToLower(strings.TrimSpace(s[end:]))
+	num, unit := s[:end], asciiLower(strings.TrimSpace(s[end:]))
 	mult, ok := sizeUnits[unit]
 	if !ok || num == "" || !validGrouping(num) {
 		return 0, false
 	}
-	f, err := strconv.ParseFloat(strings.ReplaceAll(num, ",", ""), 64)
-	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) || f < 0 {
+	r, ok := new(big.Rat).SetString(strings.ReplaceAll(num, ",", ""))
+	if !ok {
 		return 0, false
 	}
-	v := math.Round(f * mult)
-	if v >= math.MaxInt64 {
-		return 0, false
+	r.Mul(r, new(big.Rat).SetInt64(mult))
+	// Round half up: (2n + d) / 2d.
+	n := new(big.Int).Lsh(r.Num(), 1)
+	n.Add(n, r.Denom())
+	n.Div(n, new(big.Int).Lsh(r.Denom(), 1))
+	if !n.IsInt64() {
+		return math.MaxInt64, true
 	}
-	return int64(v), true
+	return n.Int64(), true
+}
+
+// asciiLower lowers A-Z only. The general lower casing would read the
+// Kelvin sign as a k and accept a unit nobody typed.
+func asciiLower(s string) string {
+	b := []byte(s)
+	for i, c := range b {
+		if c >= 'A' && c <= 'Z' {
+			b[i] = c + 'a' - 'A'
+		}
+	}
+	return string(b)
 }
 
 // validGrouping accepts commas only as thousands separators in the whole

@@ -3,22 +3,11 @@ package irc
 import (
 	"context"
 	"net"
-	"os"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 )
-
-// confirmedBug skips a test that documents a confirmed defect. Set
-// ADV_RUN_BUGS=1 to run it and watch it fail.
-func confirmedBug(t *testing.T, why string) {
-	t.Helper()
-	if os.Getenv("ADV_RUN_BUGS") != "" {
-		return
-	}
-	t.Skip("BUG: " + why)
-}
 
 func (fc *fakeConn) countSeen(prefix string) int {
 	fc.mu.Lock()
@@ -45,7 +34,6 @@ func (fc *fakeConn) syncPing(tok string) {
 // delay drops back to RejoinMin (sawtooth, never reaches the 5 minute cap).
 // Fix: reset only after the channel stayed joined for StableAfter.
 func TestAdvRejoinBackoffNeverResetsWhileFailing(t *testing.T) {
-	confirmedBug(t, "rejoin delay resets to RejoinMin once delay exceeds StableAfter, because lastFail measures time since last failure and not time joined")
 	h := newHarness(t, func(c *Config) {
 		c.Timing.RejoinMin = 20 * time.Millisecond
 		c.Timing.RejoinMax = 2 * time.Second
@@ -70,7 +58,6 @@ func TestAdvRejoinBackoffNeverResetsWhileFailing(t *testing.T) {
 
 // Same defect for KICK loops.
 func TestAdvKickRejoinBackoffNeverResets(t *testing.T) {
-	confirmedBug(t, "kick rejoin delay resets once delay exceeds StableAfter (same counter logic as join failures)")
 	h := newHarness(t, func(c *Config) {
 		c.Timing.RejoinMin = 20 * time.Millisecond
 		c.Timing.RejoinMax = 2 * time.Second
@@ -101,7 +88,6 @@ func TestAdvKickRejoinBackoffNeverResets(t *testing.T) {
 // Fix: cancel the timer once CAP LS has been answered, or make that timer
 // non fatal after the exchange began.
 func TestAdvSlowSASLIsNotFatal(t *testing.T) {
-	confirmedBug(t, "CapWait timer is fatal even after the server answered CAP LS; slow SASL (> CapWait) kills the client permanently")
 	h := newHarness(t, func(c *Config) { c.SASL = SASL{"acct", "pw"} }).start() // CapWait 100ms
 	fc := h.srv.accept()
 	saslServer(t, fc, "sasl")
@@ -116,7 +102,6 @@ func TestAdvSlowSASLIsNotFatal(t *testing.T) {
 // prompt that services send right after the welcome.
 // Fix: look for the success wording / numerics, or wait a short settle time.
 func TestAdvNickServPromptDoesNotTriggerJoin(t *testing.T) {
-	confirmedBug(t, "first NickServ NOTICE (the identify prompt) releases joins before IDENTIFY is confirmed")
 	h := newHarness(t, func(c *Config) {
 		c.NickServPassword = "nspw"
 		c.Timing.NickServWait = time.Hour
@@ -136,7 +121,6 @@ func TestAdvNickServPromptDoesNotTriggerJoin(t *testing.T) {
 // exactly the cap (thundering herd).
 // Fix: apply jitter below the cap (subtract) or clamp before adding.
 func TestAdvBackoffKeepsJitterAtCap(t *testing.T) {
-	confirmedBug(t, "backoff() clamps jitter away at the 5 minute cap, so all clients reconnect in lockstep")
 	a := backoff(20, 5*time.Second, 5*time.Minute, 0)
 	b := backoff(20, 5*time.Second, 5*time.Minute, 0.9)
 	if a == b {
@@ -166,23 +150,17 @@ func TestAdvBackoffMonotoneAndBounded(t *testing.T) {
 // session.finish, so the socket and the reader goroutine leak.
 // Fix: defer conn.Close and s.finish in RunOnce, or recover in the session.
 func TestAdvCallbackPanicClosesConnection(t *testing.T) {
-	confirmedBug(t, "panic in OnMessage leaks the connection and reader goroutine (cleanup is not deferred)")
 	h := newHarness(t, func(c *Config) { c.OnMessage = func(Message) { panic("boom") } })
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	panicked := make(chan any, 1)
-	go func() {
-		defer func() { panicked <- recover() }()
-		_ = h.cl.Run(ctx)
-	}()
+	go func() { _ = h.cl.Run(ctx) }()
 	fc := h.srv.accept()
 	fc.register("grab")
 	fc.expect("JOIN #announce")
 	fc.send(":Bot!b@h PRIVMSG #announce :hi")
-	select {
-	case <-panicked:
-	case <-time.After(waitLimit):
-		t.Fatal("no panic reached the caller")
+	e := h.event(EventDisconnected)
+	if e.Err == nil || !strings.Contains(e.Err.Error(), "panicked") {
+		t.Fatalf("panic not reported: %v", e.Err)
 	}
 	fc.expectClosed()
 }
@@ -192,7 +170,6 @@ func TestAdvCallbackPanicClosesConnection(t *testing.T) {
 // triggers it, so this is low severity.
 // Fix: run Dial in a goroutine and select on ctx.Done.
 func TestAdvCancelWhileDialIgnoresContext(t *testing.T) {
-	confirmedBug(t, "Run cannot be cancelled while a Dial that ignores ctx is blocked")
 	release := make(chan struct{})
 	t.Cleanup(func() { close(release) })
 	cl, err := NewClient(Config{Server: "x:1", Nick: "grab", Dial: func(ctx context.Context, n, a string) (net.Conn, error) {
@@ -301,7 +278,6 @@ func TestAdvDoubleRunConcurrent(t *testing.T) {
 // Expected: a repeated 001 changes nothing. Actual (if bug): IDENTIFY is
 // sent again and a second Registered event is emitted.
 func TestAdvDuplicateWelcomeIsIdempotent(t *testing.T) {
-	confirmedBug(t, "a second 001 re-sends NickServ IDENTIFY and emits Registered again")
 	h := newHarness(t, func(c *Config) { c.NickServPassword = "pw" }).start()
 	fc := h.srv.accept()
 	fc.register("grab")
@@ -319,7 +295,6 @@ func TestAdvDuplicateWelcomeIsIdempotent(t *testing.T) {
 // Expected: nothing but CAP/PASS goes out before registration. An INVITE
 // during capability negotiation must not make the client JOIN yet.
 func TestAdvInviteBeforeRegistration(t *testing.T) {
-	confirmedBug(t, "INVITE received before 001 makes the client send JOIN before NICK/USER")
 	h := newHarness(t, nil).start()
 	fc := h.srv.accept()
 	fc.expect("CAP LS 302")
@@ -341,7 +316,6 @@ func TestAdvInviteBeforeRegistration(t *testing.T) {
 // PONG is refused by the control character check and the session ends, so a
 // server line makes us reconnect.
 func TestAdvPingWithCRDoesNotKillSession(t *testing.T) {
-	confirmedBug(t, "server PING whose argument contains CR makes the PONG fail validation and the connection is dropped")
 	h := newHarness(t, nil).start()
 	fc := h.srv.accept()
 	fc.register("grab")
@@ -354,7 +328,6 @@ func TestAdvPingWithCRDoesNotKillSession(t *testing.T) {
 
 // A PING longer than a line we may send (tags let the server send 8 KiB).
 func TestAdvLongPingDoesNotKillSession(t *testing.T) {
-	confirmedBug(t, "tagged PING with a 600 byte argument makes PONG exceed 510 bytes and the connection is dropped")
 	h := newHarness(t, nil).start()
 	fc := h.srv.accept()
 	fc.register("grab")
@@ -503,7 +476,6 @@ func TestAdvReconnectStormBacksOff(t *testing.T) {
 // idles past StableAfter resets the backoff on every cycle.
 // Fix: count stability from registration (001).
 func TestAdvUnregisteredConnectionNotStable(t *testing.T) {
-	confirmedBug(t, "backoff resets after StableAfter of uptime even if the server never sent 001")
 	var mu sync.Mutex
 	var times []time.Time
 	cl, err := NewClient(Config{Server: "x:1", Nick: "grab",
@@ -544,7 +516,6 @@ func TestAdvUnregisteredConnectionNotStable(t *testing.T) {
 
 // Expected: a Dial returning (nil, nil) is an error, not a panic.
 func TestAdvDialNilConn(t *testing.T) {
-	confirmedBug(t, "Dial returning (nil, nil) panics with a nil pointer instead of returning an error")
 	cl, err := NewClient(Config{Server: "x:1", Nick: "grab",
 		Dial: func(ctx context.Context, n, a string) (net.Conn, error) { return nil, nil }})
 	if err != nil {
@@ -585,7 +556,6 @@ func itoa(i int) string {
 // Capability list from the server must not grow without bound.
 // Expected: a cap on stored capabilities (or none stored after CAP END).
 func TestAdvCapabilityListBounded(t *testing.T) {
-	confirmedBug(t, "CAP LS entries are stored in an unbounded map and accepted even after registration (server can grow memory without limit)")
 	c := &Client{cfg: Config{Nick: "n"}, tim: Timing{}.withDefaults(), invites: map[string]inviteCmd{}}
 	cs, ss := net.Pipe()
 	defer cs.Close()
@@ -618,19 +588,13 @@ func TestAdvCapabilityListBounded(t *testing.T) {
 	}
 }
 
-// Colliding channel names under the default mapping: both configured names
-// are the same channel for the server, so one JOIN suffices, but the key of
-// the first one must not be silently lost.
-func TestAdvChannelCollisionKeepsKey(t *testing.T) {
-	confirmedBug(t, "channels that fold to the same name overwrite each other's state; the first config (and its key) is dropped")
-	h := newHarness(t, func(c *Config) {
-		c.Channels = []Channel{{Name: "#a[", Key: "k1"}, {Name: "#a{"}}
-	}).start()
-	fc := h.srv.accept()
-	fc.register("grab")
-	l := fc.expect("JOIN ")
-	if !strings.Contains(l, "k1") {
-		t.Fatalf("key lost: %q", l)
+// Channels that fold to the same name are one channel to the server, so a
+// config that lists both is refused instead of silently dropping a key.
+func TestAdvChannelCollisionRejected(t *testing.T) {
+	_, err := NewClient(Config{Server: "x:1", Nick: "grab", Dial: func(context.Context, string, string) (net.Conn, error) { return nil, nil },
+		Channels: []Channel{{Name: "#a[", Key: "k1"}, {Name: "#a{"}}})
+	if err == nil {
+		t.Fatal("duplicate channels accepted")
 	}
 }
 
@@ -699,7 +663,6 @@ func TestAdvInviteCommandInjection(t *testing.T) {
 // Nick with space is refused: it would be sent as a trailing parameter and
 // the server would see a different nick than configured.
 func TestAdvNickWithSpaceRejected(t *testing.T) {
-	confirmedBug(t, "Nick containing a space passes validation and is sent as 'NICK :a b'")
 	_, err := NewClient(Config{Server: "x:1", Nick: "a b", User: "u", Dial: func(context.Context, string, string) (net.Conn, error) { return nil, nil }})
 	if err == nil {
 		t.Fatal("accepted nick with a space")
@@ -734,7 +697,6 @@ func TestAdvErrorReconnectsAndBanIsFatal(t *testing.T) {
 
 // A K-line style closing link is as final as a ban.
 func TestAdvKLineIsFatal(t *testing.T) {
-	confirmedBug(t, "ERROR with K-Lined/G-Lined/AKILL wording is treated as retryable, causing endless reconnects")
 	h := newHarness(t, nil).start()
 	fc := h.srv.accept()
 	fc.register("grab")

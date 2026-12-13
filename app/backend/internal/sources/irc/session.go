@@ -44,6 +44,8 @@ type session struct {
 	identing bool // waiting for the NickServ reply before joining
 	joining  bool // joins have started
 	ping     bool // our PING is outstanding
+
+	registeredAt time.Time
 }
 
 func newSession(ctx context.Context, c *Client, conn net.Conn) *session {
@@ -151,13 +153,23 @@ func (s *session) handleRaw(raw string) error {
 		if len(l.Params) > 0 {
 			arg = l.Params[len(l.Params)-1]
 		}
-		return s.w.sendTrailing("PONG", arg)
+		// A server argument we may not echo (control bytes, or longer than
+		// a line we may send) is skipped, not allowed to end the session.
+		if err := s.w.sendTrailing("PONG", arg); err != nil && !errors.Is(err, ErrBadParam) {
+			return err
+		}
+		return nil
 	case "ERROR":
 		return s.serverError(l)
 	case "PRIVMSG", "NOTICE":
 		return s.handleText(l)
-	case "CAP", "AUTHENTICATE", "900", "903", "904", "905", "906", "907", "421":
+	case "CAP", "AUTHENTICATE", "903", "904", "905", "906", "907", "421":
 		return s.handleRegistration(l)
+	case "900":
+		if s.identing {
+			s.identing = false
+			return s.startJoins()
+		}
 	case "001":
 		return s.handleWelcome(l)
 	case "005":
@@ -190,14 +202,35 @@ func lastParam(l Line) string {
 
 func (s *session) serverError(l Line) error {
 	msg := lastParam(l)
-	if strings.Contains(strings.ToLower(msg), "banned") {
+	if lowered := strings.ToLower(msg); containsAny(lowered, "banned", "k-line", "g-line", "z-line", "akill") {
 		return fatalf("server closed the link: %s", msg)
 	}
 	return fmt.Errorf("irc: server error: %s", msg)
 }
 
+func containsAny(s string, words ...string) bool {
+	for _, w := range words {
+		if strings.Contains(s, w) {
+			return true
+		}
+	}
+	return false
+}
+
+// identifyConfirmed says whether a services notice reports a finished
+// login. The prompt that arrives right after the welcome ("this nickname is
+// registered, please identify") must not count, or joins would start before
+// the login is done.
+func identifyConfirmed(text string) bool {
+	t := strings.ToLower(text)
+	if containsAny(t, "not identified", "please identify", "not logged in", "invalid", "incorrect", "denied") {
+		return false
+	}
+	return containsAny(t, "now identified", "now recognized", "now logged in", "password accepted", "successfully identified", "you are identified")
+}
+
 func (s *session) handleText(l Line) error {
-	if s.identing && l.Command == "NOTICE" && strings.EqualFold(l.Nick, "NickServ") {
+	if s.identing && l.Command == "NOTICE" && strings.EqualFold(l.Nick, "NickServ") && identifyConfirmed(lastParam(l)) {
 		s.identing = false
 		if err := s.startJoins(); err != nil {
 			return err
@@ -223,6 +256,7 @@ func (s *session) handleISupport(l Line) {
 				s.refoldChannels()
 			}
 			s.c.setCaseMapping(cm)
+			s.c.emit(Event{Kind: EventCaseMapping, CaseMapping: cm, Reason: cm.String()})
 		case "CHANTYPES":
 			if v != "" {
 				s.chantypes = v
@@ -232,10 +266,14 @@ func (s *session) handleISupport(l Line) {
 }
 
 func (s *session) handleWelcome(l Line) error {
+	if s.reg.registered {
+		return nil // a repeated welcome must not log in or join twice
+	}
 	if len(l.Params) > 0 && l.Params[0] != "" {
 		s.nick = l.Params[0]
 	}
 	s.reg.registered = true
+	s.registeredAt = s.c.cfg.Now()
 	s.c.emit(Event{Kind: EventRegistered})
 	cfg := s.c.cfg
 	if cfg.SASL.Account == "" && cfg.NickServPassword != "" {

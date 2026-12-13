@@ -123,6 +123,9 @@ func NewClient(cfg Config) (*Client, error) {
 	if _, _, err := net.SplitHostPort(cfg.Server); err != nil {
 		return nil, fmt.Errorf("irc: server must be host:port: %w", err)
 	}
+	if cfg.Nick == "" || strings.ContainsAny(cfg.Nick, " \t") || cfg.Nick[0] == ':' {
+		return nil, fmt.Errorf("irc: bad nick %q", cfg.Nick)
+	}
 	if cfg.User == "" {
 		cfg.User = cfg.Nick
 	}
@@ -166,7 +169,15 @@ func validateConfig(cfg Config) error {
 			return fmt.Errorf("irc: %s has a control character", name)
 		}
 	}
+	seen := map[string]bool{}
 	for _, ch := range cfg.Channels {
+		// Two names that fold together are one channel to the server, so
+		// the second would silently replace the first one's key.
+		f := CaseRFC1459.Fold(ch.Name)
+		if seen[f] {
+			return fmt.Errorf("irc: channel %q is listed twice", ch.Name)
+		}
+		seen[f] = true
 		if ch.Name == "" || !strings.ContainsRune(defaultChanTypes, rune(ch.Name[0])) || strings.ContainsAny(ch.Name, ", \x07") {
 			return fmt.Errorf("irc: bad channel name %q", ch.Name)
 		}
@@ -206,8 +217,7 @@ func (c *Client) emit(e Event) {
 func (c *Client) Run(ctx context.Context) error {
 	attempt := 0
 	for {
-		start := c.cfg.Now()
-		err := c.RunOnce(ctx)
+		registered, err := c.runOnce(ctx)
 		if ctx.Err() != nil {
 			c.emit(Event{Kind: EventDisconnected, Err: ctx.Err()})
 			return ctx.Err()
@@ -217,7 +227,9 @@ func (c *Client) Run(ctx context.Context) error {
 			return err
 		}
 		c.emit(Event{Kind: EventDisconnected, Err: err, Reason: err.Error()})
-		if c.cfg.Now().Sub(start) >= c.tim.StableAfter {
+		// Uptime counts from the welcome, so a server that accepts and
+		// then says nothing cannot keep the backoff short.
+		if !registered.IsZero() && c.cfg.Now().Sub(registered) >= c.tim.StableAfter {
 			attempt = 0
 		}
 		d := backoff(attempt, c.tim.BackoffMin, c.tim.BackoffMax, c.cfg.Jitter())
@@ -230,45 +242,95 @@ func (c *Client) Run(ctx context.Context) error {
 
 // backoff doubles from min for each attempt up to max and adds up to a
 // quarter on top so many clients do not reconnect in step.
+// At the cap the jitter is taken off instead, so clients that have all
+// reached the cap still spread out.
 func backoff(attempt int, lo, hi time.Duration, r float64) time.Duration {
 	d := lo
 	for i := 0; i < attempt && d < hi; i++ {
 		d *= 2
 	}
-	d += time.Duration(float64(d) * r / 4)
-	return min(d, hi)
+	d = min(d, hi)
+	j := time.Duration(float64(d) * r / 4)
+	if d+j > hi {
+		return hi - j
+	}
+	return d + j
 }
 
 // RunOnce makes one connection and serves it until it ends. A failure that
 // a reconnect might fix is returned as is; one that cannot be fixed wraps
 // ErrFatal.
 func (c *Client) RunOnce(ctx context.Context) error {
-	if err := ctx.Err(); err != nil {
-		return err
+	_, err := c.runOnce(ctx)
+	return err
+}
+
+type dialResult struct {
+	conn net.Conn
+	err  error
+}
+
+// dial runs the injected dial function so that a cancelled context returns
+// at once even if the function ignores it. A connection that arrives after
+// that is closed.
+func (c *Client) dial(ctx context.Context) (net.Conn, error) {
+	ch := make(chan dialResult, 1)
+	go func() {
+		conn, err := c.cfg.Dial(ctx, "tcp", c.cfg.Server)
+		ch <- dialResult{conn, err}
+	}()
+	select {
+	case r := <-ch:
+		if r.err == nil && r.conn == nil {
+			return nil, errors.New("irc: dial returned no connection")
+		}
+		return r.conn, r.err
+	case <-ctx.Done():
+		go func() {
+			if r := <-ch; r.conn != nil {
+				_ = r.conn.Close()
+			}
+		}()
+		return nil, ctx.Err()
 	}
-	conn, err := c.cfg.Dial(ctx, "tcp", c.cfg.Server)
+}
+
+// runOnce is RunOnce that also reports when registration finished, or the
+// zero time if it never did.
+func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) {
+	if err := ctx.Err(); err != nil {
+		return time.Time{}, err
+	}
+	conn, err := c.dial(ctx)
 	if err != nil {
-		return fmt.Errorf("irc: dial: %w", err)
+		return time.Time{}, fmt.Errorf("irc: dial: %w", err)
 	}
 	if c.cfg.TLS {
 		host, _, _ := net.SplitHostPort(c.cfg.Server)
 		tc := tls.Client(conn, &tls.Config{ServerName: host, RootCAs: c.cfg.tlsRoots, MinVersion: tls.VersionTLS12})
 		if err := tc.HandshakeContext(ctx); err != nil {
 			_ = conn.Close()
-			return fmt.Errorf("irc: tls: %w", err)
+			return time.Time{}, fmt.Errorf("irc: tls: %w", err)
 		}
 		conn = tc
 	}
 	// Closing the connection is what unblocks a read or write at once.
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stop()
-	c.emit(Event{Kind: EventConnected})
 	s := newSession(ctx, c, conn)
-	err = s.run()
-	_ = conn.Close()
-	s.finish()
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	return err
+	// The cleanup is deferred so that a panicking callback still closes the
+	// socket and stops the reader; the panic becomes an ordinary error.
+	defer func() {
+		_ = conn.Close()
+		s.finish()
+		registered = s.registeredAt
+		if r := recover(); r != nil {
+			err = fmt.Errorf("irc: callback panicked: %v", r)
+		}
+		if ctx.Err() != nil {
+			err = ctx.Err()
+		}
+	}()
+	c.emit(Event{Kind: EventConnected})
+	return time.Time{}, s.run()
 }

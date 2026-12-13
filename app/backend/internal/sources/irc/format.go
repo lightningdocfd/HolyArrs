@@ -38,11 +38,15 @@ func isFormatByte(c byte) bool {
 
 // skipColour returns the index of the last byte of the colour code that
 // starts at i: up to two foreground digits, then optionally a comma and up
-// to two background digits. A comma not followed by a digit is text.
+// to two background digits. A background only follows a foreground, as in
+// the usual mIRC grammar, so "\x03,5" removes just the control byte and the
+// ",5" stays as text; otherwise a title could lose a leading ",5".
+// A comma not followed by a digit is text too.
 func skipColour(s string, i int) int {
 	j := i + 1
+	fg := j
 	j = skipDigits(s, j, 2)
-	if j < len(s) && s[j] == ',' && j+1 < len(s) && isDigit(s[j+1]) {
+	if j > fg && j < len(s) && s[j] == ',' && j+1 < len(s) && isDigit(s[j+1]) {
 		j = skipDigits(s, j+1, 2)
 	}
 	return j - 1

@@ -550,7 +550,7 @@ func TestBackoffFunction(t *testing.T) {
 		{6, 0, 300 * time.Second},
 		{50, 0, 300 * time.Second},
 		{0, 0.99, 5*time.Second + time.Duration(float64(5*time.Second)*0.99/4)},
-		{6, 0.99, 300 * time.Second},
+		{6, 0.99, 300*time.Second - time.Duration(float64(300*time.Second)*0.99/4)},
 	}
 	for _, tc := range tests {
 		if got := backoff(tc.attempt, min, max, tc.r); got != tc.want {
@@ -567,7 +567,8 @@ func TestStableConnectionResetsBackoff(t *testing.T) {
 	}).start()
 	for i := 0; i < 3; i++ {
 		fc := h.srv.accept()
-		fc.expect("CAP LS 302")
+		fc.register("grab")
+		h.event(EventRegistered)
 		time.Sleep(15 * time.Millisecond)
 		start := time.Now()
 		fc.close()

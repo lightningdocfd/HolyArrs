@@ -25,7 +25,7 @@ func TestParseSize(t *testing.T) {
 		{"", 0, false},
 		{"5 parsecs", 0, false},
 		{"-5 MB", 0, false},
-		{"99999999999999 TB", 0, false},
+		{"99999999999999 TB", 9223372036854775807, true},
 		{"1e3 MB", 0, false},
 	}
 	for _, tc := range tests {

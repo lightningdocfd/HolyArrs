@@ -106,7 +106,6 @@ func TestAdvSetCaseMappingDropsProgress(t *testing.T) {
 // A prefix-less line has an empty nick. A rule with an empty announcer
 // entry (for example a trailing blank in a form) would accept it.
 func TestAdvEmptyAnnouncerEntryRejected(t *testing.T) {
-	confirmedBug(t, "NewMatcher accepts empty strings in Announcers and Channels; an empty announcer matches prefix-less lines")
 	r := advRule()
 	r.Announcers = []string{"Bot", ""}
 	if _, err := NewMatcher(r); err == nil {
@@ -132,7 +131,6 @@ func TestAdvRuleWithoutChannelsOrAnnouncersNeverMatches(t *testing.T) {
 }
 
 func TestAdvTemplateUnknownVariableRejected(t *testing.T) {
-	confirmedBug(t, "URL template may reference a variable no pattern defines; the rule compiles and every URL silently loses that part")
 	r := advRule()
 	r.URL = "https://t.example/dl/{nope}"
 	if _, err := NewMatcher(r); err == nil {
@@ -141,7 +139,6 @@ func TestAdvTemplateUnknownVariableRejected(t *testing.T) {
 }
 
 func TestAdvEmptyVariableMakesTruncatedURL(t *testing.T) {
-	confirmedBug(t, "an empty or unmatched template variable yields a truncated URL (https://t.example/dl/) instead of rejecting the announce")
 	m := advMatcher(t, advRule())
 	rel, err := m.Match(Message{Channel: "#announce", Nick: "Bot", Text: "New: x [1 MB] id="})
 	if rel != nil {
@@ -153,7 +150,6 @@ func TestAdvEmptyVariableMakesTruncatedURL(t *testing.T) {
 }
 
 func TestAdvDotSegmentValueEscapesPath(t *testing.T) {
-	confirmedBug(t, "values '.' and '..' are not escaped, so https://t.example/dl/{id} with id=.. resolves to /")
 	m := advMatcher(t, advRule())
 	for _, id := range []string{"..", "."} {
 		rel, _ := m.Match(Message{Channel: "#announce", Nick: "Bot", Text: "New: x [1 MB] id=" + id})
@@ -280,7 +276,6 @@ func TestAdvURLBackslashAndUnicodeHosts(t *testing.T) {
 
 // Raw values can carry C1 controls and unicode spaces into the URL.
 func TestAdvRawRejectsExoticWhitespace(t *testing.T) {
-	confirmedBug(t, "{x|raw} lets U+0085, U+00A0, U+2028 and other non-ASCII whitespace/control through (only bytes <= 0x20 and 0x7f are refused)")
 	r := advRule()
 	r.Lines = []LinePattern{{Pattern: `^(?P<title>T) (?P<id>.*)$`}}
 	r.URL = "https://t.example/{id|raw}"
@@ -345,7 +340,6 @@ func TestAdvMessageSizeLimit(t *testing.T) {
 // An oversize line in the middle of an announce must not let the announce
 // continue as if nothing happened.
 func TestAdvOversizeLineBreaksMultiline(t *testing.T) {
-	confirmedBug(t, "a >2000 byte line returns before touching state, so it neither completes nor resets a half read multi line announce")
 	clk := &fakeClock{t: time.Unix(1, 0)}
 	m := advMatcher(t, advMulti(), WithClock(clk.now))
 	m.Match(Message{Channel: "#announce", Nick: "Bot", Text: "Line one: x"})
@@ -432,6 +426,7 @@ func TestAdvMatcherRace(t *testing.T) {
 }
 
 func TestAdvRuleLimits(t *testing.T) {
+	advRule := func() Rule { r := advRule(); r.URL = "https://t.example/{title}"; return r }
 	ok := advRule()
 	ok.Lines = []LinePattern{{Pattern: "(?P<title>a)" + strings.Repeat("b?", 998)}} // 2000 bytes... 12+1996=2008
 	if len(ok.Lines[0].Pattern) <= maxPatternBytes {
@@ -551,7 +546,6 @@ func TestAdvFreeleechAndInfoHash(t *testing.T) {
 // Spec: freeleech false for no/false/0/-. Anything else, including "none",
 // "n", "off" and "0%", counts as freeleech.
 func TestAdvFreeleechNegativeSpellings(t *testing.T) {
-	confirmedBug(t, "freeleech='None'/'n'/'off'/'0%'/'No ' variants are treated as true; only the exact words no,false,0,- are false (spec-literal, but a common false positive)")
 	for _, v := range []string{"none", "n", "off", "0%", "null"} {
 		if isFreeleech(v, "") {
 			t.Errorf("%q is freeleech", v)
@@ -559,24 +553,30 @@ func TestAdvFreeleechNegativeSpellings(t *testing.T) {
 	}
 }
 
-// A stored rule can make one 2000 byte message expensive: all optional
-// lines are tried in turn and each may cost tens of milliseconds even with
-// RE2. Expected: a per message budget (for example a cap on total repeat
-// size across the rule, or a match deadline).
+// A stored rule must not be able to make one 2000 byte message expensive.
+// The rule cost limit refuses such a rule when it is built, so it is never
+// run at all; a normal rule stays cheap.
 func TestAdvRuleCostPerMessage(t *testing.T) {
-	confirmedBug(t, "no per-rule cost limit: 12 short patterns make one 2000 byte message cost about 0.7 s CPU (without -race) and compile memory is about 28 MB per 2000 byte pattern, about 340 MB per rule")
 	r := advRule()
 	r.Lines = nil
 	for i := 0; i < 11; i++ {
 		r.Lines = append(r.Lines, LinePattern{Pattern: `(?s)^(a|aa|aaa|aaaa){1000}[^a]`, Optional: true})
 	}
 	r.Lines = append(r.Lines, LinePattern{Pattern: `^(?P<title>x)$`})
+	if _, err := NewMatcher(r); !errors.Is(err, ErrInvalidRule) {
+		t.Fatalf("costly rule accepted: %v", err)
+	}
+	// Twelve ordinary lines are still fine and fast.
+	r.Lines = nil
+	for i := 0; i < 11; i++ {
+		r.Lines = append(r.Lines, LinePattern{Pattern: `^Field` + itoa(i) + `: (?P<f` + itoa(i) + `>[^|]+) \| .*$`, Optional: true})
+	}
+	r.Lines = append(r.Lines, LinePattern{Pattern: `^(?P<title>x)$`})
+	r.URL = "https://t.example/{title}"
 	m := advMatcher(t, r)
 	start := time.Now()
 	m.Match(Message{Channel: "#announce", Nick: "Bot", Text: strings.Repeat("a", 2000)})
-	d := time.Since(start)
-	t.Logf("one hostile message cost %v", d)
-	if d > 300*time.Millisecond {
+	if d := time.Since(start); d > 50*time.Millisecond {
 		t.Fatalf("message cost %v", d)
 	}
 }

@@ -38,8 +38,8 @@ type chanState struct {
 	joined   bool
 	pending  bool // a delayed join is scheduled
 	attempts int
-	lastFail time.Time
-	blocked  bool // banned: not retried
+	joinedAt time.Time // when the current join succeeded, zero if not joined
+	blocked  bool      // banned: not retried
 }
 
 func (s *session) refoldChannels() {
@@ -83,16 +83,17 @@ func (s *session) join(cs *chanState) error {
 }
 
 // retryLater schedules another join with exponential delay. The count
-// starts over once the channel has been quiet for the stable period.
+// starts over only when the channel had stayed joined for the stable
+// period; a channel that keeps failing or keeps kicking us moves on to the
+// cap and stays there.
 func (s *session) retryLater(cs *chanState) {
 	if cs.pending || cs.blocked {
 		return
 	}
-	now := s.c.cfg.Now()
-	if now.Sub(cs.lastFail) > s.c.tim.StableAfter {
+	if !cs.joinedAt.IsZero() && s.c.cfg.Now().Sub(cs.joinedAt) >= s.c.tim.StableAfter {
 		cs.attempts = 0
 	}
-	cs.lastFail = now
+	cs.joinedAt = time.Time{}
 	d := s.c.tim.RejoinMin
 	for i := 0; i < cs.attempts && d < s.c.tim.RejoinMax; i++ {
 		d *= 2
@@ -112,6 +113,7 @@ func (s *session) handleChannelEvent(l Line) error {
 		if len(l.Params) > 0 && s.cm.Equal(l.Nick, s.nick) {
 			if cs := s.chans[s.cm.Fold(l.Params[0])]; cs != nil {
 				cs.joined = true
+				cs.joinedAt = s.c.cfg.Now()
 			}
 			s.c.emit(Event{Kind: EventJoined, Channel: l.Params[0]})
 		}
@@ -139,7 +141,7 @@ func (s *session) handleChannelEvent(l Line) error {
 		}
 	case "INVITE":
 		// Only channels we were configured for are joined, whoever asks.
-		if len(l.Params) >= 2 && s.cm.Equal(l.Params[0], s.nick) {
+		if s.reg.registered && len(l.Params) >= 2 && s.cm.Equal(l.Params[0], s.nick) {
 			return s.join(s.chans[s.cm.Fold(l.Params[1])])
 		}
 	default:

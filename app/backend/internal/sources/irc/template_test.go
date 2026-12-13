@@ -6,7 +6,7 @@ import (
 )
 
 func TestTemplateExpand(t *testing.T) {
-	vars := map[string]string{"id": "42", "name": "A B&c=d/e", "host": "evil.example", "raw": "x/y z"}
+	vars := map[string]string{"id": "42", "name": "A B&c=d/e", "host": "evil.example", "raw": "x/y z", "dots": ".."}
 	tests := []struct {
 		name, tpl, want string
 		bad             bool
@@ -14,7 +14,8 @@ func TestTemplateExpand(t *testing.T) {
 		{"escaped by default", "https://t.example/dl/{id}/{name}.torrent", "https://t.example/dl/42/A%20B%26c%3Dd%2Fe.torrent", false},
 		{"raw", "https://t.example/{raw|raw}", "", true}, // raw value has a space
 		{"raw ok", "https://t.example/{id|raw}", "https://t.example/42", false},
-		{"missing var is empty", "https://t.example/{nope}x", "https://t.example/x", false},
+		{"missing var rejected", "https://t.example/{nope}x", "", true},
+		{"dot segment escaped", "https://t.example/{dots}", "https://t.example/%2E%2E", false},
 		{"http allowed", "http://t.example/{id}", "http://t.example/42", false},
 		{"variable cannot supply host", "https://{host}/x", "https://evil.example/x", false},
 		{"no scheme", "t.example/{id}", "", true},

@@ -110,13 +110,16 @@ func (m *Matcher) rebuild() {
 // the message is not for this rule. A complete announce with unusable fields
 // returns an error that wraps ErrRejected.
 func (m *Matcher) Match(msg Message) (*Release, error) {
-	if len(msg.Text) > maxMessageBytes {
-		return nil, nil
-	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	ch, nick := m.cm.Fold(msg.Channel), m.cm.Fold(msg.Nick)
 	if !m.channels[ch] || !m.nicks[nick] {
+		return nil, nil
+	}
+	if len(msg.Text) > maxMessageBytes {
+		// A line we refuse to read breaks the sequence, so a half read
+		// announce cannot continue as if it had never happened.
+		delete(m.state, ch+" "+nick)
 		return nil, nil
 	}
 	text := strings.TrimSpace(StripFormatting(msg.Text))
@@ -231,7 +234,7 @@ func isFreeleech(flag, percent string) bool {
 		return true
 	}
 	switch strings.ToLower(strings.TrimSpace(flag)) {
-	case "", "no", "false", "0", "-":
+	case "", "no", "false", "0", "-", "none", "off", "0%", "no%", "n", "null":
 		return false
 	}
 	return true
