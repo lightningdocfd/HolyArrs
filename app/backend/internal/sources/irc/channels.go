@@ -278,6 +278,11 @@ func (s *session) joinFailure(l Line) {
 		return
 	}
 	cs.joinOutstanding = false
+	if cs.joined {
+		// A stray refusal for a channel we are in changes nothing and must
+		// not arm a slow retry that would hold back a later kick rejoin.
+		return
+	}
 	switch code {
 	case 471, 473, 475:
 		s.retryLater(cs)

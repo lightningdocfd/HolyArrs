@@ -231,6 +231,23 @@ func (w *lineWriter) enqueue(cmd, line string) error {
 	if cmd == "PONG" {
 		q = w.prio
 	}
+	if cmd == "PONG" {
+		// A server needs a reply only to its latest PING, so when a burst
+		// fills the lane the oldest reply is dropped instead of failing the
+		// session.
+		for i := 0; i < 4; i++ {
+			select {
+			case q <- line:
+				return nil
+			default:
+			}
+			select {
+			case <-q:
+			default:
+			}
+		}
+		return nil
+	}
 	select {
 	case q <- line:
 		return nil

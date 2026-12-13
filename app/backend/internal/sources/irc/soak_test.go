@@ -22,7 +22,6 @@ import (
 //	SOAK=1 go test -race -count=1 -run Soak ./app/backend/internal/sources/irc/
 //
 // SOAK=1 turns the long run from a few thousand announces into 100000.
-// SOAK_RUN_BUGS=1 runs the tests that are skipped because they show a bug.
 
 const (
 	soakA = "Alpha"
@@ -790,7 +789,9 @@ func TestSoakHostileServer(t *testing.T) {
 			// The documented bound is 16 queued PONGs; a flood faster than
 			// the writer ends the session and the client reconnects.
 			t.Logf("flood of %d PINGs ended the session after %d PONGs: %v", n, got, rig.ev.discs)
-		case got != n+1:
+		case got == 0 || got > n+1:
+			// Replies to older PINGs may be coalesced away; the latest one
+			// must be answered (waited for above).
 			t.Errorf("%d PONGs for %d PINGs", got, n+1)
 		}
 	})
@@ -873,9 +874,6 @@ func TestSoakHostileServer(t *testing.T) {
 // by the quick rejoin. Only a hostile or confused server sends such a line,
 // but the effect is the channel staying empty for the whole SlowRetry.
 func TestSoakStrayJoinNumericDelaysKickRejoin(t *testing.T) {
-	if os.Getenv("SOAK_RUN_BUGS") != "1" {
-		t.Skip("BUG: a join failure numeric (403, 405, 437, 474, 477, 520) for a channel we are in sets pending for SlowRetry, so retryLater after a KICK returns early and no quick rejoin happens (channels.go slowRetry/retryLater). Run with SOAK_RUN_BUGS=1.")
-	}
 	rig, c := soakHostile(t, nil)
 	c.raw(":srv 477 " + soakNick + " " + soakR + " :You need a registered nick to join that channel")
 	c.barrier("stray")
@@ -1052,9 +1050,6 @@ func TestSoakRuleJSONCompat(t *testing.T) {
 // session goroutine can fill it faster than the writer drains it. Real
 // servers do not do this, but a lagging one that catches up might.
 func TestSoakPingBurstKeepsSession(t *testing.T) {
-	if os.Getenv("SOAK_RUN_BUGS") != "1" {
-		t.Skip("BUG: 40 to 100 PINGs in one burst overflow the 16 slot PONG queue (conn.go enqueue) and end the session with 'send queue full'. Run with SOAK_RUN_BUGS=1.")
-	}
 	rig, c := soakHostile(t, nil)
 	c.write([]byte(strings.Repeat("PING :burst\r\n", 100)))
 	c.raw("PING :end")
