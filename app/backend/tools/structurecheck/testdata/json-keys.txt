@@ -187,6 +187,8 @@ anime_library_folder_id
 anime_pattern
 announcer
 announcers
+announces_dropped
+announces_handled
 answer
 answered
 answers
@@ -379,6 +381,7 @@ changelog_url
 changes
 channel
 channels
+channels_joined
 character
 characters
 chart_rank
@@ -1845,6 +1848,7 @@ rows
 rule
 rule_occupancy
 rules
+rules_enabled
 running
 runtime
 runtime_minutes

@@ -65,7 +65,7 @@ func (h *Handlers) checkSources(w http.ResponseWriter, r *http.Request) {
 	out := []SourceCheck{}
 	var asked []domain.Source
 	for _, src := range srcs {
-		if src.Format == "rss" || !checkHandles(src, kind) {
+		if src.Format == "rss" || src.Format == "irc" || !checkHandles(src, kind) {
 			continue
 		}
 		out = append(out, SourceCheck{ID: src.ID, Name: src.Name, Health: HealthOf(src), Paused: src.State == "paused"})

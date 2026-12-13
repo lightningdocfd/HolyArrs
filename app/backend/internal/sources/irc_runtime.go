@@ -92,6 +92,36 @@ func (r *IRCRuntime) Notify() {
 	}
 }
 
+// Restart ends one network's connection and lets the next pass start it
+// again, so a person can retry a failed network without editing it. The
+// old connection is cancelled at once; the wait for its loop happens off
+// the caller's goroutine.
+func (r *IRCRuntime) Restart(id int64) {
+	r.init()
+	r.mu.Lock()
+	c := r.nets[id]
+	delete(r.nets, id)
+	r.mu.Unlock()
+	if c == nil {
+		r.Notify()
+		return
+	}
+	c.cancel()
+	go func() {
+		<-c.done
+		r.Notify()
+	}()
+}
+
+// IsRunning says whether a network has a connection loop right now.
+func (r *IRCRuntime) IsRunning(id int64) bool {
+	r.init()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	_, ok := r.nets[id]
+	return ok
+}
+
 // Dropped is how many announces were thrown away because the queue was full.
 func (r *IRCRuntime) Dropped() uint64 { return r.dropped.Load() }
 

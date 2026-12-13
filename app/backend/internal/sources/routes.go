@@ -30,6 +30,12 @@ type Handlers struct {
 	OldApps OldApps
 	// PartOn says whether a part of the app (Shows, Movies) is switched on.
 	PartOn func(parts.Part) bool
+	// IRC keeps the IRC networks and rules. Nil: the IRC routes are not
+	// registered (see IRCRoutes).
+	IRC *IRCService
+	// IRCRun is the running reader of IRC announces; nil when it is not
+	// running, which makes a restart answer that it cannot.
+	IRCRun IRCControl
 
 	bridgeOnce  sync.Once
 	bridgeSvc   *BridgeService

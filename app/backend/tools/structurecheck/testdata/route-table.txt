@@ -15,6 +15,9 @@ DELETE /api/v1/explore/strip/counts auth=signed_in scope=write assurance=false p
 DELETE /api/v1/held auth=manage_library scope=write assurance=false part=media
 DELETE /api/v1/held/{id} auth=manage_library scope=write assurance=false part=media
 DELETE /api/v1/hidden/{id} auth=users scope=admin assurance=false part=media
+DELETE /api/v1/irc/networks/{id} auth=settings scope=write assurance=false part=core
+DELETE /api/v1/irc/networks/{id}/channels/{channel_id} auth=settings scope=write assurance=false part=core
+DELETE /api/v1/irc/networks/{id}/rules/{rule_id} auth=settings scope=write assurance=false part=core
 DELETE /api/v1/languages/{code} auth=owner scope=admin assurance=false part=core
 DELETE /api/v1/library-folders/{id} auth=settings scope=write assurance=false part=core
 DELETE /api/v1/library/cleanup-rules/{id} auth=users scope=admin assurance=false part=media
@@ -156,6 +159,11 @@ GET /api/v1/hidden auth=users scope=admin assurance=false part=media
 GET /api/v1/holding auth=manage_library scope=read assurance=false part=media
 GET /api/v1/home auth=signed_in scope=read assurance=false part=media
 GET /api/v1/imports auth=manage_library scope=read assurance=false part=core
+GET /api/v1/irc/networks auth=manage_library scope=read assurance=false part=core
+GET /api/v1/irc/networks/{id} auth=manage_library scope=read assurance=false part=core
+GET /api/v1/irc/networks/{id}/rules auth=manage_library scope=read assurance=false part=core
+GET /api/v1/irc/networks/{id}/rules/{rule_id} auth=manage_library scope=read assurance=false part=core
+GET /api/v1/irc/networks/{id}/status auth=manage_library scope=read assurance=false part=core
 GET /api/v1/jobs auth=manage_library scope=read assurance=false part=core
 GET /api/v1/jobs/active auth=manage_library scope=read assurance=false part=core
 GET /api/v1/jobs/{id} auth=manage_library scope=read assurance=false part=core
@@ -533,6 +541,10 @@ POST /api/v1/hidden auth=users scope=admin assurance=false part=media
 POST /api/v1/holding/clean auth=manage_library scope=write assurance=false part=media
 POST /api/v1/holding/delete auth=owner scope=admin assurance=false part=media
 POST /api/v1/holding/restore auth=manage_library scope=write assurance=false part=media
+POST /api/v1/irc/networks auth=settings scope=write assurance=false part=core
+POST /api/v1/irc/networks/{id}/channels auth=settings scope=write assurance=false part=core
+POST /api/v1/irc/networks/{id}/restart auth=settings scope=write assurance=false part=core
+POST /api/v1/irc/networks/{id}/rules auth=settings scope=write assurance=false part=core
 POST /api/v1/languages/{code} auth=signed_in scope=write assurance=false part=core
 POST /api/v1/library-folders auth=settings scope=write assurance=false part=core
 POST /api/v1/library-folders/{id}/adopt auth=manage_library scope=write assurance=false part=media
@@ -713,6 +725,9 @@ PUT /api/v1/downloaders/{id}/speed-limit auth=manage_library scope=write assuran
 PUT /api/v1/downloads/{id}/edition auth=manage_library scope=write assurance=false part=media
 PUT /api/v1/downloads/{id}/files auth=manage_library scope=admin assurance=false part=core
 PUT /api/v1/episodes/{id} auth=manage_library scope=write assurance=false part=shows
+PUT /api/v1/irc/networks/{id} auth=settings scope=write assurance=false part=core
+PUT /api/v1/irc/networks/{id}/channels/{channel_id} auth=settings scope=write assurance=false part=core
+PUT /api/v1/irc/networks/{id}/rules/{rule_id} auth=settings scope=write assurance=false part=core
 PUT /api/v1/library-folders/{id} auth=settings scope=write assurance=false part=core
 PUT /api/v1/library-folders/{id}/path auth=settings scope=write assurance=false part=core
 PUT /api/v1/library/cleanup-rules/{id} auth=users scope=admin assurance=false part=media
