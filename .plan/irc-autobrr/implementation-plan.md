@@ -48,6 +48,8 @@ Module: inside `sources` (layer 6). No new module, so no `allow.go` layer change
 | UI | Settings page beside `routes/settings/sources`; parts in `lib/sources/` via `index.ts`; text in `lib/core/i18n/messages/en/` | existing pattern |
 | E2E | `app/tests/fakes/irc.mjs` (`net.createServer`), register in `startFakes()` and `ports.mjs` | `app/tests/fakes/index.mjs` |
 
+Additional repo rules found in review (details in the checklist): five structurecheck snapshots to regenerate, `accounts.RoutePerms` and key-scope entries for every route, `tableOwner` entries for new tables, pure-Go dependencies only (arm builds use `CGO_ENABLED=0`), no AI attribution strings in code, CHANGELOG untouched, and `docs/run/outside-hosts.md` needs a deliberate update because it promises HTTPS 443 only.
+
 Constraints to design around: 800-line file cap (`TestFileSizeCap`), SQL only in `store*.go`, comment hygiene, banned words (do not write "Connections", "Grabbed", "Download Client", "Discover" in UI text or docs; use the app's own words).
 
 Security defaults: TLS on, verify certificates by default (autobrr allows skip-verify; make it an explicit per-network opt-in or omit), SASL required when credentials are set (autobrr falls back silently), stop on ban and nick-loss loops, rate-limit announce handling, reject announce URLs that fail the outbound address policy.
@@ -72,7 +74,7 @@ PRs 1 to 4 may merge with the feature still off, so each ships safely.
 - Read-only exploration on Haiku; implementation and review on Sonnet.
 - Parallel only on disjoint files: (a) parser + tests, (b) migration + store + secrets, (c) fake IRC server, (d) docs. Client runtime (3) and grab path (4) go after (a) and (b), in series.
 - Agents write long output to files and return under 400 words.
-- Final gate run once by the main session: build, vet, test, structure, race, frontend check/lint/test, e2e `sources`.
+- Final gate run once by the main session: build, vet, test, structure, race, frontend check/lint/test, e2e `sources`. Run everything locally: PR CI only covers the Docker build, Trivy, arm compile, CLA and CodeQL.
 
 ## 5. Questions for the maintainer (put in the upstream issue)
 
@@ -81,3 +83,5 @@ PRs 1 to 4 may merge with the feature still off, so each ships safely.
 3. May we add an IRC client dependency, and which?
 4. Should definitions ship in-repo (data files) or be user-supplied?
 5. Is a stack of 6 PRs acceptable?
+6. IRC uses ports 6667/6697 to user-chosen servers, not HTTPS 443: acceptable exception to `outside-hosts.md`?
+7. Node version: CONTRIBUTING says 22, setup says 24.
