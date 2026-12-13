@@ -184,6 +184,8 @@ anilist
 anime
 anime_library_folder_id
 anime_pattern
+announcer
+announcers
 answer
 answered
 answers
@@ -374,6 +376,7 @@ change
 changed
 changelog_url
 changes
+channel
 channels
 character
 characters
@@ -802,6 +805,7 @@ fps
 free_bytes
 free_space
 free_space_on_disk
+freeleech
 french_versions
 fresh
 from
@@ -981,6 +985,7 @@ installed_access
 installed_version
 instanceName
 interval
+invite_command
 ip
 isAvailable
 isUpgrade
@@ -1303,6 +1308,7 @@ multi_disc_track_pattern
 multi_episode_style
 multi_languages
 multi_season_packs
+multiline_timeout_ms
 music
 music_adopt_scan_limit
 music_albums
@@ -1439,6 +1445,7 @@ open_files
 opens
 opens_on
 opensubtitles
+optional
 options
 order
 orders
@@ -1523,6 +1530,7 @@ path_map
 path_rules
 path_to
 paths
+pattern
 patterns
 pause_reason
 paused
@@ -1980,6 +1988,7 @@ sites
 sites_asked
 size
 sizeOnDisk
+size_bad
 size_bytes
 size_done
 size_left
@@ -2352,6 +2361,7 @@ v
 value
 values
 various
+vars
 vbr
 verdict
 verification_url

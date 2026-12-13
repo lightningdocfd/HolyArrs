@@ -1,0 +1,37 @@
+package irc
+
+import "testing"
+
+func TestParseSize(t *testing.T) {
+	tests := []struct {
+		in   string
+		want int64
+		ok   bool
+	}{
+		{"1.5 GiB", 1610612736, true},
+		{"700MB", 734003200, true},
+		{"1,234.5 MB", 1294467072, true},
+		{"1048576", 1048576, true},
+		{"1.5 gb", 1610612736, true},
+		{"  2 TB ", 2199023255552, true},
+		{"10 KiB", 10240, true},
+		{"512 bytes", 512, true},
+		{"0", 0, true},
+		{"1,5 GB", 0, false},
+		{"1,23 MB", 0, false},
+		{"12,3456 MB", 0, false},
+		{"1.2.3 GB", 0, false},
+		{"abc", 0, false},
+		{"", 0, false},
+		{"5 parsecs", 0, false},
+		{"-5 MB", 0, false},
+		{"99999999999999 TB", 0, false},
+		{"1e3 MB", 0, false},
+	}
+	for _, tc := range tests {
+		got, ok := ParseSize(tc.in)
+		if ok != tc.ok || got != tc.want {
+			t.Errorf("ParseSize(%q) = %d,%v want %d,%v", tc.in, got, ok, tc.want, tc.ok)
+		}
+	}
+}
