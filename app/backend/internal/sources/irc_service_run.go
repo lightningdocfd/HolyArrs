@@ -109,3 +109,34 @@ func (s *IRCService) RuntimeRules(ctx context.Context, networkID int64) ([]IRCRu
 	}
 	return out, errs
 }
+
+// RuntimeNetworks returns the enabled networks, without any secret, for the
+// runtime to start. A network with no enabled rule is still returned: its
+// channels may be wanted before a rule is added.
+func (s *IRCService) RuntimeNetworks(ctx context.Context) ([]IRCNetwork, error) {
+	all, err := listIRCNetworks(ctx, s.Store.Read())
+	if err != nil {
+		return nil, err
+	}
+	out := all[:0]
+	for _, n := range all {
+		if n.Enabled {
+			out = append(out, n)
+		}
+	}
+	return out, nil
+}
+
+// ChannelIDs maps the folded name of each channel of a network to its id, so
+// the runtime can record which ones were joined.
+func (s *IRCService) ChannelIDs(ctx context.Context, networkID int64) (map[string]int64, error) {
+	chans, err := listIRCChannels(ctx, s.Store.Read(), networkID)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]int64, len(chans))
+	for _, c := range chans {
+		out[foldIRC(c.Name)] = c.ID
+	}
+	return out, nil
+}

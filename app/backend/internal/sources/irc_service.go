@@ -17,6 +17,9 @@ import (
 type IRCService struct {
 	Store *database.Store
 	Vault *secrets.Vault
+	// OnChange is called after a network, channel or rule is saved or
+	// removed, so the runtime can reconcile. It must not block. Nil: no one.
+	OnChange func()
 }
 
 // ListNetworks returns every network with its channels.
@@ -88,8 +91,8 @@ func fillNetwork(in IRCNetworkInput, n *IRCNetwork, isNew bool) error {
 	return nil
 }
 
-// AddNetwork stores a network and sends its passwords to the vault.
-func (s *IRCService) AddNetwork(ctx context.Context, in IRCNetworkInput, by domain.Actor) (IRCNetworkView, error) {
+// addNetwork stores a network and sends its passwords to the vault.
+func (s *IRCService) addNetwork(ctx context.Context, in IRCNetworkInput, by domain.Actor) (IRCNetworkView, error) {
 	n := IRCNetwork{TLS: true, Enabled: true, State: "idle"}
 	if err := fillNetwork(in, &n, true); err != nil {
 		return IRCNetworkView{}, err
@@ -127,9 +130,9 @@ func (s *IRCService) AddNetwork(ctx context.Context, in IRCNetworkInput, by doma
 	return networkView(n, nil), nil
 }
 
-// ChangeNetwork saves a network. A stored password is never sent to a new host
+// changeNetwork saves a network. A stored password is never sent to a new host
 // on its own, so a changed host needs each password typed again.
-func (s *IRCService) ChangeNetwork(ctx context.Context, id int64, in IRCNetworkInput, by domain.Actor) (IRCNetworkView, error) {
+func (s *IRCService) changeNetwork(ctx context.Context, id int64, in IRCNetworkInput, by domain.Actor) (IRCNetworkView, error) {
 	db := s.Store.Read()
 	n, err := getIRCNetwork(ctx, db, id)
 	if err != nil {
@@ -201,8 +204,8 @@ func (s *IRCService) ChangeNetwork(ctx context.Context, id int64, in IRCNetworkI
 	return networkView(n, chans), nil
 }
 
-// RemoveNetwork deletes a network with its channels, rules, the rules' Sources and all their secrets.
-func (s *IRCService) RemoveNetwork(ctx context.Context, id int64) error {
+// removeNetwork deletes a network with its channels, rules, the rules' Sources and all their secrets.
+func (s *IRCService) removeNetwork(ctx context.Context, id int64) error {
 	db := s.Store.Read()
 	if _, err := getIRCNetwork(ctx, db, id); err != nil {
 		return err
@@ -239,8 +242,8 @@ func (s *IRCService) RemoveNetwork(ctx context.Context, id int64) error {
 	})
 }
 
-// AddChannel adds a channel to a network.
-func (s *IRCService) AddChannel(ctx context.Context, networkID int64, in IRCChannelInput, by domain.Actor) (IRCChannelView, error) {
+// addChannel adds a channel to a network.
+func (s *IRCService) addChannel(ctx context.Context, networkID int64, in IRCChannelInput, by domain.Actor) (IRCChannelView, error) {
 	db := s.Store.Read()
 	n, err := getIRCNetwork(ctx, db, networkID)
 	if err != nil {
@@ -296,8 +299,8 @@ func (s *IRCService) checkChannels(ctx context.Context, n IRCNetwork, c IRCChann
 	return checkIRCClient(n, all, ircClientSecrets{})
 }
 
-// ChangeChannel saves a channel. Its name is fixed.
-func (s *IRCService) ChangeChannel(ctx context.Context, id int64, in IRCChannelInput, by domain.Actor) (IRCChannelView, error) {
+// changeChannel saves a channel. Its name is fixed.
+func (s *IRCService) changeChannel(ctx context.Context, id int64, in IRCChannelInput, by domain.Actor) (IRCChannelView, error) {
 	c, err := getIRCChannel(ctx, s.Store.Read(), id)
 	if err != nil {
 		return IRCChannelView{}, err
@@ -335,8 +338,8 @@ func (s *IRCService) ChangeChannel(ctx context.Context, id int64, in IRCChannelI
 	return channelView(c), nil
 }
 
-// RemoveChannel deletes a channel and its key. A channel a rule reads stays.
-func (s *IRCService) RemoveChannel(ctx context.Context, id int64) error {
+// removeChannel deletes a channel and its key. A channel a rule reads stays.
+func (s *IRCService) removeChannel(ctx context.Context, id int64) error {
 	db := s.Store.Read()
 	c, err := getIRCChannel(ctx, db, id)
 	if err != nil {

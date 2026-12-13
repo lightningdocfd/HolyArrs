@@ -96,6 +96,7 @@ var loopOwners = map[string]Owner{
 	"downloads":        Core,
 	"schedules":        Core,
 	"startup_retry":    Core,
+	"irc":              Core,
 	"sessions":         Core,
 	"log_secrets":      Core,
 	"health":           Core,

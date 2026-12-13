@@ -108,8 +108,8 @@ func channelNames(chans []IRCChannel) []string {
 	return out
 }
 
-// AddRule stores a rule and the Source its Releases belong to, and sends the passkey to the vault.
-func (s *IRCService) AddRule(ctx context.Context, in IRCRuleInput, by domain.Actor) (IRCRuleView, error) {
+// addRule stores a rule and the Source its Releases belong to, and sends the passkey to the vault.
+func (s *IRCService) addRule(ctx context.Context, in IRCRuleInput, by domain.Actor) (IRCRuleView, error) {
 	db := s.Store.Read()
 	if in.NetworkID <= 0 {
 		return IRCRuleView{}, ErrIRCNetwork
@@ -172,9 +172,9 @@ func (s *IRCService) AddRule(ctx context.Context, in IRCRuleInput, by domain.Act
 	return ruleView(rule, src), nil
 }
 
-// ChangeRule saves a rule and its Source. The stored passkey is never sent to
+// changeRule saves a rule and its Source. The stored passkey is never sent to
 // a new host on its own, so an address on another host needs it typed again.
-func (s *IRCService) ChangeRule(ctx context.Context, id int64, in IRCRuleInput, by domain.Actor) (IRCRuleView, error) {
+func (s *IRCService) changeRule(ctx context.Context, id int64, in IRCRuleInput, by domain.Actor) (IRCRuleView, error) {
 	db := s.Store.Read()
 	rule, err := getIRCRule(ctx, db, id)
 	if err != nil {
@@ -249,8 +249,8 @@ func (s *IRCService) ChangeRule(ctx context.Context, id int64, in IRCRuleInput, 
 	return ruleView(rule, src), nil
 }
 
-// RemoveRule deletes a rule with its Source, the Source's Releases and the passkey.
-func (s *IRCService) RemoveRule(ctx context.Context, id int64) error {
+// removeRule deletes a rule with its Source, the Source's Releases and the passkey.
+func (s *IRCService) removeRule(ctx context.Context, id int64) error {
 	rule, err := getIRCRule(ctx, s.Store.Read(), id)
 	if err != nil {
 		return err

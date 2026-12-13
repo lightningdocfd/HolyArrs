@@ -97,7 +97,6 @@ func TestIRCNetworkRoundTrip(t *testing.T) {
 	}
 }
 
-
 func TestIRCNetworkValidation(t *testing.T) {
 	svc, _ := ircRig(t)
 	ctx := context.Background()
@@ -242,4 +241,3 @@ func TestIRCStateWrites(t *testing.T) {
 		t.Fatalf("failed %+v", got)
 	}
 }
-

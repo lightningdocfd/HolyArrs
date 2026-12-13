@@ -567,6 +567,7 @@ func serve(ctx context.Context, c config, o runOpts) error {
 	}})
 	// Right after start, a Source that cannot be reached is tried again once its 1-minute wait is over (looked at every 15 seconds).
 	optional(jobs.Loop{Name: "startup_retry", Label: "Source retries after start", Every: 15 * time.Second, Run: sr.RetryStartup})
+	wireIRC(ircs, sr, reg, sourcesOn, optional)
 	optional(jobs.Loop{Name: "stranded_imports", Label: "Stranded imports", Every: 10 * time.Minute, Run: func(ctx context.Context) error {
 		n, err := im.RequeueStranded(ctx, func(ctx context.Context, id int64) {
 			enqueue(ctx, importer.KindImport, domain.Subject{Type: "download", ID: id}, nil, fmt.Sprintf("import:%d", id))

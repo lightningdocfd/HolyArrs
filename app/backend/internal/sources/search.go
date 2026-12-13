@@ -59,6 +59,8 @@ type Searcher struct {
 	// OnRecovered is told when a failing Source answers again. Nil: no one.
 	OnRecovered func(ctx context.Context)
 
+	// announceMu serialises OnAnnounce.
+	announceMu sync.Mutex
 	mu         sync.Mutex
 	clients    map[int64]*Client
 	onAsk      func(name string)
