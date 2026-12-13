@@ -81,3 +81,46 @@ A: store round trips on a real temp DB (`database.Open`), validation sentinels, 
 - `releaseSeen` keys on name per Source; two trackers announcing one name stay separate by Source.
 - IRC through a proxy is out of scope (the Source `proxy_*` columns stay empty).
 - Definitions ship as user-entered rules; a few own-authored templates may be added later as data.
+
+## 11. API shapes (Phase C, final)
+
+All routes exist only while `irc_announce` is on (cmd registers them; with it off the paths are not served). Read routes need Library permission (`manage_library`, key scope `read`); changes need Settings (`settings`, key scope `write`) and, except restart, a password sign-in or an API key (`RequireStrong`). Errors are `{"error": "<plain words>"}`: 400 bad input, 404 `no such network|channel|rule`, 409 name in use / channel in use by a rule / host changed so stored secrets must be typed again, 503 no secrets vault. Secrets are write-only: send them, read back only `has_*` booleans. An empty or missing secret keeps the stored one; `clear_*` removes it. Missing fields keep the stored value (default on create). Rules and channels are reached only through their own network id (else 404). All ids are integers; times are RFC 3339 or null.
+
+Routes (base `/api/v1/irc/networks`):
+
+| Method and path | Body | Answer |
+| --- | --- | --- |
+| GET `` | | 200 `{"networks": [Network]}` |
+| POST `` | NetworkInput | 201 Network |
+| GET `/{id}` | | 200 Network |
+| PUT `/{id}` | NetworkInput | 200 Network |
+| DELETE `/{id}` | | 204 (channels, rules, rule Sources, secrets go) |
+| GET `/{id}/status` | | 200 Status |
+| POST `/{id}/restart` | none | 202 `{"restarting": true}`; 409 network is off; 503 reader not running |
+| POST `/{id}/channels` | ChannelInput | 201 Channel |
+| PUT `/{id}/channels/{channel_id}` | ChannelInput | 200 Channel (name fixed) |
+| DELETE `/{id}/channels/{channel_id}` | | 204; 409 while a rule reads it |
+| GET `/{id}/rules` | | 200 `{"rules": [Rule]}` |
+| POST `/{id}/rules` | RuleInput | 201 Rule |
+| GET/PUT/DELETE `/{id}/rules/{rule_id}` | RuleInput (PUT) | 200 Rule / 204 |
+
+```
+Network {id, name, server "host:port", tls, nick, username, real_name, enabled, allow_local_network,
+  has_server_password, sasl_account, has_sasl_password, has_nickserv_password,
+  state "idle|connecting|connected|failed|stopped", last_error, last_event_at, connected_at, channels: [Channel]}
+NetworkInput {name, server, tls?, nick, username?, real_name?, enabled?, allow_local_network?,
+  server_password, clear_server_password, sasl_account?, sasl_password, clear_sasl, nickserv_password, clear_nickserv_password}
+Channel {id, network_id, name, has_key, invite_command, enabled, joined, last_error}
+ChannelInput {name (# & + !), key, clear_key, invite_command?, enabled?}
+Rule {id, network_id, source_id, name, enabled, definition: Definition, has_passkey, kinds ["movie","tv","music"],
+  priority 1..50 (default 25), tags, limits {searches_per_window, grabs_per_window, window_seconds, gap_ms, timeout_ms, seed_goal?},
+  downloader_id (null = any), allow_local_network, last_announce_at, last_error}
+RuleInput {name, enabled?, definition, passkey, clear_passkey, kinds?, priority?, tags?, limits?, downloader_id? (0 = any), allow_local_network?}
+Definition {name (set by the server), channels [names on the network], announcers [nicks], lines [{pattern}], url (starts with http(s)://fixed-host, may hold {group} and {passkey}),
+  fields {release field: group}, secret_fields [], accept_notice, multiline_timeout_ms}
+Status {network_id, name, enabled, state, running, last_error, last_event_at, connected_at, last_announce_at (latest of any rule),
+  channels [{id, name, enabled, joined, reason}], rules [{id, name, enabled, last_announce_at, last_error}],
+  counts {channels, channels_joined, rules, rules_enabled, announces_handled, announces_dropped}}
+```
+
+`announces_handled` and `announces_dropped` cover every network since the app started (one shared queue). A rule's Source (`source_id`, format `irc`) appears in `GET /api/v1/sources` with `format: "irc"`; `PUT`, `DELETE`, `pause`, `resume`, `test` and `try` on it answer 409 "this Source comes from an IRC rule; change, pause or remove it with its rule in the IRC settings", so the page should link those rows to the rule. `POST /sources/check` skips them. The frontend reads the switch from `held` on `GET /api/v1/auth/me`: `irc_announce` is listed there while the switch is off.
