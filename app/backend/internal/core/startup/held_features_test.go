@@ -61,3 +61,17 @@ func TestTraktListsAreNotHeld(t *testing.T) {
 		t.Fatalf("Trakt lists are still held back: %v", HeldFeatures())
 	}
 }
+
+// IRC announce Sources stay off until the switch is listed, and listing it
+// turns on that one feature only.
+func TestIRCAnnounceIsHeld(t *testing.T) {
+	RegisterHeldFeatures()
+	t.Setenv("HOLYARRS_FLAGS", "")
+	if !slices.Contains(HeldFeatures(), IRCAnnounce) || FeatureOn(IRCAnnounce) {
+		t.Fatalf("irc_announce is not held back: %v", HeldFeatures())
+	}
+	t.Setenv("HOLYARRS_FLAGS", "irc_announce")
+	if !FeatureOn(IRCAnnounce) || FeatureOn(AIApps) {
+		t.Fatal("the irc_announce switch did not turn on exactly one feature")
+	}
+}

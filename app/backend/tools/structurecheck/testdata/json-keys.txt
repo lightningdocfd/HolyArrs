@@ -405,7 +405,11 @@ clear
 clear_app_token
 clear_finished
 clear_key
+clear_nickserv_password
+clear_passkey
+clear_sasl
 clear_secret
+clear_server_password
 clear_waiting
 clearable
 client
@@ -450,6 +454,7 @@ confirm_no_way_in
 confirm_not_kid
 confirmed
 confirmed_edition
+connected_at
 connection
 connection_status
 connections
@@ -523,6 +528,7 @@ default_off
 default_pick_rules_id
 default_url
 defaults
+definition
 delay_profiles
 deleteFiles
 delete_at_once
@@ -873,7 +879,11 @@ has_copy
 has_file
 has_key
 has_more
+has_nickserv_password
 has_other_announce_error
+has_passkey
+has_sasl_password
+has_server_password
 has_tracker_error
 has_tracker_warning
 hash
@@ -1052,9 +1062,11 @@ lastStartTime
 last_activity
 last_air
 last_air_date
+last_announce_at
 last_check
 last_checked
 last_error
+last_event_at
 last_failure
 last_good
 last_grab
@@ -1353,6 +1365,7 @@ net
 net_best_effort
 net_lock_reason
 network
+network_id
 networks
 never
 never_add
@@ -1381,6 +1394,8 @@ next_run
 next_search
 next_try
 next_try_at
+nick
+nickserv_password
 no_caps
 no_downloader
 no_file_lock
@@ -1524,6 +1539,7 @@ parts
 pass_mark_episode
 pass_mark_movie
 passed
+passkey
 password
 path
 path_from
@@ -1708,6 +1724,7 @@ read_only
 read_token
 reading
 ready
+real_name
 reason
 reasons
 recent
@@ -1836,6 +1853,8 @@ sabnzbd
 salt
 same_as
 sample_rate
+sasl_account
+sasl_password
 savePath
 save_path
 saved
@@ -1924,6 +1943,7 @@ serverVersion
 server_admin
 server_id
 server_kind
+server_password
 server_state
 server_url
 server_version

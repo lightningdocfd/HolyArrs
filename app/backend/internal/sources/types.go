@@ -3,9 +3,11 @@ package sources
 import (
 	"context"
 	"net/http"
+	"time"
 
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/irc"
 )
 
 // Publisher sends live events.
@@ -41,4 +43,53 @@ type OldApps interface {
 	DeleteKey(r *http.Request, side string) error
 	On(ctx context.Context) bool
 	SetOn(ctx context.Context, by domain.Actor, on bool) error
+}
+
+// IRCNetwork is one IRC server HolyArrs stays connected to. The passwords are
+// in the vault; the record holds only the id of each. The refs never leave
+// this package as JSON.
+type IRCNetwork struct {
+	domain.Meta
+	Name                string     `db:"name" json:"name"`
+	Server              string     `db:"server" json:"server"`
+	TLS                 bool       `db:"tls" json:"tls"`
+	Nick                string     `db:"nick" json:"nick"`
+	Username            string     `db:"username" json:"username"`
+	RealName            string     `db:"real_name" json:"real_name"`
+	Enabled             bool       `db:"enabled" json:"enabled"`
+	AllowLocal          bool       `db:"allow_local_network" json:"allow_local_network"`
+	ServerPasswordRef   *int64     `db:"server_password_ref" json:"-"`
+	SASLAccount         string     `db:"sasl_account" json:"sasl_account"`
+	SASLPasswordRef     *int64     `db:"sasl_password_ref" json:"-"`
+	NickServPasswordRef *int64     `db:"nickserv_password_ref" json:"-"`
+	State               string     `db:"state" json:"state"`
+	LastError           string     `db:"last_error" json:"last_error"`
+	LastEventAt         *time.Time `db:"last_event_at" json:"last_event_at"`
+	ConnectedAt         *time.Time `db:"connected_at" json:"connected_at"`
+}
+
+// IRCChannel is a channel to join on a network.
+type IRCChannel struct {
+	domain.Meta
+	NetworkID     int64  `db:"network_id" json:"network_id"`
+	Name          string `db:"name" json:"name"`
+	KeyRef        *int64 `db:"key_secret_ref" json:"-"`
+	InviteCommand string `db:"invite_command" json:"invite_command"`
+	Enabled       bool   `db:"enabled" json:"enabled"`
+	Joined        bool   `db:"joined" json:"joined"`
+	LastError     string `db:"last_error" json:"last_error"`
+}
+
+// IRCRule says how to read one announcer's lines on a network. Definition is
+// the engine's rule as the person wrote it, so its address may still hold the
+// {passkey} hole; the passkey itself is the secret of the rule's Source.
+type IRCRule struct {
+	domain.Meta
+	NetworkID      int64      `db:"network_id" json:"network_id"`
+	SourceID       int64      `db:"source_id" json:"source_id"`
+	Name           string     `db:"name" json:"name"`
+	Enabled        bool       `db:"enabled" json:"enabled"`
+	Definition     irc.Rule   `db:"definition,json" json:"definition"`
+	LastAnnounceAt *time.Time `db:"last_announce_at" json:"last_announce_at"`
+	LastError      string     `db:"last_error" json:"last_error"`
 }

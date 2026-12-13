@@ -73,6 +73,9 @@ type services struct {
 	Secrets *secrets.Vault
 	// Bridges keeps the connected Jackett and Prowlarr; nil makes one.
 	Bridges *sources.BridgeService
+	// IRC keeps the IRC networks, channels and announce rules. It is held back
+	// (irc_announce) and holds no connection.
+	IRC *sources.IRCService
 	// TraktBase is the Trakt API address for reviews; empty is the real one.
 	TraktBase string
 	// MetadataUp reports whether the metadata server answers (cached

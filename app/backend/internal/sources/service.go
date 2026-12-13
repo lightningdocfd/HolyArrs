@@ -482,6 +482,12 @@ func hostOf(raw string) string {
 	return u.Scheme + "://" + u.Host
 }
 
+// limitsInRange reports whether every number of a Source's limits is in range.
+func limitsInRange(l domain.SourceLimits) bool {
+	return l.SearchesPerWindow >= 0 && l.SearchesPerWindow <= 10000 && l.GrabsPerWindow >= 0 && l.GrabsPerWindow <= 10000 &&
+		l.WindowSeconds >= 0 && l.WindowSeconds <= 7*86400 && l.GapMS >= 0 && l.GapMS <= 600000 && l.TimeoutMS >= 0 && l.TimeoutMS <= 300000
+}
+
 // fill validates in and copies it onto src.
 // It returns the key and proxy password to store, and empty means keep the stored one.
 func fill(in Input, src *domain.Source, isNew bool) (key, proxyPass string, err error) {
@@ -595,8 +601,7 @@ func fill(in Input, src *domain.Source, isNew bool) (key, proxyPass string, err 
 	}
 	if in.Limits != nil {
 		l := *in.Limits
-		if l.SearchesPerWindow < 0 || l.SearchesPerWindow > 10000 || l.GrabsPerWindow < 0 || l.GrabsPerWindow > 10000 ||
-			l.WindowSeconds < 0 || l.WindowSeconds > 7*86400 || l.GapMS < 0 || l.GapMS > 600000 || l.TimeoutMS < 0 || l.TimeoutMS > 300000 {
+		if !limitsInRange(l) {
 			return "", "", ErrLimits
 		}
 		// A body without seed_goal keeps the stored one; an empty one clears it.

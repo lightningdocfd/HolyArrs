@@ -33,3 +33,11 @@ Rules for any session that resumes this work:
 - R4b test gaps: TLS handshake stall, limiter starving PING, panic in Run's emit, Rule mutated after NewMatcher, empty Channels/Announcers, case-mapping event on reconnect, SASL wanted but 001 without 903, replayed 903.
 
 - Final state: all rounds R0 to R9 done. Verified: 40x -race, cpu matrix, 6 parallel procs, soak x5, 8 fuzz targets x10 min, all clean. Structure check fails only on mediaservers/service.go (802 lines, not ours).
+
+## Wiring phases (started after the engine hardening)
+
+- [x] A records, service, secrets, held-back flag `irc_announce`, migration 0188, design doc `wiring-design.md` (verified: build, vet, new tests, -race sources, structure check; unrelated pre-existing failures: core/startup TestOwnCerts, sources IPv6 tests, webserver static tests)
+- [ ] B runtime and grab path: extract per-item found entry from HandleFeed into feed_found.go, supervised client per network (jobs.Loop), OnMessage to Matcher to Release, passkey link, state events
+- [ ] C routes, permissions (accounts.RoutePerms, key scopes, parts), openapi.json, route snapshot, api-routes.md, guard PUT/DELETE/pause on irc Sources
+- [ ] D frontend page, i18n, e2e fake IRC server (Node .mjs), add irc_announce to heldOn in app/tests/setups/server.mjs, e2e project sources
+- [ ] E user docs, outside-hosts note, held-back list (docs/run/updates.md, docs/dev/setup.md), dev docs
