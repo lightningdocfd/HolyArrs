@@ -16,18 +16,38 @@ autobrr's IRC stack is about 6k lines in `internal/irc` (handler 2,843, service 
 | `release.Process`, filters, dedupe, push actions | ~2.7k LOC | No: replace with HolyArrs `sources` judge/choose/grab |
 | 126 definition YAMLs (+19 deprecated) | data | Licence and provenance unclear (no header, some cite other projects) |
 
-Result: expect a mostly new implementation that follows autobrr's behaviour, with at most the parser and schema adapted.
+Result: a fully new implementation (see 1.4); nothing is ported.
 
 ### 1.2 Licence and CLA conflict (blocker)
 - autobrr: GPL-2.0-or-later per SPDX headers; `channel_state_machine.go` and `irc_parser.go` have no header; YAML definitions have none.
 - GPL-2.0-or-later may be used under GPLv3 and combined into an AGPL-3.0 work. Have a lawyer or the maintainer confirm.
 - The HolyArrs CLA (section 3) lets the maintainer relicense contributions commercially. Ported autobrr code cannot be relicensed that way by us. CLA sections 6 and 8 also require third-party work to be disclosed and marked "Submitted on behalf of a third-party".
-- Decision needed from the maintainer before porting a line. Recommended default: write the IRC code fresh (behavioural reference only), port nothing, author our own definitions. This removes the conflict, and the cost is small because little is portable anyway.
+- Decision needed from the maintainer before porting a line. DECIDED by the user: write the IRC code fresh (behavioural reference only), port nothing, author our own definitions. See 1.4.
 
 ### 1.3 Scope and precedent
 - No upstream issue or PR mentions IRC or autobrr (searched open and closed). Issues are enabled, 253 so far.
 - Upstream issue 2048 (one request fetched 9 .torrent files, "daily slot burn") shows maintainers care about tracker load. An IRC grabber must dedupe and respect the same limits.
 - Plugin route is not viable: plugins only get HTTPS/HTTP through a proxy, no raw TCP (`docs/dev/plugins.md:38-45`, `:247-262`). A built-in feature behind a held-back switch is the realistic route.
+
+## 1.4 Decision: original implementation, autobrr as a behavioural oracle
+
+Chosen route. We write our own code and use autobrr only as a black box to check behaviour. This removes the CLA section 3, 6 and 8 problems because no autobrr expression enters the repo.
+
+Rules (keep a provenance log in the PR text):
+1. Spec first. A behaviour spec is written from the IRC protocol (RFC 1459/2812, IRCv3 SASL and CAP specs), autobrr's user documentation and observed behaviour. Implementers work from the spec, not from autobrr source.
+2. No autobrr source, tests, definitions, comments, identifiers or regexes are copied or paraphrased line by line. No cherry-picks, no vendored files.
+3. Agents that already read autobrr source (the inventory agent) do not write implementation code. Implementation agents get the spec and HolyArrs rules only and are told not to open `/home/user/autobrr`.
+4. The oracle runs as a separate process, built from autobrr's own repo outside this repo. It is never linked, vendored or shipped. Its code and test data stay out of the HolyArrs tree.
+5. Our fixtures are authored by us: our own announce lines, our own rule definitions. We record what the oracle returned for them as plain expected values (facts), not its test files.
+6. Our own definitions are written from scratch for a few trackers' public announce formats, or users supply them. Do not convert autobrr's YAML.
+7. State it openly in the upstream issue and PR: independent implementation, autobrr used for behavioural comparison only. The human contributor attests originality under CLA section 6. This lowers legal risk a lot but is not legal advice or a guarantee, and the maintainer decides.
+
+Oracle harness (dev tool, lives outside the PR, in `.plan/` or a scratch dir):
+- Build autobrr from `/home/user/autobrr/autobrr`, run it with a throwaway config and database.
+- Start the same fake IRC server our e2e tests use. Configure an autobrr network, channel and a filter that matches everything, and a "test" action or webhook to a local capture server.
+- Replay a corpus of announce lines (ours). Compare for each line: matched or not, extracted fields (title, size, torrent URL, freeleech flag), and handling of edge cases (colour codes, bold, case-mapping, long lines, duplicate announces).
+- Report differences as a table. Each difference is triaged: our bug, intended deviation (documented), or oracle quirk.
+- Separately compare connection behaviour: registration order, SASL versus NickServ, invite on join, reconnect after drop, nick collision, ban handling.
 
 ## 2. Design (fits existing architecture)
 
@@ -60,7 +80,7 @@ One feature per PR. Branch each from `main`, not from this planning branch.
 
 0. Issue and forum thread (no code). Includes the licence question and the placement question.
 1. `Sources: add IRC network and channel records`: migration, types, store, secrets, held-back flag. Tests.
-2. `Sources: parse IRC announce lines`: rule format, parser, table tests. Own definitions only.
+2. `Sources: parse IRC announce lines`: rule format, parser, table tests. Own definitions only. Oracle comparison run before opening the PR.
 3. `Sources: keep IRC announce channels connected`: client, `jobs.Loop`, reconnect, auth, fake IRC server tests.
 4. `Sources: grab releases announced on IRC`: found, judge, choose, grab, dedupe, torrent fetch. Integration test with fakes.
 5. `Sources: IRC announce settings page`: routes, openapi, snapshot, api-routes, UI, i18n, e2e project `sources`.
@@ -79,7 +99,7 @@ PRs 1 to 4 may merge with the feature still off, so each ships safely.
 ## 5. Questions for the maintainer (put in the upstream issue)
 
 1. Is IRC announce in scope at all, as a held-back feature in `sources`?
-2. Licence route: fresh implementation (recommended), or ported GPL code under some carve-out from the CLA?
+2. Licence route: we are writing an independent implementation and using autobrr only as a test oracle. Any objection?
 3. May we add an IRC client dependency, and which?
 4. Should definitions ship in-repo (data files) or be user-supplied?
 5. Is a stack of 6 PRs acceptable?
