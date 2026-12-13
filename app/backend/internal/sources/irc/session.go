@@ -256,22 +256,39 @@ func containsAny(s string, words ...string) bool {
 }
 
 // identifyConfirmed says whether a services notice reports a finished
-// login. The prompt that arrives right after the welcome ("this nickname is
-// registered, please identify") must not count, or joins would start before
-// the login is done.
+// login. Only the two wordings services use for it count; the prompt that
+// arrives right after the welcome ("this nickname is registered, please
+// identify") must not, or joins would start before the login is done. Other
+// wordings fall back to the NickServWait timeout.
 func identifyConfirmed(text string) bool {
-	t := strings.ToLower(text)
-	if containsAny(t, "not identified", "please identify", "not logged in", "invalid", "incorrect", "denied") {
-		return false
+	t := strings.ToLower(StripFormatting(text))
+	return containsAny(t, "you are now identified", "password accepted")
+}
+
+// identifyFailure classifies a NickServ notice that ends the login for good.
+// It returns a message for the error, or "" when the text is not a failure.
+func identifyFailure(text string) string {
+	t := strings.ToLower(StripFormatting(text))
+	switch {
+	case containsAny(t, "invalid password", "password incorrect"):
+		return "NickServ refused the password"
+	case containsAny(t, "not registered", "isn't registered", "is not a registered", "isn't a registered"):
+		return "NickServ says the nick is not registered"
 	}
-	return containsAny(t, "now identified", "now recognized", "now logged in", "password accepted", "successfully identified", "you are identified")
+	return ""
 }
 
 func (s *session) handleText(l Line) error {
-	if s.identing && l.Command == "NOTICE" && strings.EqualFold(l.Nick, "NickServ") && identifyConfirmed(lastParam(l)) {
-		s.identing = false
-		if err := s.startJoins(); err != nil {
-			return err
+	if s.identing && l.Command == "NOTICE" && strings.EqualFold(l.Nick, "NickServ") {
+		text := lastParam(l)
+		if identifyConfirmed(text) {
+			s.identing = false
+			if err := s.startJoins(); err != nil {
+				return err
+			}
+		} else if why := identifyFailure(text); why != "" {
+			s.identing = false
+			return fatalf("%s: %s", why, text)
 		}
 	}
 	if msg, ok := messageFromLine(l, s.c.cfg.Now(), s.chantypes); ok && s.c.cfg.OnMessage != nil {
@@ -282,10 +299,7 @@ func (s *session) handleText(l Line) error {
 
 func (s *session) handleISupport(l Line) {
 	for _, tok := range l.Params {
-		k, v, ok := strings.Cut(tok, "=")
-		if !ok {
-			continue
-		}
+		k, v, _ := strings.Cut(tok, "=")
 		switch k {
 		case "CASEMAPPING":
 			cm, known := ParseCaseMapping(strings.ToLower(v))

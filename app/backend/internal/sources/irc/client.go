@@ -426,7 +426,9 @@ func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) 
 		// cancels the pending farewell, so say it here instead.
 		if !stop() {
 			<-quitDone
-		} else if ctx.Err() != nil {
+		} else if ctx.Err() != nil || errors.Is(err, ErrFatal) {
+			// Fatal failures such as a refused login also say goodbye,
+			// so the server does not log a dropped link.
 			s.w.quitAndClose()
 		}
 		_ = conn.Close()

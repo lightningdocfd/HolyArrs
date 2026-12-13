@@ -20,8 +20,8 @@ Rules for any session that resumes this work:
 - [x] R5 DONE (verified 6x -race under CPU contention; 22 new tests in round5_test.go; spec sections folded) -- was IN PROGRESS (implementer agent a2a25e35c30ed7f68 was sent the full brief at about 04:15 UTC; resume it with SendMessage if cut off, ask for its report) fix everything confirmed in R4, R4b, R4c; unskip tests
 - [x] R6 DONE (40x -race 26 min, cpu 1,2,8, 6 parallel procs, soak x5 all clean) was: script scratchpad/stress.sh, logs scratchpad/stresslogs, summary in stresslogs/summary.log (started about 05:15 UTC); read exit codes then tick. stress: `-race -count=50` in chunks, CPU-contended parallel runs, `-cpu 1,2,8`, goroutine-leak check; fix flakes
 - [x] R7 DONE, both bugs fixed and verified (4x -race, SOAK=1). end-to-end style test of Client + Matcher together against the fake server with a realistic multi-announcer session (soak: 100k announces, memory bounded)
-- [~] R8 RUNNING oracle agent (observations only) then compare. second oracle pass on connection behaviours that were untested (NickServ notice wording, TLS hostname mismatch, backoff cap) if the oracle binary still exists; otherwise skip
-- [ ] R9 final verification, update spec and plan docs, final summary for the user
+- [x] R8 DONE (second oracle pass adopted: NickServ rules, CASEMAPPING unknown=ascii, 8703 line cap, invite cap; deviations table in spec). second oracle pass on connection behaviours that were untested (NickServ notice wording, TLS hostname mismatch, backoff cap) if the oracle binary still exists; otherwise skip
+- [x] R9 DONE final verification, update spec and plan docs, final summary for the user
 
 ## Findings log
 
@@ -31,3 +31,5 @@ Rules for any session that resumes this work:
 - R4b low: use two %w so ErrTemplate stays in chain; clamp Jitter to [0,1); document/guard concurrent Run; DialFunc doc must say policy-denied/TLS failure must wrap ErrFatal; Release.Vars may expose passkeys (document or filter); base32 infohash to hex; unknown Kind handling; WithClock(nil); shadowed err in conn.go; param `max` shadows builtin in format.go; own PART should trigger rejoin.
 - R4b spec drift to fix: ban fatal and 1024-sizes lines are overridden by section 6; Message lacks Tags and Kind in section 1; restart rule wording; injectable clock claim; fold sections 5 and 6 into 1 and 2.
 - R4b test gaps: TLS handshake stall, limiter starving PING, panic in Run's emit, Rule mutated after NewMatcher, empty Channels/Announcers, case-mapping event on reconnect, SASL wanted but 001 without 903, replayed 903.
+
+- Final state: all rounds R0 to R9 done. Verified: 40x -race, cpu matrix, 6 parallel procs, soak x5, 8 fuzz targets x10 min, all clean. Structure check fails only on mediaservers/service.go (802 lines, not ours).

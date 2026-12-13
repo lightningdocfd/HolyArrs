@@ -1,6 +1,6 @@
 # IRC announce grabbing: implementation plan
 
-Status: planning only. Nothing is built. Gate: maintainer approval in an upstream issue (see `contributing-checklist.md` section A).
+Status: the standalone engine (`app/backend/internal/sources/irc`) is built, adversarially tested and compared with recorded autobrr behaviour. Not built yet: database records, secrets, the connected runtime, grab path, routes, UI, docs. Still gated on maintainer approval upstream. Gate: maintainer approval in an upstream issue (see `contributing-checklist.md` section A).
 
 ## 1. Findings that change the plan
 
@@ -105,3 +105,10 @@ PRs 1 to 4 may merge with the feature still off, so each ships safely.
 5. Is a stack of 6 PRs acceptable?
 6. IRC uses ports 6667/6697 to user-chosen servers, not HTTPS 443: acceptable exception to `outside-hosts.md`?
 7. Node version: CONTRIBUTING says 22, setup says 24.
+
+## 6. Engine status (end of overnight hardening)
+
+- Code: about 5k lines non-test, standard library only, every non-test file under 800 lines, package `irc` under `sources`.
+- Tests: table, fuzz (8 targets, 10 min each, clean), adversarial (two rounds, 27 defects fixed), golden announce test (226 cases, 41 documented deviations), end-to-end and 100k-announce soak, stress (40 repeated -race runs, cpu 1/2/8, 6 parallel processes).
+- Spec: `behaviour-spec.md` has the final behaviour plus a decision history with the deliberate deviations from the recorded oracle.
+- Open before an upstream PR: maintainer approval and licence question (section 1.2, 1.4); wiring (store, secrets, jobs.Loop, grab path, routes, snapshots, UI, docs); possible opt-in for self-signed TLS; decide how definitions ship; resolve the Node 22 vs 24 doc mismatch; `.plan/` must not be in the PR branch.

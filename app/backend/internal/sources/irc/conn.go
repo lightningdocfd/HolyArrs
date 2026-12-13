@@ -14,8 +14,10 @@ import (
 )
 
 const (
-	// maxLineBytes is the longest accepted line, message tags included.
-	maxLineBytes = 8191
+	// maxLineBytes is the longest accepted line before its line feed: tags
+	// up to 8191 bytes plus a 512 byte body, a CR in front of the LF
+	// included.
+	maxLineBytes = 8703
 	// maxSendBytes is the protocol limit for a line we write.
 	maxSendBytes = 510
 	writeTimeout = 30 * time.Second
@@ -43,7 +45,7 @@ func (lr *lineReader) next() (string, error) {
 		if !over {
 			// Stop collecting once the line cannot fit, so memory stays
 			// bounded while the rest of the line is skipped.
-			if len(lr.buf)+len(frag) > maxLineBytes+2 {
+			if len(lr.buf)+len(frag) > maxLineBytes+1 {
 				over = true
 				lr.buf = lr.buf[:0]
 			} else {
@@ -52,8 +54,12 @@ func (lr *lineReader) next() (string, error) {
 		}
 		switch {
 		case err == nil:
-			line := strings.TrimRight(string(lr.buf), "\r\n")
-			if over || len(line) > maxLineBytes {
+			line := strings.TrimSuffix(string(lr.buf), "\n")
+			line = strings.TrimRight(line, "\r")
+			// A CR inside a line is not a line end, and passing it on
+			// would corrupt the fields, so such a line is dropped whole
+			// and counted; lines around it are unaffected.
+			if over || len(line) > maxLineBytes || strings.Contains(line, "\r") {
 				lr.dropped.Add(1)
 			} else if line != "" {
 				return line, nil

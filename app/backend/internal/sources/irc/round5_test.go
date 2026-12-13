@@ -271,7 +271,7 @@ func TestUnknownCaseMappingReported(t *testing.T) {
 	for {
 		e := h.event(EventCaseMapping)
 		if e.Err != nil {
-			if e.CaseMapping != CaseRFC1459 || !strings.Contains(e.Err.Error(), "unicode") {
+			if e.CaseMapping != CaseASCII || !strings.Contains(e.Err.Error(), "unicode") {
 				t.Fatalf("got %+v", e)
 			}
 			return

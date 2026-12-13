@@ -12,6 +12,11 @@ type inviteCmd struct {
 	text   string
 }
 
+// maxInviteCommand keeps the whole command, bot name included, within the
+// 512 byte line limit once "PRIVMSG", the separators and the line ending
+// are added.
+const maxInviteCommand = 501
+
 func parseInvite(s string) (inviteCmd, error) {
 	rest := strings.TrimSpace(s)
 	first, after, _ := strings.Cut(rest, " ")
@@ -22,6 +27,9 @@ func parseInvite(s string) (inviteCmd, error) {
 	text = strings.TrimSpace(text)
 	if target == "" || text == "" {
 		return inviteCmd{}, fmt.Errorf("invite command needs a target and text")
+	}
+	if n := len(target) + 1 + len(text); n > maxInviteCommand {
+		return inviteCmd{}, fmt.Errorf("invite command is %d characters, the limit is %d", n, maxInviteCommand)
 	}
 	if _, err := buildLine("PRIVMSG", target, text); err != nil {
 		return inviteCmd{}, err

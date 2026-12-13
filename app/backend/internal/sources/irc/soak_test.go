@@ -654,8 +654,8 @@ func TestSoakHostileServer(t *testing.T) {
 	t.Run("long lines", func(t *testing.T) {
 		rig, c := soakHostile(t, nil)
 		prefix := ":Alpha!~b@h PRIVMSG " + soakR + " :"
-		exact := prefix + strings.Repeat("x", 8191-len(prefix)) // the longest line that is read
-		over := prefix + strings.Repeat("x", 8192-len(prefix))  // one byte too many
+		exact := prefix + strings.Repeat("x", 8702-len(prefix)) // the longest line that is read, CR included in the 8703
+		over := prefix + strings.Repeat("x", 8703-len(prefix))  // one byte too many
 		msgs := rig.msgs.Load()
 		c.write([]byte(exact + "\r\n" + over + "\r\n"))
 		for i := 0; i < 40; i++ {
@@ -667,7 +667,7 @@ func TestSoakHostileServer(t *testing.T) {
 			t.Errorf("dropped %d over long lines, want 42", got)
 		}
 		if got := rig.msgs.Load() - msgs; got != 2 { // the boundary line and the announce
-			t.Errorf("%d messages delivered, want the 8191 byte line and the announce", got)
+			t.Errorf("%d messages delivered, want the longest line and the announce", got)
 		}
 	})
 

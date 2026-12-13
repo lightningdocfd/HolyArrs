@@ -360,8 +360,8 @@ func TestDefaultCaseMappingWhenUnannounced(t *testing.T) {
 	fc.send(":srv 005 grab CASEMAPPING=weird :are supported")
 	fc.send("PING :s")
 	fc.expect("PONG")
-	if h.cl.CaseMapping() != CaseRFC1459 {
-		t.Fatal("unknown mapping should keep the default")
+	if h.cl.CaseMapping() != CaseASCII {
+		t.Fatal("an unknown mapping means ascii")
 	}
 }
 

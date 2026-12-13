@@ -10,8 +10,10 @@ import (
 )
 
 func TestLineReaderCap(t *testing.T) {
-	big := strings.Repeat("a", maxLineBytes+1)
-	exact := strings.Repeat("b", maxLineBytes)
+	// The cap counts everything before the line feed, so with CRLF the text
+	// itself may be one byte shorter than the cap.
+	big := strings.Repeat("a", maxLineBytes)
+	exact := strings.Repeat("b", maxLineBytes-1)
 	input := "first\r\n" + big + "\r\n\r\n" + exact + "\r\n" + strings.Repeat("c", 50000) + "\nlast\n"
 	var dropped atomic.Uint64
 	lr := newLineReader(strings.NewReader(input), &dropped)

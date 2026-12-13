@@ -608,15 +608,10 @@ func TestAdvInviteNickFromServerWithCR(t *testing.T) {
 	fc.expect("CAP LS 302")
 	fc.send(":srv CAP * LS :a")
 	fc.expect("USER ")
+	// A CR inside a line is not a line end: the line is dropped whole.
 	fc.send(":srv 001 gr\rab :Welcome")
-	e := h.event(EventJoinFailed)
-	if e.Channel != "#announce" {
-		t.Fatalf("got %+v", e)
-	}
-	fc.syncPing("z")
-	if fc.sawLine("PRIVMSG Serv") {
-		t.Fatal("injected text was sent")
-	}
+	fc.send(":srv 001 grab :Welcome")
+	fc.expect("PRIVMSG Serv :invite grab #announce")
 }
 
 // Invite template tokens in a server nick are not expanded twice.

@@ -35,7 +35,15 @@ func TestParseCaseMapping(t *testing.T) {
 			t.Errorf("%s: got %v %v", in, got, ok)
 		}
 	}
-	if got, ok := ParseCaseMapping("unicode"); ok || got != CaseRFC1459 {
+	for _, in := range []string{"", "klingon"} {
+		if got, ok := ParseCaseMapping(in); ok || got != CaseASCII {
+			t.Errorf("%q: %v %v", in, got, ok)
+		}
+	}
+	if got, ok := ParseCaseMapping("ASCII"); !ok || got != CaseASCII {
+		t.Errorf("upper case ASCII: %v %v", got, ok)
+	}
+	if got, ok := ParseCaseMapping("unicode"); ok || got != CaseASCII {
 		t.Errorf("unknown value: %v %v", got, ok)
 	}
 }
