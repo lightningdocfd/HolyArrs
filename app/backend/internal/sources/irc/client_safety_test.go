@@ -22,11 +22,11 @@ func TestChannelMessagesDelivered(t *testing.T) {
 	fc.expect("JOIN #announce")
 	fc.send("@time=2021-05-06T07:08:09.000Z;x=y :Bot!b@h PRIVMSG #announce :\x02New:\x02 thing")
 	m := h.message()
-	if m.Channel != "#announce" || m.Nick != "Bot" || m.Text != "\x02New:\x02 thing" || m.Notice || m.Tags["x"] != "y" || m.Time.Year() != 2021 {
+	if m.Channel != "#announce" || m.Nick != "Bot" || m.Text != "\x02New:\x02 thing" || m.Kind != KindPrivmsg || m.Tags["x"] != "y" || m.Time.Year() != 2021 {
 		t.Fatalf("got %+v", m)
 	}
 	fc.send(":Bot!b@h NOTICE #announce :a notice")
-	if m := h.message(); !m.Notice || m.Text != "a notice" {
+	if m := h.message(); m.Kind != KindNotice || m.Text != "a notice" {
 		t.Fatalf("got %+v", m)
 	}
 	fc.send(":Bot!b@h PRIVMSG grab :private text")

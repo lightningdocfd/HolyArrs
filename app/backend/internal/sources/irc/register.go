@@ -2,6 +2,7 @@ package irc
 
 import (
 	"encoding/base64"
+	"errors"
 	"strings"
 )
 
@@ -33,6 +34,12 @@ func (s *session) startRegistration() error {
 	if err := s.w.send("CAP", "LS", "302"); err != nil {
 		return err
 	}
+	s.after(s.c.tim.RegisterWait, func() error {
+		if s.reg.registered {
+			return nil
+		}
+		return errors.New("irc: no welcome before the registration deadline")
+	})
 	// Some servers ignore CAP entirely; do not wait for them forever.
 	s.after(s.c.tim.CapWait, func() error {
 		// Once CAP LS is answered the server is alive; a slow SASL login

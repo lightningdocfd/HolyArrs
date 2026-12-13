@@ -158,7 +158,7 @@ func messageFromLine(l Line, now time.Time, chantypes string) (Message, bool) {
 		}
 		text = inner
 	}
-	m := Message{Channel: target, Nick: l.Nick, Text: text, Time: now, Tags: l.Tags, Notice: l.Command == "NOTICE"}
+	m := Message{Channel: target, Nick: l.Nick, Text: text, Time: now, Tags: l.Tags, Kind: MessageKind(l.Command)}
 	if ts, ok := l.Tags["time"]; ok {
 		if t, err := time.Parse(time.RFC3339Nano, ts); err == nil {
 			m.Time = t

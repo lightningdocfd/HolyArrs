@@ -15,16 +15,16 @@ func TestAdvParseSizeEdges(t *testing.T) {
 		ok   bool
 	}{
 		{"1.5 GiB", 1610612736, true},
-		{"700MB", 700 << 20, true},
+		{"700MB", 700000000, true},
 		{"1,234.5 MB", 1294336000 + 0, true}, // checked below by tolerance
 		{"1048576", 1048576, true},
-		{"1.5 gb", 1610612736, true},
+		{"1.5 gb", 1500000000, true},
 		{"0", 0, true},
 		{"0.0", 0, true},
-		{".5 MB", 524288, true},
-		{"5. MB", 5 << 20, true},
-		{"  5 MB  ", 5 << 20, true},
-		{"5\t\tMB", 5 << 20, true},
+		{".5 MB", 500000, true},
+		{"5. MB", 5000000, true},
+		{"  5 MB  ", 5000000, true},
+		{"5\t\tMB", 5000000, true},
 		{"-5 MB", 0, false},
 		{"+5 MB", 0, false},
 		{"1e3", 0, false},
@@ -41,15 +41,15 @@ func TestAdvParseSizeEdges(t *testing.T) {
 		{",", 0, false},
 		{"..", 0, false},
 		{"1.2.3 MB", 0, false},
-		{"1,5 MB", 0, false},
-		{"1,23 MB", 0, false},
+		{"1,5 MB", 1500000, true},
+		{"1,23 MB", 1230000, true},
 		{"1234,567 MB", 0, false},
 		{",234 MB", 0, false},
 		{"1,234,567", 1234567, true},
 		{"1,234.5,6", 0, false},
 		{"1.234,5", 0, false},
 		{"1 000 MB", 0, false},
-		{"5 K", 0, false},
+		{"5 K", 5000, true},
 		{"5 XB", 0, false},
 		{"5 MB extra", 0, false},
 		{"5 MB.", 0, false},
@@ -59,9 +59,9 @@ func TestAdvParseSizeEdges(t *testing.T) {
 		{"5 ＭＢ", 0, false},
 		{"9223372036854775807", math.MaxInt64, true},
 		{"9223372036854775808", math.MaxInt64, true},
-		{"8388608 TB", math.MaxInt64, true},
+		{"9223373 TB", math.MaxInt64, true},
 		{"999999999999 TB", math.MaxInt64, true},
-		{"1.5 PB", 0, false},
+		{"1.5 PB", 1500000000000000, true},
 		{"5 bytes", 5, true},
 		{"5 B", 5, true},
 		{"0.4 B", 0, true},
@@ -90,7 +90,7 @@ func TestAdvParseSizeEdges(t *testing.T) {
 			t.Errorf("%q: failure returned %d", name, got)
 		}
 	}
-	if v, ok := ParseSize("1,234.5 MB"); !ok || v != 1294467072 {
+	if v, ok := ParseSize("1,234.5 MB"); !ok || v != 1234500000 {
 		t.Errorf("1,234.5 MB = %d %v", v, ok)
 	}
 }

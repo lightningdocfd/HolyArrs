@@ -6,17 +6,17 @@ import (
 	"strings"
 )
 
+// Decimal units (KB, MB, GB, TB, PB and the bare letters) are powers of
+// 1000 and the IEC spellings (KiB and so on) are powers of 1024, which is
+// how most trackers and size filters read them.
 var sizeUnits = map[string]int64{
 	"": 1, "b": 1, "byte": 1, "bytes": 1,
-	"kb": 1 << 10, "kib": 1 << 10,
-	"mb": 1 << 20, "mib": 1 << 20,
-	"gb": 1 << 30, "gib": 1 << 30,
-	"tb": 1 << 40, "tib": 1 << 40,
+	"k": 1e3, "kb": 1e3, "m": 1e6, "mb": 1e6, "g": 1e9, "gb": 1e9, "t": 1e12, "tb": 1e12, "pb": 1e15,
+	"kib": 1 << 10, "mib": 1 << 20, "gib": 1 << 30, "tib": 1 << 40, "pib": 1 << 50,
 }
 
 // ParseSize reads a size such as "1.5 GiB", "700MB", "1,234.5 MB" or a bare
-// byte count. Every unit is 1024 based because trackers write KB and GB
-// while meaning the binary size. It returns false for text it cannot read.
+// byte count. It returns false for text it cannot read.
 // The arithmetic is exact so large byte counts keep every digit, and a size
 // beyond the int64 range saturates at math.MaxInt64 instead of failing.
 func ParseSize(s string) (int64, bool) {
@@ -27,10 +27,14 @@ func ParseSize(s string) (int64, bool) {
 	}
 	num, unit := s[:end], asciiLower(strings.TrimSpace(s[end:]))
 	mult, ok := sizeUnits[unit]
-	if !ok || num == "" || !validGrouping(num) {
+	if !ok || num == "" {
 		return 0, false
 	}
-	r, ok := new(big.Rat).SetString(strings.ReplaceAll(num, ",", ""))
+	num, ok = normalizeNumber(num)
+	if !ok {
+		return 0, false
+	}
+	r, ok := new(big.Rat).SetString(num)
 	if !ok {
 		return 0, false
 	}
@@ -57,24 +61,32 @@ func asciiLower(s string) string {
 	return string(b)
 }
 
-// validGrouping accepts commas only as thousands separators in the whole
-// part, so "1,5" is refused instead of silently read as fifteen.
-func validGrouping(num string) bool {
-	whole, _, _ := strings.Cut(num, ".")
-	if strings.Contains(num[len(whole):], ",") {
-		return false
+// normalizeNumber turns the digits of a size into plain decimal text.
+// Commas are thousands separators, except that a single comma followed by
+// one or two digits and no dot ("1,5") is a decimal comma. Anything else
+// with a comma is refused rather than guessed.
+func normalizeNumber(num string) (string, bool) {
+	if !strings.Contains(num, ",") {
+		return num, true
 	}
-	if !strings.Contains(whole, ",") {
-		return true
+	if i := strings.IndexByte(num, ','); strings.Count(num, ",") == 1 && !strings.Contains(num, ".") && len(num)-i-1 <= 2 && i > 0 && len(num)-i-1 > 0 {
+		return num[:i] + "." + num[i+1:], true
+	}
+	whole, frac, _ := strings.Cut(num, ".")
+	if strings.Contains(frac, ",") {
+		return "", false
 	}
 	groups := strings.Split(whole, ",")
 	if n := len(groups[0]); n < 1 || n > 3 {
-		return false
+		return "", false
 	}
 	for _, g := range groups[1:] {
 		if len(g) != 3 {
-			return false
+			return "", false
 		}
 	}
-	return true
+	if frac != "" || strings.Contains(num, ".") {
+		return strings.Join(groups, "") + "." + frac, true
+	}
+	return strings.Join(groups, ""), true
 }

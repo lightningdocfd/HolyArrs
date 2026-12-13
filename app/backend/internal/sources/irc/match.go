@@ -116,6 +116,9 @@ func (m *Matcher) Match(msg Message) (*Release, error) {
 	if !m.channels[ch] || !m.nicks[nick] {
 		return nil, nil
 	}
+	if msg.Kind == KindNotice && !m.rule.AcceptNotice {
+		return nil, nil
+	}
 	if len(msg.Text) > maxMessageBytes {
 		// A line we refuse to read breaks the sequence, so a half read
 		// announce cannot continue as if it had never happened.
@@ -233,11 +236,16 @@ func isFreeleech(flag, percent string) bool {
 	if p := strings.TrimSuffix(strings.TrimSpace(percent), "%"); p == "100" {
 		return true
 	}
-	switch strings.ToLower(strings.TrimSpace(flag)) {
-	case "", "no", "false", "0", "-", "none", "off", "0%", "no%", "n", "null":
-		return false
-	}
-	return true
+	return freeleechWords[strings.ToLower(strings.TrimSpace(flag))]
+}
+
+// freeleechWords is the allowlist of values that mean "free". Anything else,
+// such as a partial discount or "neutral", must not count, because a wrong
+// yes costs upload ratio.
+var freeleechWords = map[string]bool{
+	"fl": true, "free": true, "freeleech": true, "freeleech!": true, "yes": true, "y": true, "on": true,
+	"1": true, "true": true, "vip": true, "100": true, "100%": true,
+	"\u2605": true, "\u2b50": true, "\u2713": true, "\u2714": true, "\u2705": true, "\u2611": true,
 }
 
 // normalizeInfoHash returns the lower case hash, or "" when the text is

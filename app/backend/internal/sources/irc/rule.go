@@ -42,6 +42,9 @@ type Rule struct {
 	// MultilineTimeoutMS is how long the next line of a multi line announce
 	// may take. Zero means three seconds.
 	MultilineTimeoutMS int `json:"multiline_timeout_ms,omitempty"`
+	// AcceptNotice lets NOTICE lines count as announcements. By default only
+	// PRIVMSG does, because services and other bots answer in notices.
+	AcceptNotice bool `json:"accept_notice,omitempty"`
 	// URL is the template for the torrent address, with {name} and
 	// {name|raw} holes filled from variables.
 	URL string `json:"url"`

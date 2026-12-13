@@ -272,8 +272,30 @@ func TestNickInUseGivesUpAfterFive(t *testing.T) {
 		fc.expect("NICK grab" + suffix)
 	}
 	fc.send(":srv 433 * x :in use")
-	if e := h.event(EventFatal); !IsFatal(e.Err) {
-		t.Fatalf("got %v", e.Err)
+	e := h.event(EventDisconnected)
+	if IsFatal(e.Err) || retryAfter(e.Err) != h.cl.tim.LongRetry {
+		t.Fatalf("want a long retry, got %v", e.Err)
+	}
+	start := time.Now()
+	h.srv.accept().expect("CAP LS 302")
+	if time.Since(start) < h.cl.tim.LongRetry-5*time.Millisecond {
+		t.Fatal("reconnected before the long delay")
+	}
+}
+
+func TestBanNoticeRetriesSlowly(t *testing.T) {
+	for _, text := range []string{"Closing Link: host (User is banned)", "Closing Link: host (BANNED: k-line)", "Closing Link: (G-Lined: spam)", "Closing Link: (K-Lined)"} {
+		t.Run(text, func(t *testing.T) {
+			h := newHarness(t, nil).start()
+			fc := h.srv.accept()
+			fc.expect("CAP LS 302")
+			fc.send("ERROR :" + text)
+			e := h.event(EventDisconnected)
+			if IsFatal(e.Err) || retryAfter(e.Err) != h.cl.tim.LongRetry {
+				t.Fatalf("want a long retry, got %v", e.Err)
+			}
+			h.srv.accept().expect("CAP LS 302")
+		})
 	}
 }
 
@@ -281,8 +303,6 @@ func TestFatalServerReplies(t *testing.T) {
 	tests := []struct{ name, line string }{
 		{"bad server password", ":srv 464 * :Password incorrect"},
 		{"banned 465", ":srv 465 * :You are banned from this server"},
-		{"error banned", "ERROR :Closing Link: host (User is banned)"},
-		{"error banned mixed case", "ERROR :Closing Link: host (BANNED: k-line)"},
 		{"erroneous nick", ":srv 432 * bad :Erroneous nickname"},
 	}
 	for _, tc := range tests {
@@ -376,7 +396,7 @@ func TestJoinFailures(t *testing.T) {
 	tests := []struct {
 		code  string
 		retry bool
-	}{{"471", true}, {"473", true}, {"474", false}, {"475", true}, {"476", false}}
+	}{{"471", true}, {"473", true}, {"474", true}, {"477", true}, {"405", true}, {"403", true}, {"437", true}, {"520", true}, {"475", true}, {"476", false}}
 	for _, tc := range tests {
 		t.Run(tc.code, func(t *testing.T) {
 			h := newHarness(t, nil).start()

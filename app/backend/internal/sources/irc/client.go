@@ -52,6 +52,11 @@ type Timing struct {
 	CapWait      time.Duration // wait for the capability exchange (10s)
 	SendInterval time.Duration // spacing of lines after a burst (500ms)
 	SendBurst    int           // lines sent without spacing (4)
+	InviteWait   time.Duration // wait for an INVITE before joining anyway (3s)
+	JoinConfirm  time.Duration // wait for our JOIN to be echoed (45s)
+	SlowRetry    time.Duration // retry delay for bans and similar refusals (15m)
+	RegisterWait time.Duration // deadline for the welcome (120s)
+	LongRetry    time.Duration // reconnect delay after a ban notice or nick clash (15m)
 }
 
 func (t Timing) withDefaults() Timing {
@@ -70,6 +75,11 @@ func (t Timing) withDefaults() Timing {
 	d(&t.NickServWait, 5*time.Second)
 	d(&t.CapWait, 10*time.Second)
 	d(&t.SendInterval, 500*time.Millisecond)
+	d(&t.InviteWait, 3*time.Second)
+	d(&t.JoinConfirm, 45*time.Second)
+	d(&t.SlowRetry, 15*time.Minute)
+	d(&t.RegisterWait, 120*time.Second)
+	d(&t.LongRetry, 15*time.Minute)
 	if t.SendBurst <= 0 {
 		t.SendBurst = 4
 	}
@@ -233,6 +243,7 @@ func (c *Client) Run(ctx context.Context) error {
 			attempt = 0
 		}
 		d := backoff(attempt, c.tim.BackoffMin, c.tim.BackoffMax, c.cfg.Jitter())
+		d = max(d, retryAfter(err))
 		attempt++
 		if err := sleepCtx(ctx, d); err != nil {
 			return err
@@ -315,12 +326,23 @@ func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) 
 		conn = tc
 	}
 	// Closing the connection is what unblocks a read or write at once.
-	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
-	defer stop()
+	quitDone := make(chan struct{})
+	stop := context.AfterFunc(ctx, func() {
+		defer close(quitDone)
+		quitAndClose(conn)
+	})
 	s := newSession(ctx, c, conn)
 	// The cleanup is deferred so that a panicking callback still closes the
 	// socket and stops the reader; the panic becomes an ordinary error.
 	defer func() {
+		// If the farewell has started, let it finish before the close below.
+		// When the session loop wins the race against the callback, stop
+		// cancels the pending farewell, so say it here instead.
+		if !stop() {
+			<-quitDone
+		} else if ctx.Err() != nil {
+			quitAndClose(conn)
+		}
 		_ = conn.Close()
 		s.finish()
 		registered = s.registeredAt
@@ -333,4 +355,15 @@ func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) 
 	}()
 	c.emit(Event{Kind: EventConnected})
 	return time.Time{}, s.run()
+}
+
+// quitWait bounds the farewell write so a stuck peer cannot delay shutdown.
+const quitWait = 200 * time.Millisecond
+
+// quitAndClose says goodbye on a best effort basis, so the server frees our
+// nick at once instead of holding a ghost until it notices the reset.
+func quitAndClose(conn net.Conn) {
+	_ = conn.SetWriteDeadline(time.Now().Add(quitWait))
+	_, _ = conn.Write([]byte("QUIT :bye\r\n"))
+	_ = conn.Close()
 }

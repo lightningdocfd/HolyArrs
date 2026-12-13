@@ -183,10 +183,28 @@ func (s *session) handleRaw(raw string) error {
 	case "465":
 		return fatalf("banned from the server: %s", lastParam(l))
 	case "JOIN", "KICK", "INVITE", "NICK", "PART",
-		"471", "473", "474", "475", "476":
+		"471", "473", "474", "475", "476", "477", "405", "403", "437", "520":
 		return s.handleChannelEvent(l)
 	}
 	return nil
+}
+
+// retryError is a failure that is retried, but not before a long delay,
+// such as a ban notice that may lift or a nick held by a ghost.
+type retryError struct {
+	err   error
+	after time.Duration
+}
+
+func (e *retryError) Error() string { return e.err.Error() }
+func (e *retryError) Unwrap() error { return e.err }
+
+func retryAfter(err error) time.Duration {
+	var re *retryError
+	if errors.As(err, &re) {
+		return re.after
+	}
+	return 0
 }
 
 func fatalf(format string, args ...any) error {
@@ -203,7 +221,7 @@ func lastParam(l Line) string {
 func (s *session) serverError(l Line) error {
 	msg := lastParam(l)
 	if lowered := strings.ToLower(msg); containsAny(lowered, "banned", "k-line", "g-line", "z-line", "akill") {
-		return fatalf("server closed the link: %s", msg)
+		return &retryError{fmt.Errorf("irc: server closed the link: %s", msg), s.c.tim.LongRetry}
 	}
 	return fmt.Errorf("irc: server error: %s", msg)
 }
@@ -299,7 +317,7 @@ func (s *session) handleNickInUse() error {
 	}
 	s.nickTries++
 	if s.nickTries > maxNickRetries {
-		return fatalf("nick in use after %d tries", maxNickRetries)
+		return &retryError{fmt.Errorf("irc: nick in use after %d tries", maxNickRetries), s.c.tim.LongRetry}
 	}
 	s.tryNick += "_"
 	return s.w.send("NICK", s.tryNick)

@@ -232,7 +232,8 @@ func fastTiming() Timing {
 		BackoffMin: 5 * time.Millisecond, BackoffMax: 20 * time.Millisecond,
 		RejoinMin: 5 * time.Millisecond, RejoinMax: 20 * time.Millisecond,
 		StableAfter: time.Hour, NickServWait: 30 * time.Millisecond, CapWait: 100 * time.Millisecond,
-		SendInterval: time.Microsecond, SendBurst: 1000,
+		SendInterval: time.Microsecond, SendBurst: 1000, InviteWait: 10 * time.Millisecond,
+		JoinConfirm: time.Hour, SlowRetry: 30 * time.Millisecond, LongRetry: 30 * time.Millisecond,
 	}
 }
 

@@ -87,3 +87,23 @@ These extend or differ from sections 1 to 4.
 - Colour code: a background digit pair is stripped only after a foreground; `\x03,5` removes the control byte and keeps ",5".
 - Freeleech is also false for none, off, 0%, no%, n, null.
 - The announced CASEMAPPING is reported as `EventCaseMapping` (field `CaseMapping`) and via `Client.CaseMapping()`, because `Matcher` is not linked to the client; integrators call `Matcher.SetCaseMapping`.
+
+## 6. Round 3 decisions
+
+Compared against recorded results of another announce program; these adopt or settle the differences.
+
+Adopted:
+- Sizes: KB, MB, GB, TB, PB and the bare letters K, M, G, T are powers of 1000; KiB, MiB, GiB, TiB, PiB are powers of 1024. This replaces the 1024 reading in section 2. Commas are thousands separators, except one comma followed by one or two digits and no dot ("1,5 GB"), which is a decimal comma. Saturation at MaxInt64 stays.
+- Freeleech is an allowlist, case-insensitive: fl, free, freeleech, freeleech!, yes, y, on, 1, true, vip, 100, 100%, and the star and check-mark symbols. Everything else is false, including partial discounts and "neutral". `freeleech_percent` of 100 still counts. This replaces the deny list in section 2.
+- Invite flow: with an invite command the client sends it, then waits for the INVITE (or 3 s) before JOIN. An INVITE only sends JOIN and never repeats the command. A retried join starts the flow again.
+- Our JOIN must be echoed within 45 s, otherwise a join-failed event with reason "join not confirmed" is raised. 474, 477, 405, 403, 437 and 520 are reported and retried every 15 min. 471, 473 and 475 keep the growing delay. 476 is not retried.
+- The welcome must arrive within 120 s of connecting, otherwise the connection is dropped and retried.
+- Five 433 replies, and an ERROR containing "banned", "k-line", "g-line", "z-line" or "akill", are retried after 15 min instead of being fatal. 465, a refused server password and any SASL failure stay fatal.
+- On cancel the client writes `QUIT :bye` (200 ms write deadline) before closing.
+- `Rule.accept_notice` (default false): the matcher ignores NOTICE unless it is set. NOTICE is still delivered to `OnMessage`; `Message.Kind` is `PRIVMSG` or `NOTICE` and replaces the old `Notice` flag. This reverses section 1 for matching only.
+
+Kept as deliberate differences: SASL never falls back to a plain login; message text over 2000 bytes is dropped; TLS is always verified; multi-line timeout of 3 s with independent state per announcer; titles have whitespace collapsed and text is trimmed before matching; the announce address comes from the template, so `{url|raw}` lets the announcer choose scheme and host. A rule that must pin the host uses a literal base and an escaped variable, and doing so is the integrator's job.
+
+Multi-line restart: a line that does not continue the announce in progress, but does match an earlier pattern, starts a new announce from that line, so a repeated first line replaces the half-read one.
+
+The golden fixtures in `testdata/announce_golden.json` record our expected result per case and a reason in `deviation` when it differs from the recorded program; the test pins the number of deviations.

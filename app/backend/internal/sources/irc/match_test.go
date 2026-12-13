@@ -155,7 +155,7 @@ func TestMatchMultilineFields(t *testing.T) {
 	if err != nil || rel == nil {
 		t.Fatalf("got %v %v", rel, err)
 	}
-	if rel.Category != "TV" || !rel.Freeleech || rel.Size != 734003200 || rel.URL != "https://t.example/5" {
+	if rel.Category != "TV" || !rel.Freeleech || rel.Size != 700000000 || rel.URL != "https://t.example/5" {
 		t.Fatalf("bad release %+v", rel)
 	}
 	if rel.InfoHash != "0123456789abcdef0123456789abcdef01234567" {
@@ -237,19 +237,19 @@ func TestMatchFields(t *testing.T) {
 		bad, free  bool
 		hash       string
 	}{
-		{"freeleech yes", "T | 1 MB | 1 | Yes |  | ", 1 << 20, false, true, ""},
-		{"freeleech no", "T | 1 MB | 1 | No |  | ", 1 << 20, false, false, ""},
-		{"freeleech dash", "T | 1 MB | 1 | - |  | ", 1 << 20, false, false, ""},
-		{"freeleech zero", "T | 1 MB | 1 | 0 |  | ", 1 << 20, false, false, ""},
-		{"freeleech false", "T | 1 MB | 1 | FALSE |  | ", 1 << 20, false, false, ""},
-		{"freeleech empty", "T | 1 MB | 1 |  |  | ", 1 << 20, false, false, ""},
-		{"percent 100", "T | 1 MB | 1 |  | 100% | ", 1 << 20, false, true, ""},
-		{"percent 50", "T | 1 MB | 1 |  | 50 | ", 1 << 20, false, false, ""},
+		{"freeleech yes", "T | 1 MB | 1 | Yes |  | ", 1000000, false, true, ""},
+		{"freeleech no", "T | 1 MB | 1 | No |  | ", 1000000, false, false, ""},
+		{"freeleech dash", "T | 1 MB | 1 | - |  | ", 1000000, false, false, ""},
+		{"freeleech zero", "T | 1 MB | 1 | 0 |  | ", 1000000, false, false, ""},
+		{"freeleech false", "T | 1 MB | 1 | FALSE |  | ", 1000000, false, false, ""},
+		{"freeleech empty", "T | 1 MB | 1 |  |  | ", 1000000, false, false, ""},
+		{"percent 100", "T | 1 MB | 1 |  | 100% | ", 1000000, false, true, ""},
+		{"percent 50", "T | 1 MB | 1 |  | 50 | ", 1000000, false, false, ""},
 		{"bad size flagged", "T | lots | 1 |  |  | ", 0, true, false, ""},
 		{"no size", "T |  | 1 |  |  | ", 0, false, false, ""},
-		{"base32 hash", "T | 1 MB | 1 |  |  | ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", 1 << 20, false, false, "abcdefghijklmnopqrstuvwxyz234567"},
-		{"bad hash dropped", "T | 1 MB | 1 |  |  | not-a-hash", 1 << 20, false, false, ""},
-		{"hex hash with bad digit", "T | 1 MB | 1 |  |  | " + strings.Repeat("g", 40), 1 << 20, false, false, ""},
+		{"base32 hash", "T | 1 MB | 1 |  |  | ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", 1000000, false, false, "abcdefghijklmnopqrstuvwxyz234567"},
+		{"bad hash dropped", "T | 1 MB | 1 |  |  | not-a-hash", 1000000, false, false, ""},
+		{"hex hash with bad digit", "T | 1 MB | 1 |  |  | " + strings.Repeat("g", 40), 1000000, false, false, ""},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

@@ -39,7 +39,11 @@ type chanState struct {
 	pending  bool // a delayed join is scheduled
 	attempts int
 	joinedAt time.Time // when the current join succeeded, zero if not joined
-	blocked  bool      // banned: not retried
+	blocked  bool      // refused for good, such as a bad channel mask
+	// inviteWait is set between sending the invite request and the INVITE
+	// (or the wait running out), so only one JOIN follows.
+	inviteWait bool
+	joinSeq    int // counts JOIN lines so a stale confirm timer can tell
 }
 
 func (s *session) refoldChannels() {
@@ -64,22 +68,73 @@ func (s *session) startJoins() error {
 	return nil
 }
 
-// join sends the invite request, if any, and then JOIN. A bad template
-// result is reported for that channel and does not stop the others.
+// join starts one attempt. With an invite command it sends the request and
+// then waits for the INVITE, joining anyway when the wait runs out; without
+// one it just joins. A bad template result is reported for that channel and
+// does not stop the others.
 func (s *session) join(cs *chanState) error {
-	if cs == nil || cs.joined || cs.blocked {
+	if cs == nil || cs.joined || cs.blocked || cs.inviteWait {
 		return nil
 	}
-	if ic, ok := s.c.invites[cs.cfg.Name]; ok {
-		if err := s.w.sendTrailing("PRIVMSG", ic.target, ic.expand(s.nick, cs.cfg.Name)); err != nil {
-			s.c.emit(Event{Kind: EventJoinFailed, Channel: cs.cfg.Name, Reason: err.Error()})
+	ic, ok := s.c.invites[cs.cfg.Name]
+	if !ok {
+		return s.sendJoin(cs)
+	}
+	if err := s.w.sendTrailing("PRIVMSG", ic.target, ic.expand(s.nick, cs.cfg.Name)); err != nil {
+		s.c.emit(Event{Kind: EventJoinFailed, Channel: cs.cfg.Name, Reason: err.Error()})
+		return nil
+	}
+	cs.inviteWait = true
+	s.after(s.c.tim.InviteWait, func() error {
+		if !cs.inviteWait {
 			return nil
 		}
+		cs.inviteWait = false
+		return s.sendJoin(cs)
+	})
+	return nil
+}
+
+// sendJoin writes JOIN and starts the confirmation timer: a server that
+// never answers leaves the channel unjoined without any numeric to react to.
+func (s *session) sendJoin(cs *chanState) error {
+	if cs.joined {
+		return nil
 	}
+	var err error
 	if cs.cfg.Key != "" {
-		return s.w.send("JOIN", cs.cfg.Name, cs.cfg.Key)
+		err = s.w.send("JOIN", cs.cfg.Name, cs.cfg.Key)
+	} else {
+		err = s.w.send("JOIN", cs.cfg.Name)
 	}
-	return s.w.send("JOIN", cs.cfg.Name)
+	if err != nil {
+		return err
+	}
+	cs.joinSeq++
+	seq := cs.joinSeq
+	s.after(s.c.tim.JoinConfirm, func() error {
+		if cs.joined || cs.pending || cs.blocked || cs.inviteWait || cs.joinSeq != seq {
+			return nil
+		}
+		s.c.emit(Event{Kind: EventJoinFailed, Channel: cs.cfg.Name, Reason: "join not confirmed"})
+		s.slowRetry(cs)
+		return nil
+	})
+	return nil
+}
+
+// slowRetry tries again after a long delay, for refusals that only clear
+// when a person acts, such as a ban that expires or a nick that must be
+// registered.
+func (s *session) slowRetry(cs *chanState) {
+	if cs.pending || cs.blocked {
+		return
+	}
+	cs.pending = true
+	s.after(s.c.tim.SlowRetry, func() error {
+		cs.pending = false
+		return s.join(cs)
+	})
 }
 
 // retryLater schedules another join with exponential delay. The count
@@ -142,7 +197,7 @@ func (s *session) handleChannelEvent(l Line) error {
 	case "INVITE":
 		// Only channels we were configured for are joined, whoever asks.
 		if s.reg.registered && len(l.Params) >= 2 && s.cm.Equal(l.Params[0], s.nick) {
-			return s.join(s.chans[s.cm.Fold(l.Params[1])])
+			return s.onInvite(s.chans[s.cm.Fold(l.Params[1])])
 		}
 	default:
 		s.joinFailure(l)
@@ -150,9 +205,20 @@ func (s *session) handleChannelEvent(l Line) error {
 	return nil
 }
 
-// joinFailure reports a refused JOIN. A ban is final; a full channel, an
-// invite only channel or a wrong key may clear up, so they are retried. A
-// bad channel mask never can.
+// onInvite joins at once. The invite request is not sent again, since this
+// is the answer to it.
+func (s *session) onInvite(cs *chanState) error {
+	if cs == nil || cs.joined || cs.blocked {
+		return nil
+	}
+	cs.inviteWait = false
+	return s.sendJoin(cs)
+}
+
+// joinFailure reports a refused JOIN. A full channel, an invite only
+// channel or a wrong key may clear up soon, so they are retried with a
+// growing delay. A ban, a nick that must be registered and similar refusals
+// are retried slowly. A bad channel mask never clears.
 func (s *session) joinFailure(l Line) {
 	if len(l.Params) < 2 {
 		return
@@ -167,7 +233,9 @@ func (s *session) joinFailure(l Line) {
 	switch code {
 	case 471, 473, 475:
 		s.retryLater(cs)
-	case 474, 476:
+	case 474, 477, 405, 403, 437, 520:
+		s.slowRetry(cs)
+	case 476:
 		cs.blocked = true
 	}
 }

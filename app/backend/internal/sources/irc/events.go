@@ -64,6 +64,16 @@ type Event struct {
 	CaseMapping CaseMapping
 }
 
+// MessageKind says whether channel text came as PRIVMSG or NOTICE. Services
+// and other bots speak in notices, so the matcher ignores them unless a
+// rule asks for them.
+type MessageKind string
+
+const (
+	KindPrivmsg MessageKind = "PRIVMSG"
+	KindNotice  MessageKind = "NOTICE"
+)
+
 // Message is channel text from PRIVMSG or NOTICE.
 type Message struct {
 	Channel string
@@ -71,5 +81,5 @@ type Message struct {
 	Text    string
 	Time    time.Time
 	Tags    map[string]string
-	Notice  bool
+	Kind    MessageKind
 }

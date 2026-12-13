@@ -94,7 +94,7 @@ func TestMessageFromLine(t *testing.T) {
 				t.Fatal(err)
 			}
 			m, ok := messageFromLine(l, now, defaultChanTypes)
-			if ok != tc.ok || m.Text != tc.text || m.Notice != tc.note {
+			if ok != tc.ok || m.Text != tc.text || (m.Kind == KindNotice) != tc.note {
 				t.Fatalf("got %+v ok=%v", m, ok)
 			}
 			if ok && (m.Channel != "#c" || m.Nick != "a" || !m.Time.Equal(now)) {

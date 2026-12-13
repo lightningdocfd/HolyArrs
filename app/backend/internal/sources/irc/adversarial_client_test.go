@@ -411,7 +411,7 @@ func TestAdvMessageKinds(t *testing.T) {
 	fc.send(":Bot!b@h PRIVMSG #announce")
 	fc.send(":Bot!b@h NOTICE #announce :note")
 	m := h.message()
-	if m.Text != "note" || !m.Notice {
+	if m.Text != "note" || m.Kind != KindNotice {
 		t.Fatalf("got %+v", m)
 	}
 	fc.send(":Bot!b@h PRIVMSG #announce :\x01ACTION waves")
@@ -680,7 +680,7 @@ func TestAdvServerPasswordTrailing(t *testing.T) {
 
 // ERROR text that merely mentions a ban in other words must not be fatal,
 // and a plain closing link must reconnect.
-func TestAdvErrorReconnectsAndBanIsFatal(t *testing.T) {
+func TestAdvErrorReconnectsAndBanRetriesSlowly(t *testing.T) {
 	h := newHarness(t, nil).start()
 	fc := h.srv.accept()
 	fc.register("grab")
@@ -689,20 +689,21 @@ func TestAdvErrorReconnectsAndBanIsFatal(t *testing.T) {
 	fc2 := h.srv.accept()
 	fc2.register("grab")
 	fc2.send("ERROR :Closing Link: grab[h] (You are banned from this server)")
-	e := h.event(EventFatal)
-	if !IsFatal(e.Err) {
-		t.Fatal("not fatal")
+	h.event(EventDisconnected) // the first connection's ping timeout
+	e := h.event(EventDisconnected)
+	if IsFatal(e.Err) || retryAfter(e.Err) == 0 {
+		t.Fatal("a ban notice must be retried after a long delay")
 	}
 }
 
 // A K-line style closing link is as final as a ban.
-func TestAdvKLineIsFatal(t *testing.T) {
+func TestAdvKLineRetriesSlowly(t *testing.T) {
 	h := newHarness(t, nil).start()
 	fc := h.srv.accept()
 	fc.register("grab")
 	fc.send("ERROR :Closing Link: grab[h] (K-Lined: spam)")
-	e := h.event(EventFatal)
-	if !IsFatal(e.Err) {
-		t.Fatal("not fatal")
+	e := h.event(EventDisconnected)
+	if IsFatal(e.Err) || retryAfter(e.Err) == 0 {
+		t.Fatal("a line notice must be retried after a long delay")
 	}
 }

@@ -75,6 +75,7 @@ absoluteEpisodeNumber
 absoluteNumber
 absolute_digits
 absolute_from
+accept_notice
 access
 accessToken
 access_token
@@ -523,10 +524,10 @@ default_pick_rules_id
 default_url
 defaults
 delay_profiles
-deleted
 deleteFiles
 delete_at_once
 delete_files
+deleted
 deleted_at
 delivery
 deluge
