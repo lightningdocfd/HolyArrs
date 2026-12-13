@@ -15,7 +15,7 @@ Rules for any session that resumes this work:
 - [x] R2 adversarial round 1 (22 defects fixed)
 - [x] R3 align with recorded oracle behaviour, golden test (185/226 agree, 41 documented deviations)
 - [ ] R4 adversarial round 2 on the R3 changes (join timers, invite flow, QUIT, accept_notice, freeleech allowlist, size parser, retry delays), tests in `adversarial2_*_test.go`, report only
-- [ ] R4b independent code review of the whole package (concurrency, leaks, error handling, API design), report only
+- [x] R4b independent code review of the whole package: report at `/tmp/claude-0/s/039780767769/scratchpad/review-report.md` (may vanish); findings summarised below
 - [ ] R4c long fuzz: each target 10 min, crashers kept as regression seeds
 - [ ] R5 fix everything confirmed in R4, R4b, R4c; unskip tests
 - [ ] R6 stress: `-race -count=50` in chunks, CPU-contended parallel runs, `-cpu 1,2,8`, goroutine-leak check; fix flakes
@@ -26,3 +26,8 @@ Rules for any session that resumes this work:
 ## Findings log
 
 (append one line per round: date, what was found, what was fixed, commit id)
+
+- R4b review findings to fix in R5 (high/medium): TLS handshake needs its own timeout; rate limiter sleeps on the session goroutine so PINGs go unanswered (move writes to a writer goroutine, use injected clock); panics in Run's own emit escape (recover in emit, keep stack, treat repeated panics as fatal); NewMatcher must deep-copy Rule, reject empty Channels/Announcers, validate Fields keys; case-mapping linkage (emit EventCaseMapping at every session start, report unknown value, refoldChannels collision); SASL configured but 001 without 903 must not join (saslDone flag, ignore replayed 903/904, remove dead case "900"); prune s.timers; document nick-only announcer trust.
+- R4b low: use two %w so ErrTemplate stays in chain; clamp Jitter to [0,1); document/guard concurrent Run; DialFunc doc must say policy-denied/TLS failure must wrap ErrFatal; Release.Vars may expose passkeys (document or filter); base32 infohash to hex; unknown Kind handling; WithClock(nil); shadowed err in conn.go; param `max` shadows builtin in format.go; own PART should trigger rejoin.
+- R4b spec drift to fix: ban fatal and 1024-sizes lines are overridden by section 6; Message lacks Tags and Kind in section 1; restart rule wording; injectable clock claim; fold sections 5 and 6 into 1 and 2.
+- R4b test gaps: TLS handshake stall, limiter starving PING, panic in Run's emit, Rule mutated after NewMatcher, empty Channels/Announcers, case-mapping event on reconnect, SASL wanted but 001 without 903, replayed 903.
