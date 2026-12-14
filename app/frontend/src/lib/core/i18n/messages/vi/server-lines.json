@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "plugin không chạy",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "plugin trả về {n} dòng lịch sử xem, giảm từ {had}; các dòng cũ được giữ lại",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "announce IRC",
+	"server.sources.join-not-confirmed": "chưa xác nhận đã vào",
+	"server.sources.no-such-channel": "không có kênh như vậy",
+	"server.sources.no-such-rule": "không có quy tắc như vậy",
+	"server.sources.same-channel-as-an-earlier-one": "cùng kênh với một kênh trước đó theo cách so khớp ký tự của server",
+	"server.sources.the-irc-reader-is-not-running": "trình đọc IRC không chạy",
+	"server.sources.turn-the-network-on-first": "hãy bật mạng trước"
 }

@@ -168,7 +168,7 @@
 	"settings.index.outside-lists.never-card.never-add-list.label": "Útilokunarlisti",
 	"settings.index.outside-lists.never-card.never-add-list.words": "aldrei bæta við útilokun bannlisti",
 	"settings.index.irc.page.irc-announce.label": "IRC announce",
-	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv net rás regla tilkynning",
 	"settings.index.sources.page.sources.label": "Heimildir",
 	"settings.index.sources.page.sources.words": "leitarvél torznab newznab rss tracker usenet bæta við heimild",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Athuga strauma heimilda á",

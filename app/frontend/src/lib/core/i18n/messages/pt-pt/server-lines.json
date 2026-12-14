@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "o plugin não está a correr",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "o plugin deu {n} linhas de histórico de visualização, antes {had}; as antigas são mantidas",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "Anúncios IRC",
+	"server.sources.join-not-confirmed": "entrada não confirmada",
+	"server.sources.no-such-channel": "esse canal não existe",
+	"server.sources.no-such-rule": "essa regra não existe",
+	"server.sources.same-channel-as-an-earlier-one": "mesmo canal que um anterior segundo o mapeamento de maiúsculas e minúsculas do servidor",
+	"server.sources.the-irc-reader-is-not-running": "o leitor IRC não está em execução",
+	"server.sources.turn-the-network-on-first": "ative primeiro a rede"
 }

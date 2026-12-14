@@ -168,7 +168,7 @@
 	"settings.index.outside-lists.never-card.never-add-list.label": "Danh sách không bao giờ thêm",
 	"settings.index.outside-lists.never-card.never-add-list.words": "không bao giờ thêm loại trừ danh sách chặn exclusion block",
 	"settings.index.irc.page.irc-announce.label": "IRC announce",
-	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv mạng kênh quy tắc",
 	"settings.index.sources.page.sources.label": "Nguồn",
 	"settings.index.sources.page.sources.words": "indexer torznab newznab rss tracker usenet thêm nguồn",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Kiểm tra nguồn cấp của Nguồn mỗi",

@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "papildinys neveikia",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "papildinys pateikė {n} žiūrėjimo istorijos eil., anksčiau {had}; senos paliekamos",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC skelbimai",
+	"server.sources.join-not-confirmed": "prisijungimas nepatvirtintas",
+	"server.sources.no-such-channel": "tokio kanalo nėra",
+	"server.sources.no-such-rule": "tokios taisyklės nėra",
+	"server.sources.same-channel-as-an-earlier-one": "tas pats kanalas kaip ankstesnis pagal serverio raidžių atitiktį",
+	"server.sources.the-irc-reader-is-not-running": "IRC skaitytuvas neveikia",
+	"server.sources.turn-the-network-on-first": "pirmiausia įjunkite tinklą"
 }

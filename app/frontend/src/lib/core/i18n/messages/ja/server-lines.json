@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "プラグインが動いていません",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "プラグインの視聴履歴が {n} 行でした（以前は {had} 行）。古い行はそのまま残します",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC アナウンス",
+	"server.sources.join-not-confirmed": "参加を確認できません",
+	"server.sources.no-such-channel": "該当するチャンネルがありません",
+	"server.sources.no-such-rule": "該当するルールがありません",
+	"server.sources.same-channel-as-an-earlier-one": "サーバーの大文字小文字の対応付けで、先のチャンネルと同じです",
+	"server.sources.the-irc-reader-is-not-running": "IRC リーダーが動作していません",
+	"server.sources.turn-the-network-on-first": "先にネットワークをオンにしてください"
 }

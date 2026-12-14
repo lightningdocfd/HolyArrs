@@ -168,7 +168,7 @@
 	"settings.index.outside-lists.never-card.never-add-list.label": "Aldrig-tilføj-liste",
 	"settings.index.outside-lists.never-card.never-add-list.words": "aldrig tilføj udeluk blokliste never add exclusion block",
 	"settings.index.irc.page.irc-announce.label": "IRC announce",
-	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv netværk kanal regel",
 	"settings.index.sources.page.sources.label": "Kilder",
 	"settings.index.sources.page.sources.words": "indekser torznab newznab rss tracker usenet tilføj kilde indexer sources",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Tjek Kildernes feeds hver",

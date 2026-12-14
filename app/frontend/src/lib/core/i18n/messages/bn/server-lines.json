@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "প্লাগইন চলছে না",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "প্লাগইন দেখার ইতিহাসের {n}টি সারি দিয়েছে, আগে ছিল {had}টি; পুরোনোগুলো রাখা হয়েছে",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC অ্যানাউন্স",
+	"server.sources.join-not-confirmed": "যুক্ত হওয়া নিশ্চিত হয়নি",
+	"server.sources.no-such-channel": "এমন কোনো চ্যানেল নেই",
+	"server.sources.no-such-rule": "এমন কোনো নিয়ম নেই",
+	"server.sources.same-channel-as-an-earlier-one": "সার্ভারের কেস ম্যাপিং অনুযায়ী আগের একটির মতোই চ্যানেল",
+	"server.sources.the-irc-reader-is-not-running": "IRC রিডার চলছে না",
+	"server.sources.turn-the-network-on-first": "আগে নেটওয়ার্ক চালু করুন"
 }

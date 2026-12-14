@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "plugin neběží",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "plugin vrátil {n} řádků historie sledování, předtím {had}; staré zůstávají",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "Oznámení z IRC",
+	"server.sources.join-not-confirmed": "připojení nebylo potvrzeno",
+	"server.sources.no-such-channel": "takový kanál neexistuje",
+	"server.sources.no-such-rule": "takové pravidlo neexistuje",
+	"server.sources.same-channel-as-an-earlier-one": "stejný kanál jako dřívější podle převodu velikosti písmen serveru",
+	"server.sources.the-irc-reader-is-not-running": "čtečka IRC neběží",
+	"server.sources.turn-the-network-on-first": "nejdřív síť zapněte"
 }

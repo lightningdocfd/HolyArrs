@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "pistikprogramm ei tööta",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "pistikprogramm andis {n} vaatamisajaloo rida, varem {had}; vanad jäetakse alles",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC-teated",
+	"server.sources.join-not-confirmed": "liitumist ei kinnitatud",
+	"server.sources.no-such-channel": "sellist kanalit pole",
+	"server.sources.no-such-rule": "sellist reeglit pole",
+	"server.sources.same-channel-as-an-earlier-one": "sama kanal mis varasem serveri tähtede vastendamise järgi",
+	"server.sources.the-irc-reader-is-not-running": "IRC-lugeja ei tööta",
+	"server.sources.turn-the-network-on-first": "lülita esmalt võrk sisse"
 }

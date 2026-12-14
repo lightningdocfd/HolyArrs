@@ -339,6 +339,6 @@
 	"settings.index.tmdb.metadata-keys.your-own-keys.words": "tmdb token tvdb pin mdblist fanart key api",
 	"settings.index.tmdb.metadata-hosts.addresses-for-your-firewall.label": "عناوين لجدار الحماية",
 	"settings.index.tmdb.metadata-hosts.addresses-for-your-firewall.words": "firewall hosts outside addresses allow list",
-	"settings.index.irc.page.irc-announce.label": "IRC announce",
-	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv"
+	"settings.index.irc.page.irc-announce.label": "إعلانات IRC",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv إعلانات إعلان متتبع شبكة قناة اسم مستعار مفتاح قاعدة"
 }

@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "το πρόσθετο δεν εκτελείται",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "το πρόσθετο έδωσε {n} γραμμές ιστορικού προβολής, από {had}· οι παλιές διατηρούνται",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "Ανακοινώσεις IRC",
+	"server.sources.join-not-confirmed": "η είσοδος δεν επιβεβαιώθηκε",
+	"server.sources.no-such-channel": "δεν υπάρχει τέτοιο κανάλι",
+	"server.sources.no-such-rule": "δεν υπάρχει τέτοιος κανόνας",
+	"server.sources.same-channel-as-an-earlier-one": "ίδιο κανάλι με προηγούμενο σύμφωνα με την αντιστοίχιση πεζών-κεφαλαίων του διακομιστή",
+	"server.sources.the-irc-reader-is-not-running": "ο αναγνώστης IRC δεν εκτελείται",
+	"server.sources.turn-the-network-on-first": "ενεργοποιήστε πρώτα το δίκτυο"
 }

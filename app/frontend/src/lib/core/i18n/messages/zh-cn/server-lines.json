@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "插件未运行",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "插件给出了 {n} 行观看记录，之前为 {had} 行；旧记录已保留",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC 公告",
+	"server.sources.join-not-confirmed": "未确认加入",
+	"server.sources.no-such-channel": "没有这个频道",
+	"server.sources.no-such-rule": "没有这条规则",
+	"server.sources.same-channel-as-an-earlier-one": "与较早的频道相同（按服务器的大小写映射）",
+	"server.sources.the-irc-reader-is-not-running": "IRC 读取器未运行",
+	"server.sources.turn-the-network-on-first": "请先开启该网络"
 }

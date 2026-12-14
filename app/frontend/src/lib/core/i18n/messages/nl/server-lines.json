@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "plug-in draait niet",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "de plug-in gaf {n} rijen kijkgeschiedenis, eerst {had}; de oude blijven bewaard",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC-aankondigingen",
+	"server.sources.join-not-confirmed": "toetreding niet bevestigd",
+	"server.sources.no-such-channel": "kanaal bestaat niet",
+	"server.sources.no-such-rule": "regel bestaat niet",
+	"server.sources.same-channel-as-an-earlier-one": "hetzelfde kanaal als een eerder kanaal volgens de hoofdlettertoewijzing van de server",
+	"server.sources.the-irc-reader-is-not-running": "de IRC-lezer draait niet",
+	"server.sources.turn-the-network-on-first": "zet het netwerk eerst aan"
 }

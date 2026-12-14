@@ -339,6 +339,6 @@
 	"settings.index.tmdb.metadata-keys.your-own-keys.words": "tmdb token tvdb pin mdblist fanart nyckel api",
 	"settings.index.tmdb.metadata-hosts.addresses-for-your-firewall.label": "Adresser för din brandvägg",
 	"settings.index.tmdb.metadata-hosts.addresses-for-your-firewall.words": "brandvägg värdar utanför adresser tillåtelselista",
-	"settings.index.irc.page.irc-announce.label": "IRC announce",
-	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv"
+	"settings.index.irc.page.irc-announce.label": "IRC-annonsering",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv annonsering annons nätverk kanal smeknamn regel"
 }

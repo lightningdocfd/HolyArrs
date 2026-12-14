@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "добавката не работи",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "добавката даде {n} реда от историята на гледане, при {had} преди; старите са запазени",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC известия",
+	"server.sources.join-not-confirmed": "влизането не е потвърдено",
+	"server.sources.no-such-channel": "няма такъв канал",
+	"server.sources.no-such-rule": "няма такова правило",
+	"server.sources.same-channel-as-an-earlier-one": "същият канал като по-ранен според правилата на сървъра за регистъра на буквите",
+	"server.sources.the-irc-reader-is-not-running": "IRC четецът не работи",
+	"server.sources.turn-the-network-on-first": "първо включете мрежата"
 }

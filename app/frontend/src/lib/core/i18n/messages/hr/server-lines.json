@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "dodatak nije pokrenut",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "dodatak je dao {n} redaka povijesti gledanja, prije {had}; stari se čuvaju",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC najave",
+	"server.sources.join-not-confirmed": "pridruživanje nije potvrđeno",
+	"server.sources.no-such-channel": "nema takvog kanala",
+	"server.sources.no-such-rule": "nema takvog pravila",
+	"server.sources.same-channel-as-an-earlier-one": "isti kanal kao raniji prema mapiranju velikih i malih slova poslužitelja",
+	"server.sources.the-irc-reader-is-not-running": "IRC čitač ne radi",
+	"server.sources.turn-the-network-on-first": "prvo uključite mrežu"
 }

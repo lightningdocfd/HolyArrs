@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "viðbótin er ekki í gangi",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "viðbótin skilaði {n} línum af áhorfssögu, áður {had}; þær gömlu eru geymdar",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC announce",
+	"server.sources.join-not-confirmed": "ekki staðfest að gengið hafi verið í rásina",
+	"server.sources.no-such-channel": "engin slík rás",
+	"server.sources.no-such-rule": "engin slík regla",
+	"server.sources.same-channel-as-an-earlier-one": "sama rás og fyrri samkvæmt stafasamanburði þjónsins",
+	"server.sources.the-irc-reader-is-not-running": "IRC-lesarinn er ekki í gangi",
+	"server.sources.turn-the-network-on-first": "kveiktu fyrst á netinu"
 }

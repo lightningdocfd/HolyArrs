@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "laajennus ei ole käynnissä",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "laajennus antoi {n} katseluhistorian riviä, aiemmin {had}; vanhat säilytetään",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC-ilmoitukset",
+	"server.sources.join-not-confirmed": "liittymistä ei vahvistettu",
+	"server.sources.no-such-channel": "kanavaa ei ole",
+	"server.sources.no-such-rule": "sääntöä ei ole",
+	"server.sources.same-channel-as-an-earlier-one": "sama kanava kuin aiempi palvelimen kirjainkoon kartoituksen mukaan",
+	"server.sources.the-irc-reader-is-not-running": "IRC-lukija ei ole käynnissä",
+	"server.sources.turn-the-network-on-first": "ota verkko ensin käyttöön"
 }

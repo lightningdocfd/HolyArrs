@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "செருகுநிரல் இயங்கவில்லை",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "செருகுநிரல் பார்த்த வரலாற்றின் {n} வரிசைகளைத் தந்தது, முன்பு {had}; பழையவை வைக்கப்படுகின்றன",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC அறிவிப்புகள்",
+	"server.sources.join-not-confirmed": "சேர்ந்தது உறுதிசெய்யப்படவில்லை",
+	"server.sources.no-such-channel": "அப்படி ஒரு சேனல் இல்லை",
+	"server.sources.no-such-rule": "அப்படி ஒரு விதி இல்லை",
+	"server.sources.same-channel-as-an-earlier-one": "சேவையகத்தின் எழுத்து வடிவ மாற்றத்தின்படி முந்தையதைப் போன்ற அதே சேனல்",
+	"server.sources.the-irc-reader-is-not-running": "IRC வாசிப்பான் இயங்கவில்லை",
+	"server.sources.turn-the-network-on-first": "முதலில் நெட்வொர்க்கை இயக்கவும்"
 }

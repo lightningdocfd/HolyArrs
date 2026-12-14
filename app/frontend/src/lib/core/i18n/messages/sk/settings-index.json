@@ -168,7 +168,7 @@
 	"settings.index.outside-lists.never-card.never-add-list.label": "Zoznam Nikdy nepridávať",
 	"settings.index.outside-lists.never-card.never-add-list.words": "nikdy nepridávať vylúčenie blokovací zoznam",
 	"settings.index.irc.page.irc-announce.label": "IRC announce",
-	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv sieť kanál pravidlo",
 	"settings.index.sources.page.sources.label": "Zdroje",
 	"settings.index.sources.page.sources.words": "indexer torznab newznab rss tracker usenet pridať zdroj",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Kontrolovať kanály Zdrojov každých",

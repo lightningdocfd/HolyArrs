@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "pluginul nu rulează",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "pluginul a dat {n} rânduri din istoricul de vizionare, față de {had}; cele vechi sunt păstrate",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "Anunțuri IRC",
+	"server.sources.join-not-confirmed": "intrarea nu a fost confirmată",
+	"server.sources.no-such-channel": "nu există un astfel de canal",
+	"server.sources.no-such-rule": "nu există o astfel de regulă",
+	"server.sources.same-channel-as-an-earlier-one": "același canal ca unul anterior, după maparea literelor a serverului",
+	"server.sources.the-irc-reader-is-not-running": "cititorul IRC nu rulează",
+	"server.sources.turn-the-network-on-first": "pornește mai întâi rețeaua"
 }

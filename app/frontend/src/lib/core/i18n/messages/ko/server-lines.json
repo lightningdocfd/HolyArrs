@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "플러그인이 실행 중이 아닙니다",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "플러그인이 시청 기록 {n}행을 보냈습니다(이전 {had}행). 이전 기록은 유지됩니다",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "IRC 공지",
+	"server.sources.join-not-confirmed": "참여 확인 안 됨",
+	"server.sources.no-such-channel": "해당 채널 없음",
+	"server.sources.no-such-rule": "해당 규칙 없음",
+	"server.sources.same-channel-as-an-earlier-one": "서버의 대소문자 매핑 기준으로 앞의 채널과 같음",
+	"server.sources.the-irc-reader-is-not-running": "IRC 리더가 실행 중이 아님",
+	"server.sources.turn-the-network-on-first": "먼저 네트워크를 켜세요"
 }

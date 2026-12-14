@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "el complement no s'està executant",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "el complement ha donat {n} files de l'historial de visualització, abans {had}; es conserven les antigues",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "Anuncis d'IRC",
+	"server.sources.join-not-confirmed": "unió no confirmada",
+	"server.sources.no-such-channel": "no existeix el canal",
+	"server.sources.no-such-rule": "no existeix la regla",
+	"server.sources.same-channel-as-an-earlier-one": "mateix canal que un d'anterior segons la normalització de majúscules del servidor",
+	"server.sources.the-irc-reader-is-not-running": "el lector d'IRC no s'està executant",
+	"server.sources.turn-the-network-on-first": "activa primer la xarxa"
 }

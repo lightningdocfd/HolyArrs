@@ -299,8 +299,8 @@
   "settings.index.api.api-routes.every-api-route.words": "api ruter endepunkter openapi",
   "settings.index.api.seerr-card.requests-from-seerr-and-overseerr.label": "Forespørsler fra Seerr og Overseerr",
   "settings.index.api.seerr-card.requests-from-seerr-and-overseerr.words": "seerr overseerr jellyseerr sonarr radarr forespørsler koble til",
-	"settings.index.remote-access.remote-access.remote-access.label": "Fjerntilgang",
-	"settings.index.remote-access.remote-access.remote-access.words": "tailscale fjern telefon tv borte hjemmefra",
+  "settings.index.remote-access.remote-access.remote-access.label": "Fjerntilgang",
+  "settings.index.remote-access.remote-access.remote-access.words": "tailscale fjern telefon tv borte hjemmefra",
   "settings.index.move.page.move-from-other-apps.label": "Importer fra andre apper",
   "settings.index.move.page.move-from-other-apps.words": "import flytt migrer radarr sonarr lidarr prowlarr bazarr seerr overseerr",
   "settings.index.backups.backup-key.master-key.label": "Hovednøkkel",
@@ -339,6 +339,6 @@
   "settings.index.tmdb.metadata-keys.your-own-keys.words": "tmdb token tvdb pin mdblist fanart nøkkel api",
   "settings.index.tmdb.metadata-hosts.addresses-for-your-firewall.label": "Adresser for brannmuren din",
   "settings.index.tmdb.metadata-hosts.addresses-for-your-firewall.words": "brannmur verter utenfor adresser tillatelsesliste",
-	"settings.index.irc.page.irc-announce.label": "IRC announce",
-	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv"
+  "settings.index.irc.page.irc-announce.label": "IRC announce",
+  "settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv nettverk kanal regel"
 }

@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "ปลั๊กอินไม่ได้ทำงาน",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "ปลั๊กอินส่งประวัติการดู {n} แถว ลดลงจาก {had} แถว จึงเก็บแถวเดิมไว้",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "ประกาศ IRC",
+	"server.sources.join-not-confirmed": "ยังไม่ยืนยันการเข้าร่วม",
+	"server.sources.no-such-channel": "ไม่มีช่องนี้",
+	"server.sources.no-such-rule": "ไม่มีกฎนี้",
+	"server.sources.same-channel-as-an-earlier-one": "ช่องเดียวกับช่องก่อนหน้าตามการแมปตัวพิมพ์ของเซิร์ฟเวอร์",
+	"server.sources.the-irc-reader-is-not-running": "ตัวอ่าน IRC ไม่ได้ทำงานอยู่",
+	"server.sources.turn-the-network-on-first": "เปิดเครือข่ายก่อน"
 }

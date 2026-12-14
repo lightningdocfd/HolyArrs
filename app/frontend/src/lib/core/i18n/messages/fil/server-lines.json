@@ -2516,11 +2516,11 @@
 	"server.mediaservers.plugin-not-running": "hindi tumatakbo ang plugin",
 	"server.mediaservers.the-plugin-gave-watch-history-rows": "nagbigay ang plugin ng {n} row ng watch history, mula sa {had}; itinatago ang mga luma",
 	"server.sources.irc": "IRC {name}",
-	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
-	"server.sources.no-such-channel": "no such channel",
-	"server.sources.no-such-rule": "no such rule",
-	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
-	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.irc-announces": "mga IRC announce",
+	"server.sources.join-not-confirmed": "hindi nakumpirma ang pagsali",
+	"server.sources.no-such-channel": "walang ganoong channel",
+	"server.sources.no-such-rule": "walang ganoong panuntunan",
+	"server.sources.same-channel-as-an-earlier-one": "parehong channel ng naunang isa ayon sa case mapping ng server",
+	"server.sources.the-irc-reader-is-not-running": "hindi tumatakbo ang IRC reader",
+	"server.sources.turn-the-network-on-first": "i-on muna ang network"
 }
