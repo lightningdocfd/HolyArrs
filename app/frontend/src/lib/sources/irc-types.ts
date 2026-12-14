@@ -53,8 +53,12 @@ export interface IrcStatus {
 		rules_enabled: number;
 		announces_handled: number;
 		announces_dropped: number;
+		announces_filtered?: number;
 	};
 }
+
+/** any reads every announce; only reads the ones marked freeleech. */
+export type IrcFreeleech = 'any' | 'only';
 
 export interface IrcDefinition {
 	name?: string;
@@ -83,6 +87,9 @@ export interface IrcRule {
 	allow_local_network: boolean;
 	last_announce_at: string | null;
 	last_error: string;
+	freeleech?: IrcFreeleech;
+	categories?: string[];
+	exclude_categories?: string[];
 }
 
 export interface IrcNetworkForm {
@@ -128,4 +135,8 @@ export interface IrcRuleForm {
 	tags: string[];
 	downloader_id: number;
 	allow_local_network: boolean;
+	freeleech: IrcFreeleech;
+	// Category patterns are typed one per line.
+	categories: string;
+	exclude_categories: string;
 }

@@ -53,7 +53,8 @@ func (s *IRCService) ruleView(ctx context.Context, q database.Querier, r IRCRule
 func ruleView(r IRCRule, src domain.Source) IRCRuleView {
 	return IRCRuleView{ID: r.ID, NetworkID: r.NetworkID, SourceID: r.SourceID, Name: r.Name, Enabled: r.Enabled, Definition: r.Definition,
 		HasPasskey: src.SecretRef != nil, Kinds: src.Kinds, Priority: src.Priority, Tags: src.Tags, Limits: src.Limits,
-		DownloaderID: src.DownloaderID, AllowLocal: src.AllowLocal, LastAnnounceAt: r.LastAnnounceAt, LastError: r.LastError}
+		DownloaderID: src.DownloaderID, AllowLocal: src.AllowLocal, LastAnnounceAt: r.LastAnnounceAt, LastError: r.LastError,
+		Freeleech: r.Freeleech, Categories: nonNilStrings(r.Categories), ExcludeCategories: nonNilStrings(r.ExcludeCategories)}
 }
 
 // fillRuleSource validates the Source side of a rule input and copies it onto src.
@@ -100,6 +101,29 @@ func fillRuleSource(in IRCRuleInput, src *domain.Source, isNew bool) error {
 	return nil
 }
 
+// fillRuleFilter validates the filter side of a rule input and copies it onto the rule.
+func fillRuleFilter(in IRCRuleInput, rule *IRCRule) error {
+	fl, err := cleanIRCFreeleech(in.Freeleech)
+	if err != nil {
+		return err
+	}
+	if in.Freeleech != "" || rule.Freeleech == "" {
+		rule.Freeleech = fl
+	}
+	if in.Categories != nil {
+		if rule.Categories, err = cleanIRCPatterns(in.Categories); err != nil {
+			return err
+		}
+	}
+	if in.ExcludeCategories != nil {
+		if rule.ExcludeCategories, err = cleanIRCPatterns(in.ExcludeCategories); err != nil {
+			return err
+		}
+	}
+	rule.Categories, rule.ExcludeCategories = nonNilStrings(rule.Categories), nonNilStrings(rule.ExcludeCategories)
+	return nil
+}
+
 func channelNames(chans []IRCChannel) []string {
 	var out []string
 	for _, c := range chans {
@@ -143,6 +167,9 @@ func (s *IRCService) addRule(ctx context.Context, in IRCRuleInput, by domain.Act
 		return IRCRuleView{}, err
 	}
 	rule := IRCRule{NetworkID: in.NetworkID, Name: name, Enabled: in.Enabled == nil || *in.Enabled, Definition: def}
+	if err := fillRuleFilter(in, &rule); err != nil {
+		return IRCRuleView{}, err
+	}
 	if !rule.Enabled {
 		src.State = "disabled"
 	}
@@ -212,6 +239,9 @@ func (s *IRCService) changeRule(ctx context.Context, id int64, in IRCRuleInput, 
 	}
 	rule.Definition, src.URL, src.Name = def, origin, rule.Name+ircSourceSuffix
 	if err := fillRuleSource(in, &src, false); err != nil {
+		return IRCRuleView{}, err
+	}
+	if err := fillRuleFilter(in, &rule); err != nil {
 		return IRCRuleView{}, err
 	}
 	if in.Enabled != nil && *in.Enabled != rule.Enabled {

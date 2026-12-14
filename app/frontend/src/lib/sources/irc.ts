@@ -56,7 +56,7 @@ export function emptyRuleForm(): IrcRuleForm {
 	return {
 		name: '', enabled: true, channels: [], announcers: '', lines: [{ pattern: '', optional: false }], url: '', accept_notice: false,
 		multiline_seconds: '', passkey: '', clear_passkey: false, kinds: ['movie', 'tv', 'music'], priority: 25, tags: [], downloader_id: 0,
-		allow_local_network: false
+		allow_local_network: false, freeleech: 'any', categories: '', exclude_categories: ''
 	};
 }
 
@@ -67,13 +67,19 @@ export function ruleFormFrom(r: IrcRule): IrcRuleForm {
 		lines: (d.lines ?? []).map((l) => ({ pattern: l.pattern, optional: !!l.optional })), url: d.url, accept_notice: !!d.accept_notice,
 		multiline_seconds: d.multiline_timeout_ms ? d.multiline_timeout_ms / 1000 : '', passkey: '', clear_passkey: false,
 		kinds: [...(r.kinds ?? [])], priority: r.priority, tags: [...(r.tags ?? [])], downloader_id: r.downloader_id ?? 0,
-		allow_local_network: r.allow_local_network
+		allow_local_network: r.allow_local_network, freeleech: r.freeleech === 'only' ? 'only' : 'any',
+		categories: (r.categories ?? []).join('\n'), exclude_categories: (r.exclude_categories ?? []).join('\n')
 	};
 }
 
 /** Nicks or lines typed one per row (commas work too), without blanks or repeats. */
 export function splitList(text: string): string[] {
 	return [...new Set(text.split(/[\n,]/).map((x) => x.trim()).filter(Boolean))];
+}
+
+/** Category patterns typed one per line, without blanks or repeats. Commas stay, since a category may hold one. */
+export function splitPatterns(text: string): string[] {
+	return [...new Set(text.split('\n').map((x) => x.trim()).filter(Boolean))];
 }
 
 // kept is the stored rule, so fields the page does not show (field names, secret fields) stay as they are.
@@ -91,7 +97,8 @@ export function ruleBody(f: IrcRuleForm, kept?: IrcRule): Record<string, unknown
 	if (kept?.definition.secret_fields) definition.secret_fields = kept.definition.secret_fields;
 	const body: Record<string, unknown> = {
 		name: f.name.trim(), enabled: f.enabled, definition, kinds: f.kinds, priority: Number(f.priority), tags: f.tags,
-		downloader_id: f.downloader_id, allow_local_network: f.allow_local_network
+		downloader_id: f.downloader_id, allow_local_network: f.allow_local_network, freeleech: f.freeleech,
+		categories: splitPatterns(f.categories), exclude_categories: splitPatterns(f.exclude_categories)
 	};
 	if (f.clear_passkey) body.clear_passkey = true;
 	else if (f.passkey) body.passkey = f.passkey;
@@ -138,5 +145,6 @@ export function channelTone(c: { enabled: boolean; joined: boolean }, reason: st
 
 /** The count line of a network's status: channels in, rules on, announces read. */
 export function countsLine(s: IrcStatus['counts']): string {
-	return t('irc.counts', { joined: s.channels_joined, channels: s.channels, rules: s.rules_enabled, handled: s.announces_handled, dropped: s.announces_dropped });
+	const line = t('irc.counts', { joined: s.channels_joined, channels: s.channels, rules: s.rules_enabled, handled: s.announces_handled, dropped: s.announces_dropped });
+	return s.announces_filtered ? `${line} · ${t('irc.countsFiltered', { filtered: s.announces_filtered })}` : line;
 }

@@ -32,8 +32,9 @@ func (f *fakeIRCRun) IsRunning(id int64) bool {
 	defer f.mu.Unlock()
 	return f.running[id]
 }
-func (f *fakeIRCRun) Dropped() uint64 { return 3 }
-func (f *fakeIRCRun) Handled() uint64 { return 7 }
+func (f *fakeIRCRun) Dropped() uint64  { return 3 }
+func (f *fakeIRCRun) Filtered() uint64 { return 5 }
+func (f *fakeIRCRun) Handled() uint64  { return 7 }
 
 // ircRoutesServer serves the Source and IRC routes over a fresh store. run
 // may be nil, as when the reader is not running.
@@ -254,6 +255,18 @@ func TestIRCRoutesRules(t *testing.T) {
 		t.Fatalf("source follows: %+v %v", src, err)
 	}
 	do(t, "PUT", one, `{"priority":99}`, 400)
+	if r.Freeleech != "any" || r.Categories == nil || r.ExcludeCategories == nil {
+		t.Fatalf("filter defaults %+v", r)
+	}
+	b = do(t, "PUT", one, `{"freeleech":"only","categories":[" Movies* "],"exclude_categories":["*XXX*"]}`, 200)
+	_ = json.Unmarshal(b, &r)
+	if r.Freeleech != "only" || len(r.Categories) != 1 || r.Categories[0] != "Movies*" || len(r.ExcludeCategories) != 1 || r.Priority != 5 {
+		t.Fatalf("filter saved %+v", r)
+	}
+	if got := errorOf(t, do(t, "PUT", one, `{"freeleech":"free"}`, 400)); !strings.Contains(got, "freeleech is any or only") {
+		t.Fatalf("freeleech %q", got)
+	}
+	do(t, "PUT", one, `{"categories":["bad\u0000"]}`, 400)
 	// Reached only through its own network.
 	do(t, "GET", u+"/"+itoa(n2)+"/rules/"+itoa(r.ID), "", 404)
 	do(t, "PUT", u+"/"+itoa(n2)+"/rules/"+itoa(r.ID), `{"priority":6}`, 404)
@@ -308,7 +321,7 @@ func TestIRCRoutesStatusAndRestart(t *testing.T) {
 	if st.NetworkID != nid || st.State != "connected" || !st.Running || st.LastAnnounceAt == nil || st.ConnectedAt == nil ||
 		len(st.Channels) != 2 || !st.Channels[0].Joined || st.Channels[1].Joined || len(st.Rules) != 1 || st.Rules[0].LastAnnounceAt == nil ||
 		st.Counts.Channels != 2 || st.Counts.ChannelsJoined != 1 || st.Counts.Rules != 1 || st.Counts.RulesEnabled != 1 ||
-		st.Counts.AnnouncesHandled != 7 || st.Counts.AnnouncesDropped != 3 {
+		st.Counts.AnnouncesHandled != 7 || st.Counts.AnnouncesDropped != 3 || st.Counts.AnnouncesFiltered != 5 {
 		t.Fatalf("status %s", b)
 	}
 	// A failed join says why.

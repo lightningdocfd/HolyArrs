@@ -55,7 +55,8 @@ func rulePrint(r IRCRuntimeRule) string {
 	b, _ := json.Marshal(r.Rule.Definition)
 	h := sha256.New()
 	h.Write(b)
-	fmt.Fprintf(h, "|%d|%d|%s", r.Rule.ID, r.Source.ID, r.passkey)
+	f, _ := json.Marshal(ircFilterOf(r.Rule))
+	fmt.Fprintf(h, "|%d|%d|%s|%s", r.Rule.ID, r.Source.ID, r.passkey, f)
 	return hex.EncodeToString(h.Sum(nil))
 }
 
@@ -224,6 +225,11 @@ func (c *ircConn) onMessage(w *ircWriter) func(irc.Message) {
 			if rel == nil {
 				continue
 			}
+			// Filtered before the queue, so a dropped announce is neither stored nor counted as handled.
+			if !ircFilterOf(l.Rule).Allows(rel) {
+				c.rt.filtered.Add(1)
+				continue
+			}
 			c.rt.enqueue(announceJob{ruleID: l.Rule.ID, srcID: l.Source.ID, item: ircItem(l.IRCRuntimeRule, rel), keys: l.Keys()}, c.name)
 		}
 	}
@@ -232,7 +238,8 @@ func (c *ircConn) onMessage(w *ircWriter) func(irc.Message) {
 // ircItem makes the feed item of an announced Release. The address holds the
 // passkey, which cleanLink hides again before anything is stored.
 func ircItem(r IRCRuntimeRule, rel *irc.Release) Item {
-	return Item{Title: rel.Title, GUID: rel.URL, Link: r.Link(rel), Size: rel.Size, Protocol: "torrent", Published: time.Now().UTC(), InfoHash: strings.ToLower(rel.InfoHash)}
+	return Item{Title: rel.Title, GUID: rel.URL, Link: r.Link(rel), Size: rel.Size, Protocol: "torrent", Published: time.Now().UTC(), InfoHash: strings.ToLower(rel.InfoHash),
+		Freeleech: rel.Freeleech, Category: strings.TrimSpace(rel.Category)}
 }
 
 // enqueue hands a job to the worker, or drops it when the queue is full so a

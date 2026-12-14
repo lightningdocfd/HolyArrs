@@ -75,6 +75,11 @@ type IRCRuleInput struct {
 	Limits       *domain.SourceLimits `json:"limits"`
 	DownloaderID *int64               `json:"downloader_id"`
 	AllowLocal   *bool                `json:"allow_local_network"`
+	// Freeleech is "any" or "only"; empty keeps the stored one. A nil list
+	// keeps the stored patterns and an empty one clears them.
+	Freeleech         string   `json:"freeleech"`
+	Categories        []string `json:"categories"`
+	ExcludeCategories []string `json:"exclude_categories"`
 }
 
 // String and GoString keep the passkey out of anything that prints the input.
@@ -144,4 +149,8 @@ type IRCRuleView struct {
 	AllowLocal     bool                `json:"allow_local_network"`
 	LastAnnounceAt *time.Time          `json:"last_announce_at"`
 	LastError      string              `json:"last_error"`
+	// What the rule keeps; see IRCFilter.
+	Freeleech         string   `json:"freeleech"`
+	Categories        []string `json:"categories"`
+	ExcludeCategories []string `json:"exclude_categories"`
 }

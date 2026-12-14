@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { channelBody, channelFormFrom, channelTone, channelWord, countsLine, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, stateTone, stateWord } from './irc.ts';
+import { channelBody, channelFormFrom, channelTone, channelWord, countsLine, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord } from './irc.ts';
 import type { IrcNetwork, IrcRule } from './irc-types.ts';
 
 const network: IrcNetwork = {
@@ -107,7 +107,34 @@ describe('state words', () => {
 		expect(channelTone({ enabled: true, joined: false }, 'banned')).toBe('fail');
 		expect(channelTone({ enabled: true, joined: true }, '')).toBe('ok');
 	});
+	it('adds the filtered count only when something was left out', () => {
+		const base = { channels: 2, channels_joined: 1, rules: 3, rules_enabled: 2, announces_handled: 7, announces_dropped: 1 };
+		expect(countsLine({ ...base, announces_filtered: 0 })).not.toContain('filters');
+		expect(countsLine({ ...base, announces_filtered: 4 })).toBe('1 of 2 channels joined · 2 rules on · 7 announces read, 1 dropped · 4 left out by filters');
+	});
 	it('writes the counts line', () => {
 		expect(countsLine({ channels: 2, channels_joined: 1, rules: 3, rules_enabled: 2, announces_handled: 7, announces_dropped: 1 })).toBe('1 of 2 channels joined · 2 rules on · 7 announces read, 1 dropped');
+	});
+});
+
+describe('rule filters', () => {
+	it('starts with every announce kept', () => {
+		const f = emptyRuleForm();
+		expect([f.freeleech, f.categories, f.exclude_categories]).toEqual(['any', '', '']);
+		expect(ruleBody(f)).toMatchObject({ freeleech: 'any', categories: [], exclude_categories: [] });
+	});
+	it('reads an older rule with no filters as keeping everything', () => {
+		const f = ruleFormFrom(rule);
+		expect([f.freeleech, f.categories, f.exclude_categories]).toEqual(['any', '', '']);
+	});
+	it('shows stored patterns one per line and sends them back trimmed, without blanks or repeats', () => {
+		const f = ruleFormFrom({ ...rule, freeleech: 'only', categories: ['Movies*', 'TV, HD'], exclude_categories: ['*XXX*'] });
+		expect(f.freeleech).toBe('only');
+		expect(f.categories).toBe('Movies*\nTV, HD');
+		const body = ruleBody({ ...f, categories: ' Movies* \n\nTV, HD\nMovies*\n', exclude_categories: '' });
+		expect(body).toMatchObject({ freeleech: 'only', categories: ['Movies*', 'TV, HD'], exclude_categories: [] });
+	});
+	it('splits patterns on new lines only', () => {
+		expect(splitPatterns('a, b\n c ')).toEqual(['a, b', 'c']);
 	});
 });

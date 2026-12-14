@@ -121,5 +121,16 @@
 	"irc.rule.local": "Reach the local network",
 	"irc.rule.localHint": "Allow the torrent address to be on your own network.",
 	"irc.rule.confirmRemove": "Remove the rule {name}? Its Source goes too.",
-	"irc.rule.couldntRemove": "Couldn't remove the rule"
+	"irc.rule.couldntRemove": "Couldn't remove the rule",
+	"irc.countsFiltered": "{filtered} left out by filters",
+	"irc.rule.filters": "Filters",
+	"irc.rule.filtersHint": "Leave out announces before they become Releases. An announce that is left out is not stored.",
+	"irc.rule.freeleech": "Freeleech",
+	"irc.rule.freeleechAny": "Any announce",
+	"irc.rule.freeleechOnly": "Only freeleech",
+	"irc.rule.freeleechHint": "Only freeleech reads an announce only when the announcer marks it free. The rule's fields must name which part of the line says so.",
+	"irc.rule.categories": "Only these categories",
+	"irc.rule.categoriesHint": "One pattern per line, for example Movies* or TV/HD. * matches any text and ? one character; case does not matter. Empty reads every category. An announce with no category is left out when this is filled in.",
+	"irc.rule.excludeCategories": "Never these categories",
+	"irc.rule.excludeCategoriesHint": "One pattern per line, same rules. A category that matches here is left out even when it matches the list above."
 }

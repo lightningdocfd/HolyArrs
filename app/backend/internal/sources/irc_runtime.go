@@ -52,6 +52,8 @@ type IRCRuntime struct {
 	queue   chan announceJob
 	dropped atomic.Uint64
 	handled atomic.Uint64
+	// filtered counts announces a rule's freeleech or category settings left out.
+	filtered atomic.Uint64
 
 	mu   sync.Mutex
 	nets map[int64]*ircConn
@@ -127,6 +129,9 @@ func (r *IRCRuntime) Dropped() uint64 { return r.dropped.Load() }
 
 // Handled is how many queued announces the worker has finished.
 func (r *IRCRuntime) Handled() uint64 { return r.handled.Load() }
+
+// Filtered is how many announces a rule's freeleech or category settings left out.
+func (r *IRCRuntime) Filtered() uint64 { return r.filtered.Load() }
 
 // Running is how many networks have a connection loop right now.
 func (r *IRCRuntime) Running() int {

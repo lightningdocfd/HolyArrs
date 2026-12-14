@@ -103,6 +103,22 @@
 			</Field>
 		</div>
 		<label class="checkline"><input type="checkbox" bind:checked={form.accept_notice} /><span><b>{t('irc.rule.notice')}</b><br /><span class="hint">{t('irc.rule.noticeHint')}</span></span></label>
+		<fieldset class="group" data-testid="irc-rule-filters">
+			<legend class="label">{t('irc.rule.filters')}</legend>
+			<p class="hint">{t('irc.rule.filtersHint')}</p>
+			<Field id="{uid}-freeleech" label={t('irc.rule.freeleech')} hint={t('irc.rule.freeleechHint')}>
+				<select id="{uid}-freeleech" class="input" bind:value={form.freeleech} aria-describedby="{uid}-freeleech-hint">
+					<option value="any">{t('irc.rule.freeleechAny')}</option>
+					<option value="only">{t('irc.rule.freeleechOnly')}</option>
+				</select>
+			</Field>
+			<Field id="{uid}-cats" label={t('irc.rule.categories')} hint={t('irc.rule.categoriesHint')}>
+				<textarea id="{uid}-cats" class="input mono" rows="2" bind:value={form.categories} spellcheck="false" autocomplete="off" aria-describedby="{uid}-cats-hint"></textarea>
+			</Field>
+			<Field id="{uid}-xcats" label={t('irc.rule.excludeCategories')} hint={t('irc.rule.excludeCategoriesHint')}>
+				<textarea id="{uid}-xcats" class="input mono" rows="2" bind:value={form.exclude_categories} spellcheck="false" autocomplete="off" aria-describedby="{uid}-xcats-hint"></textarea>
+			</Field>
+		</fieldset>
 		<fieldset class="group">
 			<legend class="label">{t('irc.rule.media')}</legend>
 			{#each [['movie', t('irc.rule.movies')], ['tv', t('irc.rule.tvShows')], ['music', t('irc.rule.music')]] as [k, label] (k)}

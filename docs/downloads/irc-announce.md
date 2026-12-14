@@ -64,16 +64,33 @@ A rule tells HolyArrs which lines are announces and how to read them. Press **Ad
 | **Line patterns** | One regular expression per line of the announce, in order |
 | **Torrent address** | Starts with `http://` or `https://` and a fixed host. `{name}` fills in a named group, `{passkey}` the passkey |
 | **Passkey** | Fills `{passkey}` in the address. Kept encrypted and never put in a Release |
+| **Freeleech** | **Any announce** (the default) or **Only freeleech**. See [Filter by freeleech and category](#filter-by-freeleech-and-category) |
+| **Only these categories** | Category patterns to read, one per line. Empty reads every category |
+| **Never these categories** | Category patterns to leave out, one per line |
 | **Use it for** | Movies, TV shows, Music |
 | **Priority**, **Tags**, **Send to** | As for a Source |
 
-Name the parts of a line with named groups, as in `(?P<title>.+)`. The groups HolyArrs reads are `title`, `size`, `url`, `freeleech` and `category`. Only `title`, `size` and the address are used to pick a Release.
+Name the parts of a line with named groups, as in `(?P<title>.+)`. The groups HolyArrs reads are `title`, `size`, `url`, `freeleech` and `category`. The title, size and address make the Release. The freeleech and category groups are used by the filters below, and a Release keeps them so you can see them in the Releases list.
 
 For an announce of several lines, add a pattern for each line. Press **Optional** on a line the tracker sometimes leaves out. **Wait for the next line (seconds)** is how long the whole announce may take. Empty uses 3.
 
 Tick **Also read notices** only if the announcer posts in NOTICE lines. By default only normal messages count.
 
 Press **Save**. The rule is saved with its own Source, so it also shows under **Settings > Sources**. Change, pause or remove it from IRC announce, not from there.
+
+## Filter by freeleech and category
+
+A rule can leave out announces before they become Releases. Both filters are on the rule, under **Filters**.
+
+- **Freeleech.** **Any announce** reads every announce. **Only freeleech** reads an announce only when the announcer marks it free. The marker is the rule's `freeleech` group. The words `freeleech`, `fl`, `free`, `yes`, `y`, `on`, `1`, `true`, `vip` and `100` count as free, in any case, and so does a `freeleech_percent` of 100. Anything else, or no group, counts as not free.
+- **Only these categories.** One pattern per line. An announce is read only when its category matches one of them. Leave it empty to read every category. An announce with no category is left out when this list is filled in.
+- **Never these categories.** One pattern per line. An announce whose category matches one of them is left out, even when it also matches the list above.
+
+A pattern ignores case and spaces around it. `*` matches any text, including none, and `?` matches one character. `Movies*` matches `Movies/HD` and `movies`. `*/HD` matches `TV/HD`. Without a wildcard the whole category must match, so `Movies` does not match `Movies/HD`. A pattern is up to 100 characters and a list holds up to 50.
+
+Freeleech and the category lists work together: an announce must pass all three to be read. An announce that is left out is not stored, does not count as read and never reaches your pick rules. The network's status line counts them as **left out by filters**.
+
+Freeleech does not rank Releases. Use **Only freeleech** to read free ones only. Pick rules cannot yet prefer or avoid a Release because it is free.
 
 ## Worked example
 
@@ -98,7 +115,9 @@ New: Some.Movie.2020.1080p.WEB-DL-GRP [Movies] 4.20 GB https://tracker.example.i
    - **Passkey:** `0000-not-a-real-passkey`
    - **Use it for:** Movies
 
-An announce like the line above becomes a Release called `Some.Movie.2020.1080p.WEB-DL-GRP`, with a size of 4.2 GB.
+An announce like the line above becomes a Release called `Some.Movie.2020.1080p.WEB-DL-GRP`, with a size of 4.2 GB and the category `Movies`.
+
+To read only Movies and TV, and never anything in an `XXX` category, set **Only these categories** to `Movies*` and `TV*`, one per line, and **Never these categories** to `*XXX*`.
 
 ## What happens to an announce
 
@@ -109,11 +128,11 @@ An announce like the line above becomes a Release called `Some.Movie.2020.1080p.
 
 The rule's **Priority**, **Tags** and **Send to** work as they do for a Source. Source limits, such as grabs per window, also apply.
 
-An announce for a title you do not want is dropped and not stored. A Release already seen from the rule is not handled twice.
+An announce that a rule's filters leave out, or for a title you do not want, is dropped and not stored. A Release already seen from the rule is not handled twice.
 
 ## Status and Restart
 
-Each network shows its state: **Waiting**, **Connecting**, **Connected**, **Failed**, **Stopped** or **Off**. It also shows the time of the last announce and a line such as `2 of 2 channels joined · 1 rules on · 40 announces read, 3 dropped`.
+Each network shows its state: **Waiting**, **Connecting**, **Connected**, **Failed**, **Stopped** or **Off**. It also shows the time of the last announce and a line such as `2 of 2 channels joined · 1 rules on · 40 announces read, 3 dropped · 12 left out by filters`. **Dropped** means the queue was full. **Left out by filters** means a rule's freeleech or category settings did not keep it.
 
 Press **Restart** to disconnect and connect again. It works while the network is on.
 
@@ -140,8 +159,8 @@ Press **Restart** to disconnect and connect again. It works while the network is
 **Fix.** Add the **Channel key** or an **Invite command**.
 
 **Symptom.** The network is **Connected** and joined, but no Release shows up.
-**Cause.** The announcer nick is spelled differently, or no pattern matches the line.
-**Fix.** Copy a real announce line and check each pattern against it. Nicks must match the announcer exactly. The rule shows its last error.
+**Cause.** The announcer nick is spelled differently, no pattern matches the line, or the rule's filters leave the announce out.
+**Fix.** Copy a real announce line and check each pattern against it. Nicks must match the announcer exactly. The rule shows its last error. Check **Filters** too: **Only freeleech** needs a `freeleech` group in the pattern, and a category list needs a `category` group, or every announce is left out. The **left out by filters** count rises when this is the cause.
 
 **Symptom.** The rule shows `an announce could not be read` or `an announce was not handled`.
 **Cause.** The line matched but the Release could not be built or stored.
@@ -154,7 +173,7 @@ Press **Restart** to disconnect and connect again. It works while the network is
 ## Limits
 
 - HolyArrs trusts the announcer by nick only. Anyone who holds that nick on the network could post an announce.
-- A freeleech flag and a category are read, but not used to pick yet.
+- Freeleech and category only filter what a rule reads. Pick rules cannot yet prefer or avoid a Release because it is free or in a category.
 - An announce is one chance. Announces made while HolyArrs was disconnected are not replayed. Pair this with a Source if you must not miss a Release.
 - IRC does not go through a proxy.
 - A rule reads text. It does not log in to the tracker, so the torrent address must work with a passkey alone.

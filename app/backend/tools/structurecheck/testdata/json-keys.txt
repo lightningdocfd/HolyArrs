@@ -188,6 +188,7 @@ anime_pattern
 announcer
 announcers
 announces_dropped
+announces_filtered
 announces_handled
 answer
 answered
@@ -702,6 +703,7 @@ every_minutes
 every_s
 everyone
 exception
+exclude_categories
 exclusions
 exec_error
 exists

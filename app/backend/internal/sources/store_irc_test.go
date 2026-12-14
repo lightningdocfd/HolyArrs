@@ -35,7 +35,7 @@ func TestIRCStoreRoundTrip(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		rule = IRCRule{NetworkID: net.ID, SourceID: sid, Name: "R", Enabled: true, Definition: irc.Rule{Name: "R", Channels: []string{"#a"}, URL: "https://t.example/{id}"}}
+		rule = IRCRule{NetworkID: net.ID, SourceID: sid, Name: "R", Enabled: true, Freeleech: "only", Categories: []string{"Movies*"}, ExcludeCategories: []string{}, Definition: irc.Rule{Name: "R", Channels: []string{"#a"}, URL: "https://t.example/{id}"}}
 		_, err = insertIRCRuleTx(tx, &rule, by)
 		return err
 	})
@@ -54,7 +54,8 @@ func TestIRCStoreRoundTrip(t *testing.T) {
 		t.Fatalf("channels %v %v", chans, err)
 	}
 	gr, err := getIRCRule(ctx, db, rule.ID)
-	if err != nil || gr.Definition.URL != "https://t.example/{id}" || len(gr.Definition.Channels) != 1 || gr.SourceID != rule.SourceID {
+	if err != nil || gr.Definition.URL != "https://t.example/{id}" || len(gr.Definition.Channels) != 1 || gr.SourceID != rule.SourceID ||
+		gr.Freeleech != "only" || len(gr.Categories) != 1 || gr.Categories[0] != "Movies*" || gr.ExcludeCategories == nil || len(gr.ExcludeCategories) != 0 {
 		t.Fatalf("rule %+v %v", gr, err)
 	}
 	if all, err := listIRCRules(ctx, db, 0); err != nil || len(all) != 1 {

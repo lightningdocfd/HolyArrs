@@ -13,6 +13,24 @@ const infoURLKey = "info_url"
 // stored Release.
 const fileCountKey = "file_count"
 
+// freeleechKey and categoryKey keep what an IRC announce said about a
+// Release, so the screens can show it.
+const (
+	freeleechKey = "freeleech"
+	categoryKey  = "category"
+)
+
+// storedFreeleech and storedCategory read back what was kept with a Release.
+func storedFreeleech(parsed map[string]any) bool {
+	b, _ := parsed[freeleechKey].(bool)
+	return b
+}
+
+func storedCategory(parsed map[string]any) string {
+	s, _ := parsed[categoryKey].(string)
+	return s
+}
+
 // storedFileCount reads back the count kept with a Release: 0 when the Source
 // gave none. Usenet counts are not files on disk, so only torrents keep one.
 func storedFileCount(parsed map[string]any) int {

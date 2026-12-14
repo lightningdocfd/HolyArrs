@@ -53,6 +53,8 @@ type IRCStatusCounts struct {
 	RulesEnabled     int    `json:"rules_enabled"`
 	AnnouncesHandled uint64 `json:"announces_handled"`
 	AnnouncesDropped uint64 `json:"announces_dropped"`
+	// AnnouncesFiltered counts announces left out by a rule's freeleech or category settings.
+	AnnouncesFiltered uint64 `json:"announces_filtered"`
 }
 
 func (h *Handlers) ircNetworkStatus(w http.ResponseWriter, r *http.Request) {
@@ -70,6 +72,7 @@ func (h *Handlers) ircNetworkStatus(w http.ResponseWriter, r *http.Request) {
 	if h.IRCRun != nil {
 		v.Running = h.IRCRun.IsRunning(n.ID)
 		v.Counts.AnnouncesHandled, v.Counts.AnnouncesDropped = h.IRCRun.Handled(), h.IRCRun.Dropped()
+		v.Counts.AnnouncesFiltered = h.IRCRun.Filtered()
 	}
 	for _, c := range n.Channels {
 		v.Channels = append(v.Channels, IRCChannelStatusView{ID: c.ID, Name: c.Name, Enabled: c.Enabled, Joined: c.Joined, Reason: c.LastError})

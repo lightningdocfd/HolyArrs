@@ -360,6 +360,12 @@ func (s *Searcher) storeAll(ctx context.Context, by domain.Actor, jobID *int64, 
 			if f.item.Files > 0 && f.item.Protocol == "torrent" {
 				rel.Parsed[fileCountKey] = f.item.Files
 			}
+			if f.item.Freeleech {
+				rel.Parsed[freeleechKey] = true
+			}
+			if f.item.Category != "" {
+				rel.Parsed[categoryKey] = f.item.Category
+			}
 			if len(f.item.Languages) > 0 {
 				rel.Parsed[sourceLanguagesKey] = f.item.Languages
 			}

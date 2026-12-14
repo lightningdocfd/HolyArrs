@@ -92,4 +92,9 @@ type IRCRule struct {
 	Definition     irc.Rule   `db:"definition,json" json:"definition"`
 	LastAnnounceAt *time.Time `db:"last_announce_at" json:"last_announce_at"`
 	LastError      string     `db:"last_error" json:"last_error"`
+	// Freeleech is "any" or "only"; Categories and ExcludeCategories are
+	// wildcard patterns, see IRCFilter.
+	Freeleech         string   `db:"freeleech" json:"freeleech"`
+	Categories        []string `db:"categories,json" json:"categories"`
+	ExcludeCategories []string `db:"exclude_categories,json" json:"exclude_categories"`
 }

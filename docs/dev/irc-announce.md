@@ -20,6 +20,8 @@ It belongs to the `sources` module. It is held back by the `irc_announce` switch
 
 The engine does not import the database or the rest of the app. A rule is plain data (`irc.Rule`): channels, announcer nicks, line patterns, a torrent address template and a field map. Each rule also gets a real Source row of format `irc`, so limits, priority, tags and the Downloader work unchanged. Passwords, channel keys and passkeys live in the vault; tables hold only references.
 
+A rule also carries what it keeps: `freeleech` (`any` or `only`), `categories` and `exclude_categories` on `irc_rules`. `irc_filter.go` holds the matching and the checks. The reader applies the filter before the queue, so a left-out announce is neither stored nor counted as read; `IRCRuntime.Filtered` counts it. A kept announce stores `freeleech` and `category` in the Release's `parsed` JSON, and the Release view shows them. Pick rules do not read them yet.
+
 Outside connections go through `core/outbound`, so the local-network rules apply.
 
 ## Routes

@@ -17,6 +17,7 @@ type IRCControl interface {
 	IsRunning(id int64) bool
 	// Dropped and Handled count announces over every network.
 	Dropped() uint64
+	Filtered() uint64
 	Handled() uint64
 }
 
@@ -59,7 +60,7 @@ func ircError(w http.ResponseWriter, err error, what string) {
 		webserver.Fail(w, http.StatusNotFound, "no such "+what)
 	case errors.Is(err, ErrIRCName), errors.Is(err, ErrIRCServer), errors.Is(err, ErrIRCConfig), errors.Is(err, ErrIRCSASL),
 		errors.Is(err, ErrIRCChannelName), errors.Is(err, ErrIRCRuleChannel), errors.Is(err, ErrIRCRule), errors.Is(err, ErrIRCURL),
-		errors.Is(err, ErrIRCPasskey), errors.Is(err, ErrIRCPasskeyNeeded), errors.Is(err, ErrIRCPasskeyGroup), errors.Is(err, ErrIRCNetwork),
+		errors.Is(err, ErrIRCPasskey), errors.Is(err, ErrIRCPasskeyNeeded), errors.Is(err, ErrIRCPasskeyGroup), errors.Is(err, ErrIRCNetwork), errors.Is(err, ErrIRCFreeleech), errors.Is(err, ErrIRCCategory),
 		errors.Is(err, ErrKinds), errors.Is(err, ErrPriority), errors.Is(err, ErrLimits):
 		webserver.Fail(w, http.StatusBadRequest, err.Error())
 	default:

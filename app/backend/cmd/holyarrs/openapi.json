@@ -3058,6 +3058,13 @@
           "allow_local_network": {
             "type": "boolean"
           },
+          "categories": {
+            "description": "Keep only announces whose category matches one of these patterns; empty keeps every category. An announce with no category is left out when this is set. Patterns are case-insensitive, with * for any run of characters and ? for one character; spaces around a pattern are trimmed. Up to 50 patterns of 100 characters, 8 wildcards each.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "definition": {
             "$ref": "#/components/schemas/IRCRuleDefinition"
           },
@@ -3068,6 +3075,21 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "exclude_categories": {
+            "description": "Leave out announces whose category matches one of these patterns. This wins over categories. Patterns are case-insensitive, with * for any run of characters and ? for one character; spaces around a pattern are trimmed. Up to 50 patterns of 100 characters, 8 wildcards each.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "freeleech": {
+            "description": "any keeps every announce; only keeps only the ones the announcer marks freeleech. Default any.",
+            "enum": [
+              "any",
+              "only"
+            ],
+            "type": "string"
           },
           "has_passkey": {
             "type": "boolean"
@@ -3251,6 +3273,13 @@
           "allow_local_network": {
             "type": "boolean"
           },
+          "categories": {
+            "description": "Keep only announces whose category matches one of these patterns; empty keeps every category. An announce with no category is left out when this is set. Patterns are case-insensitive, with * for any run of characters and ? for one character; spaces around a pattern are trimmed. Up to 50 patterns of 100 characters, 8 wildcards each. A missing list keeps the stored one; an empty list clears it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "clear_passkey": {
             "type": "boolean"
           },
@@ -3264,6 +3293,21 @@
           "enabled": {
             "description": "Default true.",
             "type": "boolean"
+          },
+          "exclude_categories": {
+            "description": "Leave out announces whose category matches one of these patterns. This wins over categories. Patterns are case-insensitive, with * for any run of characters and ? for one character; spaces around a pattern are trimmed. Up to 50 patterns of 100 characters, 8 wildcards each. A missing list keeps the stored one; an empty list clears it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "freeleech": {
+            "description": "any keeps every announce; only keeps only the ones the announcer marks freeleech. Default any.",
+            "enum": [
+              "any",
+              "only"
+            ],
+            "type": "string"
           },
           "kinds": {
             "items": {
@@ -3365,6 +3409,10 @@
             "properties": {
               "announces_dropped": {
                 "description": "Over every network since the app started; dropped because the queue was full.",
+                "type": "integer"
+              },
+              "announces_filtered": {
+                "description": "Over every network since the app started; left out by a rule's freeleech or category settings, so never stored.",
                 "type": "integer"
               },
               "announces_handled": {
@@ -5258,6 +5306,10 @@
             "description": "Artists: the album it is for (lists show Artist – Album).",
             "type": "string"
           },
+          "category": {
+            "description": "The category an IRC announce named.",
+            "type": "string"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -5277,6 +5329,10 @@
               "hand_search"
             ],
             "type": "string"
+          },
+          "freeleech": {
+            "description": "An IRC announce marked it freeleech.",
+            "type": "boolean"
           },
           "gate_skipped": {
             "description": "Judged past a closed Release gate (single hand search).",

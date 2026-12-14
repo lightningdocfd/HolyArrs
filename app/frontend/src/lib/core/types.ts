@@ -428,6 +428,8 @@ export interface ReleaseView {
 	source_id: number;
 	source_name: string;
 	info_url?: string;
+	freeleech?: boolean;
+	category?: string;
 	slot_id?: number;
 	version?: string;
 	title_id?: number;

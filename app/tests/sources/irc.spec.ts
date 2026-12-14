@@ -123,6 +123,48 @@ test('a rule is added, its passkey stays secret, and an announce is read', async
 	await page.getByRole('button', { name: 'Cancel' }).click();
 });
 
+test('the filters leave out announces, show how many, and can be turned off again', async () => {
+	const net = page.getByTestId('irc-network').filter({ hasText: 'Lab IRC' });
+	const rule = net.getByTestId('irc-rule').filter({ hasText: 'Lab announces' });
+	const announce = (title: string) => fake('POST', '/announce', { channel: '#announce', nick: 'AnnounceBot', text: `New: ${title} | 1.4 GB | 0123456789abcdef0123456789abcdef01234567` });
+
+	// Only freeleech: this rule's lines say nothing about freeleech, so the announce is left out, not stored and not counted as read.
+	await rule.getByRole('button', { name: 'Change rule Lab announces' }).click();
+	const filters = page.getByTestId('irc-rule-filters');
+	await expect(filters.getByLabel('Freeleech')).toHaveValue('any');
+	await filters.getByLabel('Freeleech').selectOption('only');
+	await filters.getByLabel('Only these categories').fill(' Movies* \nTV/HD');
+	await filters.getByLabel('Never these categories').fill('*XXX*');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByTestId('irc-rule-form')).toHaveCount(0);
+
+	const before = await handled();
+	await announce('Lab.Movie.2024.2160p.WEB.H265-FILTERED');
+	await expect(net.getByTestId('irc-counts')).toContainText('1 left out by filters', { timeout: 30_000 });
+	expect(await handled()).toBe(before);
+
+	// The saved values come back as typed, trimmed.
+	await rule.getByRole('button', { name: 'Change rule Lab announces' }).click();
+	await expect(filters.getByLabel('Freeleech')).toHaveValue('only');
+	await expect(filters.getByLabel('Only these categories')).toHaveValue('Movies*\nTV/HD');
+	await expect(filters.getByLabel('Never these categories')).toHaveValue('*XXX*');
+
+	// A pattern the server refuses is said in plain words.
+	await filters.getByLabel('Never these categories').fill('x'.repeat(101));
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByTestId('irc-rule-error')).toContainText('A category is 1 to 100 characters');
+
+	// Back to every announce.
+	await filters.getByLabel('Freeleech').selectOption('any');
+	await filters.getByLabel('Only these categories').fill('');
+	await filters.getByLabel('Never these categories').fill('');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByTestId('irc-rule-form')).toHaveCount(0);
+	const again = await handled();
+	await announce('Lab.Movie.2024.720p.WEB.H264-KEPT');
+	await expect.poll(handled, { timeout: 30_000 }).toBeGreaterThan(again);
+});
+
 test('the Sources page sends the rule\'s Source back to IRC announce', async () => {
 	await page.goto('/settings/sources');
 	const row = page.getByTestId('source').filter({ hasText: 'Lab announces' });
