@@ -48,3 +48,8 @@ Rules for any session that resumes this work:
 - [x] Replayed recorded results of the reference program through our filters: 127 cases, 36 deliberate differences pinned in `sources/irc_filter_golden_test.go`. Known gaps left out: percent filter lists, download volume factor, joining a sub-category.
 - [x] Translations for all 43 other languages, committed 180a3cd3 (machine translated, native review wanted).
 - [x] Full `-race` run of the sources IRC and filter tests after the filter change: ok in 635s.
+
+## Production-readiness run
+- Non-race `cmd`, `accounts`, `core`, `sources`: new failure `TestEveryScreenHasAPart` (the `/settings/irc` page had no row in `core/parts/table_screens.go`). Fixed, now passes. Remaining failures are pre-existing: `TestPolicy_AllowLocalStillRefusesMetadata`, `TestExplainMetadataSource` (IPv6), `TestOwnCerts`, structure cap on `mediaservers/service.go` (802 lines).
+- `-race` on all of `sources/...`: hit the 90 minute timeout while only slow tests were running (no hang, no data race reported). `sources/irc` and `core/jobs` passed under `-race`. The IRC/announce/filter subset passed under `-race` earlier (635s). A full-package race run needs a timeout above 3h.
+- Still open (human gates): upstream issue, forum post, maintainer approval, licence/CLA statement, CLA bot reply, native review of machine translations.

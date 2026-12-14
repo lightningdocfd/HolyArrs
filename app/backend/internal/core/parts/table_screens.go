@@ -66,6 +66,7 @@ var screenOwners = map[string]Owner{
 	"/settings/parts":                Core,
 	"/settings/sign-in":              Core,
 	"/settings/sources":              Core,
+	"/settings/irc":                  Core,
 	"/settings/sources/[id]":         Core,
 	"/settings/this-app":             Core,
 	"/settings/logs":                 Core,
