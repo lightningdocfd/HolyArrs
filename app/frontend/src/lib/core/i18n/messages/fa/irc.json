@@ -132,5 +132,7 @@
 	"irc.rule.categories": "فقط این دسته‌ها",
 	"irc.rule.categoriesHint": "در هر خط یک الگو، مثلاً Movies* یا TV/HD. * با هر متنی و ? با یک نویسه جور می‌شود؛ حروف بزرگ و کوچک فرقی ندارد. خالی یعنی همه دسته‌ها خوانده شوند. وقتی این پر باشد، اعلان بدون دسته کنار گذاشته می‌شود.",
 	"irc.rule.excludeCategories": "هرگز این دسته‌ها",
-	"irc.rule.excludeCategoriesHint": "در هر خط یک الگو، با همان قواعد. دسته‌ای که اینجا جور شود کنار گذاشته می‌شود، حتی اگر با فهرست بالا هم جور باشد."
+	"irc.rule.excludeCategoriesHint": "در هر خط یک الگو، با همان قواعد. دسته‌ای که اینجا جور شود کنار گذاشته می‌شود، حتی اگر با فهرست بالا هم جور باشد.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

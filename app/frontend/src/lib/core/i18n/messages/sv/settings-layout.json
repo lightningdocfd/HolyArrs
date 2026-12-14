@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Sätt ett lösenord",
 	"settings.layout.signInAgainTitle": "Logga in igen först",
 	"settings.layout.confirmPasswordLabel": "Bekräfta ditt lösenord",
-	"settings.layout.confirmPasswordDesc": "Nycklar, lösenord, personer och säkerhetskopior kräver ditt lösenord. Gäller i 10 minuter."
+	"settings.layout.confirmPasswordDesc": "Nycklar, lösenord, personer och säkerhetskopior kräver ditt lösenord. Gäller i 10 minuter.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

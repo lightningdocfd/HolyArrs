@@ -123,7 +123,7 @@ func newIRCFix(t *testing.T, queue int) *ircFix {
 	x.srv = newFakeIRC(t)
 	x.enabled.set(true)
 	x.rt = &IRCRuntime{Service: x.svc, Search: x.sr, Registry: jobs.NewRegistry(), Enabled: x.enabled.get,
-		QueueSize: queue, ResyncEvery: time.Hour, Timing: ircTiming()}
+		QueueSize: queue, ResyncEvery: time.Hour, NoteEvery: 20 * time.Millisecond, Timing: ircTiming()}
 	x.svc.OnChange = x.rt.Notify
 
 	ctx := context.Background()

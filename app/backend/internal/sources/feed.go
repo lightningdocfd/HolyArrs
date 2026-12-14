@@ -430,6 +430,9 @@ func Checks(ctx context.Context, db *sql.DB) mediafiles.Checks {
 
 // wantedTitleRefs lists one small record per active Title that still has a Slot looking, so a feed can be matched without loading every Slot. A Title's record takes a Release when any of its copies would; copies says, by Version, how each copy picks its Sources.
 func (s *Searcher) wantedTitleRefs(ctx context.Context) ([]mediafiles.TitleRef, map[int64]copySources, error) {
+	if onTitlesRead != nil {
+		onTitlesRead("wanted")
+	}
 	titles, err := mediafiles.TitlesLooking(ctx, s.Store.Read(), lookingStateNames())
 	if err != nil {
 		return nil, nil, err
@@ -476,12 +479,19 @@ func (s *Searcher) wantedTitleRefs(ctx context.Context) ([]mediafiles.TitleRef, 
 	return refs, copies, nil
 }
 
+// onTitlesRead is a test hook told each time the Titles are read for
+// matching: "wanted" for the looking ones, "active" for every active one.
+var onTitlesRead func(what string)
+
 // dropUnmatched records the Releases that matched no looking Title. Those
 // naming a Title in the Library with nothing wanted are told apart from
 // names the Library does not have, so a missed episode can be traced.
 func (s *Searcher) dropUnmatched(ctx context.Context, fs []found, drops *feedDrops) error {
 	if len(fs) == 0 {
 		return nil
+	}
+	if onTitlesRead != nil {
+		onTitlesRead("active")
 	}
 	titles, err := database.Select[mediafiles.Title](ctx, s.Store.Read(), "titles", "state = 'active'")
 	if err != nil {

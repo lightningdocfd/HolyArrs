@@ -34,21 +34,51 @@ export function networkBody(f: IrcNetworkForm): Record<string, unknown> {
 	else if (f.sasl_password) body.sasl_password = f.sasl_password;
 	if (f.clear_nickserv_password) body.clear_nickserv_password = true;
 	else if (f.nickserv_password) body.nickserv_password = f.nickserv_password;
+	if (f.clear_channel_secrets) body.clear_channel_secrets = true;
 	return body;
 }
 
+/** The host of a server typed as host, host:port or [v6]:port, lowercased. */
+export function ircHost(server: string): string {
+	const s = server.trim().toLowerCase();
+	const v6 = /^\[([^\]]+)\]/.exec(s);
+	if (v6) return v6[1];
+	return (s.match(/:/g) ?? []).length === 1 ? s.slice(0, s.indexOf(':')) : s;
+}
+
+/** Whether saving the form would send a stored network's saved secrets to a new host or without TLS; the server then wants them typed again. */
+export function secretsExposed(n: IrcNetwork | null, f: IrcNetworkForm): boolean {
+	return !!n && (ircHost(f.server) !== ircHost(n.server) || (n.tls && !f.tls));
+}
+
+/** Whether a network keeps a password, typed or saved. */
+export function hasPassword(n: IrcNetwork | null, f: IrcNetworkForm): boolean {
+	const saved = (has: boolean | undefined, clear: boolean) => !!has && !clear;
+	return !!(f.server_password || f.sasl_password || f.nickserv_password) ||
+		saved(n?.has_server_password, f.clear_server_password) || saved(n?.has_sasl_password, f.clear_sasl) || saved(n?.has_nickserv_password, f.clear_nickserv_password);
+}
+
+/** Whether any channel of the network keeps a key or an invite command. */
+export function channelSecrets(n: IrcNetwork | null): boolean {
+	return !!n?.channels.some((c) => c.has_key || c.has_invite_command);
+}
+
 export function emptyChannelForm(): IrcChannelForm {
-	return { name: '', key: '', clear_key: false, invite_command: '', enabled: true };
+	return { name: '', key: '', clear_key: false, invite_command: '', clear_invite_command: false, enabled: true };
 }
 
+// The key and the invite command are never sent back, so an edit starts with them empty.
 export function channelFormFrom(c: IrcChannel): IrcChannelForm {
-	return { name: c.name, key: '', clear_key: false, invite_command: c.invite_command, enabled: c.enabled };
+	return { ...emptyChannelForm(), name: c.name, enabled: c.enabled };
 }
 
+// A secret goes only when typed (left out keeps the stored one); a clear flag goes only when asked.
 export function channelBody(f: IrcChannelForm): Record<string, unknown> {
-	const body: Record<string, unknown> = { name: f.name.trim(), invite_command: f.invite_command.trim(), enabled: f.enabled };
+	const body: Record<string, unknown> = { name: f.name.trim(), enabled: f.enabled };
 	if (f.clear_key) body.clear_key = true;
 	else if (f.key) body.key = f.key;
+	if (f.clear_invite_command) body.clear_invite_command = true;
+	else if (f.invite_command.trim()) body.invite_command = f.invite_command.trim();
 	return body;
 }
 

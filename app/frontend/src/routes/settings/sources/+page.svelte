@@ -25,7 +25,7 @@
 	import { to } from '#lib/core/paths.ts';
 	import { api } from '#lib/core/api.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
-	import { plainMessage as message } from '#lib/core/settings.ts';
+	import { isHeld, plainMessage as message } from '#lib/core/settings.ts';
 	import { ago, words } from '#lib/core/format.ts';
 	import { testCount } from '#lib/core/test-tag.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
@@ -391,9 +391,17 @@
 					<div class="num">{#if s.summary.calls_24h > 0 && s.summary.avg_ms_24h}<span class="numin" title={t('settings.sources.lastAnswer', { ago: s.summary.last_success ? ago(s.summary.last_success) : t('settings.sources.never'), failed: s.summary.failures_24h, calls: s.summary.calls_24h })}><b>{ms(s.summary.avg_ms_24h)}</b><small>{t('settings.sources.avg')}</small></span>{/if}<span class="numin" data-testid="source-picked" title={t('settings.sources.pickedTitle', { n: s.summary.grabs_30d ?? 0, pick: s.summary.last_grab ? ago(s.summary.last_grab) : t('settings.sources.never'), result: s.summary.last_result ? ago(s.summary.last_result) : t('settings.sources.never') })}><b>{s.summary.grabs_30d ?? 0}</b><small>{t('settings.sources.picked')}</small></span></div>
 					{#if healthTone(s.health) === 'ok'}<span class="st"><span class="sr-only" data-testid="source-state">{healthWord(s.health)}</span></span>{:else}<span class="st {healthTone(s.health)}"><i></i><span data-testid="source-state">{healthWord(s.health)}</span></span>{/if}
 					<div class="acts">
-						{#if s.format === 'irc'}
+						{#if s.format === 'irc' && !isHeld('irc_announce')}
 						<!-- A Source made by an IRC rule is changed, paused and removed with its rule. -->
 						<Button variant="secondary" size="sm" href={to('/settings/irc')}>{t('irc.sourceLink')}</Button>
+						{:else if s.format === 'irc'}
+						<!-- With IRC announce off its page is gone, so the Source can still be paused, resumed or removed here. -->
+						{#if s.state === 'disabled'}
+							<Button variant="secondary" size="sm" type="button" onclick={() => setPaused(s, false)}>{t('settings.sources.resume')}</Button>
+						{:else}
+							<Button variant="secondary" size="sm" type="button" onclick={() => setPaused(s, true)}>{t('settings.sources.pause')}</Button>
+						{/if}
+						<Button variant="secondary" size="sm" type="button" onclick={() => remove(s)} aria-label={t('settings.sources.removeName', { name: s.name })}>{t('settings.sources.remove')}</Button>
 						{:else}
 						<Button variant="secondary" size="sm" type="button" disabled={testing === s.id} aria-busy={testing === s.id} onclick={() => test(s)}>{t('settings.sources.test')}</Button>
 						{#if s.state === 'disabled'}

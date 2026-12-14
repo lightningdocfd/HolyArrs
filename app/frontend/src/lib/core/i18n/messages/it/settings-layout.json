@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Imposta una password",
 	"settings.layout.signInAgainTitle": "Prima accedi di nuovo",
 	"settings.layout.confirmPasswordLabel": "Conferma la tua password",
-	"settings.layout.confirmPasswordDesc": "Chiavi, password, persone e backup richiedono la tua password. Vale per 10 minuti."
+	"settings.layout.confirmPasswordDesc": "Chiavi, password, persone e backup richiedono la tua password. Vale per 10 minuti.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

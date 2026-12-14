@@ -160,13 +160,21 @@ func (h *Handlers) PublishSource(x domain.Source) {
 	}
 }
 
+// ircOn says the IRC announce switch is on.
+func (h *Handlers) ircOn() bool { return h.IRCOn == nil || h.IRCOn() }
+
 // errIRCOwned is the answer when a Source that an IRC rule owns is changed on its own.
 const errIRCOwned = "this Source comes from an IRC rule; change, pause or remove it with its rule in the IRC settings"
 
 // ircOwned answers 409 and returns true for a Source of format irc: its
 // rule owns the name, address, state and removal, so the Source routes must
-// not change them behind the rule's back.
-func ircOwned(w http.ResponseWriter, r *http.Request, h *Handlers, id int64) bool {
+// not change them behind the rule's back. With the IRC switch off the rule's
+// page is gone, so offOK lets pause, resume and removal through rather than
+// strand the Source.
+func ircOwned(w http.ResponseWriter, r *http.Request, h *Handlers, id int64, offOK bool) bool {
+	if offOK && !h.ircOn() {
+		return false
+	}
 	var x domain.Source
 	if err := database.Get(r.Context(), h.Store.Read(), "sources", id, &x); err != nil || x.Format != "irc" {
 		return false
@@ -197,7 +205,7 @@ func (h *Handlers) editSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, ok := sourceID(w, r)
-	if !ok || ircOwned(w, r, h, id) {
+	if !ok || ircOwned(w, r, h, id, false) {
 		return
 	}
 	in, ok := readSource(w, r)
@@ -218,7 +226,7 @@ func (h *Handlers) deleteSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, ok := sourceID(w, r)
-	if !ok || ircOwned(w, r, h, id) {
+	if !ok || ircOwned(w, r, h, id, true) {
 		return
 	}
 	if err := Remove(r.Context(), h.Store, id); err != nil {
@@ -231,7 +239,7 @@ func (h *Handlers) deleteSource(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handlers) setSourcePaused(w http.ResponseWriter, r *http.Request, paused bool) {
 	id, ok := sourceID(w, r)
-	if !ok || ircOwned(w, r, h, id) {
+	if !ok || ircOwned(w, r, h, id, true) {
 		return
 	}
 	x, err := SetPaused(r.Context(), h.Store, id, paused, actorOf(r))
@@ -253,7 +261,7 @@ func (h *Handlers) resumeSource(w http.ResponseWriter, r *http.Request) {
 // failed test leaves the Source as it was.
 func (h *Handlers) TestSource(w http.ResponseWriter, r *http.Request) {
 	id, ok := sourceID(w, r)
-	if !ok || ircOwned(w, r, h, id) {
+	if !ok || ircOwned(w, r, h, id, false) {
 		return
 	}
 	var x domain.Source
@@ -268,7 +276,7 @@ func (h *Handlers) TestSource(w http.ResponseWriter, r *http.Request) {
 // check as a test, and on a failure puts the back-off pause back.
 func (h *Handlers) trySource(w http.ResponseWriter, r *http.Request) {
 	id, ok := sourceID(w, r)
-	if !ok || ircOwned(w, r, h, id) {
+	if !ok || ircOwned(w, r, h, id, false) {
 		return
 	}
 	var x domain.Source

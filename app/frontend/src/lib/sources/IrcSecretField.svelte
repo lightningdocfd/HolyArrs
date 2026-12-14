@@ -9,13 +9,15 @@
 		isSet,
 		value = $bindable(''),
 		clear = $bindable(false),
-		hint
-	}: { id: string; label: string; isSet: boolean; value?: string; clear?: boolean; hint?: string } = $props();
+		hint,
+		placeholder = '',
+		maxlength
+	}: { id: string; label: string; isSet: boolean; value?: string; clear?: boolean; hint?: string; placeholder?: string; maxlength?: number } = $props();
 </script>
 
 <Field {id} {label} {hint}>
 	<div class="secret">
-		<input {id} class="input mono" type="password" bind:value autocomplete="new-password" spellcheck="false" disabled={clear} placeholder={isSet ? t('irc.secret.keepPlaceholder') : ''} aria-describedby={hint ? `${id}-hint ${id}-state` : `${id}-state`} />
+		<input {id} class="input mono" type="password" bind:value autocomplete="new-password" spellcheck="false" disabled={clear} {maxlength} placeholder={isSet ? t('irc.secret.keepPlaceholder') : placeholder} aria-describedby={hint ? `${id}-hint ${id}-state` : `${id}-state`} />
 		<span id="{id}-state" class="state" data-testid="{id}-state">{isSet && !clear ? t('irc.secret.isSet') : clear ? t('irc.secret.willClear') : t('irc.secret.notSet')}</span>
 	</div>
 	{#if isSet}

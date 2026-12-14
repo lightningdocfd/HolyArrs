@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Len tieto kategórie",
 	"irc.rule.categoriesHint": "Jeden vzor na riadok, napríklad Movies* alebo TV/HD. * zodpovedá ľubovoľnému textu a ? jednému znaku; na veľkosti písmen nezáleží. Prázdne číta každú kategóriu. Announce bez kategórie sa pri vyplnení tohto poľa vynechá.",
 	"irc.rule.excludeCategories": "Nikdy tieto kategórie",
-	"irc.rule.excludeCategoriesHint": "Jeden vzor na riadok, rovnaké pravidlá. Kategória, ktorá tu zodpovedá, sa vynechá, aj keď zodpovedá zoznamu vyššie."
+	"irc.rule.excludeCategoriesHint": "Jeden vzor na riadok, rovnaké pravidlá. Kategória, ktorá tu zodpovedá, sa vynechá, aj keď zodpovedá zoznamu vyššie.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

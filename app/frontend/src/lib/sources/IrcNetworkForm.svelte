@@ -7,7 +7,7 @@
 	import SettingsCard from '#lib/ui/SettingsCard.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import IrcSecretField from './IrcSecretField.svelte';
-	import { emptyNetworkForm, networkBody, networkFormFrom } from './irc.ts';
+	import { channelSecrets, emptyNetworkForm, hasPassword, networkBody, networkFormFrom, secretsExposed } from './irc.ts';
 	import type { IrcNetwork } from './irc-types.ts';
 
 	let { network = null, onsaved, oncancel }: { network?: IrcNetwork | null; onsaved: (n: IrcNetwork) => void; oncancel: () => void } = $props();
@@ -23,7 +23,7 @@
 		busy = true;
 		error = '';
 		try {
-			const body = networkBody(form);
+			const body = networkBody({ ...form, clear_channel_secrets: dropChannelSecrets });
 			onsaved(network ? await api.put<IrcNetwork>(`/irc/networks/${network.id}`, body) : await api.post<IrcNetwork>('/irc/networks', body));
 		} catch (err) {
 			error = message(err);
@@ -32,6 +32,10 @@
 		}
 	}
 
+	// Without TLS a password travels in plain text; the server sends a saved one that way only once it is typed again.
+	const plainPasswords = $derived(!form.tls && hasPassword(network, form));
+	// The network form cannot take the channel keys and invite commands typed again, so a new host or TLS turned off removes them.
+	const dropChannelSecrets = $derived(secretsExposed(network, form) && channelSecrets(network));
 	const title = $derived(network ? t('irc.network.change', { name: network.name }) : t('irc.network.add'));
 </script>
 
@@ -49,6 +53,8 @@
 			<input type="checkbox" bind:checked={form.tls} />
 			<span><b>{t('irc.network.tls')}</b><br /><span class="hint">{t('irc.network.tlsHint')}</span></span>
 		</label>
+		{#if plainPasswords}<p class="notice warn" role="status" data-testid="irc-plain-hint">{t('irc.network.plainPasswords')}</p>{/if}
+		{#if dropChannelSecrets}<p class="notice warn" role="status" data-testid="irc-channel-secrets-hint">{t('irc.network.channelSecretsGo')}</p>{/if}
 		<div class="two">
 			<Field id="irc-nick" label={t('irc.network.nick')}>
 				<input id="irc-nick" class="input mono" bind:value={form.nick} required maxlength="30" autocomplete="off" spellcheck="false" />

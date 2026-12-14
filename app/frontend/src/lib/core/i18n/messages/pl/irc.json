@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Tylko te kategorie",
 	"irc.rule.categoriesHint": "Jeden wzorzec na wiersz, na przykład Movies* lub TV/HD. * pasuje do dowolnego tekstu, a ? do jednego znaku; wielkość liter nie ma znaczenia. Puste czyta wszystkie kategorie. Ogłoszenie bez kategorii jest pomijane, gdy to pole jest wypełnione.",
 	"irc.rule.excludeCategories": "Nigdy te kategorie",
-	"irc.rule.excludeCategoriesHint": "Jeden wzorzec na wiersz, te same zasady. Kategoria pasująca tutaj jest pomijana, nawet jeśli pasuje do listy powyżej."
+	"irc.rule.excludeCategoriesHint": "Jeden wzorzec na wiersz, te same zasady. Kategoria pasująca tutaj jest pomijana, nawet jeśli pasuje do listy powyżej.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

@@ -15,11 +15,17 @@ import (
 // stores them and chooses or holds the best. The feed check calls it once
 // for a whole pass and an announce handler once per announced Release, so
 // both reach a Grab the same way. It returns how many Releases were chosen,
-// held and newly stored.
+// held and newly stored. A nil drops is an announce: the wanted Titles may
+// come from a copy kept for a few seconds, and why an unmatched name was let
+// go is not worked out, since no one reads it.
 func (s *Searcher) feedFound(ctx context.Context, by domain.Actor, jobID *int64, all []found, drops *feedDrops, now time.Time) (chosen, held, stored int, err error) {
 	db := s.Store.Read()
 	// Match against one small record per Title first. A feed normally names only a few Titles, so loading every Slot would waste memory and queries.
-	refs, copies, err := s.wantedTitleRefs(ctx)
+	refsOf := s.wantedTitleRefs
+	if drops == nil {
+		refsOf = s.announceTitleRefs
+	}
+	refs, copies, err := refsOf(ctx)
 	if err != nil {
 		return 0, 0, 0, err
 	}
@@ -40,8 +46,10 @@ func (s *Searcher) feedFound(ctx context.Context, by domain.Actor, jobID *int64,
 			drops.add(f.src, f.item.Title, dropSourceTags)
 		}
 	}
-	if err := s.dropUnmatched(ctx, unmatched, drops); err != nil {
-		return 0, 0, 0, err
+	if drops != nil {
+		if err := s.dropUnmatched(ctx, unmatched, drops); err != nil {
+			return 0, 0, 0, err
+		}
 	}
 	ctxs := make(map[int64][]slotCtx, len(byTitle))
 	for titleID := range byTitle {

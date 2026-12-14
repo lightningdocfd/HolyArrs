@@ -36,6 +36,9 @@ type Handlers struct {
 	// IRCRun is the running reader of IRC announces; nil when it is not
 	// running, which makes a restart answer that it cannot.
 	IRCRun IRCControl
+	// IRCOn says the irc_announce switch is on. Off, a Source an IRC rule
+	// made can be paused, resumed and removed on its own. Nil means on.
+	IRCOn func() bool
 
 	bridgeOnce  sync.Once
 	bridgeSvc   *BridgeService

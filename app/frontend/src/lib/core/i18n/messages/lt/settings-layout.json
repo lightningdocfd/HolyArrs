@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Nustatyti slaptažodį",
 	"settings.layout.signInAgainTitle": "Pirmiausia vėl prisijunkite",
 	"settings.layout.confirmPasswordLabel": "Patvirtinkite slaptažodį",
-	"settings.layout.confirmPasswordDesc": "Raktams, slaptažodžiams, žmonėms ir atsarginėms kopijoms reikia jūsų slaptažodžio. Galioja 10 minučių."
+	"settings.layout.confirmPasswordDesc": "Raktams, slaptažodžiams, žmonėms ir atsarginėms kopijoms reikia jūsų slaptažodžio. Galioja 10 minučių.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

@@ -132,5 +132,7 @@
 	"irc.rule.categories": "이 카테고리만",
 	"irc.rule.categoriesHint": "한 줄에 패턴 하나입니다. 예: Movies* 또는 TV/HD. *는 모든 텍스트, ?는 한 글자와 일치하며 대소문자는 구분하지 않습니다. 비워 두면 모든 카테고리를 읽습니다. 이 항목을 채우면 카테고리가 없는 공지는 제외됩니다.",
 	"irc.rule.excludeCategories": "제외할 카테고리",
-	"irc.rule.excludeCategoriesHint": "한 줄에 패턴 하나이며 규칙은 같습니다. 여기에 일치하는 카테고리는 위 목록과 일치하더라도 제외됩니다."
+	"irc.rule.excludeCategoriesHint": "한 줄에 패턴 하나이며 규칙은 같습니다. 여기에 일치하는 카테고리는 위 목록과 일치하더라도 제외됩니다.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

@@ -203,7 +203,7 @@
 				{@const sec = sectionFor(all, current)}
 				{#if sec && isHeld(sec.feature)}
 					<!-- A held-back page is not there yet, so it answers like any other address that does not exist. -->
-					<EmptyState icon="search" title={t('discover.titlePage.notFound')} text={t('frame.error.pageGone')} action={{ label: t('accounts.invite.goHome'), href: to('/') }} />
+					<EmptyState icon="search" title={t('settings.layout.notFound')} text={t('frame.error.pageGone')} action={{ label: t('settings.layout.goHome'), href: to('/') }} />
 				{:else}
 				{#if sec}<PageHeader title={sec.label} />{/if}
 				<SettingsCard id="settings-blocked" title={t('settings.layout.blocked')} icon="shield">

@@ -2842,16 +2842,16 @@
           "enabled": {
             "type": "boolean"
           },
+          "has_invite_command": {
+            "description": "Whether an invite command is stored. It may hold a tracker key, so it is never sent back.",
+            "type": "boolean"
+          },
           "has_key": {
             "type": "boolean"
           },
           "id": {
             "format": "int64",
             "type": "integer"
-          },
-          "invite_command": {
-            "description": "Sent to the announcer's bot to get in; empty for none.",
-            "type": "string"
           },
           "joined": {
             "type": "boolean"
@@ -2876,8 +2876,11 @@
         "type": "object"
       },
       "IRCChannelInput": {
-        "description": "What to set on a channel. The name is fixed once the channel is added. The key changes only when sent.",
+        "description": "What to set on a channel. The name is fixed once the channel is added. The key changes only when sent. The invite command is a secret too: left out keeps the stored one, and an empty one or clear_invite_command removes it.",
         "properties": {
+          "clear_invite_command": {
+            "type": "boolean"
+          },
           "clear_key": {
             "type": "boolean"
           },
@@ -2886,6 +2889,7 @@
             "type": "boolean"
           },
           "invite_command": {
+            "description": "Sent to the announcer's bot to get in. Kept encrypted, never shown.",
             "type": "string"
           },
           "key": {
@@ -2991,6 +2995,10 @@
         "properties": {
           "allow_local_network": {
             "description": "Lets the connection reach the local network.",
+            "type": "boolean"
+          },
+          "clear_channel_secrets": {
+            "description": "Removes the channels' keys and invite commands. A new host, or tls turned off, needs it when any is stored, and needs each stored password typed again.",
             "type": "boolean"
           },
           "clear_nickserv_password": {
@@ -3255,7 +3263,7 @@
             "type": "array"
           },
           "url": {
-            "description": "The torrent address, with {group} holes filled from the announce and {passkey} for the stored passkey. Its start fixes the host.",
+            "description": "The torrent address, with {group} holes filled from the announce and {passkey} for the stored passkey. Its start fixes the host. A literal value under a key parameter such as passkey, authkey or torrent_pass is refused; use {passkey}.",
             "type": "string"
           }
         },

@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Passwort festlegen",
 	"settings.layout.signInAgainTitle": "Erst erneut anmelden",
 	"settings.layout.confirmPasswordLabel": "Bestätige dein Passwort",
-	"settings.layout.confirmPasswordDesc": "Schlüssel, Passwörter, Personen und Backups brauchen dein Passwort. Gilt 10 Minuten."
+	"settings.layout.confirmPasswordDesc": "Schlüssel, Passwörter, Personen und Backups brauchen dein Passwort. Gilt 10 Minuten.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Лише ці категорії",
 	"irc.rule.categoriesHint": "По одному шаблону на рядок, наприклад Movies* або TV/HD. * відповідає будь-якому тексту, а ? одному символу; регістр не важливий. Якщо порожньо, читаються всі категорії. Анонс без категорії пропускається, якщо це поле заповнене.",
 	"irc.rule.excludeCategories": "Ніколи ці категорії",
-	"irc.rule.excludeCategoriesHint": "По одному шаблону на рядок, ті самі правила. Категорія, що збіглася тут, пропускається, навіть якщо збігається зі списком вище."
+	"irc.rule.excludeCategoriesHint": "По одному шаблону на рядок, ті самі правила. Категорія, що збіглася тут, пропускається, навіть якщо збігається зі списком вище.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

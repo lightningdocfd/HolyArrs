@@ -44,6 +44,8 @@ test('a network is added, shows its state and joins; its password is never shown
 	await tls.uncheck();
 	await page.getByLabel('Server', { exact: true }).fill(`127.0.0.1:${ircPort}`);
 	await page.getByLabel('Server password', { exact: true }).fill(passwordWord);
+	// Without TLS the form says a password travels as plain text.
+	await expect(page.getByTestId('irc-plain-hint')).toContainText('Without TLS');
 	await page.getByText('Reach the local network', { exact: true }).click();
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 
@@ -82,6 +84,19 @@ test('a channel is added and joined, a bad name is refused, a locked one says wh
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	const locked = net.getByTestId('irc-channel').filter({ hasText: '#locked' });
 	await expect(locked.getByTestId('irc-channel-state')).toContainText('Not joined', { timeout: 20_000 });
+
+	// An invite command may carry a tracker key, so it is typed like a password and never shown back.
+	const inviteWord = ['invite', 'key', '5678'].join('-');
+	await locked.getByRole('button', { name: 'Change channel #locked' }).click();
+	await expect(page.getByLabel('Invite command', { exact: true })).toHaveAttribute('type', 'password');
+	await page.getByLabel('Invite command', { exact: true }).fill(`Bot !invite ${inviteWord}`);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByTestId('irc-channel-form')).toHaveCount(0);
+	await locked.getByRole('button', { name: 'Change channel #locked' }).click();
+	await expect(page.locator('[data-testid$="-invite-state"]')).toHaveText('A value is set');
+	await expect(page.getByLabel('Invite command', { exact: true })).toHaveValue('');
+	expect(await page.content()).not.toContain(inviteWord);
+	await page.getByRole('button', { name: 'Cancel' }).click();
 	await locked.getByRole('button', { name: 'Remove channel #locked' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
 	await expect(locked).toHaveCount(0);
@@ -211,6 +226,12 @@ test('with the feature held back the page and its link are not there', async () 
 	await page.goto('/settings/sources');
 	await expect(page.getByTestId('settings-nav')).toBeVisible();
 	await expect(page.getByTestId('settings-nav').getByRole('link', { name: 'IRC announce' })).toHaveCount(0);
+	// The rule's Source does not point at the missing page, and it can still be paused or removed here.
+	const row = page.getByTestId('source').filter({ hasText: 'Lab announces' });
+	await expect(row.getByRole('link', { name: 'Open in IRC announce' })).toHaveCount(0);
+	await expect(row.getByRole('button', { name: 'Pause' })).toBeVisible();
+	await expect(row.getByRole('button', { name: 'Remove Lab announces (IRC)' })).toBeVisible();
+	await expect(row.getByRole('button', { name: 'Change' })).toHaveCount(0);
 	await page.goto('/settings/irc');
 	await expect(page.getByRole('heading', { name: 'Not found' })).toBeVisible();
 	await expect(page.getByText("This page doesn't exist.")).toBeVisible();

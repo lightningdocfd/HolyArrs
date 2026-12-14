@@ -7,7 +7,8 @@ export interface IrcChannel {
 	network_id: number;
 	name: string;
 	has_key: boolean;
-	invite_command: string;
+	// The invite command may carry a tracker key, so it is never sent back.
+	has_invite_command: boolean;
 	enabled: boolean;
 	joined: boolean;
 	last_error: string;
@@ -108,6 +109,8 @@ export interface IrcNetworkForm {
 	clear_sasl: boolean;
 	nickserv_password: string;
 	clear_nickserv_password: boolean;
+	// Set by the form when a new host or TLS turned off would send the channels' saved secrets.
+	clear_channel_secrets?: boolean;
 }
 
 export interface IrcChannelForm {
@@ -115,6 +118,7 @@ export interface IrcChannelForm {
 	key: string;
 	clear_key: boolean;
 	invite_command: string;
+	clear_invite_command: boolean;
 	enabled: boolean;
 }
 

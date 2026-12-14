@@ -82,6 +82,11 @@ func (h *Handlers) ircNetworkStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	for _, rule := range rules {
+		if h.IRCRun != nil {
+			if at, reason, ok := h.IRCRun.PendingNote(rule.ID); ok {
+				rule.LastAnnounceAt, rule.LastError = &at, reason
+			}
+		}
 		v.Rules = append(v.Rules, IRCRuleStatusView{ID: rule.ID, Name: rule.Name, Enabled: rule.Enabled, LastAnnounceAt: rule.LastAnnounceAt, LastError: rule.LastError})
 		v.Counts.Rules++
 		if rule.Enabled {

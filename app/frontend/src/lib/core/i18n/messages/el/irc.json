@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Μόνο αυτές οι κατηγορίες",
 	"irc.rule.categoriesHint": "Ένα μοτίβο ανά γραμμή, για παράδειγμα Movies* ή TV/HD. Το * ταιριάζει με οποιοδήποτε κείμενο και το ? με έναν χαρακτήρα· δεν παίζουν ρόλο τα κεφαλαία. Κενό σημαίνει ανάγνωση όλων των κατηγοριών. Μια ανακοίνωση χωρίς κατηγορία παραλείπεται όταν συμπληρωθεί αυτό.",
 	"irc.rule.excludeCategories": "Ποτέ αυτές οι κατηγορίες",
-	"irc.rule.excludeCategoriesHint": "Ένα μοτίβο ανά γραμμή, ίδιοι κανόνες. Μια κατηγορία που ταιριάζει εδώ παραλείπεται ακόμη και αν ταιριάζει με τη λίστα παραπάνω."
+	"irc.rule.excludeCategoriesHint": "Ένα μοτίβο ανά γραμμή, ίδιοι κανόνες. Μια κατηγορία που ταιριάζει εδώ παραλείπεται ακόμη και αν ταιριάζει με τη λίστα παραπάνω.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

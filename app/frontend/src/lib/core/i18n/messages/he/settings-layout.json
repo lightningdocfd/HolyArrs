@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "הגדרת סיסמה",
 	"settings.layout.signInAgainTitle": "קודם התחבר שוב",
 	"settings.layout.confirmPasswordLabel": "אימות הסיסמה",
-	"settings.layout.confirmPasswordDesc": "מפתחות, סיסמאות, אנשים וגיבויים דורשים את הסיסמה שלך. תקף ל־10 דקות."
+	"settings.layout.confirmPasswordDesc": "מפתחות, סיסמאות, אנשים וגיבויים דורשים את הסיסמה שלך. תקף ל־10 דקות.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

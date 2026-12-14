@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -75,6 +76,36 @@ func (w *ircWriter) redact(s string) string {
 	return ircClip(s, 300)
 }
 
+// ircSecretTexts lists the texts redact takes out for a network: its
+// passwords, the channel keys and the invite commands. An invite command may
+// carry a tracker key, so it is listed as typed, as sent with the nick and
+// channel filled in, and word by word for the longer words of its text, since
+// a server may quote only the key.
+func ircSecretTexts(cfg irc.Config) []string {
+	out := []string{cfg.ServerPassword, cfg.SASL.Password, cfg.NickServPassword}
+	for _, ch := range cfg.Channels {
+		out = append(out, ch.Key)
+		if ch.InviteCommand == "" {
+			continue
+		}
+		sent := strings.NewReplacer("{nick}", cfg.Nick, "{channel}", ch.Name).Replace(ch.InviteCommand)
+		out = append(out, ch.InviteCommand, sent)
+		words := strings.Fields(sent)
+		if len(words) > 0 && (strings.EqualFold(words[0], "msg") || strings.EqualFold(words[0], "/msg")) {
+			words = words[1:]
+		}
+		// The bot's nick, our nick and the channel are not secret, and hiding them would hide why a join failed.
+		for i, word := range words {
+			if i > 0 && len(word) >= 8 && !strings.EqualFold(word, cfg.Nick) && !strings.EqualFold(word, ch.Name) {
+				out = append(out, word)
+			}
+		}
+	}
+	// Longest first, so a shorter secret inside a longer one does not leave part of it.
+	slices.SortFunc(out, func(a, b string) int { return len(b) - len(a) })
+	return out
+}
+
 // event turns an engine event into records.
 func (w *ircWriter) event(ev irc.Event, stopping bool) {
 	switch ev.Kind {
@@ -135,7 +166,7 @@ func (w *ircWriter) write(ctx context.Context, o ircOp) {
 	switch o.kind {
 	case 'n':
 		_ = svc.SetNetworkState(ctx, w.c.id, o.state, o.reason)
-		w.c.rt.Registry.Set("link:irc:"+ircID(w.c.id), "irc_network", w.c.name, linkState(o.state, o.reason), o.reason)
+		w.c.rt.Registry.Set("link:irc:"+ircID(w.c.id), "irc_network", w.c.rt.networkName(w.c.id, w.c.name), linkState(o.state, o.reason), o.reason)
 	case 'c':
 		if id, ok := w.channelID(o.channel); ok {
 			_ = svc.SetChannelState(ctx, id, o.joined, o.reason)
@@ -151,7 +182,7 @@ func (w *ircWriter) write(ctx context.Context, o ircOp) {
 			_ = svc.SetChannelState(ctx, id, false, "")
 		}
 	case 'r':
-		_ = svc.NoteAnnounce(ctx, o.ruleID, o.reason)
+		w.c.rt.noteAnnounce(o.ruleID, o.reason)
 	}
 }
 

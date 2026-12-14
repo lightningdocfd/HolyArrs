@@ -42,7 +42,11 @@ func (s *IRCService) NetworkConfig(ctx context.Context, id int64) (irc.Config, e
 		if err != nil {
 			return irc.Config{}, err
 		}
-		cfg.Channels = append(cfg.Channels, irc.Channel{Name: c.Name, Key: key, InviteCommand: c.InviteCommand})
+		invite, err := channelInvite(ctx, s.Vault, c)
+		if err != nil {
+			return irc.Config{}, err
+		}
+		cfg.Channels = append(cfg.Channels, irc.Channel{Name: c.Name, Key: key, InviteCommand: invite})
 	}
 	return cfg, nil
 }
@@ -137,6 +141,20 @@ func (s *IRCService) ChannelIDs(ctx context.Context, networkID int64) (map[strin
 	out := make(map[string]int64, len(chans))
 	for _, c := range chans {
 		out[foldIRC(c.Name)] = c.ID
+	}
+	return out, nil
+}
+
+// NetworkNames maps every stored network's id to its name, enabled or not,
+// so the runtime can tidy the health entries of removed and renamed ones.
+func (s *IRCService) NetworkNames(ctx context.Context) (map[int64]string, error) {
+	all, err := listIRCNetworks(ctx, s.Store.Read())
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[int64]string, len(all))
+	for _, n := range all {
+		out[n.ID] = n.Name
 	}
 	return out, nil
 }

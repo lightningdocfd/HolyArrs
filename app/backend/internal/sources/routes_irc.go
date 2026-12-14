@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
@@ -19,11 +20,14 @@ type IRCControl interface {
 	Dropped() uint64
 	Filtered() uint64
 	Handled() uint64
+	// PendingNote is a rule's last announce note not written to the store
+	// yet, so the status shows it before the next write.
+	PendingNote(ruleID int64) (at time.Time, reason string, ok bool)
 }
 
 const (
-	ircNetworkHelp = `send name, server (host or host:port), tls, nick, username, real_name, enabled, allow_local_network, server_password, clear_server_password, sasl_account, sasl_password, clear_sasl, nickserv_password, clear_nickserv_password; a password changes only when sent`
-	ircChannelHelp = `send name (starts with # & + or !), key, clear_key, invite_command, enabled; the key changes only when sent`
+	ircNetworkHelp = `send name, server (host or host:port), tls, nick, username, real_name, enabled, allow_local_network, server_password, clear_server_password, sasl_account, sasl_password, clear_sasl, nickserv_password, clear_nickserv_password, clear_channel_secrets; a password changes only when sent, and a new host or TLS turned off needs the passwords typed again and clear_channel_secrets`
+	ircChannelHelp = `send name (starts with # & + or !), key, clear_key, invite_command, clear_invite_command, enabled; the key changes only when sent, and the invite command when sent, an empty one removing it`
 	ircRuleHelp    = `send name, enabled, definition {channels, announcers, lines, url, fields, secret_fields, accept_notice, multiline_timeout_ms}, passkey, clear_passkey, kinds, priority, tags, limits, downloader_id, allow_local_network`
 )
 
@@ -59,7 +63,7 @@ func ircError(w http.ResponseWriter, err error, what string) {
 	case errors.Is(err, database.ErrNotFound):
 		webserver.Fail(w, http.StatusNotFound, "no such "+what)
 	case errors.Is(err, ErrIRCName), errors.Is(err, ErrIRCServer), errors.Is(err, ErrIRCConfig), errors.Is(err, ErrIRCSASL),
-		errors.Is(err, ErrIRCChannelName), errors.Is(err, ErrIRCRuleChannel), errors.Is(err, ErrIRCRule), errors.Is(err, ErrIRCURL),
+		errors.Is(err, ErrIRCChannelName), errors.Is(err, ErrIRCRuleChannel), errors.Is(err, ErrIRCRule), errors.Is(err, ErrIRCURL), errors.Is(err, ErrIRCURLSecret),
 		errors.Is(err, ErrIRCPasskey), errors.Is(err, ErrIRCPasskeyNeeded), errors.Is(err, ErrIRCPasskeyGroup), errors.Is(err, ErrIRCNetwork), errors.Is(err, ErrIRCFreeleech), errors.Is(err, ErrIRCCategory),
 		errors.Is(err, ErrKinds), errors.Is(err, ErrPriority), errors.Is(err, ErrLimits):
 		webserver.Fail(w, http.StatusBadRequest, err.Error())

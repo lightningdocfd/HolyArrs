@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "عيّن كلمة مرور",
 	"settings.layout.signInAgainTitle": "سجّل الدخول مجددًا أولًا",
 	"settings.layout.confirmPasswordLabel": "أكّد كلمة المرور",
-	"settings.layout.confirmPasswordDesc": "المفاتيح وكلمات المرور والأشخاص والنسخ الاحتياطية تحتاج إلى كلمة مرورك. صالحة لمدة 10 دقائق."
+	"settings.layout.confirmPasswordDesc": "المفاتيح وكلمات المرور والأشخاص والنسخ الاحتياطية تحتاج إلى كلمة مرورك. صالحة لمدة 10 دقائق.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

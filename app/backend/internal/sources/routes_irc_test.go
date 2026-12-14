@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
@@ -32,9 +33,10 @@ func (f *fakeIRCRun) IsRunning(id int64) bool {
 	defer f.mu.Unlock()
 	return f.running[id]
 }
-func (f *fakeIRCRun) Dropped() uint64  { return 3 }
-func (f *fakeIRCRun) Filtered() uint64 { return 5 }
-func (f *fakeIRCRun) Handled() uint64  { return 7 }
+func (f *fakeIRCRun) Dropped() uint64                             { return 3 }
+func (f *fakeIRCRun) Filtered() uint64                            { return 5 }
+func (f *fakeIRCRun) PendingNote(int64) (time.Time, string, bool) { return time.Time{}, "", false }
+func (f *fakeIRCRun) Handled() uint64                             { return 7 }
 
 // ircRoutesServer serves the Source and IRC routes over a fresh store. run
 // may be nil, as when the reader is not running.
@@ -81,7 +83,7 @@ func errorOf(t *testing.T, b []byte) string {
 
 func noSecrets(t *testing.T, what string, b []byte) {
 	t.Helper()
-	for _, s := range []string{"srvpw-secret", "saslpw-secret", "nspw-secret", testPasskey, "chankey-secret", "%00passkey%00"} {
+	for _, s := range []string{"srvpw-secret", "saslpw-secret", "nspw-secret", testPasskey, "chankey-secret", "invite-secret", "%00passkey%00"} {
 		if strings.Contains(string(b), s) {
 			t.Fatalf("%s shows a secret %q: %s", what, s, b)
 		}
@@ -183,11 +185,21 @@ func TestIRCRoutesChannels(t *testing.T) {
 	}
 	do(t, "POST", u+"/999/channels", `{"name":"#x"}`, 404)
 	one := cu + "/" + itoa(c.ID)
-	b = do(t, "PUT", one, `{"enabled":false,"invite_command":"/msg Bot invite holy"}`, 200)
+	b = do(t, "PUT", one, `{"enabled":false,"invite_command":"/msg Bot !invite invite-secret"}`, 200)
 	noSecrets(t, "channel change", b)
 	_ = json.Unmarshal(b, &c)
-	if c.Enabled || !c.HasKey || c.InviteCommand == "" {
+	if c.Enabled || !c.HasKey || !c.HasInviteCommand {
 		t.Fatalf("changed %+v", c)
+	}
+	noSecrets(t, "network read", do(t, "GET", u+"/"+itoa(n1), "", 200))
+	// Omitted keeps the invite command; the clear flag removes it.
+	b = do(t, "PUT", one, `{"enabled":false}`, 200)
+	if _ = json.Unmarshal(b, &c); !c.HasInviteCommand {
+		t.Fatalf("kept %+v", c)
+	}
+	b = do(t, "PUT", one, `{"clear_invite_command":true}`, 200)
+	if _ = json.Unmarshal(b, &c); c.HasInviteCommand || !c.HasKey {
+		t.Fatalf("cleared %+v", c)
 	}
 	if got := errorOf(t, do(t, "PUT", one, `{"name":"#other"}`, 400)); !strings.Contains(got, "cannot be renamed") {
 		t.Fatalf("rename %q", got)

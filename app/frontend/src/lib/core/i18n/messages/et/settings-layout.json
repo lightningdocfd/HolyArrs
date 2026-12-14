@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Määra parool",
 	"settings.layout.signInAgainTitle": "Logi esmalt uuesti sisse",
 	"settings.layout.confirmPasswordLabel": "Kinnita oma parool",
-	"settings.layout.confirmPasswordDesc": "Võtmed, paroolid, inimesed ja varukoopiad vajavad sinu parooli. Kehtib 10 minutit."
+	"settings.layout.confirmPasswordDesc": "Võtmed, paroolid, inimesed ja varukoopiad vajavad sinu parooli. Kehtib 10 minutit.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

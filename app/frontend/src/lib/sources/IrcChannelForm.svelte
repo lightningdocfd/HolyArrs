@@ -41,9 +41,8 @@
 		</Field>
 		<IrcSecretField id="{uid}-key" label={t('irc.channel.key')} isSet={channel?.has_key ?? false} bind:value={form.key} bind:clear={form.clear_key} />
 	</div>
-	<Field id="{uid}-invite" label={t('irc.channel.invite')} hint={t('irc.channel.inviteHint', { nick: '{nick}', channel: '{channel}', limit: inviteLimit })}>
-		<input id="{uid}-invite" class="input mono" bind:value={form.invite_command} maxlength={inviteLimit} autocomplete="off" spellcheck="false" placeholder={t('irc.channel.invitePlaceholder', { nick: '{nick}', channel: '{channel}' })} aria-describedby="{uid}-invite-hint" />
-	</Field>
+	<!-- A tracker's invite command often carries a personal key, so it is typed like a password and never shown back. -->
+	<IrcSecretField id="{uid}-invite" label={t('irc.channel.invite')} isSet={channel?.has_invite_command ?? false} bind:value={form.invite_command} bind:clear={form.clear_invite_command} maxlength={inviteLimit} placeholder={t('irc.channel.invitePlaceholder', { nick: '{nick}', channel: '{channel}' })} hint={t('irc.channel.inviteHint', { nick: '{nick}', channel: '{channel}', limit: inviteLimit })} />
 	<label class="checkline"><input type="checkbox" bind:checked={form.enabled} /><span>{t('irc.channel.enabled')}</span></label>
 	{#if error}<p class="form-error" role="alert" data-testid="irc-channel-error">{error}</p>{/if}
 	<div class="row">

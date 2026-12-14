@@ -11,5 +11,7 @@
 "settings.layout.setPasswordLabel": "パスワードを設定",
 "settings.layout.signInAgainTitle": "もう一度サインインしてください",
 "settings.layout.confirmPasswordLabel": "パスワードを確認",
-"settings.layout.confirmPasswordDesc": "キー、パスワード、ユーザー、バックアップの操作にはパスワードが必要です。10 分間有効です。"
+"settings.layout.confirmPasswordDesc": "キー、パスワード、ユーザー、バックアップの操作にはパスワードが必要です。10 分間有効です。",
+"settings.layout.notFound": "Not found",
+"settings.layout.goHome": "Go home"
 }

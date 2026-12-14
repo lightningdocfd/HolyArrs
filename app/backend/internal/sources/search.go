@@ -59,13 +59,16 @@ type Searcher struct {
 	// OnRecovered is told when a failing Source answers again. Nil: no one.
 	OnRecovered func(ctx context.Context)
 
-	// announceMu serialises OnAnnounce.
-	announceMu sync.Mutex
-	mu         sync.Mutex
-	clients    map[int64]*Client
-	onAsk      func(name string)
-	quietMu    sync.Mutex
-	quietCalls map[int64]*quietSourceCalls
+	// announceMu serialises OnAnnounce and guards the wanted Titles it keeps.
+	announceMu      sync.Mutex
+	announceRefs    *keptRefs
+	announceRefsAt  time.Time
+	announceRefsFor time.Duration // how long they are kept; 0: announceRefsFor
+	mu              sync.Mutex
+	clients         map[int64]*Client
+	onAsk           func(name string)
+	quietMu         sync.Mutex
+	quietCalls      map[int64]*quietSourceCalls
 	// names are the Library's show names kept for a short time (libraryNames).
 	namesMu  sync.Mutex
 	names    *sharedNames

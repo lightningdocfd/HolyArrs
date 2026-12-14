@@ -159,7 +159,7 @@ func TestIRCChannels(t *testing.T) {
 	ctx := context.Background()
 	n := addNet(t, svc, "Net")
 	c, err := svc.AddChannel(ctx, n.ID, IRCChannelInput{Name: "#Announce", Key: "chan-key", InviteCommand: ptr("msg Bot invite {nick}")}, domain.System)
-	if err != nil || !c.HasKey || !c.Enabled || c.InviteCommand != "msg Bot invite {nick}" {
+	if err != nil || !c.HasKey || !c.Enabled || !c.HasInviteCommand {
 		t.Fatalf("added %+v %v", c, err)
 	}
 	for name, in := range map[string]IRCChannelInput{

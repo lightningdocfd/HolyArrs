@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Jelszó beállítása",
 	"settings.layout.signInAgainTitle": "Előbb jelentkezz be újra",
 	"settings.layout.confirmPasswordLabel": "Erősítse meg a jelszavát",
-	"settings.layout.confirmPasswordDesc": "A kulcsokhoz, jelszavakhoz, személyekhez és biztonsági mentésekhez a jelszava kell. 10 percig érvényes."
+	"settings.layout.confirmPasswordDesc": "A kulcsokhoz, jelszavakhoz, személyekhez és biztonsági mentésekhez a jelszava kell. 10 percig érvényes.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

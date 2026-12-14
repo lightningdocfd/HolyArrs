@@ -7,6 +7,7 @@ import (
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 )
 
 // ErrAnnounceSource is returned for an announce whose Source is gone or is
@@ -37,7 +38,8 @@ func (s *Searcher) OnAnnounce(ctx context.Context, srcID int64, it Item, keys []
 	if src.State != "enabled" && !(src.State == "paused" && src.PausedUntil != nil && !src.PausedUntil.After(now)) {
 		return 0, 0, ErrAnnounceSource
 	}
-	drops := newFeedDrops()
+	// No counts are kept for an announce: a nil drops only logs.
+	var drops *feedDrops
 	seen, refused, err := releaseSeen(ctx, db, src.ID, it.Title)
 	if err != nil {
 		return 0, 0, err
@@ -48,4 +50,34 @@ func (s *Searcher) OnAnnounce(ctx context.Context, srcID int64, it Item, keys []
 	}
 	chosen, held, _, err = s.feedFound(ctx, domain.System, nil, []found{{src: src, item: it, keys: keys, relID: refused}}, drops, now)
 	return chosen, held, err
+}
+
+// announceRefsFor is how long the wanted Titles read for an announce are
+// kept. A busy channel then reads them once every few seconds instead of
+// once per line. A Title that starts looking meanwhile is seen by the next
+// read; one that stops is caught by its Slots, which are always read fresh.
+const announceRefsFor = 5 * time.Second
+
+// announceTitleRefs is wantedTitleRefs kept for announceRefsFor. OnAnnounce
+// holds announceMu, which guards the kept copy.
+func (s *Searcher) announceTitleRefs(ctx context.Context) ([]mediafiles.TitleRef, map[int64]copySources, error) {
+	keep := s.announceRefsFor
+	if keep <= 0 {
+		keep = announceRefsFor
+	}
+	if s.announceRefs != nil && time.Since(s.announceRefsAt) <= keep {
+		return s.announceRefs.refs, s.announceRefs.copies, nil
+	}
+	refs, copies, err := s.wantedTitleRefs(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	s.announceRefs, s.announceRefsAt = &keptRefs{refs: refs, copies: copies}, time.Now()
+	return refs, copies, nil
+}
+
+// keptRefs is a kept read of the wanted Titles.
+type keptRefs struct {
+	refs   []mediafiles.TitleRef
+	copies map[int64]copySources
 }

@@ -71,10 +71,13 @@ type IRCNetwork struct {
 // IRCChannel is a channel to join on a network.
 type IRCChannel struct {
 	domain.Meta
-	NetworkID     int64  `db:"network_id" json:"network_id"`
-	Name          string `db:"name" json:"name"`
-	KeyRef        *int64 `db:"key_secret_ref" json:"-"`
-	InviteCommand string `db:"invite_command" json:"invite_command"`
+	NetworkID int64  `db:"network_id" json:"network_id"`
+	Name      string `db:"name" json:"name"`
+	KeyRef    *int64 `db:"key_secret_ref" json:"-"`
+	// InviteCommand is a value saved before invite commands went to the
+	// vault; a save moves it to InviteRef and leaves this empty.
+	InviteCommand string `db:"invite_command" json:"-"`
+	InviteRef     *int64 `db:"invite_secret_ref" json:"-"`
 	Enabled       bool   `db:"enabled" json:"enabled"`
 	Joined        bool   `db:"joined" json:"joined"`
 	LastError     string `db:"last_error" json:"last_error"`

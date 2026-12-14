@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Postavi lozinku",
 	"settings.layout.signInAgainTitle": "Najprije se ponovno prijavite",
 	"settings.layout.confirmPasswordLabel": "Potvrdi lozinku",
-	"settings.layout.confirmPasswordDesc": "Ključevi, lozinke, osobe i sigurnosne kopije traže tvoju lozinku. Vrijedi 10 minuta."
+	"settings.layout.confirmPasswordDesc": "Ključevi, lozinke, osobe i sigurnosne kopije traže tvoju lozinku. Vrijedi 10 minuta.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

@@ -41,6 +41,7 @@ func (a *handlers) sourceHandlers() *sources.Handlers {
 			h.Live = a.s.Live
 		}
 		h.IRC = a.s.IRC
+		h.IRCOn = func() bool { return startup.FeatureOn(startup.IRCAnnounce) }
 		if a.s.IRCRuntime != nil {
 			h.IRCRun = a.s.IRCRuntime
 		}

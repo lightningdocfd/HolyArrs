@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Mga kategoryang ito lang",
 	"irc.rule.categoriesHint": "Isang pattern bawat linya, halimbawa Movies* o TV/HD. Tumutugma ang * sa anumang text at ang ? sa isang character; hindi mahalaga ang laki ng titik. Kapag walang laman, binabasa ang bawat kategorya. Hindi isinasama ang announce na walang kategorya kapag may laman ito.",
 	"irc.rule.excludeCategories": "Huwag kailanman ang mga kategoryang ito",
-	"irc.rule.excludeCategoriesHint": "Isang pattern bawat linya, parehong mga patakaran. Hindi isinasama ang kategoryang tumutugma rito kahit tumutugma ito sa listahan sa itaas."
+	"irc.rule.excludeCategoriesHint": "Isang pattern bawat linya, parehong mga patakaran. Hindi isinasama ang kategoryang tumutugma rito kahit tumutugma ito sa listahan sa itaas.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

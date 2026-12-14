@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Só estas categorias",
 	"irc.rule.categoriesHint": "Um padrão por linha, por exemplo Movies* ou TV/HD. * corresponde a qualquer texto e ? a um carater; maiúsculas e minúsculas não contam. Vazio lê todas as categorias. Um anúncio sem categoria é excluído quando isto está preenchido.",
 	"irc.rule.excludeCategories": "Nunca estas categorias",
-	"irc.rule.excludeCategoriesHint": "Um padrão por linha, mesmas regras. Uma categoria que corresponda aqui é excluída mesmo que corresponda à lista acima."
+	"irc.rule.excludeCategoriesHint": "Um padrão por linha, mesmas regras. Uma categoria que corresponda aqui é excluída mesmo que corresponda à lista acima.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

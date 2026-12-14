@@ -11,5 +11,7 @@
 "settings.layout.setPasswordLabel": "Nastaviť heslo",
 "settings.layout.signInAgainTitle": "Najprv sa znova prihláste",
 "settings.layout.confirmPasswordLabel": "Potvrďte svoje heslo",
-"settings.layout.confirmPasswordDesc": "Kľúče, heslá, ľudia a zálohy vyžadujú vaše heslo. Platí 10 minút."
+"settings.layout.confirmPasswordDesc": "Kľúče, heslá, ľudia a zálohy vyžadujú vaše heslo. Platí 10 minút.",
+"settings.layout.notFound": "Not found",
+"settings.layout.goHome": "Go home"
 }

@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Atur kata sandi",
 	"settings.layout.signInAgainTitle": "Masuk lagi dulu",
 	"settings.layout.confirmPasswordLabel": "Konfirmasi kata sandimu",
-	"settings.layout.confirmPasswordDesc": "Kunci, kata sandi, pengguna, dan cadangan memerlukan kata sandimu. Berlaku 10 menit."
+	"settings.layout.confirmPasswordDesc": "Kunci, kata sandi, pengguna, dan cadangan memerlukan kata sandimu. Berlaku 10 menit.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Alleen deze categorieën",
 	"irc.rule.categoriesHint": "Eén patroon per regel, bijvoorbeeld Movies* of TV/HD. * komt overeen met elke tekst en ? met één teken; hoofdletters maken niet uit. Leeg leest elke categorie. Een aankondiging zonder categorie wordt weggelaten als dit is ingevuld.",
 	"irc.rule.excludeCategories": "Nooit deze categorieën",
-	"irc.rule.excludeCategoriesHint": "Eén patroon per regel, dezelfde regels. Een categorie die hier past wordt weggelaten, ook als ze bij de lijst hierboven past."
+	"irc.rule.excludeCategoriesHint": "Eén patroon per regel, dezelfde regels. Een categorie die hier past wordt weggelaten, ook als ze bij de lijst hierboven past.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

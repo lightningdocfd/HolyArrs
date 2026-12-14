@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Samo ove kategorije",
 	"irc.rule.categoriesHint": "Jedan uzorak po retku, na primjer Movies* ili TV/HD. * odgovara bilo kojem tekstu, a ? jednom znaku; velika i mala slova nisu bitna. Prazno čita sve kategorije. Najava bez kategorije izostavlja se kad je ovo popunjeno.",
 	"irc.rule.excludeCategories": "Nikad ove kategorije",
-	"irc.rule.excludeCategoriesHint": "Jedan uzorak po retku, ista pravila. Kategorija koja se ovdje podudara izostavlja se čak i kad se podudara s gornjim popisom."
+	"irc.rule.excludeCategoriesHint": "Jedan uzorak po retku, ista pravila. Kategorija koja se ovdje podudara izostavlja se čak i kad se podudara s gornjim popisom.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Crea una contraseña",
 	"settings.layout.signInAgainTitle": "Primero vuelve a iniciar sesión",
 	"settings.layout.confirmPasswordLabel": "Confirma tu contraseña",
-	"settings.layout.confirmPasswordDesc": "Las claves, contraseñas, personas y copias de seguridad necesitan tu contraseña. Vale durante 10 minutos."
+	"settings.layout.confirmPasswordDesc": "Las claves, contraseñas, personas y copias de seguridad necesitan tu contraseña. Vale durante 10 minutos.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

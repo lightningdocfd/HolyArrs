@@ -407,7 +407,9 @@ cleanTitle
 cleanup_wait
 clear
 clear_app_token
+clear_channel_secrets
 clear_finished
+clear_invite_command
 clear_key
 clear_nickserv_password
 clear_passkey
@@ -882,6 +884,7 @@ has_4k
 has_account
 has_copy
 has_file
+has_invite_command
 has_key
 has_more
 has_nickserv_password

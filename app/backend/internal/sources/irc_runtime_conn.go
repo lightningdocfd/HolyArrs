@@ -155,10 +155,7 @@ func (c *ircConn) run(ctx context.Context) error {
 		}
 		return fmt.Errorf("reading the stored settings: %w", err)
 	}
-	secrets := []string{cfg.ServerPassword, cfg.SASL.Password, cfg.NickServPassword}
-	for _, ch := range cfg.Channels {
-		secrets = append(secrets, ch.Key)
-	}
+	secrets := ircSecretTexts(cfg)
 	rctx, rcancel := context.WithCancel(ctx)
 	defer rcancel()
 	w := c.newWriter(ctx, secrets)
@@ -254,12 +251,21 @@ func (r *IRCRuntime) enqueue(j announceJob, network string) {
 	}
 }
 
-// work takes announces one at a time until ctx ends.
+// work takes announces one at a time until ctx ends, and writes the rules'
+// announce notes now and then; Run writes the last ones as it stops.
 func (r *IRCRuntime) work(ctx context.Context) {
+	every := r.NoteEvery
+	if every <= 0 {
+		every = defaultNoteEvery
+	}
+	tick := time.NewTicker(every)
+	defer tick.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return
+		case <-tick.C:
+			r.flushNotes(ctx)
 		case j := <-r.queue:
 			r.handle(ctx, j)
 		}
@@ -276,8 +282,55 @@ func (r *IRCRuntime) handle(ctx context.Context, j announceJob) {
 	if err != nil {
 		reason = "an announce was not handled: " + ircClip(err.Error(), 200)
 	}
-	if ctx.Err() == nil {
-		_ = r.Service.NoteAnnounce(ctx, j.ruleID, reason)
+	r.noteAnnounce(j.ruleID, reason)
+}
+
+// announceNote is when a rule last read an announce and why it could not, if so.
+type announceNote struct {
+	at     time.Time
+	reason string
+}
+
+// noteAnnounce keeps a rule's note in memory until the next flush; a later
+// note replaces an earlier one, as its write would have.
+func (r *IRCRuntime) noteAnnounce(ruleID int64, reason string) {
+	r.init()
+	r.notesMu.Lock()
+	r.notes[ruleID] = announceNote{at: time.Now().UTC(), reason: reason}
+	r.notesMu.Unlock()
+}
+
+// PendingNote is a rule's note kept since the last flush.
+func (r *IRCRuntime) PendingNote(ruleID int64) (time.Time, string, bool) {
+	r.init()
+	r.notesMu.Lock()
+	defer r.notesMu.Unlock()
+	n, ok := r.notes[ruleID]
+	return n.at, n.reason, ok
+}
+
+// flushNotes writes the kept notes in one write. Notes that fail to write
+// are kept for the next flush unless a newer one came meanwhile.
+func (r *IRCRuntime) flushNotes(ctx context.Context) {
+	r.init()
+	r.notesMu.Lock()
+	notes := r.notes
+	r.notes = map[int64]announceNote{}
+	r.notesMu.Unlock()
+	if len(notes) == 0 {
+		return
+	}
+	if err := r.Service.NoteAnnounces(ctx, notes); err != nil {
+		r.notesMu.Lock()
+		for id, n := range notes {
+			if _, newer := r.notes[id]; !newer {
+				r.notes[id] = n
+			}
+		}
+		r.notesMu.Unlock()
+		if ctx.Err() == nil {
+			slog.Warn("irc: the rules' announce notes could not be written", "error", err)
+		}
 	}
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { channelBody, channelFormFrom, channelTone, channelWord, countsLine, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord } from './irc.ts';
+import { channelBody, channelFormFrom, channelSecrets, channelTone, channelWord, countsLine, hasPassword, ircHost, secretsExposed, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord } from './irc.ts';
 import type { IrcNetwork, IrcRule } from './irc-types.ts';
 
 const network: IrcNetwork = {
@@ -43,16 +43,45 @@ describe('network form', () => {
 	});
 });
 
+describe('saved secrets on a new host or without TLS', () => {
+	const net = { id: 1, name: 'N', server: 'irc.one.org:6697', tls: true, nick: 'n', username: '', real_name: '', enabled: true, allow_local_network: false,
+		has_server_password: true, sasl_account: '', has_sasl_password: false, has_nickserv_password: false, state: 'idle' as const, last_error: '',
+		last_event_at: null, connected_at: null, channels: [{ id: 2, network_id: 1, name: '#a', has_key: false, has_invite_command: true, enabled: true, joined: false, last_error: '' }] };
+	it('sees a new host and TLS turned off, not a new port', () => {
+		const f = networkFormFrom(net);
+		expect(secretsExposed(net, f)).toBe(false);
+		expect(secretsExposed(net, { ...f, server: 'IRC.one.org:6667' })).toBe(false);
+		expect(secretsExposed(net, { ...f, server: 'irc.two.org' })).toBe(true);
+		expect(secretsExposed(net, { ...f, tls: false })).toBe(true);
+		expect(secretsExposed(null, { ...f, tls: false })).toBe(false);
+		expect(ircHost('[::1]:6697')).toBe('::1');
+	});
+	it('knows a saved or typed password and the channel secrets', () => {
+		const f = networkFormFrom(net);
+		expect(hasPassword(net, f)).toBe(true);
+		expect(hasPassword(net, { ...f, clear_server_password: true })).toBe(false);
+		expect(hasPassword(null, { ...emptyNetworkForm(), sasl_password: 'p' })).toBe(true);
+		expect(channelSecrets(net)).toBe(true);
+		expect(networkBody({ ...f, clear_channel_secrets: true }).clear_channel_secrets).toBe(true);
+		expect(networkBody(f)).not.toHaveProperty('clear_channel_secrets');
+	});
+});
+
 describe('channel form', () => {
 	it('keeps the key out of a change that does not touch it', () => {
-		const f = channelFormFrom({ id: 2, network_id: 1, name: '#a', has_key: true, invite_command: 'Bot invite {nick} {channel}', enabled: true, joined: false, last_error: '' });
+		const f = channelFormFrom({ id: 2, network_id: 1, name: '#a', has_key: true, has_invite_command: true, enabled: true, joined: false, last_error: '' });
 		expect(f.key).toBe('');
-		expect(channelBody(f)).toEqual({ name: '#a', invite_command: 'Bot invite {nick} {channel}', enabled: true });
+		expect(channelBody(f)).toEqual({ name: '#a', enabled: true });
 		expect(channelBody({ ...f, key: 'k' }).key).toBe('k');
 		expect(channelBody({ ...f, clear_key: true, key: 'k' })).toMatchObject({ clear_key: true });
 		expect(channelBody({ ...f, clear_key: true, key: 'k' })).not.toHaveProperty('key');
 	});
 	it('starts enabled', () => expect(emptyChannelForm().enabled).toBe(true));
+	it('sends the invite command only when typed, and clears it only when asked', () => {
+		const f = emptyChannelForm();
+		expect(channelBody({ ...f, name: '#a', invite_command: ' Bot !invite k ' })).toMatchObject({ invite_command: 'Bot !invite k' });
+		expect(channelBody({ ...f, name: '#a', invite_command: 'x', clear_invite_command: true })).toEqual({ name: '#a', enabled: true, clear_invite_command: true });
+	});
 });
 
 describe('rule form', () => {

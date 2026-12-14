@@ -39,7 +39,9 @@ See [Held-back features](../run/updates.md#held-back-features).
 5. If the network wants a sign-in, fill in **SASL account** and **SASL password**, or the **NickServ password**. A **Server password** is only for servers that ask for one before you join.
 6. Press **Save**.
 
-Passwords are kept encrypted and never shown again. When you change a network, leave a password empty to keep it, or tick the box to remove it. If you move a network to another host, type its passwords again.
+Passwords are kept encrypted and never shown again. When you change a network, leave a password empty to keep it, or tick the box to remove it.
+
+If you move a network to another host, or turn **Use TLS** off, type its passwords again. Saving also removes the channel keys and invite commands of its channels; type them again on each channel. This way a saved password or key is never sent to a new server, or without TLS, by itself. With **Use TLS** off, passwords and keys are sent as plain text, and the form says so.
 
 Leave **Reach the local network** off for servers on the internet.
 
@@ -49,7 +51,7 @@ Press **Add a channel** on the network.
 
 - **Channel** starts with `#`, `&`, `+` or `!`. You cannot rename it later.
 - **Channel key** is for channels that need one. It is kept encrypted.
-- **Invite command** is optional. It is sent as a private message to ask a bot to let you in, such as `Bot invite {nick} {channel}`. `{nick}` and `{channel}` are filled in. Up to 501 characters.
+- **Invite command** is optional. It is sent as a private message to ask a bot to let you in, such as `Bot invite {nick} {channel}`. `{nick}` and `{channel}` are filled in. Up to 501 characters. Many trackers put your key in it, as in `Bot !invite <key>`, so it is kept encrypted and never shown again, like a password. Leave it empty to keep it, or tick the box to remove it.
 
 Each channel shows **Joined**, or **Not joined** with the reason.
 
@@ -62,7 +64,7 @@ A rule tells HolyArrs which lines are announces and how to read them. Press **Ad
 | **Read these channels** | The channels of this network the announcer posts in |
 | **Announcer nicks** | One per line. Lines from anyone else are ignored |
 | **Line patterns** | One regular expression per line of the announce, in order |
-| **Torrent address** | Starts with `http://` or `https://` and a fixed host. `{name}` fills in a named group, `{passkey}` the passkey |
+| **Torrent address** | Starts with `http://` or `https://` and a fixed host. `{name}` fills in a named group, `{passkey}` the passkey. Never type your key into the address: an address with a value after `passkey=`, `authkey=`, `torrent_pass=`, `key=`, `token=` or a similar key name is refused. Put `{passkey}` there instead |
 | **Passkey** | Fills `{passkey}` in the address. Kept encrypted and never put in a Release |
 | **Freeleech** | **Any announce** (the default) or **Only freeleech**. See [Filter by freeleech and category](#filter-by-freeleech-and-category) |
 | **Only these categories** | Category patterns to read, one per line. Empty reads every category |
@@ -170,6 +172,10 @@ Press **Restart** to disconnect and connect again. It works while the network is
 **Cause.** Servers on your own network are blocked.
 **Fix.** Turn on **Reach the local network** for the network, and for the rule if the torrent address is local too.
 
+## Turn it off again
+
+If you take `irc_announce` out of `HOLYARRS_FLAGS`, the reader stops and **Settings > IRC announce** is gone. The Sources its rules made stay on the **Sources** page, where you can still pause, resume or remove them. You cannot change them there.
+
 ## Limits
 
 - HolyArrs trusts the announcer by nick only. Anyone who holds that nick on the network could post an announce.
@@ -180,7 +186,8 @@ Press **Restart** to disconnect and connect again. It works while the network is
 
 ## Security
 
-- Passwords, channel keys and passkeys are stored encrypted and are never shown or logged. The API gives only whether one is set.
+- Passwords, channel keys, invite commands and passkeys are stored encrypted and are never shown or logged. The API gives only whether one is set.
+- A saved password or key is not sent to a new host, or without TLS, until you type it again.
 - The server's certificate is always checked.
 - The torrent address cannot leave the host it starts with.
 - The IRC server uses the port you type, such as `6697`. See [Outside addresses](../run/outside-hosts.md#irc-servers-you-add).

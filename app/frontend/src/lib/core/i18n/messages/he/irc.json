@@ -132,5 +132,7 @@
 	"irc.rule.categories": "רק הקטגוריות האלה",
 	"irc.rule.categoriesHint": "תבנית אחת בכל שורה, למשל Movies* או TV/HD. * תואם כל טקסט ו-? תו אחד; אין הבדל בין אותיות גדולות לקטנות. ריק קורא את כל הקטגוריות. הכרזה בלי קטגוריה מושמטת כשהשדה הזה מלא.",
 	"irc.rule.excludeCategories": "לעולם לא הקטגוריות האלה",
-	"irc.rule.excludeCategoriesHint": "תבנית אחת בכל שורה, אותם כללים. קטגוריה שתואמת כאן מושמטת גם אם היא תואמת לרשימה שלמעלה."
+	"irc.rule.excludeCategoriesHint": "תבנית אחת בכל שורה, אותם כללים. קטגוריה שתואמת כאן מושמטת גם אם היא תואמת לרשימה שלמעלה.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

@@ -22,6 +22,12 @@ The engine does not import the database or the rest of the app. A rule is plain 
 
 A rule also carries what it keeps: `freeleech` (`any` or `only`), `categories` and `exclude_categories` on `irc_rules`. `irc_filter.go` holds the matching and the checks. The reader applies the filter before the queue, so a left-out announce is neither stored nor counted as read; `IRCRuntime.Filtered` counts it. A kept announce stores `freeleech` and `category` in the Release's `parsed` JSON, and the Release view shows them. Pick rules do not read them yet.
 
+Secrets follow two rules. A stored password or key is never sent to a new host or without TLS because of an edit alone: `changeNetwork` refuses a new host or TLS turned off with `ErrIRCSecretAgain` until each password is typed again and, when a channel keeps a key or an invite command, `clear_channel_secrets` is sent. The invite command is a secret too (kind `irc_invite_command`, `irc_channels.invite_secret_ref`); views give only `has_invite_command`. The old `invite_command` column stays and is read when no vault ref is set. A rule's torrent address may not carry a literal value under a known key parameter (`ircURLSecret`); the key goes through `{passkey}`.
+
+The reader keeps the per-announce cost low. An announce reads the wanted Titles at most once every few seconds (`announceTitleRefs`) and skips the unmatched-name report the feed check makes. Each rule's last announce time and reason are kept in memory and written every few seconds and when the reader stops (`flushNotes`); the status route shows a note not written yet. A restart keeps the network out of every pass until its old loop has ended. The health entries of a removed or renamed network are dropped or renamed on the next pass.
+
+With the switch off, the Sources routes let a rule's Source be paused, resumed and removed (`Handlers.IRCOn`), so turning the feature off strands nothing.
+
 Outside connections go through `core/outbound`, so the local-network rules apply.
 
 ## Routes

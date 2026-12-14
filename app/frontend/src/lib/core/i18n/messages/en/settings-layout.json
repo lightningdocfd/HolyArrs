@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Set a password",
 	"settings.layout.signInAgainTitle": "Sign in again first",
 	"settings.layout.confirmPasswordLabel": "Confirm your password",
-	"settings.layout.confirmPasswordDesc": "Keys, passwords, people and backups need your password. Good for 10 minutes."
+	"settings.layout.confirmPasswordDesc": "Keys, passwords, people and backups need your password. Good for 10 minutes.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

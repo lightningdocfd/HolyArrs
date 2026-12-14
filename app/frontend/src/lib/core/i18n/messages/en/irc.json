@@ -132,5 +132,7 @@
 	"irc.rule.categories": "Only these categories",
 	"irc.rule.categoriesHint": "One pattern per line, for example Movies* or TV/HD. * matches any text and ? one character; case does not matter. Empty reads every category. An announce with no category is left out when this is filled in.",
 	"irc.rule.excludeCategories": "Never these categories",
-	"irc.rule.excludeCategoriesHint": "One pattern per line, same rules. A category that matches here is left out even when it matches the list above."
+	"irc.rule.excludeCategoriesHint": "One pattern per line, same rules. A category that matches here is left out even when it matches the list above.",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }

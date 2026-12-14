@@ -29,6 +29,11 @@ type IRCNetworkInput struct {
 	ClearSASL             bool   `json:"clear_sasl"`
 	NickServPassword      string `json:"nickserv_password"`
 	ClearNickServPassword bool   `json:"clear_nickserv_password"`
+	// ClearChannelSecrets removes the channel keys and invite commands. A
+	// change of host, or turning TLS off, needs it when any is stored: the
+	// network route cannot take them typed again, so they are removed and
+	// typed again on each channel.
+	ClearChannelSecrets bool `json:"clear_channel_secrets"`
 }
 
 // String and GoString keep the passwords out of anything that prints the input.
@@ -41,18 +46,22 @@ func (in IRCNetworkInput) String() string {
 func (in IRCNetworkInput) GoString() string { return in.String() }
 
 // IRCChannelInput is what a person sets on a channel. The name is fixed once
-// the channel is added. The key changes only when sent.
+// the channel is added. The key changes only when sent. The invite command
+// often carries a tracker key, so it is a secret too: nil keeps the stored
+// one, and an empty one or ClearInviteCommand removes it.
 type IRCChannelInput struct {
-	Name          string  `json:"name"`
-	Key           string  `json:"key"`
-	ClearKey      bool    `json:"clear_key"`
-	InviteCommand *string `json:"invite_command"`
-	Enabled       *bool   `json:"enabled"`
+	Name               string  `json:"name"`
+	Key                string  `json:"key"`
+	ClearKey           bool    `json:"clear_key"`
+	InviteCommand      *string `json:"invite_command"`
+	ClearInviteCommand bool    `json:"clear_invite_command"`
+	Enabled            *bool   `json:"enabled"`
 }
 
-// String and GoString keep the key out of anything that prints the input.
+// String and GoString keep the key and the invite command out of anything that prints the input.
 func (in IRCChannelInput) String() string {
-	return fmt.Sprintf("irc channel input{name: %q, key: %s}", in.Name, setWord(in.Key != ""))
+	return fmt.Sprintf("irc channel input{name: %q, key: %s, invite command: %s}", in.Name, setWord(in.Key != ""),
+		setWord(in.InviteCommand != nil && *in.InviteCommand != ""))
 }
 
 // GoString is String for %#v.
@@ -122,14 +131,15 @@ type IRCNetworkView struct {
 
 // IRCChannelView is a channel as the web app reads it.
 type IRCChannelView struct {
-	ID            int64  `json:"id"`
-	NetworkID     int64  `json:"network_id"`
-	Name          string `json:"name"`
-	HasKey        bool   `json:"has_key"`
-	InviteCommand string `json:"invite_command"`
-	Enabled       bool   `json:"enabled"`
-	Joined        bool   `json:"joined"`
-	LastError     string `json:"last_error"`
+	ID        int64  `json:"id"`
+	NetworkID int64  `json:"network_id"`
+	Name      string `json:"name"`
+	HasKey    bool   `json:"has_key"`
+	// HasInviteCommand only says one is stored: it may hold a tracker key.
+	HasInviteCommand bool   `json:"has_invite_command"`
+	Enabled          bool   `json:"enabled"`
+	Joined           bool   `json:"joined"`
+	LastError        string `json:"last_error"`
 }
 
 // IRCRuleView is a rule as the web app reads it.

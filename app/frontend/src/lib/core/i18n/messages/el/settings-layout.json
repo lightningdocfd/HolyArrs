@@ -11,5 +11,7 @@
 	"settings.layout.setPasswordLabel": "Ορισμός κωδικού",
 	"settings.layout.signInAgainTitle": "Συνδεθείτε ξανά πρώτα",
 	"settings.layout.confirmPasswordLabel": "Επιβεβαίωση κωδικού",
-	"settings.layout.confirmPasswordDesc": "Τα κλειδιά, οι κωδικοί, τα άτομα και τα αντίγραφα ασφαλείας απαιτούν τον κωδικό σας. Ισχύει για 10 λεπτά."
+	"settings.layout.confirmPasswordDesc": "Τα κλειδιά, οι κωδικοί, τα άτομα και τα αντίγραφα ασφαλείας απαιτούν τον κωδικό σας. Ισχύει για 10 λεπτά.",
+	"settings.layout.notFound": "Not found",
+	"settings.layout.goHome": "Go home"
 }

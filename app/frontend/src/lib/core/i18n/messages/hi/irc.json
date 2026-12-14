@@ -132,5 +132,7 @@
 	"irc.rule.categories": "सिर्फ़ ये कैटेगरी",
 	"irc.rule.categoriesHint": "हर लाइन में एक पैटर्न, जैसे Movies* या TV/HD। * किसी भी टेक्स्ट से और ? एक अक्षर से मेल खाता है; अक्षर के छोटे-बड़े होने से फ़र्क नहीं पड़ता। खाली होने पर हर कैटेगरी पढ़ी जाती है। इसे भरने पर बिना कैटेगरी वाला एनाउंस छोड़ दिया जाता है।",
 	"irc.rule.excludeCategories": "ये कैटेगरी कभी नहीं",
-	"irc.rule.excludeCategoriesHint": "हर लाइन में एक पैटर्न, वही नियम। यहां मेल खाने वाली कैटेगरी ऊपर की सूची से मेल खाने पर भी छोड़ दी जाती है।"
+	"irc.rule.excludeCategoriesHint": "हर लाइन में एक पैटर्न, वही नियम। यहां मेल खाने वाली कैटेगरी ऊपर की सूची से मेल खाने पर भी छोड़ दी जाती है।",
+	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
+	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
 }
