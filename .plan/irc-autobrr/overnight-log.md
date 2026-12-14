@@ -47,4 +47,4 @@ Rules for any session that resumes this work:
 - [x] Freeleech and category filters on rules (migration 0189), committed 03768312.
 - [x] Replayed recorded results of the reference program through our filters: 127 cases, 36 deliberate differences pinned in `sources/irc_filter_golden_test.go`. Known gaps left out: percent filter lists, download volume factor, joining a sub-category.
 - [x] Translations for all 43 other languages, committed 180a3cd3 (machine translated, native review wanted).
-- [ ] Full `-race` run of the sources IRC and filter tests after the filter change (running, 45 minute limit).
+- [x] Full `-race` run of the sources IRC and filter tests after the filter change: ok in 635s.
