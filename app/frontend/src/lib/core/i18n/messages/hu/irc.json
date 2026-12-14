@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Soronként egy minta, például Movies* vagy TV/HD. A * bármilyen szöveget, a ? egy karaktert helyettesít; a kis- és nagybetű nem számít. Üresen minden kategóriát olvas. A kategória nélküli bejelentést kiszűri, ha ez ki van töltve.",
 	"irc.rule.excludeCategories": "Soha ezek a kategóriák",
 	"irc.rule.excludeCategoriesHint": "Soronként egy minta, ugyanazokkal a szabályokkal. Az itt egyező kategória kiszűrődik akkor is, ha a fenti listával is egyezik.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "TLS nélkül a jelszavak és a kulcsok egyszerű szövegként mennek el. A mentett jelszó csak akkor megy el így, ha újra beírja.",
+	"irc.network.channelSecretsGo": "A mentés eltávolítja a csatornakulcsokat és a meghívóparancsokat, így azok soha nem mennek el maguktól új szerverre vagy TLS nélkül. Írja be őket újra minden csatornánál."
 }

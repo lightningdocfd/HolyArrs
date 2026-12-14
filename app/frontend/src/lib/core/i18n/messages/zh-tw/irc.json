@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "每行一個模式，例如 Movies* 或 TV/HD。* 代表任意文字，? 代表一個字元，不分大小寫。留空則讀取所有類別。填寫後，沒有類別的公告會被排除。",
 	"irc.rule.excludeCategories": "排除這些類別",
 	"irc.rule.excludeCategoriesHint": "每行一個模式，規則相同。此處符合的類別即使也符合上方清單，仍會被排除。",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "沒有 TLS 時，密碼和金鑰會以明文傳送。已儲存的密碼只有在你重新輸入後才會以這種方式傳送。",
+	"irc.network.channelSecretsGo": "儲存會清除頻道金鑰和邀請指令，這樣它們就不會自行傳送到新伺服器或在沒有 TLS 的情況下傳送。請在每個頻道重新輸入。"
 }

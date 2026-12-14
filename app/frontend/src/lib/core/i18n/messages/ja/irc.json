@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "1 行に 1 パターン。例: Movies* や TV/HD。* は任意の文字列、? は 1 文字に一致し、大文字と小文字は区別しません。空の場合はすべてのカテゴリを読み取ります。これを入力すると、カテゴリのない告知は除外されます。",
 	"irc.rule.excludeCategories": "除外するカテゴリ",
 	"irc.rule.excludeCategoriesHint": "1 行に 1 パターン。規則は同じです。ここに一致するカテゴリは、上の一覧に一致しても除外されます。",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "TLS がないと、パスワードとキーは平文で送られます。保存済みのパスワードは、もう一度入力した後にだけ、その形で送られます。",
+	"irc.network.channelSecretsGo": "保存すると、チャンネルのキーと招待コマンドが削除されます。新しいサーバーや TLS なしで、これらが自動的に送られることはありません。チャンネルごとにもう一度入力してください。"
 }

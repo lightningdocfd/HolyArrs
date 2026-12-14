@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Reconnectez-vous d'abord",
 	"settings.layout.confirmPasswordLabel": "Confirmez votre mot de passe",
 	"settings.layout.confirmPasswordDesc": "Les clés, mots de passe, personnes et sauvegardes demandent votre mot de passe. Valable 10 minutes.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Introuvable",
+	"settings.layout.goHome": "Aller à l'accueil"
 }

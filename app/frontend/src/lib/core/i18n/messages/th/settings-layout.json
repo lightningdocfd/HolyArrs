@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "เข้าสู่ระบบอีกครั้งก่อน",
 	"settings.layout.confirmPasswordLabel": "ยืนยันรหัสผ่านของคุณ",
 	"settings.layout.confirmPasswordDesc": "คีย์ รหัสผ่าน ผู้ใช้ และการสำรองข้อมูลต้องใช้รหัสผ่านของคุณ ใช้ได้นาน 10 นาที",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "ไม่พบ",
+	"settings.layout.goHome": "ไปหน้าหลัก"
 }

@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "पहले फिर से साइन इन करें",
 	"settings.layout.confirmPasswordLabel": "अपना पासवर्ड पक्का करें",
 	"settings.layout.confirmPasswordDesc": "कुंजियों, पासवर्ड, लोगों और बैकअप के लिए आपका पासवर्ड चाहिए। 10 मिनट तक मान्य।",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "नहीं मिला",
+	"settings.layout.goHome": "होम पर जाएं"
 }

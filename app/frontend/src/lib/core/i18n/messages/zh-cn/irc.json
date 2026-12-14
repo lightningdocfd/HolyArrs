@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "每行一个模式，例如 Movies* 或 TV/HD。* 匹配任意文本，? 匹配一个字符；不区分大小写。留空则读取所有分类。填写后，没有分类的公告会被排除。",
 	"irc.rule.excludeCategories": "排除这些分类",
 	"irc.rule.excludeCategoriesHint": "每行一个模式，规则相同。即使在上面的列表中匹配，只要在此处匹配的分类就会被排除。",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "没有 TLS 时，密码和密钥会以明文发送。已保存的密码只有在你重新输入后才会以这种方式发送。",
+	"irc.network.channelSecretsGo": "保存会清除频道密钥和邀请命令，这样它们就不会自行发送到新服务器或在没有 TLS 的情况下发送。请在每个频道重新输入。"
 }

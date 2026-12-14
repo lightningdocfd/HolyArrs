@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "请先重新登录",
 	"settings.layout.confirmPasswordLabel": "确认你的密码",
 	"settings.layout.confirmPasswordDesc": "密钥、密码、成员和备份需要验证你的密码，10 分钟内有效。",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "未找到",
+	"settings.layout.goHome": "返回首页"
 }

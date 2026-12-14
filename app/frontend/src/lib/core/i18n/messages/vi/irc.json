@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Mỗi dòng một mẫu, ví dụ Movies* hoặc TV/HD. * khớp mọi văn bản và ? khớp một ký tự; không phân biệt hoa thường. Để trống sẽ đọc mọi danh mục. Announce không có danh mục sẽ bị loại bỏ khi ô này được điền.",
 	"irc.rule.excludeCategories": "Không bao giờ các danh mục này",
 	"irc.rule.excludeCategoriesHint": "Mỗi dòng một mẫu, cùng quy tắc. Danh mục khớp ở đây sẽ bị loại bỏ, kể cả khi nó khớp với danh sách ở trên.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Không có TLS, mật khẩu và khóa được gửi dưới dạng văn bản thuần. Mật khẩu đã lưu chỉ được gửi theo cách đó sau khi bạn nhập lại.",
+	"irc.network.channelSecretsGo": "Lưu sẽ xóa khóa kênh và lệnh mời, để chúng không bao giờ tự được gửi tới server mới hoặc khi không có TLS. Hãy nhập lại ở từng kênh."
 }

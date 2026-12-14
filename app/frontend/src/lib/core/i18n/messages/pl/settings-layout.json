@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Najpierw zaloguj się ponownie",
 	"settings.layout.confirmPasswordLabel": "Potwierdź hasło",
 	"settings.layout.confirmPasswordDesc": "Klucze, hasła, użytkownicy i backupy wymagają twojego hasła. Obowiązuje przez 10 minut.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Nie znaleziono",
+	"settings.layout.goHome": "Przejdź na start"
 }

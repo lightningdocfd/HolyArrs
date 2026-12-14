@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Mag-sign in ulit muna",
 	"settings.layout.confirmPasswordLabel": "Kumpirmahin ang password mo",
 	"settings.layout.confirmPasswordDesc": "Kailangan ng password mo para sa mga key, password, tao at backup. Tatagal ito ng 10 minuto.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Hindi natagpuan",
+	"settings.layout.goHome": "Pumunta sa Home"
 }

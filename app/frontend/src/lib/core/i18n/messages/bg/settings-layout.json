@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Първо влезте отново",
 	"settings.layout.confirmPasswordLabel": "Потвърдете паролата си",
 	"settings.layout.confirmPasswordDesc": "Ключовете, паролите, хората и резервните копия изискват паролата ви. Важи 10 минути.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Не е намерено",
+	"settings.layout.goHome": "Към началото"
 }

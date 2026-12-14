@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "প্রতি লাইনে একটি প্যাটার্ন, যেমন Movies* বা TV/HD। * যেকোনো লেখার সঙ্গে এবং ? একটি অক্ষরের সঙ্গে মেলে; ছোট-বড় হাতের অক্ষর গুরুত্বপূর্ণ নয়। খালি থাকলে সব ক্যাটাগরি পড়া হয়। এটি পূরণ করা থাকলে ক্যাটাগরি ছাড়া অ্যানাউন্স বাদ যায়।",
 	"irc.rule.excludeCategories": "কখনও এই ক্যাটাগরি নয়",
 	"irc.rule.excludeCategoriesHint": "প্রতি লাইনে একটি প্যাটার্ন, একই নিয়মে। এখানে মিলে যাওয়া ক্যাটাগরি বাদ যায়, এমনকি উপরের তালিকার সঙ্গে মিললেও।",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "TLS ছাড়া পাসওয়ার্ড ও কী সাধারণ টেক্সট হিসেবে পাঠানো হয়। সংরক্ষিত পাসওয়ার্ড আবার না লিখলে সেভাবে পাঠানো হয় না।",
+	"irc.network.channelSecretsGo": "সংরক্ষণ করলে চ্যানেলের কী ও আমন্ত্রণ কমান্ড সরে যায়, তাই সেগুলো নিজে থেকে নতুন সার্ভারে বা TLS ছাড়া কখনো পাঠানো হয় না। প্রতিটি চ্যানেলে আবার লিখুন।"
 }

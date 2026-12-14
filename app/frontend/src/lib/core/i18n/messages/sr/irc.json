@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Један образац по реду, на пример Movies* или TV/HD. * одговара било ком тексту, а ? једном знаку; величина слова није битна. Празно чита сваку категорију. Најава без категорије се изоставља када је ово попуњено.",
 	"irc.rule.excludeCategories": "Никад ове категорије",
 	"irc.rule.excludeCategoriesHint": "Један образац по реду, иста правила. Категорија која се овде поклапа изоставља се чак и када се поклапа са листом изнад.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Без TLS лозинке и кључеви се шаљу као обичан текст. Сачувана лозинка се тако шаље тек након што је поново унесете.",
+	"irc.network.channelSecretsGo": "Чување уклања кључеве канала и команде за позивницу, па се никада не шаљу саме на нови сервер или без TLS. Унесите их поново за сваки канал."
 }

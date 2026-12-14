@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Câte un model pe linie, de exemplu Movies* sau TV/HD. * se potrivește cu orice text și ? cu un caracter; majusculele nu contează. Gol citește toate categoriile. Un anunț fără categorie este exclus când acesta este completat.",
 	"irc.rule.excludeCategories": "Niciodată aceste categorii",
 	"irc.rule.excludeCategoriesHint": "Câte un model pe linie, aceleași reguli. O categorie care se potrivește aici este exclusă chiar dacă se potrivește și cu lista de mai sus.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Fără TLS, parolele și cheile sunt trimise ca text simplu. O parolă salvată este trimisă astfel doar după ce o introduci din nou.",
+	"irc.network.channelSecretsGo": "Salvarea elimină cheile canalelor și comenzile de invitație, ca să nu fie trimise niciodată singure către un server nou sau fără TLS. Introdu-le din nou la fiecare canal."
 }

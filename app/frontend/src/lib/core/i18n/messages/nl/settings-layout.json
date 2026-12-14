@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Meld je eerst opnieuw aan",
 	"settings.layout.confirmPasswordLabel": "Bevestig je wachtwoord",
 	"settings.layout.confirmPasswordDesc": "Voor sleutels, wachtwoorden, mensen en backups is je wachtwoord nodig. Geldt 10 minuten.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Niet gevonden",
+	"settings.layout.goHome": "Naar start"
 }

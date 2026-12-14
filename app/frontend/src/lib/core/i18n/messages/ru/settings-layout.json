@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Сначала войдите снова",
 	"settings.layout.confirmPasswordLabel": "Подтвердите пароль",
 	"settings.layout.confirmPasswordDesc": "Для ключей, паролей, людей и резервных копий нужен ваш пароль. Действует 10 минут.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Не найдено",
+	"settings.layout.goHome": "На главную"
 }

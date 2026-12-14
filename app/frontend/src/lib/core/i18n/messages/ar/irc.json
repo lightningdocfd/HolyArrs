@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "نمط واحد في كل سطر، مثل Movies* أو TV/HD. تطابق * أي نص وتطابق ? حرفًا واحدًا؛ ولا يهم حجم الأحرف. إذا تُرك فارغًا تُقرأ كل الفئات. يُستبعد الإعلان بلا فئة عند ملء هذا الحقل.",
 	"irc.rule.excludeCategories": "عدم قراءة هذه الفئات أبدًا",
 	"irc.rule.excludeCategoriesHint": "نمط واحد في كل سطر، بالقواعد نفسها. تُستبعد الفئة المطابقة هنا حتى لو طابقت القائمة أعلاه.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "بدون TLS، تُرسل كلمات المرور والمفاتيح كنص عادي. لا تُرسل كلمة المرور المحفوظة بهذه الطريقة إلا بعد أن تكتبها من جديد.",
+	"irc.network.channelSecretsGo": "الحفظ يزيل مفاتيح القنوات وأوامر الدعوة، فلا تُرسل أبدًا إلى خادم جديد أو بدون TLS من تلقاء نفسها. اكتبها من جديد في كل قناة."
 }

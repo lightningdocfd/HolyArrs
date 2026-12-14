@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Ét mønster pr. linje, fx Movies* eller TV/HD. * matcher enhver tekst og ? ét tegn; store og små bogstaver er ligegyldige. Tom læser alle kategorier. En announce uden kategori fravælges, når dette er udfyldt.",
 	"irc.rule.excludeCategories": "Aldrig disse kategorier",
 	"irc.rule.excludeCategoriesHint": "Ét mønster pr. linje, samme regler. En kategori, der matcher her, fravælges, selv når den matcher listen ovenfor.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Uden TLS sendes adgangskoder og nøgler som almindelig tekst. En gemt adgangskode sendes kun på den måde, når du har skrevet den igen.",
+	"irc.network.channelSecretsGo": "Når du gemmer, fjernes kanalnøgler og invitationskommandoer, så de aldrig sendes af sig selv til en ny server eller uden TLS. Skriv dem igen på hver kanal."
 }

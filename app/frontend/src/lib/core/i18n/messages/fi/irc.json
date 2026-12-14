@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Yksi kuvio riviä kohden, esimerkiksi Movies* tai TV/HD. * vastaa mitä tahansa tekstiä ja ? yhtä merkkiä; kirjainkoolla ei ole väliä. Tyhjä lukee jokaisen kategorian. Ilmoitus ilman kategoriaa jätetään pois, kun tämä on täytetty.",
 	"irc.rule.excludeCategories": "Ei koskaan nämä kategoriat",
 	"irc.rule.excludeCategoriesHint": "Yksi kuvio riviä kohden, samat säännöt. Tässä täsmäävä kategoria jätetään pois, vaikka se täsmäisi yllä olevaan listaan.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Ilman TLS:ää salasanat ja avaimet lähetetään pelkkänä tekstinä. Tallennettu salasana lähetetään niin vasta, kun kirjoitat sen uudelleen.",
+	"irc.network.channelSecretsGo": "Tallennus poistaa kanavien avaimet ja kutsukomennot, jotta niitä ei koskaan lähetetä itsestään uudelle palvelimelle tai ilman TLS:ää. Kirjoita ne uudelleen jokaiselle kanavalle."
 }

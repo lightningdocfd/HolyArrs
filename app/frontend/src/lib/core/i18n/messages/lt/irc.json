@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Po vieną šabloną eilutėje, pavyzdžiui, Movies* arba TV/HD. * atitinka bet kokį tekstą, o ? vieną simbolį; didžiosios ir mažosios raidės nesvarbios. Tuščia skaito visas kategorijas. Skelbimas be kategorijos praleidžiamas, kai tai užpildyta.",
 	"irc.rule.excludeCategories": "Niekada šios kategorijos",
 	"irc.rule.excludeCategoriesHint": "Po vieną šabloną eilutėje, tos pačios taisyklės. Čia atitinkanti kategorija praleidžiama, net jei atitinka ir aukščiau esantį sąrašą.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Be TLS slaptažodžiai ir raktai siunčiami kaip paprastas tekstas. Išsaugotas slaptažodis taip siunčiamas tik tada, kai jį įvedate iš naujo.",
+	"irc.network.channelSecretsGo": "Išsaugojus pašalinami kanalų raktai ir kvietimo komandos, todėl jie niekada nesiunčiami patys į naują serverį ar be TLS. Įveskite juos iš naujo kiekviename kanale."
 }

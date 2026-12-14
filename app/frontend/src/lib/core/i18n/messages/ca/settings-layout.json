@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Primer torna a iniciar la sessió",
 	"settings.layout.confirmPasswordLabel": "Confirma la contrasenya",
 	"settings.layout.confirmPasswordDesc": "Les claus, les contrasenyes, les persones i les còpies de seguretat necessiten la teva contrasenya. Vàlida durant 10 minuts.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "No s'ha trobat",
+	"settings.layout.goHome": "Ves a l'inici"
 }

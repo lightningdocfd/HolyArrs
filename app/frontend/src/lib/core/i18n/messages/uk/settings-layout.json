@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Спершу увійдіть знову",
 	"settings.layout.confirmPasswordLabel": "Підтверди свій пароль",
 	"settings.layout.confirmPasswordDesc": "Ключам, паролям, людям і бекапам потрібен твій пароль. Діє 10 хвилин.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Не знайдено",
+	"settings.layout.goHome": "На головну"
 }

@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Skráðu þig fyrst aftur inn",
 	"settings.layout.confirmPasswordLabel": "Staðfestu lykilorðið þitt",
 	"settings.layout.confirmPasswordDesc": "Lyklar, lykilorð, fólk og afrit krefjast lykilorðsins þíns. Gildir í 10 mínútur.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Fannst ekki",
+	"settings.layout.goHome": "Fara heim"
 }

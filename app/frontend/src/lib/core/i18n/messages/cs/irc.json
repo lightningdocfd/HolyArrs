@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Jeden vzor na řádek, například Movies* nebo TV/HD. * odpovídá libovolnému textu a ? jednomu znaku; na velikosti písmen nezáleží. Prázdné čte každou kategorii. Oznámení bez kategorie se při vyplnění vynechá.",
 	"irc.rule.excludeCategories": "Nikdy tyto kategorie",
 	"irc.rule.excludeCategoriesHint": "Jeden vzor na řádek, stejná pravidla. Kategorie, která zde odpovídá, se vynechá, i když odpovídá seznamu výše.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Bez TLS se hesla a klíče odesílají jako prostý text. Uložené heslo se tak odešle, jen když ho znovu zadáte.",
+	"irc.network.channelSecretsGo": "Uložením se odeberou klíče kanálů a příkazy pozvánky, takže se samy nikdy neodešlou na nový server ani bez TLS. Zadejte je znovu u každého kanálu."
 }

@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "По един шаблон на ред, например Movies* или TV/HD. * съвпада с всякакъв текст, а ? с един знак; главни и малки букви не се различават. Празно чете всички категории. Известие без категория се пропуска, когато това е попълнено.",
 	"irc.rule.excludeCategories": "Никога тези категории",
 	"irc.rule.excludeCategoriesHint": "По един шаблон на ред, със същите правила. Категория, която съвпада тук, се пропуска, дори да съвпада със списъка по-горе.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Без TLS паролите и ключовете се изпращат като обикновен текст. Запазена парола се изпраща така само след като я въведете отново.",
+	"irc.network.channelSecretsGo": "Запазването премахва ключовете на каналите и командите за покана, така че те никога не се изпращат сами към нов сървър или без TLS. Въведете ги отново за всеки канал."
 }

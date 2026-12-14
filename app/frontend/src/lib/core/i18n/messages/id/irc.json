@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Satu pola per baris, misalnya Movies* atau TV/HD. * cocok dengan teks apa pun dan ? satu karakter; huruf besar-kecil tidak berpengaruh. Kosong membaca semua kategori. Pengumuman tanpa kategori dilewati jika ini diisi.",
 	"irc.rule.excludeCategories": "Jangan pernah kategori ini",
 	"irc.rule.excludeCategoriesHint": "Satu pola per baris, aturan yang sama. Kategori yang cocok di sini dilewati meski cocok dengan daftar di atas.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Tanpa TLS, kata sandi dan kunci dikirim sebagai teks biasa. Kata sandi yang tersimpan hanya dikirim seperti itu setelah kamu mengetiknya lagi.",
+	"irc.network.channelSecretsGo": "Menyimpan akan menghapus kunci kanal dan perintah undangan, sehingga tidak pernah terkirim sendiri ke server baru atau tanpa TLS. Ketik ulang di setiap kanal."
 }

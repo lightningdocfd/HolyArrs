@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "আগে আবার সাইন ইন করুন",
 	"settings.layout.confirmPasswordLabel": "আপনার পাসওয়ার্ড নিশ্চিত করুন",
 	"settings.layout.confirmPasswordDesc": "কী, পাসওয়ার্ড, মানুষ ও ব্যাকআপের জন্য আপনার পাসওয়ার্ড লাগে। ১০ মিনিট পর্যন্ত বৈধ।",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "পাওয়া যায়নি",
+	"settings.layout.goHome": "হোমে যান"
 }

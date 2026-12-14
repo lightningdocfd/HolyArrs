@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Ein Muster pro Zeile, zum Beispiel Movies* oder TV/HD. * steht für beliebigen Text und ? für ein Zeichen; Groß- und Kleinschreibung spielt keine Rolle. Leer liest jede Kategorie. Eine Ankündigung ohne Kategorie wird aussortiert, wenn hier etwas steht.",
 	"irc.rule.excludeCategories": "Nie diese Kategorien",
 	"irc.rule.excludeCategoriesHint": "Ein Muster pro Zeile, gleiche Regeln. Eine hier passende Kategorie wird aussortiert, auch wenn sie zur Liste oben passt.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Ohne TLS werden Passwörter und Schlüssel als Klartext gesendet. Ein gespeichertes Passwort wird nur so gesendet, nachdem du es erneut eingegeben hast.",
+	"irc.network.channelSecretsGo": "Beim Speichern werden die Kanalschlüssel und Einladungsbefehle entfernt, damit sie nie von selbst an einen neuen Server oder ohne TLS gesendet werden. Gib sie bei jedem Kanal erneut ein."
 }

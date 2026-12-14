@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Log ind igen først",
 	"settings.layout.confirmPasswordLabel": "Bekræft din adgangskode",
 	"settings.layout.confirmPasswordDesc": "Nøgler, adgangskoder, personer og sikkerhedskopier kræver din adgangskode. Gælder i 10 minutter.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Ikke fundet",
+	"settings.layout.goHome": "Gå til start"
 }

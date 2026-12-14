@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "اول دوباره وارد شوید",
 	"settings.layout.confirmPasswordLabel": "رمز عبورت را تأیید کن",
 	"settings.layout.confirmPasswordDesc": "کلیدها، رمزهای عبور، افراد و پشتیبان‌ها به رمز عبور تو نیاز دارند. تا 10 دقیقه معتبر است.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "پیدا نشد",
+	"settings.layout.goHome": "رفتن به خانه"
 }

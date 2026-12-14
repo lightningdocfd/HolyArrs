@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "ஒரு வரிக்கு ஒரு வடிவம், எ.கா. Movies* அல்லது TV/HD. * எந்த உரையுடனும் ? ஒரு எழுத்துடனும் பொருந்தும்; பெரிய, சிறிய எழுத்து வேறுபாடு இல்லை. காலியாக இருந்தால் எல்லா வகைகளும் படிக்கப்படும். இது நிரப்பப்பட்டிருந்தால் வகை இல்லாத அறிவிப்பு தவிர்க்கப்படும்.",
 	"irc.rule.excludeCategories": "இந்த வகைகள் ஒருபோதும் வேண்டாம்",
 	"irc.rule.excludeCategoriesHint": "ஒரு வரிக்கு ஒரு வடிவம், அதே விதிகள். இங்கே பொருந்தும் வகை, மேலே உள்ள பட்டியலுடன் பொருந்தினாலும் தவிர்க்கப்படும்.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "TLS இல்லாமல், கடவுச்சொற்களும் விசைகளும் வெற்று உரையாக அனுப்பப்படும். சேமித்த கடவுச்சொல்லை நீங்கள் மீண்டும் உள்ளிட்ட பிறகுதான் அப்படி அனுப்பப்படும்.",
+	"irc.network.channelSecretsGo": "சேமிக்கும்போது சேனல் விசைகளும் அழைப்புக் கட்டளைகளும் நீக்கப்படும், அதனால் அவை புதிய சேவையகத்திற்கோ TLS இல்லாமலோ தானாக அனுப்பப்படாது. ஒவ்வொரு சேனலிலும் அவற்றை மீண்டும் உள்ளிடுங்கள்."
 }

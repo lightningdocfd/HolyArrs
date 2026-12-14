@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Entre de novo primeiro",
 	"settings.layout.confirmPasswordLabel": "Confirme sua senha",
 	"settings.layout.confirmPasswordDesc": "Chaves, senhas, pessoas e backups exigem sua senha. Vale por 10 minutos.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Não encontrado",
+	"settings.layout.goHome": "Ir para o início"
 }

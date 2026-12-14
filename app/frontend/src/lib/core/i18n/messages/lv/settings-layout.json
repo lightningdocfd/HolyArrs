@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Vispirms piesakieties vēlreiz",
 	"settings.layout.confirmPasswordLabel": "Apstiprini savu paroli",
 	"settings.layout.confirmPasswordDesc": "Atslēgām, parolēm, cilvēkiem un dublējumiem vajadzīga tava parole. Derīga 10 minūtes.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Nav atrasts",
+	"settings.layout.goHome": "Doties uz sākumu"
 }

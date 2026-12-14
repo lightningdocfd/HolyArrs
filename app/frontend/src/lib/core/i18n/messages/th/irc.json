@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "หนึ่งรูปแบบต่อบรรทัด เช่น Movies* หรือ TV/HD โดย * ตรงกับข้อความใดก็ได้ และ ? ตรงกับหนึ่งตัวอักษร ไม่สนตัวพิมพ์เล็กใหญ่ ถ้าเว้นว่างจะอ่านทุกหมวดหมู่ ประกาศที่ไม่มีหมวดหมู่จะถูกตัดออกเมื่อกรอกช่องนี้",
 	"irc.rule.excludeCategories": "ไม่เอาหมวดหมู่เหล่านี้",
 	"irc.rule.excludeCategoriesHint": "หนึ่งรูปแบบต่อบรรทัด กฎเดียวกัน หมวดหมู่ที่ตรงที่นี่จะถูกตัดออก แม้จะตรงกับรายการด้านบนด้วยก็ตาม",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "หากไม่มี TLS รหัสผ่านและคีย์จะถูกส่งเป็นข้อความธรรมดา รหัสผ่านที่บันทึกไว้จะถูกส่งแบบนั้นก็ต่อเมื่อคุณพิมพ์ใหม่อีกครั้ง",
+	"irc.network.channelSecretsGo": "การบันทึกจะลบคีย์ช่องและคำสั่งเชิญ เพื่อไม่ให้ถูกส่งไปยังเซิร์ฟเวอร์ใหม่หรือส่งโดยไม่มี TLS เอง พิมพ์ใหม่อีกครั้งในแต่ละช่อง"
 }

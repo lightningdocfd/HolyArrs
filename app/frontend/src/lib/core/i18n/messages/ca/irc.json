@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Un patró per línia, per exemple Movies* o TV/HD. * coincideix amb qualsevol text i ? amb un caràcter; les majúscules no importen. Buit llegeix totes les categories. Un anunci sense categoria es descarta quan això està omplert.",
 	"irc.rule.excludeCategories": "Mai aquestes categories",
 	"irc.rule.excludeCategoriesHint": "Un patró per línia, mateixes regles. Una categoria que coincideix aquí es descarta encara que coincideixi amb la llista de dalt.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Sense TLS, les contrasenyes i les claus s'envien com a text sense xifrar. Una contrasenya desada només s'envia d'aquesta manera després que la tornis a escriure.",
+	"irc.network.channelSecretsGo": "En desar, s'eliminen les claus dels canals i les ordres d'invitació, de manera que mai s'envien pel seu compte a un servidor nou ni sense TLS. Torna-les a escriure a cada canal."
 }

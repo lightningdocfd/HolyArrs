@@ -12,6 +12,6 @@
 	"settings.layout.signInAgainTitle": "Kirjaudu ensin uudelleen",
 	"settings.layout.confirmPasswordLabel": "Vahvista salasanasi",
 	"settings.layout.confirmPasswordDesc": "Avaimet, salasanat, käyttäjät ja varmuuskopiot vaativat salasanasi. Voimassa 10 minuuttia.",
-	"settings.layout.notFound": "Not found",
-	"settings.layout.goHome": "Go home"
+	"settings.layout.notFound": "Ei löytynyt",
+	"settings.layout.goHome": "Siirry etusivulle"
 }

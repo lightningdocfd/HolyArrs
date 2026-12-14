@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Her satıra bir desen, örneğin Movies* veya TV/HD. * herhangi bir metinle, ? tek bir karakterle eşleşir; büyük küçük harf fark etmez. Boşsa her kategori okunur. Bu doluyken kategorisi olmayan duyuru dışarıda bırakılır.",
 	"irc.rule.excludeCategories": "Asla bu kategoriler",
 	"irc.rule.excludeCategoriesHint": "Her satıra bir desen, aynı kurallar. Burada eşleşen bir kategori, yukarıdaki listeyle eşleşse bile dışarıda bırakılır.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "TLS olmadan parolalar ve anahtarlar düz metin olarak gönderilir. Kayıtlı bir parola, ancak yeniden yazdıktan sonra bu şekilde gönderilir.",
+	"irc.network.channelSecretsGo": "Kaydetmek kanal anahtarlarını ve davet komutlarını siler; böylece yeni bir sunucuya ya da TLS olmadan kendiliğinden gönderilmezler. Bunları her kanalda yeniden yazın."
 }

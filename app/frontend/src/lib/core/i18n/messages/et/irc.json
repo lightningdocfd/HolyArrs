@@ -133,6 +133,6 @@
 	"irc.rule.categoriesHint": "Üks muster real, näiteks Movies* või TV/HD. * sobib mis tahes tekstiga ja ? ühe märgiga; tõstutundlikkus ei loe. Tühi loeb kõiki kategooriaid. Kategooriata teade jäetakse kõrvale, kui see on täidetud.",
 	"irc.rule.excludeCategories": "Mitte kunagi need kategooriad",
 	"irc.rule.excludeCategoriesHint": "Üks muster real, samad reeglid. Siin sobiv kategooria jäetakse kõrvale ka siis, kui see sobib ülaltoodud loendiga.",
-	"irc.network.plainPasswords": "Without TLS, passwords and keys are sent as plain text. A saved password is only sent that way after you type it again.",
-	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel."
+	"irc.network.plainPasswords": "Ilma TLS-ita saadetakse paroolid ja võtmed lihttekstina. Salvestatud parooli saadetakse nii alles pärast seda, kui oled selle uuesti sisestanud.",
+	"irc.network.channelSecretsGo": "Salvestamine eemaldab kanalite võtmed ja kutsekäsud, nii et neid ei saadeta kunagi iseenesest uuele serverile ega ilma TLS-ita. Sisesta need iga kanali juures uuesti."
 }
