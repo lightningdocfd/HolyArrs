@@ -22,7 +22,7 @@ Writing code for HolyArrs? Go to [For developers](#for-developers).
 | Music | [Searching](music/search.md), [downloads](music/downloads.md), [organising](music/organise.md) |
 | Explore and the calendar | [Explore](discover/explore.md), [people](discover/popular-people.md), [calendar](discover/calendar.md) |
 | Sources | [Sources, built-in sites, Jackett and Prowlarr](downloads/sources.md), [find titles in the Library](downloads/library-search.md) |
-| Downloads | [Downloaders](downloads/downloaders.md), [history](downloads/history.md) |
+| Downloads | [Downloaders](downloads/downloaders.md), [IRC announce](downloads/irc-announce.md) (held back), [history](downloads/history.md) |
 | Subtitles | [Subtitles](library/subtitles.md) |
 | Files and folders | [Library folders](library/folders.md), [move to one data folder](library/move-to-one-folder.md), [codecs and media inspection](library/codecs-inspection.md), [audio versions](library/audio-versions.md), [protected copies](library/protected-copies.md), [save to device](library/save-to-device.md) |
 | Media servers | [Plex, Jellyfin and Emby](library/media-servers.md) |
@@ -92,6 +92,7 @@ A changing number or token is in square brackets.
 | Parts | `/settings/parts` | [Parts and safe mode](run/parts-safe-mode.md) |
 | Sign-in and security | `/settings/sign-in` | [Sign-in and passwords](users/sign-in.md) |
 | Sources | `/settings/sources` | [Sources](downloads/sources.md) |
+| IRC announce (held back) | `/settings/irc` | [IRC announce](downloads/irc-announce.md) |
 | This app | `/settings/this-app` | [Logs](run/logs.md), [updates](run/updates.md), [URL base](run/url-base.md) |
 | Logs | `/settings/logs` | [Logs](run/logs.md) |
 | Schedules | `/settings/schedules` | [Schedules](run/schedules.md) |

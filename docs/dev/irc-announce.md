@@ -1,0 +1,44 @@
+---
+title: IRC announce code
+description: Where the held-back IRC announce feature lives, how its parts fit together and how to run it against the fake IRC server.
+level: Expert
+sidebar: { order: 6 }
+---
+
+IRC announce reads a tracker's announce channel and feeds each matching line into the same Release pick as a Source. For users, see [IRC announce](../downloads/irc-announce.md).
+
+## Where it lives
+
+It belongs to the `sources` module. It is held back by the `irc_announce` switch; see [Setup](setup.md#turn-on-a-held-back-feature). With the switch off, its routes are not served and the reader does not start.
+
+| Part | Files in `app/backend/internal/sources/` |
+|---|---|
+| Engine, no database | `irc/`: `client.go` (connect, register, retry), `session.go`, `register.go` (CAP, SASL, NickServ), `channels.go` (join, invite, key), `rule.go` (the rule format), `match.go` (a matcher per rule, multi-line announces), `template.go` (the torrent address) |
+| Records and rules | `irc_service*.go`, `irc_validate.go`, `irc_secrets.go`, `irc_input.go`, `store_irc*.go` |
+| Reader | `irc_runtime*.go`: one supervised loop per network, a bounded queue, one worker that calls the Release pick |
+| Routes | `routes_irc*.go` |
+
+The engine does not import the database or the rest of the app. A rule is plain data (`irc.Rule`): channels, announcer nicks, line patterns, a torrent address template and a field map. Each rule also gets a real Source row of format `irc`, so limits, priority, tags and the Downloader work unchanged. Passwords, channel keys and passkeys live in the vault; tables hold only references.
+
+Outside connections go through `core/outbound`, so the local-network rules apply.
+
+## Routes
+
+All routes sit under `/api/v1/irc/networks` and exist only with the switch on. See [API routes](api-routes.md#irc). After a route change, update `openapi.json` and the route snapshot, then run `go run ./app/backend/tools/apidoc`.
+
+## Test it
+
+- Go: `go test ./app/backend/internal/sources/...` covers the engine, the service, the reader and the routes. The engine tests use a fake IRC server in the package.
+- Browser: `app/tests/fakes/irc.mjs` starts a fake IRC network and a control server. `POST /announce {channel, nick, text}` says a line, `POST /lock` makes a join fail, `POST /drop` closes every connection, `POST /reset` clears state and `GET /state` shows what clients sent. The ports are in `app/tests/fakes/ports.mjs`, and the switch is on in `app/tests/setups/server.mjs`. Run it with:
+
+  ```sh
+  npm --prefix app/frontend run e2e -- --project=irc
+  ```
+
+Never test against a real IRC network or tracker.
+
+## Related
+
+- [Architecture](architecture.md)
+- [Modules](modules.md)
+- [Testing](testing.md)

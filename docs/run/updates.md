@@ -105,6 +105,7 @@ Remove the name and restart to turn it off. Hidden settings come back when you t
 | `ai_apps` | Connect AI apps: **Settings > AI apps**, the `/ai` page and its routes |
 | `row_title_stats` | Explore row title statistics in Appearance |
 | `go_back` | The **Go back** panel on the Status page. The steps in [Go back](#go-back-to-the-older-version) work without it |
+| `irc_announce` | **Settings > IRC announce**: read a tracker's announce channel for new Releases. See [IRC announce](../downloads/irc-announce.md) |
 
 Nothing changed after adding a switch? Check the spelling (lowercase, underscores) and restart the container, not only the page.
 

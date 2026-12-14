@@ -119,6 +119,7 @@ Then `seed -config ./config` adds the demo library and `seed -config ./config -r
 | `ai_apps` | AI app connections and keys |
 | `row_title_stats` | Explore row statistics for the owner |
 | `go_back` | Steps to go back to the previous version |
+| `irc_announce` | IRC announce: networks, channels and announce rules, with their routes and reader. See [IRC announce](irc-announce.md) |
 
 To add one, register its name with `startup.RegisterFeature` and check `startup.FeatureOn` before you register its routes. The names live in `app/backend/internal/core/startup` (`feature.go`).
 

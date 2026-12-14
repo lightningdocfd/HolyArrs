@@ -9,7 +9,7 @@ This page lists every outside address HolyArrs contacts on its own. Use it to se
 
 Your own services are not listed: Sources, Downloaders, media servers, alert apps, subtitle sites, single sign-on providers and old apps you import from. HolyArrs contacts those only at the address you set.
 
-Every address below uses HTTPS on port 443. HolyArrs also needs DNS.
+Every address below uses HTTPS on port 443. HolyArrs also needs DNS. The one exception is an IRC server you add yourself; see [IRC servers you add](#irc-servers-you-add).
 
 HolyArrs connects to these directly. It ignores `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`. See [Proxy variables](../reference/env-vars.md#proxy-variables).
 
@@ -87,6 +87,10 @@ A TMDB key saved in **Settings > Metadata** works differently while you use the 
 `HOLYARRS_METADATA_URL` moves everything in the right-hand column to another server. The other server must answer the same way as `api.holyarrs.com`. A server on your local network also needs `HOLYARRS_METADATA_SERVICE_ALLOW_LOCAL=true`.
 
 `HOLYARRS_METADATA_SERVICE_TOKEN_FILE` reads the install token from a file instead of the vault.
+
+## IRC servers you add
+
+With the held-back [IRC announce](../downloads/irc-announce.md) feature on, HolyArrs connects to each IRC server you add, on the port you typed, such as `6697` (or `6667` without TLS). This is not port 443. Nothing else is contacted, and nothing is sent until you add a network. Turn it off by switching the network off or removing it. These connections go direct, like the rest of this page, and the server's certificate is always checked.
 
 ## Pictures in your browser
 

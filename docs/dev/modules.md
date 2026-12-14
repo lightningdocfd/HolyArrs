@@ -20,7 +20,7 @@ Pick the module your change belongs in, and know which modules it may call.
 | `movies` | Movie titles, editions, sets, search and organising |
 | `shows` | Shows, seasons, episodes, search and organising |
 | `music` | Artists, albums, tracks, search and organising |
-| `sources` | Sources, the Jackett and Prowlarr bridge, Release search |
+| `sources` | Sources, the Jackett and Prowlarr bridge, Release search, IRC announce (held back) |
 | `downloads` | Downloaders, the queue, seen files, path maps, tags, copy choices |
 | `subtitles` | Subtitle languages, sites, matching and saving |
 | `discover` | Explore, Popular, Search, People, Calendar, title pages |

@@ -24,6 +24,7 @@ Do these in order.
 
 - [The HolyArrs API](api.md): make a key and call the JSON API, or run your own metadata server.
 - [API routes](api-routes.md): every route with the permission it needs.
+- [IRC announce](irc-announce.md): how the held-back IRC reader is laid out and tested.
 
 ## Maintainers
 
