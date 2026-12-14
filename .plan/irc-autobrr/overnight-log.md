@@ -41,3 +41,10 @@ Rules for any session that resumes this work:
 - [x] C DONE (verified with web app built: cmd/holyarrs, accounts, core/* all pass; only core/startup TestOwnCerts fails, pre-existing). C routes, permissions (accounts.RoutePerms, key scopes, parts), openapi.json, route snapshot, api-routes.md, guard PUT/DELETE/pause on irc Sources
 - [x] D DONE (verified: go vet, structure, npm check/lint/test 3367, e2e irc+a11y+phone+desktop 28/28; committed 27c8c7fc). Open: 41 languages hold English placeholders, upstream ships real translations; settings/+layout.svelte change affects ai_apps not-found view; rule limits and field-mapping editor not in UI. D frontend page, i18n, e2e fake IRC server (Node .mjs), add irc_announce to heldOn in app/tests/setups/server.mjs, e2e project sources
 - [x] E DONE (user guide docs/downloads/irc-announce.md, dev page docs/dev/irc-announce.md, held-back/outside-hosts/setup updates; verified: worked example run through matcher, 9 quoted strings found in code, word and apidoc tests pass; fixed dev page e2e project name irc). E user docs, outside-hosts note, held-back list (docs/run/updates.md, docs/dev/setup.md), dev docs
+
+## Filters and translations
+
+- [x] Freeleech and category filters on rules (migration 0189), committed 03768312.
+- [x] Replayed recorded results of the reference program through our filters: 127 cases, 36 deliberate differences pinned in `sources/irc_filter_golden_test.go`. Known gaps left out: percent filter lists, download volume factor, joining a sub-category.
+- [x] Translations for all 43 other languages, committed 180a3cd3 (machine translated, native review wanted).
+- [ ] Full `-race` run of the sources IRC and filter tests after the filter change (running, 45 minute limit).
