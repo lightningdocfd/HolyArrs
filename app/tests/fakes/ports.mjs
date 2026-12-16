@@ -17,6 +17,9 @@ export const traktKey = ['stand', 'in', 'trakt'].join('-');
 /** A fake MDBList: its public list links and its API (test-only key). */
 export const mdblistPort = Number(process.env.HOLYARRS_E2E_MDBLIST_PORT ?? 18950);
 export const mdblistKey = ['stand', 'in', 'mdblist'].join('-');
+/** A fake IRC network (plain TCP) and the small control server that says announces on it. */
+export const ircPort = Number(process.env.HOLYARRS_E2E_IRC_PORT ?? 18751);
+export const ircControlPort = Number(process.env.HOLYARRS_E2E_IRC_CONTROL_PORT ?? 18752);
 /** A fake qBittorrent and a fake SABnzbd (test-only key) for the Downloader tests. */
 export const qbitPort = Number(process.env.HOLYARRS_E2E_QBIT_PORT ?? 18748);
 export const sabPort = Number(process.env.HOLYARRS_E2E_SAB_PORT ?? 18749);

@@ -484,6 +484,7 @@ export interface ReleaseView {
 	double_upload?: boolean;
 	// Estimated from the size and the runtime, in bits per second.
 	est_bitrate?: number;
+	category?: string;
 	slot_id?: number;
 	version?: string;
 	title_id?: number;

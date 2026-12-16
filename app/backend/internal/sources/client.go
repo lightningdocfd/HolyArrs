@@ -537,9 +537,7 @@ type Item struct {
 	MagnetName string
 	// InfoURL is the release's own page on the Source; "" when it gives none.
 	InfoURL string
-	// TVDB, TMDb and IMDb are the ids the Source gives for the release's
-	// show or movie (IMDb as digits with no leading zeros); 0 and "" when it
-	// gives none.
+	// TVDB, TMDb and IMDb are the ids the Source gives for the release's show or movie (IMDb as digits with no leading zeros); 0 and "" when it gives none.
 	TVDB int
 	TMDb int
 	IMDb string
@@ -548,7 +546,8 @@ type Item struct {
 	Languages   []string
 	AudioListed bool
 	// Audio is the main track the Source's report names (UNIT3D); zero if none.
-	Audio releasename.Audio
+	Audio    releasename.Audio
+	Category string // only an IRC announce sets it: the category it named
 }
 
 type rssXML struct {

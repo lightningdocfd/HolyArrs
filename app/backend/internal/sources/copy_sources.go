@@ -154,7 +154,12 @@ func (s *Searcher) heldStillTaken(ctx context.Context, slotID int64, rel domain.
 	if err != nil {
 		return true
 	}
-	return cp.takes(src.Tags, c.pr.Body.Tags)
+	return kindAllowed(src, c.ti.Kind) && cp.takes(src.Tags, c.pr.Body.Tags)
+}
+
+// kindAllowed is false for an IRC rule that was not set up for the kind of Title; a feed Source takes its kinds from the categories it asks for.
+func kindAllowed(src domain.Source, kind string) bool {
+	return src.Format != "irc" || ofKind(src, kind)
 }
 
 // heldNotTakenWhy is the reason on a Slot whose Held Release was let go.

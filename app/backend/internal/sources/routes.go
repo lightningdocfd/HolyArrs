@@ -36,6 +36,15 @@ type Handlers struct {
 	PartOn func(parts.Part) bool
 	// Cards fetches the signed list of site cards; nil keeps the list in use.
 	Cards *cards.Updater
+	// IRC keeps the IRC networks and rules. Nil: the IRC routes are not
+	// registered (see IRCRoutes).
+	IRC *IRCService
+	// IRCRun is the running reader of IRC announces; nil when it is not
+	// running, which makes a restart answer that it cannot.
+	IRCRun IRCControl
+	// IRCOn says the irc_announce switch is on. Off, a Source an IRC rule
+	// made can be paused, resumed and removed on its own. Nil means on.
+	IRCOn func() bool
 
 	handoff     handoffCodes
 	bridgeOnce  sync.Once

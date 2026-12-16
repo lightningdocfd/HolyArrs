@@ -16,6 +16,7 @@ const (
 	dropNoTitle         = "no_title_match"    // names no Title in the Library
 	dropTitleNotLooking = "title_not_looking" // names a Title with nothing wanted (episode not listed yet, all held or not kept)
 	dropSourceTags      = "source_tags"       // the Source's tags do not serve that Title
+	dropSourceKind      = "source_kind"       // the Source is not set up for that kind of Title
 	dropNoSlot          = "no_slot_looking"   // the Title stopped looking during the check
 	dropNotKept         = "not_kept"          // a show or movie whose looking Slots are not kept up to date
 )
@@ -36,8 +37,13 @@ func newFeedDrops() *feedDrops {
 }
 
 // add records one Release let go. Each one gets a debug line; the counts go
-// on the feed check event.
+// on the feed check event. A nil feedDrops keeps only the debug line, for an
+// announce, whose counts nobody reads.
 func (d *feedDrops) add(src domain.Source, name, reason string) {
+	if d == nil {
+		slog.Debug("feed check let a release go", "source", src.Name, "release", name, "reason", reason)
+		return
+	}
 	d.count[reason]++
 	if reason != dropNoTitle && reason != dropSeen && reason != dropSame && len(d.examples[reason]) < dropExamples {
 		d.examples[reason] = append(d.examples[reason], name)

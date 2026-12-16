@@ -187,6 +187,7 @@ export const settingIndex: SettingEntry[] = [
 
 	e('/settings/sources', '', 'Sources', 'indexer torznab newznab rss tracker usenet add source'),
 	e('/settings/sources', 'limits-card', 'Indexer limits', 'minimum age retention maximum size usenet'),
+	e('/settings/irc', '', 'IRC announce', 'irc announce autobrr tracker network channel nick passkey rule sasl nickserv'),
 	e('/settings/search', 'feed-minutes', 'Check Source feeds every', 'rss feed minutes interval', true),
 	e('/settings/search', 'missing-count', 'Titles to search each night', 'nightly search missing'),
 	e('/settings/search', 'better-nightly', 'Also find better copies each night', 'upgrade better copy nightly'),

@@ -155,6 +155,8 @@
 	"settings.index.outside-lists.mdblist-card.mdblist-key.words": "mdblist key api key lists",
 	"settings.index.outside-lists.never-card.never-add-list.label": "Never-add list",
 	"settings.index.outside-lists.never-card.never-add-list.words": "never add exclusion block list",
+	"settings.index.irc.page.irc-announce.label": "IRC announce",
+	"settings.index.irc.page.irc-announce.words": "irc announce autobrr tracker network channel nick passkey rule sasl nickserv",
 	"settings.index.sources.page.sources.label": "Indexers",
 	"settings.index.sources.page.sources.words": "indexer torznab newznab rss tracker usenet add source prowlarr jackett indexer manager",
 	"settings.index.search.feed-minutes.check-source-feeds-every.label": "Check Indexer feeds every",

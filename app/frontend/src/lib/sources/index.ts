@@ -22,3 +22,6 @@ export type { SourceForm } from './api.ts';
 export { default as FollowedGroups } from './FollowedGroups.svelte';
 export { addPath, addWords, foldGroup } from './groups.ts';
 export type { FollowedGroup, GroupRelease } from './groups.ts';
+export type * from './irc-types.ts';
+export { default as IrcNetworkCard } from './IrcNetworkCard.svelte';
+export { default as IrcNetworkForm } from './IrcNetworkForm.svelte';

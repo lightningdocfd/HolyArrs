@@ -88,6 +88,12 @@ type Searcher struct {
 	// discographyMu: see lockDiscography.
 	discographyMu sync.Mutex
 
+	// announceMu serialises OnAnnounce and guards the wanted Titles it keeps.
+	announceMu      sync.Mutex
+	announceRefs    *keptRefs
+	announceRefsAt  time.Time
+	announceRefsFor time.Duration // how long they are kept; 0: announceRefsFor
+
 	mu         sync.Mutex
 	clients    map[int64]*Client
 	onAsk      func(name string)

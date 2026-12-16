@@ -44,6 +44,7 @@ type ReleaseView struct {
 	// An estimate from the size and the runtime; video only.
 	Bitrate      int64  `json:"est_bitrate,omitempty"`
 	Freeleech    bool   `json:"freeleech,omitempty"`
+	Category     string `json:"category,omitempty"` // the category an IRC announce named
 	DoubleUpload bool   `json:"double_upload,omitempty"`
 	SlotID       *int64 `json:"slot_id,omitempty"`
 	Version      string `json:"version,omitempty"`
@@ -78,7 +79,7 @@ func releaseView(x domain.Release) ReleaseView {
 		JobID: x.JobID, SourceID: x.SourceID, Published: x.PublishedAt, HoldUntil: x.HoldUntil, Verdict: x.Verdict, CreatedAt: x.CreatedAt,
 		Reasons: []Reason{}, NeedsForce: x.State == "refused" || x.State == "turned_down" || RefusedByRules(x),
 		Bitrate: estimatedBitrate(x.Size, x.Parsed), InfoURL: storedInfoURL(x.Parsed), Files: storedFileCount(x.Parsed), Freeleech: x.Parsed[freeleechKey] == true,
-		DoubleUpload: x.Parsed[doubleUploadKey] == true}
+		DoubleUpload: x.Parsed[doubleUploadKey] == true, Category: storedCategory(x.Parsed)}
 	if len(x.MatchedSlotIDs) > 0 {
 		id := x.MatchedSlotIDs[0]
 		v.SlotID = &id

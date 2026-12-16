@@ -96,6 +96,28 @@ func (r *Registry) Set(key, kind, name string, st State, reason string) {
 	})
 }
 
+// Remove drops one Status, for a linked app or a stage that no longer exists.
+func (r *Registry) Remove(key string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	delete(r.items, key)
+}
+
+// Rename changes the name a Status shows. A key with no Status is left
+// alone, so a rename never brings back one that was removed.
+func (r *Registry) Rename(key, name string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	s, ok := r.items[key]
+	if !ok || s.Name == name {
+		return
+	}
+	s.Name = name
+	if r.OnChange != nil {
+		r.OnChange(*s)
+	}
+}
+
 // Update changes one Status in place (the time changes with the state).
 func (r *Registry) Update(key string, f func(*Status)) { r.update(key, f) }
 

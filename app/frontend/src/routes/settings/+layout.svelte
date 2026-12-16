@@ -8,6 +8,7 @@
 	import Confirm from '#lib/ui/Confirm.svelte';
 	import { outsideWay } from '#lib/ui/sensitive.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import EmptyState from '#lib/ui/EmptyState.svelte';
 	import { homeArt, startArt } from './(home)/art.svelte.ts';
 	import { wall } from './(home)/pick.ts';
 	import { arrive, coverPage, push, settingsNav, swap } from './(home)/zoom.ts';
@@ -21,7 +22,7 @@
 	import { page } from '$app/state';
 	import { afterNavigate, goto, onNavigate } from '$app/navigation';
 	import { to, appPath } from '#lib/core/paths.ts';
-	import { groupAt, groupOf, groupPath, grouped, mayOpen, sectionFor, sections as all, visible } from '#lib/core/settings.ts';
+	import { groupAt, groupOf, groupPath, grouped, isHeld, mayOpen, sectionFor, sections as all, visible } from '#lib/core/settings.ts';
 	import { session } from '#lib/core/session.svelte.ts';
 
 	// Settings: the home is one card per section over a still, blurred wall of this Library's posters; a section's own page lists its pages; a page shows its section's name and a row of capsules for the section's pages. Every page has one back link to its parent. The top bar's field searches settings while you are here.
@@ -213,10 +214,15 @@
 		<div class="settings-content" class:solo={currentGroup?.items.length === 1 && currentGroup.items[0].label === currentGroup.group.label}>
 			{#if blocked}
 				{@const sec = sectionFor(all, current)}
+				{#if sec && isHeld(sec.feature)}
+					<!-- A held-back page is not there yet, so it answers like any other address that does not exist. -->
+					<EmptyState icon="search" title={t('settings.layout.notFound')} text={t('frame.error.pageGone')} action={{ label: t('settings.layout.goHome'), href: to('/') }} />
+				{:else}
 				{#if sec}<PageHeader title={sec.label} />{/if}
 				<SettingsCard id="settings-blocked" title={t('settings.layout.blocked')} icon="shield">
 					<div><Button href={to('/settings')}>{t('settings.layout.backToSettings')}</Button></div>
 				</SettingsCard>
+				{/if}
 			{:else if reauth && outsideWay(session.s)}
 				<!-- No password to confirm: Confirm offers signing in again with Plex, Jellyfin or Emby ("link" asks whenever the proof is stale). -->
 				<SettingsCard id="settings-reauth" title={t('settings.layout.signInAgainTitle')} icon="shield">

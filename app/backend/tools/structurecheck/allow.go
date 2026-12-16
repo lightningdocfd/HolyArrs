@@ -143,6 +143,9 @@ var tableOwner = map[string]string{
 	"releases":     "sources",
 	"source_calls": "sources",
 	"bridges":      "sources",
+	"irc_networks": "sources",
+	"irc_channels": "sources",
+	"irc_rules":    "sources",
 
 	// downloads
 	"downloads":           "downloads",

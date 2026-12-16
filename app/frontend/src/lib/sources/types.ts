@@ -62,7 +62,7 @@ export interface SourceView {
 	id: number;
 	name: string;
 	protocol: 'torrent' | 'usenet';
-	format: 'torznab' | 'newznab' | 'rss' | 'bridge' | 'site';
+	format: 'torznab' | 'newznab' | 'rss' | 'bridge' | 'site' | 'irc';
 	site?: string;
 	// site_user is the person's user id on a built-in site that asks for one beside the key.
 	// named_site is the site from the list this Source was added as.

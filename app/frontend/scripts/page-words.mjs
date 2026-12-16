@@ -15,7 +15,7 @@ const src = fileURLToPath(new URL('../src/', import.meta.url));
 // Attributes and component properties a person reads.
 const read = new Set(['aria-label', 'aria-valuetext', 'aria-description', 'aria-roledescription', 'title', 'placeholder', 'label', 'alt', 'description', 'hint', 'text', 'message', 'subtitle', 'heading', 'note', 'caption', 'tooltip', 'empty', 'confirm', 'confirmLabel', 'body', 'why', 'word']);
 const names = new Set(['HolyArrs', 'Plex', 'Jellyfin', 'Emby', 'Silo', 'Kodi', 'Navidrome / Subsonic', 'Discord', 'Telegram', 'Gotify', 'Pushover', 'ntfy', 'Lingarr', 'MusicBrainz', 'Prowlarr', 'Jackett', 'Soulseek', 'CoderLuii',
-	'Docker', 'Go', 'SQLite', 'Torrent', 'Usenet', 'RSS', 'HTTP', 'HTTPS', 'HTTP / HTTPS', 'SOCKS5', 'UTC', 'GB', 'KB/s', 'px', 'http', 'https', 'Geist', 'Anton', 'Chakra Petch', 'VT323', 'Serif', 'Aa', 'openapi.json',
+	'Docker', 'Go', 'SQLite', 'Torrent', 'Usenet', 'RSS', 'IRC', '#announce', 'HTTP', 'HTTPS', 'HTTP / HTTPS', 'SOCKS5', 'UTC', 'GB', 'KB/s', 'px', 'http', 'https', 'Geist', 'Anton', 'Chakra Petch', 'VT323', 'Serif', 'Aa', 'openapi.json',
 	// Example values in empty boxes and on sample cards, typed the same way in every language.
 	'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX', 'admins=admin, family=member', 'groups', 'holyarrs', 'holyarrs-alerts', 'NLSubs', 'HOLYARRS', '*.example.com, 10.0.0.0/8', 'fr, en', 'fr', 'uk', 'it', 'srt', 'Season 01', '.hi (Movie.en.hi.srt)', '.cc (Movie.en.cc.srt)', '.sdh (Movie.en.sdh.srt)', 'ABCDEFGHIJKLM abcdefghijklm 0123456789',
 	// The maker's name and how HolyArrs is said (health/WhyNote.svelte).

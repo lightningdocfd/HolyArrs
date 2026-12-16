@@ -354,3 +354,24 @@ func TestSendOutsideUploadsToASabThatTakesNoAddress(t *testing.T) {
 		t.Fatalf("uploads %q, err %v: want a refusal", *uploads, err)
 	}
 }
+
+// A redirect does not carry the first link, and the key in its query, on as a Referer.
+func TestGrabFetchRedirectSendsNoReferer(t *testing.T) {
+	var gotReferer string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/moved" {
+			http.Redirect(w, r, "/file", http.StatusFound)
+			return
+		}
+		gotReferer = r.Header.Get("Referer")
+		_, _ = w.Write(grabPayload)
+	}))
+	t.Cleanup(srv.Close)
+	fakeDNS(t, map[string]string{"public.example": hostPort(t, srv)}, true)
+	if _, _, err := fetchGrabLink(context.Background(), "http://public.example/moved?key=SECRET", addFetchMax, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if gotReferer != "" {
+		t.Fatalf("the redirect target got Referer %q", gotReferer)
+	}
+}

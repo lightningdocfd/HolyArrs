@@ -53,7 +53,7 @@ func startApp(t *testing.T, c config, o runOpts) (*jobs.Registry, string) {
 }
 
 // supervisedLoops are every background loop main starts under the supervisor.
-var supervisedLoops = []string{"backups", "downloads", "schedules", "stranded_imports", "watch_folders", "pack_watched", "watch_history", "plex_playback", "plex_labels", "default_tracks", "media_favourites", "gates", "omdb_scores", "trakt_ratings", "sessions", "wishlist", "follow_notices", "log_secrets", "music_warm", "trailer_pass", "owned_titles", "plex_artwork", "release_policy_holds", "startup_retry", "saved_trailers"}
+var supervisedLoops = []string{"backups", "downloads", "schedules", "stranded_imports", "watch_folders", "pack_watched", "watch_history", "plex_playback", "plex_labels", "default_tracks", "media_favourites", "gates", "omdb_scores", "trakt_ratings", "sessions", "wishlist", "follow_notices", "log_secrets", "music_warm", "trailer_pass", "owned_titles", "plex_artwork", "release_policy_holds", "startup_retry", "saved_trailers", "irc"}
 
 // A crash injected into each loop leaves the program running and the stage
 // failed, then retrying, then running again.

@@ -455,6 +455,9 @@ func (s *Searcher) storeAll(ctx context.Context, by domain.Actor, jobID *int64, 
 			if rels[i].WholeMinutes > 0 {
 				rel.Parsed[runtimeKey] = rels[i].WholeMinutes
 			}
+			if f.item.Category != "" {
+				rel.Parsed[categoryKey] = f.item.Category
+			}
 			if !f.item.Published.IsZero() {
 				p := f.item.Published
 				rel.PublishedAt = &p

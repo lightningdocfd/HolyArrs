@@ -4,6 +4,7 @@
 // One file per service; this file keeps the names the tests and servers import.
 import { startDiscordFake } from './discord.mjs';
 import { startIndexerFake } from './indexer.mjs';
+import { startIrcFake } from './irc.mjs';
 import { startJellyfinFake } from './jellyfin.mjs';
 import { startMdblistFake } from './mdblist.mjs';
 import { startMusicBrainzFake } from './musicbrainz.mjs';
@@ -17,7 +18,7 @@ import { startTraktFake } from './trakt.mjs';
 import { startTvmazeFake } from './tvmaze.mjs';
 
 export {
-	discordPort, embyUser, fakeInstallToken, indexerKey, indexerPort, jellyKey, jellyfinPort, mbPort, mdblistKey, mdblistPort, mediaUser,
+	discordPort, embyUser, fakeInstallToken, indexerKey, indexerPort, ircControlPort, ircPort, jellyKey, jellyfinPort, mbPort, mdblistKey, mdblistPort, mediaUser,
 	oldKey, oldRadarrPort, oldSeerrPort, plexPort, plexServerToken, qbitPort, sabKey, sabPort, subsPort,
 	tmdbPort, traktKey, traktPort, tvmazePort
 } from './ports.mjs';
@@ -40,6 +41,7 @@ export function startFakes() {
 	const jelly = startJellyfinFake();
 	const discord = startDiscordFake();
 	const indexer = startIndexerFake();
+	const irc = startIrcFake();
 	const qbit = startQbittorrentFake();
 	const sab = startSabnzbdFake();
 	const oldRadarr = startOldRadarrFake();
@@ -50,6 +52,7 @@ export function startFakes() {
 		qbit.close();
 		sab.close();
 		indexer.close();
+		irc.close();
 		discord.close();
 		tmdb.close();
 		mb.close();

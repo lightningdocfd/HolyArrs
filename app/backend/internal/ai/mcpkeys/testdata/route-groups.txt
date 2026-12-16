@@ -17,6 +17,9 @@ DELETE /api/v1/followed-groups/{id} delete
 DELETE /api/v1/held delete
 DELETE /api/v1/held/{id} delete
 DELETE /api/v1/hidden/{id} delete
+DELETE /api/v1/irc/networks/{id} delete
+DELETE /api/v1/irc/networks/{id}/channels/{channel_id} delete
+DELETE /api/v1/irc/networks/{id}/rules/{rule_id} delete
 DELETE /api/v1/languages/{code} delete
 DELETE /api/v1/library-folders/{id} delete
 DELETE /api/v1/library/cleanup-rules/{id} delete
@@ -174,6 +177,11 @@ GET /api/v1/hidden see
 GET /api/v1/holding see
 GET /api/v1/home see
 GET /api/v1/imports see
+GET /api/v1/irc/networks see
+GET /api/v1/irc/networks/{id} see
+GET /api/v1/irc/networks/{id}/rules see
+GET /api/v1/irc/networks/{id}/rules/{rule_id} see
+GET /api/v1/irc/networks/{id}/status see
 GET /api/v1/jobs see
 GET /api/v1/jobs/active see
 GET /api/v1/jobs/{id} see
@@ -592,6 +600,10 @@ POST /api/v1/hidden add
 POST /api/v1/holding/clean delete
 POST /api/v1/holding/delete delete
 POST /api/v1/holding/restore control
+POST /api/v1/irc/networks settings
+POST /api/v1/irc/networks/{id}/channels settings
+POST /api/v1/irc/networks/{id}/restart settings
+POST /api/v1/irc/networks/{id}/rules settings
 POST /api/v1/languages/{code} add
 POST /api/v1/library-folders settings
 POST /api/v1/library-folders/{id}/adopt settings
@@ -799,6 +811,9 @@ PUT /api/v1/downloads/{id}/files control
 PUT /api/v1/downloads/{id}/piece-order control
 PUT /api/v1/episodes/{id} add
 PUT /api/v1/followed-groups/{id} add
+PUT /api/v1/irc/networks/{id} settings
+PUT /api/v1/irc/networks/{id}/channels/{channel_id} settings
+PUT /api/v1/irc/networks/{id}/rules/{rule_id} settings
 PUT /api/v1/library-folders/{id} settings
 PUT /api/v1/library-folders/{id}/path settings
 PUT /api/v1/library/cleanup-rules/{id} settings

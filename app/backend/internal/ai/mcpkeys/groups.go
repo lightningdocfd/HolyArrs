@@ -147,7 +147,7 @@ var settingsPrefixes = []string{
 	"/api/v1/settings", "/api/v1/downloaders", "/api/v1/sources", "/api/v1/bridges", "/api/v1/media-servers",
 	"/api/v1/library-folders", "/api/v1/storage-groups", "/api/v1/subtitle-sites", "/api/v1/pick-rules", "/api/v1/own-traits",
 	"/api/v1/schedules", "/api/v1/alerts", "/api/v1/ask-limits", "/api/v1/outside-lists", "/api/v1/my",
-	"/api/v1/account", "/api/v1/health/checks/run", "/api/v1/tags", "/api/v1/watch-services",
+	"/api/v1/account", "/api/v1/health/checks/run", "/api/v1/tags", "/api/v1/watch-services", "/api/v1/irc",
 	"/config", "/customformat", "/delayprofile", "/indexer", "/notification", "/qualitydefinition",
 	"/downloadclient", "/qualityprofile", "/rootfolder", "/tag", "/languageprofile",
 }

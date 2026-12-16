@@ -38,6 +38,20 @@ func estimatedBitrate(size int64, parsed map[string]any) int64 {
 	return int64(float64(size) * 8 / (minutes * 60))
 }
 
+// categoryKey keeps the category an IRC announce named for a Release.
+const categoryKey = "category"
+
+// storedFreeleech and storedCategory read back what was kept with a Release.
+func storedFreeleech(parsed map[string]any) bool {
+	b, _ := parsed[freeleechKey].(bool)
+	return b
+}
+
+func storedCategory(parsed map[string]any) string {
+	s, _ := parsed[categoryKey].(string)
+	return s
+}
+
 // storedFileCount reads back the count kept with a Release: 0 when the Source
 // gave none. Usenet counts are not files on disk, so only torrents keep one.
 func storedFileCount(parsed map[string]any) int {

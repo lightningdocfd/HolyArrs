@@ -2955,6 +2955,687 @@
         },
         "type": "object"
       },
+      "IRCChannel": {
+        "description": "A channel to join on a network.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_invite_command": {
+            "description": "Whether an invite command is stored. It may hold a tracker key, so it is never sent back.",
+            "type": "boolean"
+          },
+          "has_key": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "joined": {
+            "type": "boolean"
+          },
+          "last_error": {
+            "description": "Why the channel was not joined, in plain words.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "network_id": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "network_id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "IRCChannelInput": {
+        "description": "What to set on a channel. The name is fixed once the channel is added. The key changes only when sent. The invite command is a secret too: left out keeps the stored one, and an empty one or clear_invite_command removes it.",
+        "properties": {
+          "clear_invite_command": {
+            "type": "boolean"
+          },
+          "clear_key": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Default true.",
+            "type": "boolean"
+          },
+          "invite_command": {
+            "description": "Sent to the announcer's bot to get in. Kept encrypted, never shown.",
+            "type": "string"
+          },
+          "key": {
+            "description": "Kept encrypted, never shown.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Starts with # & + or !.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "IRCNetwork": {
+        "description": "An IRC server HolyArrs connects to for announces. Passwords are never shown, only whether one is set.",
+        "properties": {
+          "allow_local_network": {
+            "type": "boolean"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/IRCChannel"
+            },
+            "type": "array"
+          },
+          "connected_at": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_nickserv_password": {
+            "type": "boolean"
+          },
+          "has_sasl_password": {
+            "type": "boolean"
+          },
+          "has_server_password": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_error": {
+            "description": "The last problem in plain words; empty when there is none.",
+            "type": "string"
+          },
+          "last_event_at": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nick": {
+            "type": "string"
+          },
+          "real_name": {
+            "type": "string"
+          },
+          "sasl_account": {
+            "type": "string"
+          },
+          "server": {
+            "description": "host:port.",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "idle",
+              "connecting",
+              "connected",
+              "failed",
+              "stopped"
+            ],
+            "type": "string"
+          },
+          "tls": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "server",
+          "state",
+          "channels"
+        ],
+        "type": "object"
+      },
+      "IRCNetworkInput": {
+        "description": "What to set on a network. A password changes only when sent: empty keeps the stored one and the clear flags remove it. A missing field keeps the stored value, or the default for a new network.",
+        "properties": {
+          "allow_local_network": {
+            "description": "Lets the connection reach the local network.",
+            "type": "boolean"
+          },
+          "clear_channel_secrets": {
+            "description": "Removes the channels' keys and invite commands. A new host, or tls turned off, needs it when any is stored, and needs each stored password typed again.",
+            "type": "boolean"
+          },
+          "clear_nickserv_password": {
+            "type": "boolean"
+          },
+          "clear_sasl": {
+            "description": "Removes the account and its password.",
+            "type": "boolean"
+          },
+          "clear_server_password": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Default true.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "1 to 70 characters.",
+            "type": "string"
+          },
+          "nick": {
+            "type": "string"
+          },
+          "nickserv_password": {
+            "description": "Kept encrypted, never shown.",
+            "type": "string"
+          },
+          "real_name": {
+            "type": "string"
+          },
+          "sasl_account": {
+            "description": "A SASL login needs both the account and its password.",
+            "type": "string"
+          },
+          "sasl_password": {
+            "description": "Kept encrypted, never shown.",
+            "type": "string"
+          },
+          "server": {
+            "description": "irc.example.org or irc.example.org:6697, with no scheme or path.",
+            "type": "string"
+          },
+          "server_password": {
+            "description": "Kept encrypted, never shown.",
+            "type": "string"
+          },
+          "tls": {
+            "description": "Default true.",
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "server",
+          "nick"
+        ],
+        "type": "object"
+      },
+      "IRCRule": {
+        "description": "A rule that reads one announcer's lines on a network. Each rule has a Source (format irc) that its Releases belong to.",
+        "properties": {
+          "allow_local_network": {
+            "type": "boolean"
+          },
+          "categories": {
+            "description": "Keep only announces whose category matches one of these patterns; empty keeps every category. An announce with no category is left out when this is set. Patterns are case-insensitive, with * for any run of characters and ? for one character; spaces around a pattern are trimmed. Up to 50 patterns of 100 characters, 8 wildcards each.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/IRCRuleDefinition"
+          },
+          "downloader_id": {
+            "format": "int64",
+            "nullable": true,
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "exclude_categories": {
+            "description": "Leave out announces whose category matches one of these patterns. This wins over categories. Patterns are case-insensitive, with * for any run of characters and ? for one character; spaces around a pattern are trimmed. Up to 50 patterns of 100 characters, 8 wildcards each.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "freeleech": {
+            "description": "any keeps every announce; only keeps only the ones the announcer marks freeleech. Default any.",
+            "enum": [
+              "any",
+              "only"
+            ],
+            "type": "string"
+          },
+          "has_passkey": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "movie",
+                "tv",
+                "music"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "last_announce_at": {
+            "description": "When the rule last read an announce.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "last_error": {
+            "description": "Why the last announce was not used, in plain words.",
+            "type": "string"
+          },
+          "limits": {
+            "properties": {
+              "gap_ms": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "grabs_per_window": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "searches_per_window": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "seed_goal": {
+                "description": "Torrents only: when a torrent from this Source has seeded enough. Missing keeps the stored goal; an empty object clears it. Without one, the Downloader's goal applies.",
+                "nullable": true,
+                "properties": {
+                  "minutes": {
+                    "maximum": 525600,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "pack_minutes": {
+                    "description": "Whole seasons and discographies; missing uses minutes.",
+                    "maximum": 525600,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "ratio": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "timeout_ms": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "window_seconds": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "network_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "source_id": {
+            "description": "The rule's Indexer, shown in the Sources list with format irc.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "network_id",
+          "source_id",
+          "name",
+          "definition"
+        ],
+        "type": "object"
+      },
+      "IRCRuleDefinition": {
+        "description": "How to read one announcer's lines and build the torrent address.",
+        "properties": {
+          "accept_notice": {
+            "type": "boolean"
+          },
+          "announcers": {
+            "description": "Nicks whose lines count.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "channels": {
+            "description": "Channels of the network to read.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Maps a release field (title, size, category, indexer, uploader, tags, infohash, freeleech, freeleech_percent) to the group that feeds it.",
+            "type": "object"
+          },
+          "lines": {
+            "description": "One pattern per line of an announce.",
+            "items": {
+              "properties": {
+                "pattern": {
+                  "description": "A regular expression with named groups.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pattern"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "multiline_timeout_ms": {
+            "type": "integer"
+          },
+          "name": {
+            "description": "Set from the rule's name.",
+            "type": "string"
+          },
+          "secret_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "url": {
+            "description": "The torrent address, with {group} holes filled from the announce and {passkey} for the stored passkey. Its start fixes the host. A literal value under a key parameter such as passkey, authkey or torrent_pass is refused; use {passkey}.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channels",
+          "announcers",
+          "lines",
+          "url"
+        ],
+        "type": "object"
+      },
+      "IRCRuleInput": {
+        "description": "What to set on a rule. The passkey changes only when sent. A missing field keeps the stored value, or the default for a new rule.",
+        "properties": {
+          "allow_local_network": {
+            "type": "boolean"
+          },
+          "categories": {
+            "description": "Keep only announces whose category matches one of these patterns; empty keeps every category. An announce with no category is left out when this is set. Patterns are case-insensitive, with * for any run of characters and ? for one character; spaces around a pattern are trimmed. Up to 50 patterns of 100 characters, 8 wildcards each. A missing list keeps the stored one; an empty list clears it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "clear_passkey": {
+            "type": "boolean"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/IRCRuleDefinition"
+          },
+          "downloader_id": {
+            "description": "0 means any Downloader.",
+            "type": "integer"
+          },
+          "enabled": {
+            "description": "Default true.",
+            "type": "boolean"
+          },
+          "exclude_categories": {
+            "description": "Leave out announces whose category matches one of these patterns. This wins over categories. Patterns are case-insensitive, with * for any run of characters and ? for one character; spaces around a pattern are trimmed. Up to 50 patterns of 100 characters, 8 wildcards each. A missing list keeps the stored one; an empty list clears it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "freeleech": {
+            "description": "any keeps every announce; only keeps only the ones the announcer marks freeleech. Default any.",
+            "enum": [
+              "any",
+              "only"
+            ],
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "movie",
+                "tv",
+                "music"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limits": {
+            "properties": {
+              "gap_ms": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "grabs_per_window": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "searches_per_window": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "timeout_ms": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "window_seconds": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "name": {
+            "description": "1 to 70 characters, unique on the network.",
+            "type": "string"
+          },
+          "passkey": {
+            "description": "Used for {passkey} in the address; kept encrypted, never shown. 4 to 200 letters, digits, dots, dashes, underscores or tildes.",
+            "type": "string"
+          },
+          "priority": {
+            "description": "Default 25.",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "definition"
+        ],
+        "type": "object"
+      },
+      "IRCStatus": {
+        "description": "What one network is doing, with each channel and rule. Reasons are plain words and never hold a password.",
+        "properties": {
+          "channels": {
+            "items": {
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "joined": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "reason": {
+                  "description": "Why it is not joined; empty when joined.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "connected_at": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "counts": {
+            "properties": {
+              "announces_dropped": {
+                "description": "Over every network since the app started; dropped because the queue was full.",
+                "type": "integer"
+              },
+              "announces_filtered": {
+                "description": "Over every network since the app started; left out by a rule's freeleech or category settings, so never stored.",
+                "type": "integer"
+              },
+              "announces_handled": {
+                "description": "Over every network since the app started.",
+                "type": "integer"
+              },
+              "channels": {
+                "type": "integer"
+              },
+              "channels_joined": {
+                "type": "integer"
+              },
+              "rules": {
+                "type": "integer"
+              },
+              "rules_enabled": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "last_announce_at": {
+            "description": "The latest announce any rule of the network read.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "last_event_at": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "network_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "rules": {
+            "items": {
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "last_announce_at": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "last_error": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "running": {
+            "description": "The app has a connection loop for the network now.",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "idle",
+              "connecting",
+              "connected",
+              "failed",
+              "stopped"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "network_id",
+          "name",
+          "state",
+          "channels",
+          "rules",
+          "counts"
+        ],
+        "type": "object"
+      },
       "Job": {
         "description": "A background Job: state queued, running, done, failed or cancelled; result holds what it did (a dry-run plan, counts).",
         "properties": {
@@ -4808,6 +5489,10 @@
             "description": "Artists: the album it is for (lists show Artist – Album).",
             "type": "string"
           },
+          "category": {
+            "description": "The category an IRC announce named.",
+            "type": "string"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -4827,6 +5512,10 @@
               "hand_search"
             ],
             "type": "string"
+          },
+          "freeleech": {
+            "description": "Its Source or announce marked it freeleech.",
+            "type": "boolean"
           },
           "gate_skipped": {
             "description": "Judged past a closed Release gate (single hand search).",
@@ -6007,6 +6696,7 @@
             "type": "object"
           },
           "format": {
+            "description": "torznab, newznab, rss, site, or irc for a Source an IRC rule owns (see the IRC routes).",
             "type": "string"
           },
           "health": {
@@ -20080,6 +20770,927 @@
         "summary": "Imports",
         "tags": [
           "Downloads"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "manage_library",
+        "x-holyarrs-scope": "read"
+      }
+    },
+    "/api/v1/irc/networks": {
+      "get": {
+        "description": "Every IRC network with its channels and state. Only while the irc_announce switch is on.",
+        "operationId": "listIRCNetworks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "networks": {
+                      "items": {
+                        "$ref": "#/components/schemas/IRCNetwork"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The networks."
+          }
+        },
+        "summary": "List IRC networks",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "manage_library",
+        "x-holyarrs-scope": "read"
+      },
+      "post": {
+        "description": "Saves the network and its passwords (encrypted) and connects when it is on. Needs a password sign-in or an API key.",
+        "operationId": "addIRCNetwork",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IRCNetworkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCNetwork"
+                }
+              }
+            },
+            "description": "Added."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad input."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Name in use."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The secrets vault is not open."
+          }
+        },
+        "summary": "Add an IRC network",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      }
+    },
+    "/api/v1/irc/networks/{id}": {
+      "delete": {
+        "description": "Its channels, rules, the rules' Indexers and Releases, and all its passwords go too. Needs a password sign-in or an API key.",
+        "operationId": "deleteIRCNetwork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          }
+        },
+        "summary": "Remove an IRC network",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      },
+      "get": {
+        "description": "One network with its channels.",
+        "operationId": "getIRCNetwork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCNetwork"
+                }
+              }
+            },
+            "description": "The network."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          }
+        },
+        "summary": "Get an IRC network",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "manage_library",
+        "x-holyarrs-scope": "read"
+      },
+      "put": {
+        "description": "A password changes only when sent. A new host needs each stored password typed again (409). The connection restarts with the new settings. Needs a password sign-in or an API key.",
+        "operationId": "editIRCNetwork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IRCNetworkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCNetwork"
+                }
+              }
+            },
+            "description": "Saved."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad input."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Name in use, or a password is needed again for a new host."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The secrets vault is not open."
+          }
+        },
+        "summary": "Change an IRC network",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      }
+    },
+    "/api/v1/irc/networks/{id}/channels": {
+      "post": {
+        "description": "Saves the channel and its key (encrypted); the network joins it. Needs a password sign-in or an API key.",
+        "operationId": "addIRCChannel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IRCChannelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCChannel"
+                }
+              }
+            },
+            "description": "Added."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad input."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Already on this network."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The secrets vault is not open."
+          }
+        },
+        "summary": "Add a channel to an IRC network",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      }
+    },
+    "/api/v1/irc/networks/{id}/channels/{channel_id}": {
+      "delete": {
+        "description": "Its key goes too. A channel a rule reads stays until the rule is changed (409). Needs a password sign-in or an API key.",
+        "operationId": "deleteIRCChannel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "channel_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network or channel."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "A rule reads the channel."
+          }
+        },
+        "summary": "Remove a channel",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      },
+      "put": {
+        "description": "The name is fixed. The key changes only when sent. Needs a password sign-in or an API key.",
+        "operationId": "editIRCChannel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "channel_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IRCChannelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCChannel"
+                }
+              }
+            },
+            "description": "Saved."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad input."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network or channel."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The secrets vault is not open."
+          }
+        },
+        "summary": "Change a channel",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      }
+    },
+    "/api/v1/irc/networks/{id}/restart": {
+      "post": {
+        "description": "Drops the connection so the network connects again with the stored settings. Answers right away; read the status for the result.",
+        "operationId": "restartIRCNetwork",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "restarting": {
+                      "type": "boolean"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Restarting."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The network is off; turn it on first."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The IRC reader is not running."
+          }
+        },
+        "summary": "Restart an IRC network",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      }
+    },
+    "/api/v1/irc/networks/{id}/rules": {
+      "get": {
+        "description": "Every rule of the network with its Indexer settings.",
+        "operationId": "listIRCRules",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "rules": {
+                      "items": {
+                        "$ref": "#/components/schemas/IRCRule"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "The rules."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          }
+        },
+        "summary": "List the rules of an IRC network",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "manage_library",
+        "x-holyarrs-scope": "read"
+      },
+      "post": {
+        "description": "Checks the rule, saves it with its passkey (encrypted) and makes its Indexer (format irc), which is kept in step with the rule. Needs a password sign-in or an API key.",
+        "operationId": "addIRCRule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IRCRuleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCRule"
+                }
+              }
+            },
+            "description": "Added."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad input, in plain words."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Name in use."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The secrets vault is not open."
+          }
+        },
+        "summary": "Add a rule to an IRC network",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      }
+    },
+    "/api/v1/irc/networks/{id}/rules/{rule_id}": {
+      "delete": {
+        "description": "Its Indexer, the Indexer's Releases and the passkey go too. Needs a password sign-in or an API key.",
+        "operationId": "deleteIRCRule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network or rule."
+          }
+        },
+        "summary": "Remove a rule",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      },
+      "get": {
+        "description": "One rule.",
+        "operationId": "getIRCRule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCRule"
+                }
+              }
+            },
+            "description": "The rule."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network or rule."
+          }
+        },
+        "summary": "Get a rule",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "manage_library",
+        "x-holyarrs-scope": "read"
+      },
+      "put": {
+        "description": "The passkey changes only when sent. An address on another host needs the passkey again (409). The rule's Indexer follows. Needs a password sign-in or an API key.",
+        "operationId": "editIRCRule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IRCRuleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCRule"
+                }
+              }
+            },
+            "description": "Saved."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad input, in plain words."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network or rule."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Name in use, or the passkey is needed again."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The secrets vault is not open."
+          }
+        },
+        "summary": "Change a rule",
+        "tags": [
+          "IRC"
+        ],
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
+      }
+    },
+    "/api/v1/irc/networks/{id}/status": {
+      "get": {
+        "description": "State, last problem, each channel's join state and reason, each rule's last announce and counts.",
+        "operationId": "getIRCNetworkStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCStatus"
+                }
+              }
+            },
+            "description": "The status."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          }
+        },
+        "summary": "Get the status of an IRC network",
+        "tags": [
+          "IRC"
         ],
         "x-holyarrs-part": "core",
         "x-holyarrs-permission": "manage_library",
@@ -36254,7 +37865,7 @@
     },
     "/api/v1/sources/{id}": {
       "delete": {
-        "description": "Its key, Releases and call record go too. Needs a password sign-in or an API key.",
+        "description": "Its key, Releases and call record go too. Needs a password sign-in or an API key. An Indexer that an IRC rule owns (format irc) is refused with 409; change it with the rule's routes.",
         "operationId": "deleteSource",
         "parameters": [
           {
@@ -36279,6 +37890,16 @@
               }
             },
             "description": "No such Source."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The Indexer belongs to an IRC rule."
           }
         },
         "summary": "Remove a Source",
@@ -36290,7 +37911,7 @@
         "x-holyarrs-scope": "write"
       },
       "put": {
-        "description": "An empty or masked key keeps the stored one; a new host needs the key again (409). Needs a password sign-in or an API key.",
+        "description": "An empty or masked key keeps the stored one; a new host needs the key again (409). Needs a password sign-in or an API key. An Indexer that an IRC rule owns (format irc) is refused with 409; change it with the rule's routes.",
         "operationId": "editSource",
         "parameters": [
           {
@@ -36351,7 +37972,7 @@
                 }
               }
             },
-            "description": "Name in use, or the key or proxy password must be typed again."
+            "description": "Name in use, or the key or proxy password must be typed again, or the Source belongs to an IRC rule."
           }
         },
         "summary": "Change a Source",
@@ -36419,7 +38040,7 @@
     },
     "/api/v1/sources/{id}/pause": {
       "post": {
-        "description": "HolyArrs stops using it until it is resumed.",
+        "description": "HolyArrs stops using it until it is resumed. An Indexer that an IRC rule owns (format irc) is refused with 409; change it with the rule's routes.",
         "operationId": "pauseSource",
         "parameters": [
           {
@@ -36451,6 +38072,16 @@
               }
             },
             "description": "No such Source."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The Indexer belongs to an IRC rule."
           }
         },
         "summary": "Pause a Source",
@@ -36464,7 +38095,7 @@
     },
     "/api/v1/sources/{id}/resume": {
       "post": {
-        "description": "Also ends a back-off pause, so it is tried again at once.",
+        "description": "Also ends a back-off pause, so it is tried again at once. An Indexer that an IRC rule owns (format irc) is refused with 409; change it with the rule's routes.",
         "operationId": "resumeSource",
         "parameters": [
           {
@@ -36496,6 +38127,16 @@
               }
             },
             "description": "No such Source."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The Indexer belongs to an IRC rule."
           }
         },
         "summary": "Resume a Source",
@@ -36581,7 +38222,7 @@
     },
     "/api/v1/sources/{id}/test": {
       "post": {
-        "description": "Reads its caps (or its rss feed) and says the result in plain words. A working answer ends a back-off pause.",
+        "description": "Reads its caps (or its rss feed) and says the result in plain words. A working answer ends a back-off pause. An Indexer that an IRC rule owns (format irc) is refused with 409; change it with the rule's routes.",
         "operationId": "testSource",
         "parameters": [
           {
@@ -36630,6 +38271,16 @@
               }
             },
             "description": "No such Source."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The Indexer belongs to an IRC rule."
           }
         },
         "summary": "Test a Source",
@@ -36643,7 +38294,7 @@
     },
     "/api/v1/sources/{id}/try": {
       "post": {
-        "description": "Ends a back-off pause early by asking the Source once; a failure starts a fresh wait.",
+        "description": "Ends a back-off pause early by asking the Source once; a failure starts a fresh wait. An Indexer that an IRC rule owns (format irc) is refused with 409; change it with the rule's routes.",
         "parameters": [
           {
             "in": "path",
@@ -36657,6 +38308,16 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The Indexer belongs to an IRC rule."
           }
         },
         "summary": "Try a paused Source now",

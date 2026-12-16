@@ -79,6 +79,11 @@ type services struct {
 	Bridges *sources.BridgeService
 	// SiteCards fetches the signed list of built-in sites; nil never looks.
 	SiteCards *cards.Updater
+	// IRC keeps the IRC networks, channels and announce rules. It is held back
+	// (irc_announce) and holds no connection.
+	IRC *sources.IRCService
+	// IRCRuntime is the running announce reader; nil while irc_announce is off.
+	IRCRuntime *sources.IRCRuntime
 	// TraktBase is the Trakt API address for reviews; empty is the real one.
 	TraktBase string
 	// MetadataUp reports whether the metadata server answers (cached
@@ -196,6 +201,9 @@ type services struct {
 func (s *services) fill() {
 	if s.Started.IsZero() {
 		s.Started = time.Now()
+	}
+	if s.IRC == nil && s.Store != nil {
+		s.IRC = &sources.IRCService{Store: s.Store, Vault: s.Secrets}
 	}
 	if s.Library == nil {
 		s.Library = &library.Service{Store: s.Store, Queue: s.Queue, Metadata: s.Metadata, Live: s.Live}

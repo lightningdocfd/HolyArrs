@@ -1,0 +1,52 @@
+---
+title: IRC announce code
+description: Where the held-back IRC announce feature lives, how its parts fit together and how to run it against the fake IRC server.
+level: Expert
+sidebar: { order: 6 }
+---
+
+IRC announce reads a tracker's announce channel and feeds each matching line into the same Release pick as an Indexer. For users, see [IRC announce](../downloads/irc-announce.md).
+
+## Where it lives
+
+It belongs to the `sources` module. It is held back by the `irc_announce` switch; see [Setup](setup.md#turn-on-a-held-back-feature). With the switch off, its routes are not served and the reader does not start.
+
+| Part | Files in `app/backend/internal/sources/` |
+|---|---|
+| Engine, no database | `irc/`: `client.go` (connect, register, retry), `session.go`, `register.go` (CAP, SASL, NickServ), `channels.go` (join, invite, key), `rule.go` (the rule format), `match.go` (a matcher per rule, multi-line announces), `template.go` (the torrent address) |
+| Records and rules | `irc_service*.go`, `irc_validate.go`, `irc_secrets.go`, `irc_input.go`, `store_irc*.go` |
+| Reader | `irc_runtime*.go`: one supervised loop per network, a bounded queue, one worker that calls the Release pick |
+| Routes | `routes_irc*.go` |
+
+The engine does not import the database or the rest of the app. A rule is plain data (`irc.Rule`): channels, announcer nicks, line patterns, a torrent address template and a field map. Each rule also gets a real Indexer (a `sources` row) of format `irc`, so limits, priority, tags and the Downloader work unchanged. Passwords, channel keys and passkeys live in the vault; tables hold only references.
+
+A rule also carries what it keeps: `freeleech` (`any` or `only`), `categories` and `exclude_categories` on `irc_rules`. `irc_filter.go` holds the matching and the checks. The reader applies the filter before the queue, so a left-out announce is neither stored nor counted as read; `IRCRuntime.Filtered` counts it. A kept announce stores `freeleech` and `category` in the Release's `parsed` JSON, and the Release view shows them. Pick rules do not read them yet.
+
+Secrets follow two rules. A stored password or key is never sent to a new host or without TLS because of an edit alone: `changeNetwork` refuses a new host or TLS turned off with `ErrIRCSecretAgain` until each password is typed again and, when a channel keeps a key or an invite command, `clear_channel_secrets` is sent. The invite command is a secret too (kind `irc_invite_command`, `irc_channels.invite_secret_ref`); views give only `has_invite_command`. The old `invite_command` column stays and is read when no vault ref is set. A rule's torrent address may not carry a literal value under a known key parameter (`ircURLSecret`); the key goes through `{passkey}`.
+
+The reader keeps the per-announce cost low. An announce reads the wanted Titles at most once every few seconds (`announceTitleRefs`) and skips the unmatched-name report the feed check makes. Each rule's last announce time and reason are kept in memory and written every few seconds and when the reader stops (`flushNotes`); the status route shows a note not written yet. A restart keeps the network out of every pass until its old loop has ended. The health entries of a removed or renamed network are dropped or renamed on the next pass.
+
+With the switch off, the Indexer routes let a rule's Indexer be paused, resumed and removed (`Handlers.IRCOn`), so turning the feature off strands nothing.
+
+Outside connections go through `core/outbound`, so the local-network rules apply.
+
+## Routes
+
+All routes sit under `/api/v1/irc/networks` and exist only with the switch on. See [API routes](api-routes.md#irc). After a route change, update `openapi.json` and the route snapshot, then run `go run ./app/backend/tools/apidoc`.
+
+## Test it
+
+- Go: `go test ./app/backend/internal/sources/...` covers the engine, the service, the reader and the routes. The engine tests use a fake IRC server in the package.
+- Browser: `app/tests/fakes/irc.mjs` starts a fake IRC network and a control server. `POST /announce {channel, nick, text}` says a line, `POST /lock` makes a join fail, `POST /drop` closes every connection, `POST /reset` clears state and `GET /state` shows what clients sent. The ports are in `app/tests/fakes/ports.mjs`, and the switch is on in `app/tests/setups/server.mjs`. Run it with:
+
+  ```sh
+  npm --prefix app/frontend run e2e -- --project=irc
+  ```
+
+Never test against a real IRC network or tracker.
+
+## Related
+
+- [Architecture](architecture.md)
+- [Modules](modules.md)
+- [Testing](testing.md)

@@ -3147,5 +3147,13 @@
 	"server.health.holyarrs-can-t-tell-whether-got-2": "HolyArrs can't tell whether {name} got 1 download. Look in {name2}, then press Give up on it in Settings > Downloaders. A download already there stays",
 	"server.downloads.holyarrs-can-t-tell-whether-a": "HolyArrs can't tell whether a download arrived in this Downloader. Press Give up on it on this Downloader's row first, then edit or remove it",
 	"server.sources.this-site-left-the-list-paste": "this site left the list: paste the whole feed address with your new key in it",
-	"server.sources.this-site-needs-your-key-paste": "this site needs your key: paste it from your account on the site"
+	"server.sources.this-site-needs-your-key-paste": "this site needs your key: paste it from your account on the site",
+	"server.sources.irc": "IRC {name}",
+	"server.sources.irc-announces": "IRC announces",
+	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.no-such-channel": "no such channel",
+	"server.sources.no-such-rule": "no such rule",
+	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
+	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
+	"server.sources.turn-the-network-on-first": "turn the network on first"
 }

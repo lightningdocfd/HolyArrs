@@ -22,6 +22,9 @@ import (
 // package. They need services this package builds, so it hands them over.
 func (a *handlers) ModuleRoutes(rt *webserver.Router) {
 	a.sourceHandlers().Routes(rt)
+	if startup.FeatureOn(startup.IRCAnnounce) && a.s.IRC != nil {
+		a.sourceHandlers().IRCRoutes(rt)
+	}
 	a.migrateHandlers().Routes(rt)
 	a.arr().Routes(rt)
 	if startup.FeatureOn(startup.AIApps) {
@@ -37,6 +40,11 @@ func (a *handlers) sourceHandlers() *sources.Handlers {
 			Catalog: libraryCatalog{a}, OldApps: oldApps{a}, Metadata: a.s.Metadata, PartOn: a.partIsOn, Cards: a.s.SiteCards}
 		if a.s.Live != nil {
 			h.Live = a.s.Live
+		}
+		h.IRC = a.s.IRC
+		h.IRCOn = func() bool { return startup.FeatureOn(startup.IRCAnnounce) }
+		if a.s.IRCRuntime != nil {
+			h.IRCRun = a.s.IRCRuntime
 		}
 		a.sourceH = h
 	})
