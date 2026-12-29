@@ -74,6 +74,11 @@ type IRCRuntime struct {
 	// the store now and then instead of once per announce.
 	notesMu sync.Mutex
 	notes   map[int64]announceNote
+
+	// logs are each network's last channel lines, oldest first.
+	logMu  sync.Mutex
+	logs   map[int64][]IRCLogEntry
+	logSeq uint64
 }
 
 // announceJob is one announced Release waiting for the worker.
@@ -82,6 +87,9 @@ type announceJob struct {
 	srcID  int64
 	item   Item
 	keys   []string
+	// net and line find the announce's entry in the log.
+	net  int64
+	line uint64
 }
 
 func (r *IRCRuntime) init() {
@@ -245,6 +253,7 @@ func (r *IRCRuntime) reconcile(ctx context.Context) {
 	}
 	if stored != nil {
 		r.tidyHealth(stored)
+		r.keepLogs(stored)
 	}
 	for id, n := range want {
 		if ctx.Err() != nil {

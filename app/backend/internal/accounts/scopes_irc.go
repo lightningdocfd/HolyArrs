@@ -12,6 +12,7 @@ func init() {
 		"GET /api/v1/irc/networks/{id}/status":                   webserver.PermManageLibrary,
 		"GET /api/v1/irc/networks/{id}/rules":                    webserver.PermManageLibrary,
 		"GET /api/v1/irc/networks/{id}/rules/{rule_id}":          webserver.PermManageLibrary,
+		"GET /api/v1/irc/networks/{id}/log":                      webserver.PermSettings,
 		"POST /api/v1/irc/networks":                              webserver.PermSettings,
 		"PUT /api/v1/irc/networks/{id}":                          webserver.PermSettings,
 		"DELETE /api/v1/irc/networks/{id}":                       webserver.PermSettings,
@@ -24,7 +25,12 @@ func init() {
 		"DELETE /api/v1/irc/networks/{id}/rules/{rule_id}":       webserver.PermSettings,
 	} {
 		RoutePerms[r] = p
-		if r[:3] == "GET" {
+		// The log holds channel text, so a read key does not open it.
+		switch {
+		case r[:3] != "GET":
+		case p == webserver.PermSettings:
+			RouteScopes[r] = webserver.ScopeAdmin
+		default:
 			ReadRoutes[r] = true
 		}
 	}

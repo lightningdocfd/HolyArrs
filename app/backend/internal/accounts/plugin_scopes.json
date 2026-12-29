@@ -513,6 +513,7 @@
   "GET /api/v1/followed-groups/releases",
   "GET /api/v1/irc/networks",
   "GET /api/v1/irc/networks/{id}",
+  "GET /api/v1/irc/networks/{id}/log",
   "GET /api/v1/irc/networks/{id}/rules",
   "GET /api/v1/irc/networks/{id}/rules/{rule_id}",
   "GET /api/v1/irc/networks/{id}/status",

@@ -178,6 +178,15 @@ test('the filters leave out announces, show how many, and can be turned off agai
 	const again = await handled();
 	await announce('Lab.Movie.2024.720p.WEB.H264-KEPT');
 	await expect.poll(handled, { timeout: 30_000 }).toBeGreaterThan(again);
+
+	// The log shows what became of each line, newest first.
+	await net.getByRole('button', { name: 'Log of Lab IRC' }).click();
+	const lines = net.getByTestId('irc-log-line');
+	await expect(lines.first()).toContainText('Lab.Movie.2024.720p.WEB.H264-KEPT');
+	await expect(lines.first()).toContainText('Read');
+	await expect(lines.filter({ hasText: 'FILTERED' }).first()).toContainText('Left out by filters');
+	await net.getByRole('button', { name: 'Log of Lab IRC' }).click();
+	await expect(net.getByTestId('irc-log')).toHaveCount(0);
 });
 
 test('the Indexers page sends the rule\'s Indexer back to IRC announce', async () => {

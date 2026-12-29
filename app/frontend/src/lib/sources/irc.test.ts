@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { channelBody, channelFormFrom, channelSecrets, channelTone, channelWord, countsLine, hasPassword, ircHost, secretsExposed, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord } from './irc.ts';
+import { logDetail, logWord, channelBody, channelFormFrom, channelSecrets, channelTone, channelWord, countsLine, hasPassword, ircHost, secretsExposed, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord } from './irc.ts';
 import type { IrcNetwork, IrcRule } from './irc-types.ts';
 
 const network: IrcNetwork = {
@@ -174,5 +174,18 @@ describe('other words for free', () => {
 		const f = { ...emptyRuleForm(), free_words: 'gratis\n gratis \n0$ today\n' };
 		expect((ruleBody(f).definition as Record<string, unknown>).free_words).toEqual(['gratis', '0$ today']);
 		expect(ruleBody(emptyRuleForm()).definition).not.toHaveProperty('free_words');
+	});
+});
+
+describe('announce log', () => {
+	const line = { at: '2026-01-01T00:00:00Z', channel: '#a', nick: 'Bot', text: 'x' };
+	it('says what happened to a line', () => {
+		expect(logWord({ ...line, outcome: 'nick' })).toBe('Ignored: not an announcer');
+		expect(logWord({ ...line, outcome: 'filtered', filter: 'category' })).toBe('Left out by filters: category');
+		expect(logWord({ ...line, outcome: 'filtered', filter: 'freeleech' })).toBe('Left out by filters: not freeleech');
+	});
+	it('lists what was read and what became of it', () => {
+		expect(logDetail({ ...line, outcome: 'read', title: 'A.Title', category: 'TV', freeleech: true, result: 'held' })).toBe('A.Title · TV · Freeleech · held');
+		expect(logDetail({ ...line, outcome: 'no_match' })).toBe('');
 	});
 });
