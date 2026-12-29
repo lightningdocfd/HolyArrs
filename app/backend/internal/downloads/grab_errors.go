@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
@@ -123,6 +124,31 @@ func (m *Manager) endTaken(ctx context.Context, slotID, relID int64, err error, 
 	if handErr == nil && !byHand && m.OnFailed != nil {
 		m.OnFailed(ctx, slotID)
 	}
+	return true
+}
+
+// A grab waits siteWait at a time for the card of its Source's site: up to
+// siteWaitMost while the site list hasn't arrived, siteGoneMost when it lacks
+// the site. After that it fails like any other, never turned down.
+const (
+	siteWait     = 5 * time.Minute
+	siteWaitMost = 24 * time.Hour
+	siteGoneMost = time.Hour
+)
+
+// waitsForSite puts a grab off while there is no card for its Source's site:
+// nothing was asked, and the list may still bring it.
+func waitsForSite(r *jobs.Run, err error) bool {
+	why, arrives := sources.WhyNoCard(err)
+	most := siteGoneMost
+	if arrives {
+		most = siteWaitMost
+	}
+	if why == "" || errors.Is(err, ErrUncertain) || time.Since(r.Job.CreatedAt) > most {
+		return false
+	}
+	r.SetResult(map[string]any{"site_wait": why})
+	r.RunAgain(siteWait)
 	return true
 }
 

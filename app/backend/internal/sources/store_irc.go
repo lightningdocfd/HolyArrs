@@ -99,3 +99,12 @@ func setIRCChannelState(ctx context.Context, tx *sql.Tx, id int64, joined bool, 
 	_, err := tx.ExecContext(ctx, "UPDATE irc_channels SET joined = ?, last_error = ? WHERE id = ?", joined, reason, id)
 	return err
 }
+
+// resetIRCConnectionStates marks every network and channel as not connected.
+func resetIRCConnectionStates(ctx context.Context, tx *sql.Tx) error {
+	if _, err := tx.ExecContext(ctx, "UPDATE irc_networks SET state = 'idle' WHERE state IN ('connecting', 'connected')"); err != nil {
+		return err
+	}
+	_, err := tx.ExecContext(ctx, "UPDATE irc_channels SET joined = 0")
+	return err
+}

@@ -1,0 +1,104 @@
+{
+ "format": 1,
+ "id": "knaben",
+ "name": "Knaben",
+ "about": "Searches many public torrent sites at once and answers with one list.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": false,
+ "addresses": [
+  "https://api.knaben.org"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "method": "POST",
+  "path": "/v1",
+  "body": {
+   "search_type": "100%",
+   "search_field": "title",
+   "query": "{text}",
+   "size": 100,
+   "hide_unsafe": true,
+   "hide_xxx": true,
+   "order_by": "seeders",
+   "order_direction": "desc",
+   "categories": "{categories}"
+  }
+ },
+ "latest": {
+  "method": "POST",
+  "path": "/v1",
+  "body": {
+   "size": 100,
+   "hide_unsafe": true,
+   "hide_xxx": true,
+   "order_by": "date",
+   "order_direction": "desc",
+   "categories": "{categories}"
+  }
+ },
+ "categories": {
+  "movie": [
+   "3000000"
+  ],
+  "music": [
+   "1000000"
+  ],
+  "tv": [
+   "2000000"
+  ]
+ },
+ "reader": {
+  "type": "json",
+  "items": "hits",
+  "fields": {
+   "category": {
+    "from": "category"
+   },
+   "date": {
+    "from": "date"
+   },
+   "hash": {
+    "from": "hash"
+   },
+   "id": {
+    "from": "id"
+   },
+   "info": {
+    "from": "details"
+   },
+   "leechers": {
+    "from": "peers"
+   },
+   "link": {
+    "from": "magnetUrl",
+    "else": "link"
+   },
+   "seeders": {
+    "from": "seeders"
+   },
+   "size": {
+    "from": "bytes"
+   },
+   "title": {
+    "from": "title"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

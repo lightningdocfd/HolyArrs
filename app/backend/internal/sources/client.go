@@ -46,6 +46,7 @@ type Error struct {
 	reason   string
 	waitSaid bool
 	page     bool // a web page was the answer
+	Plain    bool // Msg tells the person what to do, in HolyArrs's own words
 }
 
 // Error describes the failure without the URL.

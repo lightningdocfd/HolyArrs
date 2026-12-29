@@ -47,10 +47,11 @@ describe('saved secrets on a new host or without TLS', () => {
 	const net = { id: 1, name: 'N', server: 'irc.one.org:6697', tls: true, nick: 'n', username: '', real_name: '', enabled: true, allow_local_network: false,
 		has_server_password: true, sasl_account: '', has_sasl_password: false, has_nickserv_password: false, state: 'idle' as const, last_error: '',
 		last_event_at: null, connected_at: null, channels: [{ id: 2, network_id: 1, name: '#a', has_key: false, has_invite_command: true, enabled: true, joined: false, last_error: '' }] };
-	it('sees a new host and TLS turned off, not a new port', () => {
+	it('sees a new host, a new port and TLS turned off', () => {
 		const f = networkFormFrom(net);
 		expect(secretsExposed(net, f)).toBe(false);
-		expect(secretsExposed(net, { ...f, server: 'IRC.one.org:6667' })).toBe(false);
+		expect(secretsExposed(net, { ...f, server: 'IRC.one.org' })).toBe(false);
+		expect(secretsExposed(net, { ...f, server: 'irc.one.org:6667' })).toBe(true);
 		expect(secretsExposed(net, { ...f, server: 'irc.two.org' })).toBe(true);
 		expect(secretsExposed(net, { ...f, tls: false })).toBe(true);
 		expect(secretsExposed(null, { ...f, tls: false })).toBe(false);

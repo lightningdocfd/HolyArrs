@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -63,6 +64,12 @@ func cardText(card *cards.Card, q Query) string {
 		return musicText(q.Artist + " " + q.Album)
 	case "episode_number":
 		return nyaaText(q)
+	case "episode_plain":
+		return episodeEither.ReplaceAllString(nyaaText(q), "$1")
+	case "imdb_then_title":
+		if id := fullIMDb(q.IMDb); id != "" && !q.TV && !q.Music {
+			return id
+		}
 	case "imdb":
 		if id := fullIMDb(q.IMDb); id != "" {
 			return id
@@ -72,25 +79,21 @@ func cardText(card *cards.Card, q Query) string {
 	return siteText(q)
 }
 
-// titleText is what BigFANGroup is asked for. An album with no title words
-// (a name of marks alone) goes as other sites get it.
-func titleText(q Query) string {
-	if t := textQuery(Query{Title: q.Title}); t != "" || !q.Music {
-		return t
-	}
-	return siteText(q)
-}
+// episodeEither is Nyaa's "(05|5)" either-number form, which other sites
+// would look for as words.
+var episodeEither = regexp.MustCompile(`\((\d{2})\|\d\)$`)
 
 // cardRequest builds the call for q; ok is false when the site has nothing
 // to ask for it.
-func cardRequest(card *cards.Card, base string, q Query, secret string) (b cards.Built, ok bool, err error) {
+func cardRequest(card *cards.Card, base string, q Query, secret, user string) (b cards.Built, ok bool, err error) {
 	kinds := queryKinds(card, q)
 	if len(kinds) == 0 {
 		return b, false, nil
 	}
 	text := cardText(card, q)
 	// These sites are asked by name alone, so with no name there is no search.
-	if !q.feed && text == "" && (card.SearchText == "episode_number" || card.SearchText == "imdb") {
+	// And a search with nothing to search for never reads the newest list.
+	if !q.feed && text == "" && (card.SearchText == "episode_number" || card.SearchText == "imdb" || card.Latest != nil) {
 		return b, false, ErrNothingToSearch
 	}
 	r := &card.Search
@@ -103,12 +106,12 @@ func cardRequest(card *cards.Card, base string, q Query, secret string) (b cards
 	if !q.feed && q.IMDb == "" && !strings.Contains(r.Path+string(r.Body), "{text}") {
 		return b, false, nil
 	}
-	cq := cards.Query{Text: text, IMDb: q.IMDb, Kinds: kinds}
+	cq := cards.Query{Text: text, IMDb: q.IMDb, Kinds: kinds, User: strings.TrimSpace(user)}
 	switch card.SignIn.Type {
 	case "key":
 		cq.Key = strings.TrimSpace(secret)
 	case "cookie", "password":
-		cq.Cookie = iptCookie(secret)
+		cq.Cookie = siteCookie(secret)
 	}
 	b, err = card.Build(r, base, cq)
 	return b, err == nil, err
@@ -124,7 +127,10 @@ func cardSignIn(card *cards.Card, byCookie bool) (missing, refused string) {
 	case card.SignIn.Type == "cookie", card.SignIn.Type == "password":
 		return card.Name + " needs your browser cookie", card.Name + " no longer takes the cookie; copy a fresh one"
 	case card.SignIn.Type == "key":
-		key := cmp.Or(card.SignIn.Name, "API key")
+		key := keyName(card)
+		if u := card.SignIn.User; u != "" {
+			return card.Name + " needs your " + u + " and your " + key, card.Name + " refused your " + u + " or your " + key + "; check both on the site"
+		}
 		return card.Name + " needs your " + key, card.Name + " refused your " + key + "; check it on the site and paste it again"
 	}
 	return "", ""
@@ -134,7 +140,44 @@ func (c *Client) cardSearch(ctx context.Context, card *cards.Card, base string, 
 	if c.cfg.Login != nil {
 		return c.passwordSearch(ctx, card, base, q)
 	}
-	return c.cardAsk(ctx, card, base, q, c.cfg.APIKey)
+	items, err := c.cardAsk(ctx, card, base, q, c.cfg.APIKey)
+	id := fullIMDb(q.IMDb)
+	if card.SearchText != "imdb_then_title" || q.feed || q.TV || q.Music || id == "" || err == nil && len(items) > 0 {
+		return items, err
+	}
+	if err != nil {
+		return nil, err
+	}
+	// Many uploads carry no IMDb tag, so an empty id search asks by title,
+	// and drops what is tagged as a different movie.
+	by := q
+	by.IMDb = ""
+	items, err = c.cardAsk(ctx, card, base, by, c.cfg.APIKey)
+	wanted := readers.IMDb(id)
+	return slices.DeleteFunc(items, func(it Item) bool { return it.IMDb != "" && it.IMDb != wanted }), err
+}
+
+// notThisKey says whether the saved secret is a browser cookie where the
+// site's card asks for a key now, so it must not be sent as one.
+func notThisKey(card *cards.Card, login string) bool {
+	return card != nil && card.SignIn.Type == "key" && login == "cookie"
+}
+
+// wholeLine says whether secret is a cookie, a link or a "u=..;tp=.." line
+// where a site that takes a user id wants the bare key beside it.
+func wholeLine(card *cards.Card, secret string) bool {
+	return card.SignIn.User != "" && (strings.ContainsAny(secret, "=;") || strings.Contains(secret, "://"))
+}
+
+func keyName(card *cards.Card) string { return cmp.Or(card.SignIn.Name, "API key") }
+
+// cookieTwin is the site that reads the same place with a browser cookie, by
+// the list's naming: "<id>-cookie".
+func cookieTwin(id string) *cards.Card {
+	if c := siteCard(id + "-cookie"); c != nil && c.SignIn.Type == "cookie" {
+		return c
+	}
+	return nil
 }
 
 // cardAsk asks the site once, signed in with secret: its key or its cookie.
@@ -143,11 +186,21 @@ func (c *Client) cardAsk(ctx context.Context, card *cards.Card, base string, q Q
 		return c.avistazAsk(ctx, card, base, q, secret)
 	}
 	cookieSite := card.SignIn.Type == "cookie" || card.SignIn.Type == "password"
-	missing, refused := cardSignIn(card, c.cfg.Login == nil)
-	if cookieSite && iptCookie(secret) == "" || missing != "" && strings.TrimSpace(secret) == "" {
-		return nil, &Error{Kind: KindLoginRefused, Msg: missing}
+	if notThisKey(card, c.cfg.SiteLogin) {
+		msg := card.Name + " now signs in with your " + keyName(card) + ": remove this Source and add the site again"
+		if by := cookieTwin(card.ID); by != nil {
+			msg = card.Name + " takes no browser cookie: remove this Source and add " + by.Name + " instead"
+		}
+		return nil, &Error{Kind: KindLoginRefused, Msg: msg, Plain: true}
 	}
-	b, ok, err := cardRequest(card, base, q, secret)
+	if wholeLine(card, secret) {
+		return nil, &Error{Kind: KindLoginRefused, Msg: card.Name + " needs only your " + keyName(card) + ", not a whole link or cookie; paste just that", Plain: true}
+	}
+	missing, refused := cardSignIn(card, c.cfg.Login == nil)
+	if cookieSite && siteCookie(secret) == "" || missing != "" && strings.TrimSpace(secret) == "" || card.SignIn.User != "" && strings.TrimSpace(c.cfg.SiteUser) == "" {
+		return nil, &Error{Kind: KindLoginRefused, Msg: missing, Plain: true}
+	}
+	b, ok, err := cardRequest(card, base, q, secret, c.cfg.SiteUser)
 	if !ok {
 		return nil, err
 	}
@@ -161,7 +214,7 @@ func (c *Client) cardAsk(ctx context.Context, card *cards.Card, base string, q Q
 	}
 	raw, err := c.send(ctx, b.Method, b.URL, b.Body, head)
 	var se *Error
-	if refused != "" && errors.As(err, &se) && se.Kind == KindLoginRefused {
+	if refused != "" && errors.As(err, &se) && (se.Kind == KindLoginRefused || card.SignIn.Refused404 && se.Kind == KindBroken && strings.HasPrefix(se.Msg, "404")) {
 		return nil, &Error{Kind: KindLoginRefused, Msg: refused}
 	}
 	if err != nil {

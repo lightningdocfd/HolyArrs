@@ -4,9 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
-	"crypto/sha256"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +14,8 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -23,10 +23,9 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/outbound"
 )
 
-// The card list can also come from the indexers site, signed, so a fixed or
-// new card reaches installs without a new release. The built-in list stays
-// the floor: a downloaded list is used only when it is newer than it, and a
-// site the list names but cannot use here keeps its built-in one.
+// The card list comes from the indexers site, signed, and no card ships with
+// HolyArrs: until a list was fetched or loaded there is no site. A list is
+// used only when it is newer than the one in use.
 
 const (
 	// DefaultListURL serves the signed card list.
@@ -40,6 +39,8 @@ const (
 	refreshAfter = 30 * time.Second
 	maxListSize  = 4 << 20
 	savedName    = "indexers.json"
+	// lookedName is touched at each look that worked; it holds the card version.
+	lookedName = "looked"
 )
 
 // pinnedKeys are the ed25519 public keys (base64) a downloaded card list must
@@ -57,14 +58,21 @@ type signed struct {
 
 var current atomic.Pointer[map[string]*Card]
 
-// Current gives the cards in use: the newest verified downloaded list over
-// the built-in one.
+// Current gives the cards in use: those of the newest verified list.
 func Current() map[string]*Card {
 	if m := current.Load(); m != nil {
 		return *m
 	}
-	return Builtin()
+	return nil
 }
+
+// fresh says a look worked since the start, or this version of the cards made
+// one in the last CheckEvery; until then the saved list may be older than this
+// version, and lack sites.
+var fresh atomic.Bool
+
+// Fresh says whether the list was looked up lately.
+func Fresh() bool { return fresh.Load() }
 
 // Updater fetches the signed card list and swaps it in when it checks out.
 type Updater struct {
@@ -75,6 +83,9 @@ type Updater struct {
 	// On, when set, says whether Run may fetch ("Add-on updates"); off,
 	// the saved list stays in use and nothing is fetched.
 	On func() bool
+	// Needed, when set, says whether a saved Source is on a site the cards
+	// in use don't have. It is fetched then, also while On says no.
+	Needed func() bool
 	// Changed, when set, is called after a look brought a newer list.
 	Changed func()
 
@@ -84,10 +95,54 @@ type Updater struct {
 	lookErr error
 	// busy is open while a look runs, else nil.
 	busy chan struct{}
+	// arrived are called, apart from Changed, after each newer list.
+	arrived []func()
+	// wanted says the config file waits for a site; wake tells Run so.
+	wanted atomic.Bool
+	wake   chan struct{}
 }
 
-// firstCheckAfter is how long after start Run first fetches.
+// Want says whether something besides the saved Sources waits for a site the
+// list lacks. Run then looks as it does for a saved Source.
+func (u *Updater) Want(on bool) {
+	if u.wanted.Swap(on) == on || !on {
+		return
+	}
+	select {
+	case u.woken() <- struct{}{}:
+	default:
+	}
+}
+
+func (u *Updater) woken() chan struct{} {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.wake == nil {
+		u.wake = make(chan struct{}, 1)
+	}
+	return u.wake
+}
+
+// firstCheckAfter is how long after start Run first fetches when nothing is
+// missing.
 var firstCheckAfter = time.Minute
+
+// retryAfter are the waits after failed looks while a site is missing; the
+// last one repeats.
+var retryAfter = []time.Duration{time.Minute, 5 * time.Minute, 15 * time.Minute, time.Hour}
+
+// A good list that lacks a saved Source's site may get it soon, so it is
+// fetched again every lackingEvery, lackingTries times, and daily after that.
+var (
+	lackingEvery = time.Hour
+	lackingTries = 6
+)
+
+// missing says whether there is no list at all, or a saved Source or the
+// config file needs a site the one in use lacks.
+func (u *Updater) missing() bool {
+	return len(Current()) == 0 || u.wanted.Load() || u.Needed != nil && u.Needed()
+}
 
 // Load puts the saved list in use. It runs before anything searches, so a
 // Source on a site that came with a later list is known from the start.
@@ -98,36 +153,82 @@ func (u *Updater) Load() {
 	}
 	if err := u.apply(raw); err != nil {
 		log.Printf("site cards: saved list: %v", err)
+		return
+	}
+	mark := filepath.Join(u.Dir, lookedName)
+	st, err := os.Stat(mark)
+	if err != nil {
+		return // saved by a version before this mark
+	}
+	by, _ := os.ReadFile(mark)
+	if age := time.Since(st.ModTime()); string(by) == strconv.Itoa(Version) && age >= 0 && age < CheckEvery {
+		fresh.Store(true)
 	}
 }
 
-// Run checks the site now and every CheckEvery until ctx ends. Failures only
-// log; the cards in use stay.
+// lookedNow notes a look that worked, for the next start.
+func (u *Updater) lookedNow() {
+	fresh.Store(true)
+	if err := os.MkdirAll(u.Dir, 0o750); err != nil {
+		return
+	}
+	_ = os.WriteFile(filepath.Join(u.Dir, lookedName), []byte(strconv.Itoa(Version)), 0o640)
+}
+
+// Run looks for a newer list every CheckEvery until ctx ends. While a site is
+// missing it looks at once, also with On off, and tries a failed look again
+// after a short wait. Failures only log; the cards in use stay.
 func (u *Updater) Run(ctx context.Context) {
 	if len(u.keys()) == 0 {
 		return
 	}
-	t := time.NewTimer(firstCheckAfter)
+	first := firstCheckAfter
+	if u.missing() {
+		first = 0
+	}
+	t := time.NewTimer(first)
 	defer t.Stop()
-	for {
+	for failed, lacking := 0, 0; ; {
 		select {
 		case <-ctx.Done():
 			return
+		case <-u.woken():
+			t.Reset(retryAfter[0])
+			continue
 		case <-t.C:
 		}
-		if u.On != nil && !u.On() {
+		if outbound.Offline() || u.On != nil && !u.On() && !u.missing() {
 			t.Reset(CheckEvery)
 			continue
 		}
 		<-u.look(ctx, 0)
-		t.Reset(CheckEvery)
+		u.mu.Lock()
+		err := u.lookErr
+		u.mu.Unlock()
+		if !u.missing() {
+			failed, lacking = 0, 0
+			t.Reset(CheckEvery)
+			continue
+		}
+		if err == nil {
+			failed = 0
+			if lacking++; lacking <= lackingTries {
+				t.Reset(lackingEvery)
+			} else {
+				t.Reset(CheckEvery)
+			}
+			continue
+		}
+		t.Reset(retryAfter[min(failed, len(retryAfter)-1)])
+		failed++
 	}
 }
 
 // Opened looks for a newer list in the background when the last look is a few
-// minutes old. It never waits, and does nothing while add-on updates are off or HolyArrs is offline.
+// minutes old. It never waits, and does nothing while HolyArrs is offline, or
+// while add-on updates are off and there is a list.
 func (u *Updater) Opened(ctx context.Context) {
-	if outbound.Offline() || u.On != nil && !u.On() {
+	if outbound.Offline() || u.On != nil && !u.On() && len(Current()) > 0 {
 		return
 	}
 	// The list is for everyone, so leaving the page does not stop the look.
@@ -149,6 +250,13 @@ func (u *Updater) Refresh(ctx context.Context) error {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	return u.lookErr
+}
+
+// OnArrive has f called after each newer list from now on.
+func (u *Updater) OnArrive(f func()) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.arrived = append(u.arrived, f)
 }
 
 // look starts one look at the address unless the last began less than age
@@ -174,9 +282,15 @@ func (u *Updater) look(ctx context.Context, age time.Duration) <-chan struct{} {
 		}
 		u.mu.Lock()
 		u.lookErr, u.busy = err, nil
+		arrived := slices.Clone(u.arrived)
 		u.mu.Unlock()
 		if u.Changed != nil && inUse() != before {
 			u.Changed()
+		}
+		if inUse() != before {
+			for _, f := range arrived {
+				go f()
+			}
 		}
 		close(done)
 	}()
@@ -191,10 +305,12 @@ func (u *Updater) Check(ctx context.Context) error {
 		return err
 	}
 	if err := u.apply(raw); errors.Is(err, errNotNewer) {
+		u.lookedNow()
 		return nil
 	} else if err != nil {
 		return err
 	}
+	u.lookedNow()
 	if err := os.MkdirAll(u.Dir, 0o750); err != nil {
 		return err
 	}
@@ -216,52 +332,22 @@ func (u *Updater) apply(raw []byte) error {
 	if counterOf(payload) <= inUse() {
 		return errNotNewer
 	}
-	sum := sha256.Sum256(payload)
-	got, err := open(payload, hex.EncodeToString(sum[:]))
+	got, err := open(payload)
 	if err != nil {
 		return err
 	}
 	if len(got) == 0 {
 		return errors.New("the list has no cards this version can use")
 	}
-	// A site the list names but whose card is unusable here keeps its
-	// built-in card; a site the list leaves out is turned off.
-	builtin := Builtin()
-	for _, id := range listedIDs(payload) {
-		if got[id] == nil && builtin[id] != nil {
-			got[id] = builtin[id]
-		}
-	}
 	current.Store(&got)
 	currentCounter.Store(counterOf(payload))
 	return nil
 }
 
-// listedIDs is every site id the list names, usable here or not.
-func listedIDs(list []byte) []string {
-	var x struct {
-		Cards []struct {
-			ID string `json:"id"`
-		} `json:"cards"`
-	}
-	_ = json.Unmarshal(list, &x)
-	ids := make([]string, 0, len(x.Cards))
-	for _, c := range x.Cards {
-		ids = append(ids, c.ID)
-	}
-	return ids
-}
-
 var currentCounter atomic.Uint64
 
-// inUse is the counter of the list in use; the built-in one when none was
-// downloaded.
-func inUse() uint64 {
-	if c := currentCounter.Load(); c > 0 {
-		return c
-	}
-	return counterOf(bundle)
-}
+// inUse is the counter of the list in use; 0 when there is none.
+func inUse() uint64 { return currentCounter.Load() }
 
 func counterOf(list []byte) uint64 {
 	var x struct {

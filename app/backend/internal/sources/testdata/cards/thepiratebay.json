@@ -1,0 +1,97 @@
+{
+ "format": 2,
+ "id": "thepiratebay",
+ "name": "The Pirate Bay",
+ "about": "The oldest big public torrent index, searched through its own API.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": false,
+ "addresses": [
+  "https://apibay.org"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/q.php?cat={categories}&q={text}"
+ },
+ "latest": {
+  "path": "/precompiled/data_top100_recent.json"
+ },
+ "search_text": "imdb_then_title",
+ "categories": {
+  "movie": [
+   "200"
+  ],
+  "tv": [
+   "205",
+   "208",
+   "212"
+  ],
+  "music": [
+   "100"
+  ]
+ },
+ "reader": {
+  "type": "json",
+  "items": "*",
+  "need_size": true,
+  "skip_categories": [
+   "301",
+   "302",
+   "303",
+   "304",
+   "305",
+   "306",
+   "399",
+   "401",
+   "402",
+   "403",
+   "404",
+   "405",
+   "406",
+   "407",
+   "408",
+   "499",
+   "501",
+   "502",
+   "503",
+   "504",
+   "505",
+   "506",
+   "599",
+   "601",
+   "602",
+   "603",
+   "604",
+   "605",
+   "699"
+  ],
+  "fields": {
+   "title": "name",
+   "hash": "info_hash",
+   "id": "info_hash",
+   "size": "size",
+   "seeders": "seeders",
+   "leechers": "leechers",
+   "date": "added",
+   "imdb": "imdb",
+   "category": "category",
+   "info": "https://thepiratebay.org/description.php?id={id}"
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

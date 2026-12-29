@@ -40,17 +40,19 @@ CREATE TABLE sources_new (
     tags TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(tags)),
     downloader_id INTEGER,
     multi_languages TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(multi_languages)),
-    no_language_languages TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(no_language_languages))
+    no_language_languages TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(no_language_languages)),
+    site_secret_ref INTEGER,
+    session_secret_ref INTEGER
 );
 
 INSERT INTO sources_new(id, created_at, created_by, updated_at, updated_by, name, protocol, format, url, secret_ref,
     use_for, kinds, categories, min_seeders, limits, proxy_id, priority, state, pause_reason, paused_until, extra,
     allow_local_network, proxy_url, proxy_secret_ref, proxy_allow_local_network, path_secret_ref, tags,
-    downloader_id, multi_languages, no_language_languages)
+    downloader_id, multi_languages, no_language_languages, site_secret_ref, session_secret_ref)
 SELECT id, created_at, created_by, updated_at, updated_by, name, protocol, format, url, secret_ref,
     use_for, kinds, categories, min_seeders, limits, proxy_id, priority, state, pause_reason, paused_until, extra,
     allow_local_network, proxy_url, proxy_secret_ref, proxy_allow_local_network, path_secret_ref, tags,
-    downloader_id, multi_languages, no_language_languages FROM sources;
+    downloader_id, multi_languages, no_language_languages, site_secret_ref, session_secret_ref FROM sources;
 
 DROP TABLE sources;
 ALTER TABLE sources_new RENAME TO sources;

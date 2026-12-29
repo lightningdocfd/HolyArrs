@@ -74,17 +74,17 @@ func TestTPBSearchAndFeed(t *testing.T) {
 
 func TestTPBOddAnswers(t *testing.T) {
 	h := "abcdef0123456789abcdef0123456789abcdef01"
-	items, err := parseTPB([]byte(`[{"id":101,"name":"A","info_hash":"`+h+`","seeders":4,"leechers":1,"size":1000,"added":1700000000,"category":201}]`), false)
+	items, err := readPage(t, "thepiratebay", "https://x", `[{"id":101,"name":"A","info_hash":"`+h+`","seeders":4,"leechers":1,"size":1000,"added":1700000000,"category":201}]`)
 	if err != nil || len(items) != 1 || *items[0].Seeders != 4 || items[0].Size != 1000 {
 		t.Fatalf("bare numbers: %+v %v", items, err)
 	}
-	for name, raw := range map[string]string{"empty": `[]`, "null": `null`, "missing": `[{"id":"1","name":"A"}]`,
+	for name, raw := range map[string]string{"empty": `[]`, "missing": `[{"id":"1","name":"A"}]`,
 		"bad numbers": `[{"id":"1","name":"A","info_hash":"` + h + `","size":"1e3"}]`} {
-		if items, err := parseTPB([]byte(raw), false); err != nil || len(items) != 0 {
+		if items, err := readPage(t, "thepiratebay", "https://x", raw); err != nil || len(items) != 0 {
 			t.Fatalf("%s: %+v %v", name, items, err)
 		}
 	}
-	if _, err := parseTPB([]byte(`<html>blocked</html>`), false); err == nil {
+	if _, err := readPage(t, "thepiratebay", "https://x", `<html>blocked</html>`); err == nil {
 		t.Fatal("a web page must be an error")
 	}
 }

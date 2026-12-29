@@ -202,60 +202,61 @@ func (s *IRCService) addRule(ctx context.Context, in IRCRuleInput, by domain.Act
 // changeRule saves a rule and its Source. The stored passkey is never sent to
 // a new host on its own, so an address on another host needs it typed again.
 func (s *IRCService) changeRule(ctx context.Context, id int64, in IRCRuleInput, by domain.Actor) (IRCRuleView, error) {
-	db := s.Store.Read()
-	rule, err := getIRCRule(ctx, db, id)
-	if err != nil {
-		return IRCRuleView{}, err
-	}
+	var rule IRCRule
 	var src domain.Source
-	if err := database.Get(ctx, db, "sources", rule.SourceID, &src); err != nil {
-		return IRCRuleView{}, err
-	}
-	oldOrigin := src.URL
-	if strings.TrimSpace(in.Name) != "" {
-		if rule.Name, err = cleanIRCName(in.Name, 70); err != nil {
-			return IRCRuleView{}, err
+	// Read and written in one transaction, so an edit or a health or announce
+	// note recorded meanwhile is not written over with an older copy.
+	err := s.Store.Write(ctx, func(tx *sql.Tx) (err error) {
+		if rule, err = getIRCRule(ctx, tx, id); err != nil {
+			return err
 		}
-	}
-	if in.Passkey != "" {
-		if err := checkPasskey(in.Passkey); err != nil {
-			return IRCRuleView{}, err
+		if err := database.Get(ctx, tx, "sources", rule.SourceID, &src); err != nil {
+			return err
 		}
-	}
-	if in.Definition != nil {
-		rule.Definition = *in.Definition
-	}
-	chans, err := listIRCChannels(ctx, db, rule.NetworkID)
-	if err != nil {
-		return IRCRuleView{}, err
-	}
-	hasPasskey := src.SecretRef != nil && !in.ClearPasskey || in.Passkey != ""
-	def, origin, err := checkIRCRule(rule.Name, rule.Definition, channelNames(chans), hasPasskey)
-	if err != nil {
-		return IRCRuleView{}, err
-	}
-	if src.SecretRef != nil && in.Passkey == "" && !in.ClearPasskey && origin != oldOrigin {
-		return IRCRuleView{}, ErrIRCSecretAgain
-	}
-	rule.Definition, src.URL, src.Name = def, origin, rule.Name+ircSourceSuffix
-	if err := fillRuleSource(in, &src, false); err != nil {
-		return IRCRuleView{}, err
-	}
-	if err := fillRuleFilter(in, &rule); err != nil {
-		return IRCRuleView{}, err
-	}
-	if in.Enabled != nil && *in.Enabled != rule.Enabled {
-		rule.Enabled = *in.Enabled
-		src.State = "enabled"
-		if !rule.Enabled {
-			src.State = "disabled"
+		oldOrigin := src.URL
+		if strings.TrimSpace(in.Name) != "" {
+			if rule.Name, err = cleanIRCName(in.Name, 70); err != nil {
+				return err
+			}
 		}
-	}
-	// A Source left disabled under an enabled rule is brought back by saving the rule.
-	if rule.Enabled && src.State == "disabled" {
-		src.State = "enabled"
-	}
-	err = s.Store.Write(ctx, func(tx *sql.Tx) error {
+		if in.Passkey != "" {
+			if err := checkPasskey(in.Passkey); err != nil {
+				return err
+			}
+		}
+		if in.Definition != nil {
+			rule.Definition = *in.Definition
+		}
+		chans, err := listIRCChannels(ctx, tx, rule.NetworkID)
+		if err != nil {
+			return err
+		}
+		hasPasskey := src.SecretRef != nil && !in.ClearPasskey || in.Passkey != ""
+		def, origin, err := checkIRCRule(rule.Name, rule.Definition, channelNames(chans), hasPasskey)
+		if err != nil {
+			return err
+		}
+		if src.SecretRef != nil && in.Passkey == "" && !in.ClearPasskey && origin != oldOrigin {
+			return ErrIRCSecretAgain
+		}
+		rule.Definition, src.URL, src.Name = def, origin, rule.Name+ircSourceSuffix
+		if err := fillRuleSource(in, &src, false); err != nil {
+			return err
+		}
+		if err := fillRuleFilter(in, &rule); err != nil {
+			return err
+		}
+		if in.Enabled != nil && *in.Enabled != rule.Enabled {
+			rule.Enabled = *in.Enabled
+			src.State = "enabled"
+			if !rule.Enabled {
+				src.State = "disabled"
+			}
+		}
+		// A Source left disabled under an enabled rule is brought back by saving the rule.
+		if rule.Enabled && src.State == "disabled" {
+			src.State = "enabled"
+		}
 		if used, err := ircRulesNamed(ctx, tx, rule.NetworkID, rule.Name, rule.ID); err != nil {
 			return err
 		} else if used > 0 {
@@ -293,4 +294,10 @@ func (s *IRCService) removeRule(ctx context.Context, id int64) error {
 		return err
 	}
 	return s.Store.Write(ctx, func(tx *sql.Tx) error { return deleteIRCRuleTx(ctx, tx, id) })
+}
+
+// limitsInRange reports whether every number of a Source's limits is in range.
+func limitsInRange(l domain.SourceLimits) bool {
+	return l.SearchesPerWindow >= 0 && l.SearchesPerWindow <= 10000 && l.GrabsPerWindow >= 0 && l.GrabsPerWindow <= 10000 &&
+		l.WindowSeconds >= 0 && l.WindowSeconds <= 7*86400 && l.GapMS >= 0 && l.GapMS <= 600000 && l.TimeoutMS >= 0 && l.TimeoutMS <= 300000
 }

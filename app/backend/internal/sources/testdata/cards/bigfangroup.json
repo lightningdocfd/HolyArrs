@@ -1,0 +1,58 @@
+{
+ "format": 2,
+ "id": "bigfangroup",
+ "name": "BigFANGroup",
+ "about": "A Russian public tracker for films, shows and music.",
+ "languages": [
+  "ru"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": false,
+ "addresses": [
+  "https://bigfangroup.org"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/browse.php?ajax=1&search={text}&cat=0&incldead=1&year=0&format=0&s=added&d=desc"
+ },
+ "latest": {
+  "path": "/browse.php?ajax=1&year=1"
+ },
+ "search_text": "title",
+ "reader": {
+  "type": "html",
+  "items": "tr",
+  "charset": "windows-1251",
+  "need_size": true,
+  "fields": {
+   "title": "a[href^='details.php?id=']",
+   "link": {
+    "from": "a[href^='details.php?id=']",
+    "attr": "href",
+    "re": "^details\\.php(\\?.*)$",
+    "prefix": "download.php"
+   },
+   "info": {
+    "from": "a[href^='details.php?id=']",
+    "attr": "href"
+   },
+   "size": "td:nth-child(6)",
+   "seeders": "td:nth-child(7)",
+   "leechers": "td:nth-child(8)"
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

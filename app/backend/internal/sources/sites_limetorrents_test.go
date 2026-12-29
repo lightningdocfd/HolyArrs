@@ -90,26 +90,26 @@ func TestLimeTorrentsOddAnswers(t *testing.T) {
 	item := func(size, url string) string {
 		return `<rss><channel><item><title>A</title>` + size + `<enclosure url="` + url + `" length="7"/></item></channel></rss>`
 	}
-	if _, err := parseLimeTorrents([]byte(`<!DOCTYPE html><html><head><title>Just a moment</title></head><body><p>x</p></body></html>`)); err == nil {
+	if _, err := readPage(t, "limetorrents", "https://x", (`<!DOCTYPE html><html><head><title>Just a moment</title></head><body><p>x</p></body></html>`)); err == nil {
 		t.Fatal("a web page must be an error, not an empty list")
 	}
-	items, err := parseLimeTorrents([]byte(item(`<size>1.5 GB</size>`, "http://itorrents.org/torrent/"+h+".torrent")))
+	items, err := readPage(t, "limetorrents", "https://x", (item(`<size>1.5 GB</size>`, "http://itorrents.org/torrent/"+h+".torrent")))
 	if err != nil || len(items) != 1 || items[0].Size != 3<<29 {
 		t.Fatalf("text size: %+v %v", items, err)
 	}
-	items, err = parseLimeTorrents([]byte(`<rss><channel><item><title>A</title><size>9</size><description>Seeds: 1,234 , Leechers 2,001</description><enclosure url="x/` + h + `.torrent"/></item></channel></rss>`))
+	items, err = readPage(t, "limetorrents", "https://x", (`<rss><channel><item><title>A</title><size>9</size><description>Seeds: 1,234 , Leechers 2,001</description><enclosure url="x/` + h + `.torrent"/></item></channel></rss>`))
 	if err != nil || len(items) != 1 || *items[0].Seeders != 1234 || *items[0].Peers != 3235 {
 		t.Fatalf("seeders with commas: %+v %v", items, err)
 	}
-	items, err = parseLimeTorrents([]byte(item(``, "http://itorrents.org/torrent/"+h+".torrent")))
+	items, err = readPage(t, "limetorrents", "https://x", (item(``, "http://itorrents.org/torrent/"+h+".torrent")))
 	if err != nil || len(items) != 1 || items[0].Size != 7 {
 		t.Fatalf("length fallback: %+v %v", items, err)
 	}
-	items, err = parseLimeTorrents([]byte(item(`<size>5</size>`, "http://x/"+h+"ff.torrent")))
+	items, err = readPage(t, "limetorrents", "https://x", (item(`<size>5</size>`, "http://x/"+h+"ff.torrent")))
 	if err != nil || len(items) != 0 {
 		t.Fatalf("a 42-digit name is not a hash: %+v %v", items, err)
 	}
-	if items, err := parseLimeTorrents([]byte(`<rss><channel></channel></rss>`)); err != nil || len(items) != 0 {
+	if items, err := readPage(t, "limetorrents", "https://x", (`<rss><channel></channel></rss>`)); err != nil || len(items) != 0 {
 		t.Fatalf("empty feed: %+v %v", items, err)
 	}
 	if _, err := siteClient("http://127.0.0.1:1", "limetorrents", "").Search(context.Background(), Query{}); err == nil {

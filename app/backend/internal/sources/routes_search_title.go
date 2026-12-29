@@ -175,7 +175,7 @@ func (h *TitleSearchHandlers) searchTitle(w http.ResponseWriter, r *http.Request
 }
 
 // handSearchable reports whether any Source is on and can search (not RSS
-// only). Paused Sources count: the search says why they were skipped. Kept
+// or IRC announces, which are only read). Paused Sources count: the search says why they were skipped. Kept
 // loose on purpose: finer filters (kind, tags, use) stay with the search.
 func handSearchable(r *http.Request, st *database.Store) (bool, error) {
 	srcs, err := database.Select[domain.Source](r.Context(), st.Read(), "sources", "state IN ('enabled', 'paused')")
@@ -183,7 +183,7 @@ func handSearchable(r *http.Request, st *database.Store) (bool, error) {
 		return false, err
 	}
 	for _, s := range srcs {
-		if s.Format != "rss" {
+		if s.Format != "rss" && s.Format != "irc" {
 			return true, nil
 		}
 	}

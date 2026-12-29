@@ -46,9 +46,16 @@ export function ircHost(server: string): string {
 	return (s.match(/:/g) ?? []).length === 1 ? s.slice(0, s.indexOf(':')) : s;
 }
 
-/** Whether saving the form would send a stored network's saved secrets to a new host or without TLS; the server then wants them typed again. */
+/** The host and port a server text stands for; without a port it is the usual one for the transport. */
+export function ircAddress(server: string, tls: boolean): string {
+	const s = server.trim().toLowerCase();
+	const port = /^(?:\[[^\]]*\]|[^:]*):(\d+)$/.exec(s);
+	return `${ircHost(s)} ${port ? Number(port[1]) : tls ? 6697 : 6667}`;
+}
+
+/** Whether saving the form would send a stored network's saved secrets to a new server or without TLS; the server then wants them typed again. */
 export function secretsExposed(n: IrcNetwork | null, f: IrcNetworkForm): boolean {
-	return !!n && (ircHost(f.server) !== ircHost(n.server) || (n.tls && !f.tls));
+	return !!n && (ircAddress(f.server, f.tls) !== ircAddress(n.server, n.tls) || (n.tls && !f.tls));
 }
 
 /** Whether a network keeps a password, typed or saved. */

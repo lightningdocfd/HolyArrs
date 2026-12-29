@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards"
 )
 
 const (
@@ -149,13 +147,13 @@ func TestNyaaSameSearchOnce(t *testing.T) {
 func TestNyaaOddAnswers(t *testing.T) {
 	t.Parallel()
 	// A page in place of the RSS (the site down, or a check page in front of it).
-	_, err := parseCard(cards.Builtin()["nyaa"], "https://example.org", []byte("<!DOCTYPE html><html><body>Checking your browser</body></html>"))
+	_, err := parseCard(testCard(t, "nyaa"), "https://example.org", []byte("<!DOCTYPE html><html><body>Checking your browser</body></html>"))
 	var se *Error
 	if !errors.As(err, &se) || se.Kind != KindBroken {
 		t.Fatalf("html: %v", err)
 	}
 	// A search with no hit is an empty channel.
-	items, err := parseCard(cards.Builtin()["nyaa"], "https://example.org", []byte(`<?xml version="1.0"?><rss version="2.0" xmlns:nyaa="https://nyaa.si/xmlns/nyaa"><channel><title>Nyaa</title></channel></rss>`))
+	items, err := parseCard(testCard(t, "nyaa"), "https://example.org", []byte(`<?xml version="1.0"?><rss version="2.0" xmlns:nyaa="https://nyaa.si/xmlns/nyaa"><channel><title>Nyaa</title></channel></rss>`))
 	if err != nil || len(items) != 0 {
 		t.Fatalf("empty %v %v", items, err)
 	}

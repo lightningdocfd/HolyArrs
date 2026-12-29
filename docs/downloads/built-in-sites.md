@@ -5,11 +5,15 @@ level: Setup
 sidebar: { order: 4 }
 ---
 
-HolyArrs can read 22 torrent sites itself, and any tracker that runs UNIT3D. You do not need Jackett or Prowlarr for them.
+HolyArrs can read many torrent and Usenet sites itself, and any tracker that runs UNIT3D. You do not need Jackett or Prowlarr for them.
+
+The sites come from a signed list at the [HolyArrs indexers website](https://github.com/HolyArrs/HolyArrs-Indexers), not from the app. HolyArrs fetches it when it starts, so it needs the internet once. After that it keeps the list and works from it. A new install with no list yet offers only UNIT3D: press **Refresh list**.
 
 Each one becomes an ordinary Indexer. Priority, use and limits work as on any other Indexer. See [Indexers](sources.md).
 
 ## The sites
+
+The table shows the sites at the time of writing. **Add an Indexer** and **Add-ons** > **Indexers** always have the current list.
 
 | Site | For | Needs | Newest list |
 |---|---|---|---|
@@ -31,21 +35,38 @@ Each one becomes an ordinary Indexer. Priority, use and limits work as on any ot
 | Internet Archive | Movies, shows, music | Nothing | No, search only |
 | Mikan | Shows and movies (anime) | Nothing | Yes |
 | IPTorrents | Movies, shows, music | Your own user ID and passkey | Yes |
+| IPTorrents (cookie) | Movies, shows, music | Your browser cookie | Yes |
 | TorrentDay | Movies, shows, music | Your browser cookie | Yes |
 | TorrentLeech | Movies, shows, music | Your browser cookie | Yes |
 | ImmortalSeed (experimental) | Movies, shows, music | Your browser cookie | Yes |
 | HD-Space (experimental) | Movies, shows, music | Your browser cookie, and your **Browser user agent** if the site showed a bot check | Yes |
+| SportsCult (experimental) | Sports events and documentaries | Your browser cookie | Yes |
+| GreatPosterWall (experimental) | Movies | Your browser cookie | Yes |
+| Redacted (experimental) | Music | Your API key | Yes |
+| Orpheus (experimental) | Music | Your API key | Yes |
+| DrunkenSlug (experimental) | Usenet | Your API key | Yes |
+| NZBgeek (experimental) | Usenet | Your API key | Yes |
+| NZBFinder (experimental) | Usenet | Your API key | Yes |
+| NinjaCentral (experimental) | Usenet | Your API key | Yes |
+| NzbPlanet (experimental) | Usenet | Your API key | Yes |
+| Nzb.life (experimental) | Usenet | Your API key | Yes |
+| SpeedApp (experimental) | Torrents | Your API key | Yes |
+| SceneTime (experimental) | Torrents | Your Torznab key | Yes |
+| Lat-Team (experimental) | Torrents | Your API token | Yes |
+| Torrenteros (experimental) | Torrents | Your API token | Yes |
 | UNIT3D | Movies and shows | The tracker's address and your API token | Yes |
 
-All of them hand out torrents, so you need a torrent Downloader. See [Downloaders](downloaders.md).
+Torrent sites need a torrent Downloader and Usenet sites a Usenet one. See [Downloaders](downloaders.md).
 
 ## Experimental sites
 
 A site marked **Experimental** is new, and nobody has tried it with an account yet. Check the site's rules first, then try a search and a download. Tell us how it went, also when it works: [ImmortalSeed](https://github.com/HolyArrs/HolyArrs-Indexers/issues/8) or [HD-Space](https://github.com/HolyArrs/HolyArrs-Indexers/issues/7). The mark goes away once somebody confirmed that the site works.
 
-## New sites
+## The list
 
-New sites can show up in HolyArrs without an update. HolyArrs reads a signed list of sites once a day, and looks for a newer one when you open **Add-ons** > **Indexers** or **Add an Indexer**. Press **Refresh** on **Add-ons** > **Indexers** to look right now. The table above is what came with this version. In **Add an Indexer** a newer site comes after these.
+HolyArrs reads the signed list of sites once a day, and looks for a newer one when you open **Add-ons** > **Indexers** or **Add an Indexer**. New sites and fixes show up without an update. Press **Refresh** on **Add-ons** > **Indexers** to look right now.
+
+With **Add-on updates** off, HolyArrs does not look for newer lists. It still fetches the list when it has none, when a saved Indexer is on a site the list does not have, and when you press **Refresh**. In offline mode it fetches nothing.
 
 A site you already added keeps the **Address** and limits you set, also when its entry on the list changes. One exception: when a site moved for good, HolyArrs uses its new address in place of the old one.
 
@@ -98,7 +119,7 @@ The owner also finds every built-in site under **Add-ons** > **Indexers**, with 
 
    You should see the name, **Address** and limits filled in for you.
 
-5. For IPTorrents, fill in **User ID** and **Passkey**. For TorrentDay, TorrentLeech, ImmortalSeed and HD-Space, paste your **Cookie**. For UNIT3D, type the tracker's **Address** and your **API token**. See below.
+5. For IPTorrents, fill in **User ID** and **Passkey**. For IPTorrents (cookie), TorrentDay, TorrentLeech, ImmortalSeed and HD-Space, paste your **Cookie**. For UNIT3D, type the tracker's **Address** and your **API token**. See below.
 6. Press **Save**. HolyArrs tests it right away.
 
    You should see **Working** under it.
@@ -145,13 +166,13 @@ After saving, you cannot change the site of an Indexer. To switch, add a new one
 
 **UNIT3D** is the software many private trackers run. HolyArrs asks the tracker's API by the movie's or show's ID, then by name when that finds nothing. Where a release has MediaInfo, the audio languages come from it instead of the name. Disc releases use their BDInfo the same way. Releases show **Freeleech** and **Double upload** as the tracker marks them, and **Freeleech only** works as on a Torznab feed. Older UNIT3D versions are read too.
 
-**IPTorrents** is a private site. It searches with your own account, through the site's own RSS. A search gives the 100 newest matches, with their seeders.
+**IPTorrents** is a private site. It searches with your own account, through the site's own RSS. A search gives the 100 newest matches, with their seeders. **IPTorrents (cookie)** reads the site's own list with your browser cookie instead.
 
 **TorrentDay** and **TorrentLeech** are private sites. Each searches with your own account, through the site's own list, and hands out files only to your signed-in browser, so HolyArrs fetches each file with your cookie and sends the file to your Downloader. TorrentLeech shows upload times in your account's time zone, so set the account to UTC for right ages.
 
 **ImmortalSeed** and **HD-Space** are private sites that work the same way, and are experimental. ImmortalSeed gives no upload times, so its releases show no age. HD-Space shows them in the time zone of your profile there, so set that to GMT for right ages.
 
-## TorrentDay, TorrentLeech, ImmortalSeed and HD-Space: browser cookie
+## IPTorrents (cookie), TorrentDay, TorrentLeech, ImmortalSeed and HD-Space: browser cookie
 
 HolyArrs never signs in for you. Sign in to the site in your browser, copy the whole Cookie line from a request to the site, and paste it into **Cookie**. HolyArrs keeps it encrypted and never puts it in a link.
 
@@ -180,13 +201,14 @@ HolyArrs keeps the passkey encrypted. The passkey does not run out, so you set t
 
 Treat the passkey like a password. Anyone who has it can download as you.
 
-An Indexer you added earlier with a cookie keeps working. To switch it, open it, fill in **User ID** and type your passkey into **Passkey**.
+An Indexer you added earlier with **Browser cookie** chosen under **Sign in with** is now **IPTorrents (cookie)** and keeps working. If you pasted a cookie, an RSS link or a line such as `u=...;tp=...` as the key instead, add it again: choose **IPTorrents** and fill in **User ID** and only the passkey, or choose **IPTorrents (cookie)** and paste the cookie.
 
 ## If it does not work
 
 | You see | Try |
 |---|---|
 | IPTorrents says it needs your user ID and your passkey | Fill in both **User ID** and **Passkey** |
+| An Indexer says the site list has not arrived | Press **Refresh**, and check that HolyArrs can reach the internet |
 | A private site needs your browser cookie, or no longer takes it | Sign in on the site and paste a fresh **Cookie** |
 | A site needs your PID | Copy the PID from your profile page on the site, edit the Indexer and paste it |
 | The site needs you to sign in again | Press **Test**. HolyArrs shows the picture or asks for the code if the site wants one |

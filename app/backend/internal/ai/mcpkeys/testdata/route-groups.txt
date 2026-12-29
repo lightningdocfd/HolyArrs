@@ -449,6 +449,7 @@ GET /moviefile/{id} see
 GET /notification see
 GET /notification/schema see
 GET /oauth/authorize admin
+GET /parse see
 GET /ping see
 GET /plex-done admin
 GET /qualitydefinition see
@@ -773,6 +774,8 @@ POST /api/v1/users/{id}/two-factor/reset admin
 POST /command control
 POST /customformat settings
 POST /delayprofile settings
+POST /downloadclient/test settings
+POST /history/failed/{id} control
 POST /indexer settings
 POST /indexer/test settings
 POST /lidarr/ add

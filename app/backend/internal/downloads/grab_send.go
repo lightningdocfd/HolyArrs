@@ -146,7 +146,7 @@ func (m *Manager) send(ctx context.Context, d domain.Downloader, rel domain.Rele
 	}
 	allowLocal := src.AllowLocal
 	var hdr http.Header
-	if m.SourceHeader != nil {
+	if m.SourceHeader != nil && !strings.HasPrefix(link, "magnet:") {
 		h, err := m.SourceHeader(ctx, src)
 		if err != nil {
 			return "", false, err

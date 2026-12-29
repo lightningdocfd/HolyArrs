@@ -88,7 +88,7 @@ func startWithConfig(t *testing.T, dir string, use func(get func(string) string)
 		}
 		defer resp.Body.Close()
 		b, _ := io.ReadAll(resp.Body)
-		if resp.StatusCode != 200 {
+		if resp.StatusCode/100 != 2 {
 			t.Fatalf("%s %s: %d %s", method, path, resp.StatusCode, b)
 		}
 		return string(b)

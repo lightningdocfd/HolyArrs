@@ -143,7 +143,7 @@ func TestIRCNetworkHostChangeNeedsPasswordsAgain(t *testing.T) {
 	if _, err := svc.ChangeNetwork(ctx, v.ID, IRCNetworkInput{Server: "irc.two.org"}, domain.System); !errors.Is(err, ErrIRCSecretAgain) {
 		t.Fatalf("moved host: %v", err)
 	}
-	if _, err := svc.ChangeNetwork(ctx, v.ID, IRCNetworkInput{Server: "irc.one.org:6667"}, domain.System); err != nil {
+	if _, err := svc.ChangeNetwork(ctx, v.ID, IRCNetworkInput{Server: "irc.one.org:6667"}, domain.System); !errors.Is(err, ErrIRCSecretAgain) {
 		t.Fatalf("same host, another port: %v", err)
 	}
 	if _, err := svc.ChangeNetwork(ctx, v.ID, IRCNetworkInput{Server: "irc.two.org", NickServPassword: "new-ns"}, domain.System); err != nil {

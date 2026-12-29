@@ -59,7 +59,7 @@ func TestTorrentDownloadParseEdges(t *testing.T) {
 <tr><td><div class="tt-name"><a href="/abcdef0123456789abcdef0123456789abcdef02/x">No size</a></div></td><td>1 day ago</td><td>-</td></tr>
 <tr><td><div class="tt-name"><a href="/nothex/x">Bad</a></div></td><td>1 GB</td></tr>
 </table></html>`
-	items, err := parseTorrentDownload([]byte(page), "https://x")
+	items, err := readPage(t, "torrentdownload", "https://x", page)
 	if err != nil || len(items) != 1 {
 		t.Fatalf("err=%v items=%+v", err, items)
 	}
@@ -70,10 +70,10 @@ func TestTorrentDownloadParseEdges(t *testing.T) {
 	if age := time.Since(it.Published); age < 71*time.Hour || age > 73*time.Hour {
 		t.Fatalf("published %v", it.Published)
 	}
-	if _, err := parseTorrentDownload([]byte(`{"error":"x"}`), "https://x"); err == nil {
+	if _, err := readPage(t, "torrentdownload", "https://x", `{"error":"x"}`); err == nil {
 		t.Fatal("a non-HTML answer must be an error")
 	}
-	if items, err := parseTorrentDownload([]byte(`<html><body>No results</body></html>`), "https://x"); err != nil || len(items) != 0 {
+	if items, err := readPage(t, "torrentdownload", "https://x", `<html><body>No results</body></html>`); err != nil || len(items) != 0 {
 		t.Fatalf("empty page err=%v items=%d", err, len(items))
 	}
 }

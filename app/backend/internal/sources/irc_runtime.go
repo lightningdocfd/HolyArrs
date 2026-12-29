@@ -190,6 +190,10 @@ func (r *IRCRuntime) Run(ctx context.Context) error {
 		defer cancel()
 		r.flushNotes(fctx)
 	}()
+	// What the last run left stored is not true of this one.
+	if err := r.Service.ResetConnectionState(ctx); err != nil && ctx.Err() == nil {
+		slog.Warn("irc: the stored connection states could not be cleared", "error", err)
+	}
 	every := r.ResyncEvery
 	if every <= 0 {
 		every = defaultIRCResync

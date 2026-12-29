@@ -27,7 +27,7 @@ func TestNewCardSites(t *testing.T) {
 			"item_size":2048,"publicdate":"2026-10-17T23:42:00Z"}]}}`,
 			"https://archive.org/download/copper-valley/copper-valley_archive.torrent"},
 	} {
-		items, err := parseCard(cards.Builtin()[id], "https://example.org", []byte(c.raw))
+		items, err := parseCard(testCard(t, id), "https://example.org", []byte(c.raw))
 		if err != nil || len(items) != 1 {
 			t.Errorf("%s: %+v %v", id, items, err)
 			continue
@@ -38,11 +38,11 @@ func TestNewCardSites(t *testing.T) {
 		}
 	}
 	// EZTV is asked by IMDb id only; without one there is no search.
-	eztv := cards.Builtin()["eztv"]
-	if _, ok, _ := cardRequest(eztv, eztv.Addresses[0], Query{TV: true, Title: "Copper Valley"}, ""); ok {
+	eztv := testCard(t, "eztv")
+	if _, ok, _ := cardRequest(eztv, eztv.Addresses[0], Query{TV: true, Title: "Copper Valley"}, "", ""); ok {
 		t.Error("eztv: searched without an IMDb id")
 	}
-	b, ok, err := cardRequest(eztv, eztv.Addresses[0], Query{TV: true, Title: "Copper Valley", IMDb: "903747"}, "")
+	b, ok, err := cardRequest(eztv, eztv.Addresses[0], Query{TV: true, Title: "Copper Valley", IMDb: "903747"}, "", "")
 	if !ok || err != nil || b.URL != "https://eztvx.to/api/get-torrents?limit=100&imdb_id=0903747" {
 		t.Errorf("eztv: %q %v %v", b.URL, ok, err)
 	}

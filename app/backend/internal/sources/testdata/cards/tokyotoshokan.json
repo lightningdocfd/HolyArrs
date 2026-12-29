@@ -1,0 +1,75 @@
+{
+ "format": 2,
+ "id": "tokyotoshokan",
+ "name": "Tokyo Toshokan",
+ "about": "A long-running public index of Japanese releases and fansubs.",
+ "languages": [
+  "ja",
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv"
+ ],
+ "private": false,
+ "addresses": [
+  "https://www.tokyotosho.info"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/?rss=1&cat=1&terms={text}"
+ },
+ "latest": {
+  "path": "/?rss=1&cat=1"
+ },
+ "search_text": "episode_plain",
+ "reader": {
+  "type": "rss",
+  "items": "",
+  "need_size": true,
+  "fields": {
+   "title": "title",
+   "hash": {
+    "from": "description",
+    "re": "(?i)btih:([0-9a-f]{40})"
+   },
+   "id": {
+    "from": "description",
+    "re": "(?i)btih:([0-9a-f]{40})"
+   },
+   "link": {
+    "from": "enclosure@url",
+    "else": "description",
+    "re": "(^https?://\\S+|magnet:\\?xt=urn:btih:[^\\s\"<]+)"
+   },
+   "size": {
+    "from": "enclosure@length",
+    "else": "description",
+    "re": "(?i)(?:Size:\\s*|^)([\\d.,]+(?:[\\s\\x{a0}]*[KMGT]i?B)?)"
+   },
+   "info": {
+    "from": "guid",
+    "else": "link"
+   },
+   "date": "pubDate",
+   "seeders": {
+    "from": "description",
+    "re": "(?i)Seeders:\\s*([\\d,]+)"
+   },
+   "leechers": {
+    "from": "description",
+    "re": "(?i)Leechers:\\s*([\\d,]+)"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

@@ -1,8 +1,6 @@
 package cards
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"testing"
 )
@@ -61,8 +59,7 @@ func TestListFromALaterVersion(t *testing.T) {
 		usesCard("new-type", `"format":2,"uses":"gazelle","options":{"a":1}`+withKey) + "," +
 		usesCard("new-sign-in", `"format":2,"uses":"torznab","sign_in":{"type":"password"}`) + "," +
 		usesCard("new-format", `"format":3,"uses":["torznab"]`) + `]}`
-	sum := sha256.Sum256([]byte(list))
-	got, err := open([]byte(list), hex.EncodeToString(sum[:]))
+	got, err := open([]byte(list))
 	if err != nil || len(got) != 1 || got["known"] == nil {
 		t.Fatalf("%v %v", got, err)
 	}

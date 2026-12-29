@@ -96,6 +96,8 @@ func TestOpenedLooksOnceAndNeverWaits(t *testing.T) {
 func TestOpenedStaysQuietWhenItMay(t *testing.T) {
 	u, hits := lookRig(t, withCards(t, counterOf(bundle)+1, good), 0)
 	u.On = func() bool { return false }
+	// With no list, opening the page looks also with updates off.
+	defer UseForTest(shipped(t))()
 	u.Opened(context.Background())
 	t.Setenv(outbound.EnvOffline, "on")
 	u.Opened(context.Background())
@@ -123,7 +125,7 @@ func TestFailedLook(t *testing.T) {
 		}
 		u.Opened(context.Background())
 	}
-	if hits.Load() != 1 || Current()["demo"] != nil || Current()["knaben"] == nil {
+	if hits.Load() != 1 || len(Current()) != 0 {
 		t.Fatalf("%d looks", hits.Load())
 	}
 }
@@ -146,8 +148,8 @@ func TestLoadUsesTheSavedList(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(u.Dir, savedName), []byte("{"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if u.Load(); Current()["knaben"] == nil {
-		t.Fatal("a damaged saved list took the built-in sites away")
+	if u.Load(); len(Current()) != 0 {
+		t.Fatal("a damaged saved list was used")
 	}
 }
 
@@ -172,8 +174,8 @@ func TestOneBadCardOnlyLosesItself(t *testing.T) {
 			if err := u.Check(context.Background()); err != nil {
 				t.Fatal(err)
 			}
-			if got := Current(); got["demo"] != nil || got["other"] == nil || len(got) != len(Builtin())+1 {
-				t.Fatalf("%d sites, want %d", len(got), len(Builtin())+1)
+			if got := Current(); got["demo"] != nil || got["other"] == nil || len(got) != len(shipped(t))+1 {
+				t.Fatalf("%d sites, want %d", len(got), len(shipped(t))+1)
 			}
 		})
 	}

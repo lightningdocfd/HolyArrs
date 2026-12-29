@@ -40,7 +40,7 @@ func (b *builder) people(s *Snapshot) {
 		pp.WasOwner = u.Owner
 		pp.WasAdmin = !u.Owner && (u.Admin || has("ADMIN"))
 		choice := b.choices[key]
-		owner := pp.WasOwner && choice == PersonOwner
+		owner := pp.WasOwner && choice == PersonOwner && !b.limited
 		switch {
 		case owner:
 			pp.Role = "owner"
@@ -135,7 +135,7 @@ func (b *builder) people(s *Snapshot) {
 		case owner:
 			detail = "This is you. Their requests become yours."
 			why = "you confirmed they are you (the owner in " + string(s.Kind) + ")"
-		case pp.WasOwner:
+		case pp.WasOwner && !b.limited:
 			why = "Owner in " + kindName(s.Kind) + ". Turn on This is me if it's you."
 		case pp.WasAdmin && pp.Role == "admin":
 			why = "an admin in " + string(s.Kind) + "; you confirmed the admin role"

@@ -1,0 +1,89 @@
+{
+ "format": 1,
+ "id": "nyaa",
+ "name": "Nyaa",
+ "about": "The largest public tracker for anime, in many languages.",
+ "languages": [
+  "en",
+  "ja"
+ ],
+ "kinds": [
+  "movie",
+  "tv"
+ ],
+ "private": false,
+ "addresses": [
+  "https://nyaa.si"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 5000,
+  "per_hour": 200,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/?page=rss&q={text}&c={category}&f=0&s=seeders&o=desc"
+ },
+ "search_text": "episode_number",
+ "latest": {
+  "path": "/?page=rss&c={category}&f=0"
+ },
+ "categories": {
+  "movie": [
+   "1_0"
+  ],
+  "tv": [
+   "1_0"
+  ]
+ },
+ "reader": {
+  "type": "rss",
+  "items": "",
+  "fields": {
+   "category": {
+    "from": "categoryId"
+   },
+   "date": {
+    "from": "pubDate"
+   },
+   "grabs": {
+    "from": "downloads"
+   },
+   "hash": {
+    "from": "infoHash"
+   },
+   "id": {
+    "from": "guid"
+   },
+   "info": {
+    "from": "guid"
+   },
+   "leechers": {
+    "from": "leechers"
+   },
+   "link": {
+    "from": "link"
+   },
+   "seeders": {
+    "from": "seeders"
+   },
+   "size": {
+    "from": "size"
+   },
+   "title": {
+    "from": "title"
+   }
+  },
+  "trackers": [
+   "http://nyaa.tracker.wf:7777/announce"
+  ],
+  "skip_categories": [
+   "1_1"
+  ]
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

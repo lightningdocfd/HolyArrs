@@ -1,0 +1,64 @@
+{
+ "format": 1,
+ "id": "mikan",
+ "name": "Mikan",
+ "about": "Anime releases from Chinese subtitle groups, by season.",
+ "languages": [
+  "zh",
+  "ja"
+ ],
+ "kinds": [
+  "tv",
+  "movie"
+ ],
+ "private": false,
+ "addresses": [
+  "https://mikanani.me"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 3000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/RSS/Search?searchstr={text}"
+ },
+ "search_text": "title",
+ "latest": {
+  "path": "/RSS/Classic"
+ },
+ "reader": {
+  "type": "rss",
+  "items": "",
+  "fields": {
+   "date": {
+    "from": "pubDate"
+   },
+   "hash": {
+    "from": "link",
+    "re": "/Episode/([0-9a-fA-F]{40})"
+   },
+   "id": {
+    "from": "link"
+   },
+   "info": {
+    "from": "link"
+   },
+   "link": {
+    "from": "enclosure@url"
+   },
+   "size": {
+    "from": "enclosure@length"
+   },
+   "title": {
+    "from": "title"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: serialele cu același nume sunt deosebite între ele.** Un film care vine în două fișiere așteaptă pe pagina Verifică în loc să intre pe jumătate, descărcările pluginurilor sunt șterse după import și toate paginile din Setări arată la fel. [Vezi ce e nou](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: site-urile de indexare vin acum dintr-o listă online.** Un site poate fi reparat sau adăugat fără o versiune nouă, iar anunțurile torrent false nu mai sunt alese de la sine. [Vezi ce e nou](https://holyarrs.com/whats-new/)
 
 > Fiecare poster, trailer și scor din HolyArrs-ul tău vine de la un server pe care îl țin și îl plătesc eu, ca să rămână gratuit pentru toată lumea. Dacă HolyArrs ți-a făcut seara de film puțin mai frumoasă, un sponsor ține luminile aprinse pentru noi toți 💛
 >

@@ -5,9 +5,13 @@ import (
 	"time"
 )
 
-// ErrFatal marks a stop that a reconnect cannot fix: a ban, a refused
-// server password or a failed login that was required.
+// ErrFatal marks a stop that a reconnect cannot fix: a refused server
+// password, account or nick.
 var ErrFatal = errors.New("irc: fatal")
+
+// ErrCertificate marks a connection dropped because the server's certificate
+// failed its check. It is retried after the long delay.
+var ErrCertificate = errors.New("irc: the server's certificate failed its check")
 
 // IsFatal reports whether err says not to reconnect.
 func IsFatal(err error) bool { return errors.Is(err, ErrFatal) }

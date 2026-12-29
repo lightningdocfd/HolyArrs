@@ -4,7 +4,7 @@ export { default as ConnectBridge } from './ConnectBridge.svelte';
 export { default as SourceCheck } from './SourceCheck.svelte';
 export { emptyForm } from './api.ts';
 export { default as SignInSheet } from './SignInSheet.svelte';
-export { asksUser, cookieSite, passwordSite, tokenSite, feedOnly, freeleechKnown, keySiteOf, pickSite, siteProtocol, switchFormat, siteByID, siteChoices, siteFits } from './api.ts';
+export { asksUser, allSites, noSiteList, userLabel, cookieSite, passwordSite, tokenSite, feedOnly, freeleechKnown, keySiteOf, pickSite, siteProtocol, switchFormat, siteByID, siteChoices, siteFits } from './api.ts';
 export { followSites, loadSites, siteList } from './site-list.svelte.ts';
 export type { SiteChoice, SiteFilter } from './api.ts';
 export { default as SitesSection } from './SitesSection.svelte';

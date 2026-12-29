@@ -92,9 +92,12 @@ func (it *Item) readStored(parsed map[string]any, src domain.Source) {
 	}
 	it.AudioListed = src.Extra[extraSiteKind] == siteUnit3D
 	it.Audio = storedAudio(parsed)
-	it.Freeleech = storedFreeleech(parsed)
-	it.DoubleUpload = parsed[doubleUploadKey] == true
-	it.Category = storedCategory(parsed)
+	// What an announce said is kept only for its own rule's Releases; other
+	// Sources are judged again as before.
+	if src.Format == "irc" {
+		it.Freeleech = storedFreeleech(parsed)
+		it.Category = storedCategory(parsed)
+	}
 }
 
 // asJudged gives a stored Release's name the audio track and languages it was

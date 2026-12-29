@@ -34,9 +34,14 @@ func TestGrabIRCLinkOfOtherTrackerRefused(t *testing.T) {
 // A held Release judged again keeps what its announce said.
 func TestStoredItemKeepsFreeleechAndCategory(t *testing.T) {
 	var it Item
-	it.readStored(map[string]any{freeleechKey: true, doubleUploadKey: true, categoryKey: "Movies/HD"}, domain.Source{})
-	if !it.Freeleech || !it.DoubleUpload || it.Category != "Movies/HD" {
+	it.readStored(map[string]any{freeleechKey: true, categoryKey: "Movies/HD"}, domain.Source{Format: "irc"})
+	if !it.Freeleech || it.Category != "Movies/HD" {
 		t.Fatalf("lost on reading back: %+v", it)
+	}
+	var other Item
+	other.readStored(map[string]any{freeleechKey: true, categoryKey: "Movies/HD"}, domain.Source{Format: "torznab"})
+	if other.Freeleech || other.Category != "" {
+		t.Fatalf("another Source's Release took what only an announce says: %+v", other)
 	}
 }
 

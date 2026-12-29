@@ -201,7 +201,8 @@ func (s *session) handleRaw(raw string) error {
 	case "464":
 		return fatalf("server password refused")
 	case "465":
-		return fatalf("banned from the server: %s", lastParam(l))
+		// A ban may lift or expire, so it is asked about again, slowly.
+		return s.later("banned from the server: %s", lastParam(l))
 	case "JOIN", "KICK", "INVITE", "NICK", "PART",
 		"471", "473", "474", "475", "476", "477", "405", "403", "437", "520":
 		return s.handleChannelEvent(l)
@@ -226,6 +227,16 @@ func retryAfter(err error) time.Duration {
 	}
 	return 0
 }
+
+// later is a failure that may pass without the settings changing, so the
+// connection is tried again after the long delay rather than stopped.
+func (s *session) later(format string, args ...any) error {
+	return &retryError{fmt.Errorf("irc: "+format, args...), s.c.tim.LongRetry}
+}
+
+// RetriesSlowly says the failure is one that is tried again only after the
+// long delay.
+func RetriesSlowly(err error) bool { return retryAfter(err) > 0 }
 
 func fatalf(format string, args ...any) error {
 	return fmt.Errorf("%w: %s", ErrFatal, fmt.Sprintf(format, args...))
@@ -335,7 +346,7 @@ func (s *session) handleWelcome(l Line) error {
 	if s.saslWanted() && !s.reg.saslDone {
 		// Joining now would run an unauthenticated session, which is the
 		// fallback SASL users asked never to get.
-		return fatalf("server welcomed us without completing SASL")
+		return s.later("server welcomed us without completing SASL")
 	}
 	s.reg.registered = true
 	s.registeredAt = s.c.cfg.Now()

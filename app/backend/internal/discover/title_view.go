@@ -313,7 +313,7 @@ func (h *ViewHandlers) View(ctx context.Context, t mediafiles.Title) (TitleView,
 			sv.Reason = *s.LastReason
 		}
 		if sources.StuckChoice(s, time.Now()) {
-			sv.Reason = sources.StuckChoiceReason
+			sv.Reason = sources.StuckReason(ctx, db, s)
 		}
 		if s.ActiveDownloadID != nil {
 			var d domain.Download

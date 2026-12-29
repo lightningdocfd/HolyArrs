@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: þættir með sama nafni eru nú aðgreindir.** Kvikmynd sem kemur í tveimur skrám bíður í Yfirfara í stað þess að fara hálf inn, niðurhöl frá tengiforritum eru fjarlægð eftir innflutning og allar síður í Stillingum líta eins út. [Sjáðu hvað er nýtt](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: indexer-síður koma nú af lista á netinu.** Hægt er að laga eða bæta við síðu án nýrrar útgáfu, og falskar torrent-skráningar eru ekki lengur valdar sjálfkrafa. [Sjáðu hvað er nýtt](https://holyarrs.com/whats-new/)
 
 > Hvert veggspjald, hver stikla og hver einkunn í HolyArrs kemur frá server sem ég rek og borga sjálfur, svo að það haldist ókeypis fyrir alla. Ef HolyArrs gerði bíókvöldið aðeins betra heldur styrktaraðili ljósunum kveiktum fyrir okkur öll 💛
 >

@@ -1466,6 +1466,8 @@
 	"server.downloads.is-a-library-folder-or-is": "{path} is a Library folder or is in or around one",
 	"server.downloads.is-a-whole-save-folder": "{path} is a whole save folder",
 	"server.downloads.a-library-file-is-a-link": "a Library file is a link to them",
+	"server.downloads.left-in-with-its-files": "Left in {name} with its files: {why}",
+	"server.downloads.this-stays-in-its-downloader-with": "this stays in its Downloader with its files: {why}",
 	"server.downloads.another-torrent-in-uses": "another torrent in {name} uses {path}",
 	"server.downloads.download-removed-its-files-were-kept": "Download removed; its files were kept: {why}",
 	"server.downloads.holyarrs-could-not-check-whether-another": "HolyArrs could not check whether another torrent uses them",
@@ -3171,5 +3173,13 @@
 	"server.sources.the-site-needs-you-to-sign": "The site needs you to sign in again. Press Test.",
 	"server.sources.the-way-to-sign-in-changed": "the way to sign in changed; type the password or the cookie again",
 	"server.sources.type-a-user-name-of-up": "type a user name of up to 200 characters, on one line",
-	"server.sources.needs-your-pid": "{name} needs your PID"
+	"server.sources.needs-your-pid": "{name} needs your PID",
+	"server.sources.holyarrs-has-not-got-the-site": "HolyArrs has not got the newest site list yet. Press Refresh in Indexers, or check that HolyArrs can reach the internet.",
+	"server.sources.iptorrents-signed-in-with-your-browser": "IPTorrents, signed in with your browser cookie.",
+	"server.sources.needs-only-your-passkey-not-a": "{name} needs only your passkey, not a whole link or cookie; paste just that",
+	"server.sources.takes-no-browser-cookie-remove-this": "{name} takes no browser cookie: remove this Source and add {name2} instead",
+	"server.sources.paste-only-the-key-itself-not": "paste only the key itself, not a whole link or cookie",
+	"server.sources.needs-your-browser-cookie": "{name} needs your browser cookie",
+	"server.sources.needs-your-user-id-and-your": "{name} needs your user id and your passkey",
+	"server.sources.couldn-t-get-the-list-of": "couldn't get the list of sites; check that HolyArrs can reach the internet"
 }

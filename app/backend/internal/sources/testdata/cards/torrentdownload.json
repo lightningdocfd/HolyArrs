@@ -1,0 +1,61 @@
+{
+ "format": 2,
+ "id": "torrentdownload",
+ "name": "TorrentDownload",
+ "about": "A public torrent search that gathers results from many sites.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": false,
+ "addresses": [
+  "https://www.torrentdownload.info"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/search?q={text}"
+ },
+ "latest": {
+  "path": "/"
+ },
+ "reader": {
+  "type": "html",
+  "items": "table tr",
+  "need_size": true,
+  "fields": {
+   "title": "div.tt-name a",
+   "hash": {
+    "from": "div.tt-name a",
+    "attr": "href",
+    "re": "^/([0-9a-fA-F]{40})/"
+   },
+   "id": {
+    "from": "div.tt-name a",
+    "attr": "href",
+    "re": "^/([0-9a-fA-F]{40})/"
+   },
+   "info": {
+    "from": "div.tt-name a",
+    "attr": "href"
+   },
+   "date": "td:nth-child(2)",
+   "size": "td:nth-child(3)",
+   "seeders": "td.tdseed",
+   "leechers": "td.tdleech"
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

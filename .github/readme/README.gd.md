@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Luchd-taice"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: thèid prògraman air a bheil an aon ainm a chumail air leth.** Fuirichidh film a thig na dhà fhaidhle air an duilleag Ri sgrùdadh an àite a dhol a-steach na leth, thèid luchdaidhean a-nuas o phlugain a thoirt air falbh an dèidh ion-phortaidh, agus tha an aon choltas air a h-uile duilleag Roghainnean. [Faic na tha ùr](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: thig làraichean nan inneacsairean o liosta air loidhne a-nis.** Gabhaidh làrach a chàradh no a chur ris gun tionndadh ùr, agus cha tèid liostaichean torrent fuadain a thaghadh leotha fhèin tuilleadh. [Faic na tha ùr](https://holyarrs.com/whats-new/)
 
 > Thig gach postair, trèilear is rangachadh san HolyArrs agad o fhrithealaiche a ruitheas mi is a phàigheas mi fhìn, gus am fuirich e an-asgaidh dhan a h-uile duine. Ma rinn HolyArrs oidhche nam filmichean beagan na b’ fheàrr dhut, cumaidh an taic agad an solas air dhuinn uile 💛
 >

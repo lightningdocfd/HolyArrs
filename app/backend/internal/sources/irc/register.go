@@ -49,7 +49,7 @@ func (s *session) startRegistration() error {
 			return nil
 		}
 		if s.saslWanted() {
-			return fatalf("no answer to the capability request, so SASL cannot run")
+			return s.later("no answer to the capability request, so SASL cannot run")
 		}
 		return s.sendNickUser()
 	})
@@ -82,7 +82,7 @@ func (s *session) handleRegistration(l Line) error {
 	case "421":
 		if len(l.Params) > 1 && strings.EqualFold(l.Params[1], "CAP") {
 			if s.saslWanted() {
-				return fatalf("server has no capability support, so SASL cannot run")
+				return s.later("server has no capability support, so SASL cannot run")
 			}
 			return s.sendNickUser()
 		}
@@ -102,7 +102,12 @@ func (s *session) handleRegistration(l Line) error {
 		if s.reg.registered {
 			return nil
 		}
-		return fatalf("SASL login failed (%s): %s", l.Command, lastParam(l))
+		// Only 904 says the account or password was refused, and not when
+		// the server says its services are away.
+		if l.Command == "904" && !containsAny(strings.ToLower(lastParam(l)), "temporar", "unavailable", "try again") {
+			return fatalf("SASL login failed (%s): %s", l.Command, lastParam(l))
+		}
+		return s.later("SASL login failed (%s): %s", l.Command, lastParam(l))
 	}
 	return nil
 }
@@ -139,7 +144,7 @@ func (s *session) handleCap(l Line) error {
 		}
 	case "NAK":
 		if s.saslWanted() {
-			return fatalf("server refused the sasl capability")
+			return s.later("server refused the sasl capability")
 		}
 	}
 	return nil
@@ -160,10 +165,10 @@ func (s *session) capsListed() error {
 	}
 	mechs, ok := s.reg.capLS["sasl"]
 	if !ok {
-		return fatalf("server does not offer SASL")
+		return s.later("server does not offer SASL")
 	}
 	if mechs != "" && !hasWord(strings.ReplaceAll(mechs, ",", " "), "PLAIN") {
-		return fatalf("server offers SASL but not PLAIN")
+		return s.later("server offers SASL but not PLAIN")
 	}
 	return s.w.sendTrailing("CAP", "REQ", "sasl")
 }

@@ -51,6 +51,8 @@ type spaceNotice struct {
 	Short       int64  `json:"short,omitempty"`
 	Unknown     bool   `json:"unknown,omitempty"`
 	Unsupported bool   `json:"unsupported,omitempty"`
+	// Why is the whole line of a grab that waits for something else than space.
+	Why string `json:"why,omitempty"`
 }
 
 func (n *spaceNotice) Error() string { return "waiting for space" }

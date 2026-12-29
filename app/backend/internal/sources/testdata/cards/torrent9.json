@@ -1,0 +1,54 @@
+{
+ "format": 2,
+ "id": "torrent9",
+ "name": "Torrent9",
+ "about": "A French public torrent site for films and shows.",
+ "languages": [
+  "fr"
+ ],
+ "kinds": [
+  "movie",
+  "tv"
+ ],
+ "private": false,
+ "addresses": [
+  "https://www7.torrent9.to"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/search_torrent/{text}"
+ },
+ "latest": {
+  "path": "/home/"
+ },
+ "reader": {
+  "type": "html",
+  "items": "table tr",
+  "need_size": true,
+  "page_link": true,
+  "fields": {
+   "title": "td:nth-child(1) a[href^='/']",
+   "link": {
+    "from": "td:nth-child(1) a[href^='/']",
+    "attr": "href"
+   },
+   "info": {
+    "from": "td:nth-child(1) a[href^='/']",
+    "attr": "href"
+   },
+   "size": "td:nth-child(2)",
+   "seeders": "td:nth-child(3)",
+   "leechers": "td:nth-child(4)"
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

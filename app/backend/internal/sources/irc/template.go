@@ -96,6 +96,15 @@ func (t template) expand(vars map[string]string) (string, error) {
 		}
 	}
 	out := b.String()
+	// The passkey is put in later where %00 stands in the template's own text.
+	// An announced raw value must not write one, or add to one.
+	written := 0
+	for _, p := range t {
+		written += strings.Count(p.lit, "%00")
+	}
+	if strings.Count(out, "%00") != written {
+		return "", fmt.Errorf("%w: a value writes %%00", ErrTemplate)
+	}
 	for i := 0; i < len(out); i++ {
 		if out[i] <= ' ' || out[i] == 0x7f {
 			return "", fmt.Errorf("%w: control or space in result", ErrTemplate)
@@ -103,7 +112,8 @@ func (t template) expand(vars map[string]string) (string, error) {
 	}
 	u, err := url.Parse(out)
 	if err != nil {
-		return "", fmt.Errorf("%w: %w", ErrTemplate, err)
+		// The parse error quotes the whole address, which may hold a key.
+		return "", fmt.Errorf("%w: result is not an address that can be read", ErrTemplate)
 	}
 	if (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
 		return "", fmt.Errorf("%w: result is not an http or https address", ErrTemplate)

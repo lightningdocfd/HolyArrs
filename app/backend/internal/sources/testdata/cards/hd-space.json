@@ -1,0 +1,86 @@
+{
+ "format": 1,
+ "id": "hd-space",
+ "name": "HD-Space",
+ "about": "Experimental. Private tracker for movies, shows and music.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": true,
+ "addresses": [
+  "https://hd-space.org"
+ ],
+ "sign_in": {
+  "type": "cookie"
+ },
+ "pacing": {
+  "gap_ms": 5000,
+  "per_hour": 60,
+  "timeout_ms": 30000
+ },
+ "search": {
+  "path": "/index.php?page=torrents&search={text}&category=15;18;19;40;41;46;21;22;45;24;25;47;27;28;48;30;31&options=0&active=0&order=5&by=2",
+  "headers": {
+   "Cookie": "{cookie}"
+  }
+ },
+ "latest": {
+  "path": "/index.php?page=torrents&category=15;18;19;40;41;46;21;22;45;24;25;47;27;28;48;30;31&active=0&order=3&by=2",
+  "headers": {
+   "Cookie": "{cookie}"
+  }
+ },
+ "reader": {
+  "type": "html",
+  "items": "table.tl-list > tbody > tr",
+  "fields": {
+   "category": {
+    "from": "a[href^=index.php?page=torrents&category=]",
+    "attr": "href",
+    "re": "category=(\\d+)"
+   },
+   "date": {
+    "from": ".tl-date"
+   },
+   "grabs": {
+    "from": ".tl-dim"
+   },
+   "info": {
+    "from": "a[href^=index.php?page=torrent-details]",
+    "attr": "href"
+   },
+   "leechers": {
+    "from": ".tl-l"
+   },
+   "link": {
+    "from": "a[href^=download.php?id=]",
+    "attr": "href"
+   },
+   "seeders": {
+    "from": ".tl-s"
+   },
+   "size": {
+    "from": ".tl-size"
+   },
+   "title": {
+    "template": "{a[href^=download.php?id=]@href}> {a[href^=index.php?page=torrent-details]}",
+    "re": "(?:&f=|>)([\\w.-]+?|\\s.+)(?:\\.torrent>.*)?$"
+   }
+  },
+  "signed_out_if": [
+   "index.php?page=login"
+  ],
+  "blocked_if": [
+   "<title>Just a moment",
+   "<title>Attention Required! | Cloudflare"
+  ]
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

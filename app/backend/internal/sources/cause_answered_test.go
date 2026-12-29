@@ -42,9 +42,9 @@ func TestAnswerOverHTTPSIsNeverAnHTTPMixUp(t *testing.T) {
 		want   string
 	}{
 		{"an empty page", func(http.ResponseWriter, *http.Request) {},
-			"The Source answered, but not with a feed HolyArrs can read (LimeTorrents answered with something that is not its RSS feed)."},
+			"The Source answered, but not with a feed HolyArrs can read (LimeTorrents answered with something that is not its result list)."},
 		{"a web page", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "<html><p>parked") },
-			"The Source answered, but not with a feed HolyArrs can read (LimeTorrents answered with something that is not its RSS feed)."},
+			"The Source answered, but not with a feed HolyArrs can read (LimeTorrents answered with something that is not its result list)."},
 		{"a site that moved", func(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, "https://moved.example.org/", http.StatusMovedPermanently)
 		}, "HolyArrs could not reach the Source (the Source redirected to another host or scheme; refused)."},

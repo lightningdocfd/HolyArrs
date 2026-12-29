@@ -311,7 +311,7 @@ func TestIRCPolicyDenialIsFatal(t *testing.T) {
 	x.ready()
 }
 
-func TestIRCBadCertificateIsFatal(t *testing.T) {
+func TestIRCBadCertificateIsShownAndRetried(t *testing.T) {
 	x := newIRCFix(t, 0)
 	ts := httptest.NewUnstartedServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	ts.TLS = &tls.Config{MinVersion: tls.VersionTLS12}
@@ -326,6 +326,10 @@ func TestIRCBadCertificateIsFatal(t *testing.T) {
 		v := x.network()
 		return v.State == "failed" && strings.Contains(v.LastError, "certificate")
 	})
+	// It stays failed while it waits, and the loop is still the one that started.
+	if st, ok := x.rt.Registry.Get(jobsStage(x.netID)); !ok || st.Restarts != 0 {
+		t.Fatalf("stage %+v %v", st, ok)
+	}
 }
 
 func TestIRCSecretsNeverReachState(t *testing.T) {

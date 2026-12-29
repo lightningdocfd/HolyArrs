@@ -9,6 +9,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"slices"
+	"sync"
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/accounts"
@@ -16,6 +18,8 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/secrets"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 	setupmod "github.com/HolyArrs/holyarrs/app/backend/internal/setup"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/sources"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards"
 )
 
 // configApplyLimit bounds applying the file, so a download app that never
@@ -63,13 +67,74 @@ func applyConfigFile(ctx context.Context, a *handlers, au *accounts.Auth, s *dat
 	api := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.configAPI.ServeHTTP(w, r.WithContext(webserver.ContextWith(r.Context(), who)))
 	})
-	res := file.Apply(limit, api, configMemory{a.s.Secrets})
-	log.Printf("config file: %d added, %d changed, %d already right, %d failed", res.Added, res.Changed, res.Unchanged, res.Failed)
-	if file.FinishSetup && res.Failed == 0 {
-		if err := au.FinishSetup(ctx, owner); err != nil {
-			log.Printf("config file: could not mark setup done: %v", err)
+	report := func(res setupmod.ConfigResult, failed int) {
+		log.Printf("config file: %d added, %d changed, %d already right, %d failed", res.Added, res.Changed, res.Unchanged, res.Failed)
+		if file.FinishSetup && failed == 0 {
+			if err := au.FinishSetup(ctx, owner); err != nil {
+				log.Printf("config file: could not mark setup done: %v", err)
+			}
 		}
 	}
+	list := a.s.SiteCards
+	if list != nil && len(lackingSites(file)) > 0 && !cards.Fresh() {
+		// A fresh start has no site list yet: give the first look a moment.
+		look, stop := context.WithTimeout(ctx, siteListLimit)
+		if err := list.Refresh(look); err != nil {
+			log.Printf("config file: the site list is not here yet: %v", err)
+		}
+		stop()
+	}
+	lacked := lackingSites(file)
+	res := file.Apply(limit, api, configMemory{a.s.Secrets})
+	report(res, res.Failed)
+	// The Sources that failed for want of their site are added when a list
+	// brings it. Nothing else in the file is touched again while HolyArrs runs.
+	waiting := slices.DeleteFunc(res.FailedSources, func(n int) bool { return !slices.Contains(lacked, n) })
+	if list == nil || len(waiting) == 0 {
+		return
+	}
+	failed := res.Failed - len(waiting)
+	var mu sync.Mutex
+	arrived := func() {
+		mu.Lock()
+		defer mu.Unlock()
+		var now, later []int
+		for _, n := range waiting {
+			if sources.HasSite(file.SourceSite(n)) {
+				now = append(now, n)
+			} else {
+				later = append(later, n)
+			}
+		}
+		if ctx.Err() != nil || len(now) == 0 {
+			return
+		}
+		waiting = later
+		limit, cancel := context.WithTimeout(ctx, configApplyLimit)
+		defer cancel()
+		res := file.AddSources(limit, api, configMemory{a.s.Secrets}, now)
+		failed += res.Failed
+		report(res, failed+len(waiting))
+		list.Want(len(waiting) > 0)
+	}
+	list.Want(true)
+	list.OnArrive(arrived)
+	arrived() // it may have come since the check above
+}
+
+// siteListLimit is how long a start waits for the site list the file needs.
+var siteListLimit = 20 * time.Second
+
+// lackingSites are the places in the file of the Sources on a site there is
+// no card for now.
+func lackingSites(file *setupmod.ConfigFile) []int {
+	var out []int
+	for n := range file.SourceCount() {
+		if id := file.SourceSite(n); id != "" && !sources.HasSite(id) {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // configMemory keeps the file's fingerprints sealed in the vault.

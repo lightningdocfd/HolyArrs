@@ -1,0 +1,83 @@
+{
+ "format": 2,
+ "id": "iptorrents",
+ "name": "IPTorrents",
+ "about": "A large private tracker. You sign in with your own account.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": true,
+ "addresses": [
+  "https://iptorrents.com"
+ ],
+ "sign_in": {
+  "type": "key",
+  "name": "passkey",
+  "where": "Your profile page shows your passkey and your user id.",
+  "user": "user id",
+  "refused_404": true
+ },
+ "pacing": {
+  "gap_ms": 3000,
+  "per_hour": 60,
+  "timeout_ms": 30000
+ },
+ "search": {
+  "path": "/t.rss?u={user};tp={key};{categories};download;q={text}"
+ },
+ "latest": {
+  "path": "/t.rss?u={user};tp={key};{categories};download"
+ },
+ "categories": {
+  "movie": [
+   "72",
+   "60"
+  ],
+  "tv": [
+   "73",
+   "60"
+  ],
+  "music": [
+   "75"
+  ]
+ },
+ "category_join": ";",
+ "reader": {
+  "type": "rss",
+  "items": "",
+  "signed_out_if": [
+   "name=\"password\""
+  ],
+  "fields": {
+   "title": "title",
+   "link": {
+    "from": "enclosure@url",
+    "else": "link"
+   },
+   "id": "guid",
+   "info": "guid",
+   "date": "pubDate",
+   "size": {
+    "from": "enclosure@length",
+    "else": "description",
+    "re": "^\\s*([\\d.,]+[^;]*?)\\s*(?:;|$)"
+   },
+   "seeders": {
+    "from": "description",
+    "re": "\\(S:\\s*([\\d,]+)\\s+L:"
+   },
+   "leechers": {
+    "from": "description",
+    "re": "\\sL:\\s*([\\d,]+)\\)"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

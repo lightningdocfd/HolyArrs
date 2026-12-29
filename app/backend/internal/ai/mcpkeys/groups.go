@@ -123,7 +123,7 @@ var roots = []string{"metrics",
 	// the old-app API, below /sonarr/ and /radarr/
 	"calendar", "command", "config", "customformat", "delayprofile", "episode", "exclusions", "importlistexclusion",
 	"downloadclient", "indexer", "language", "languageprofile", "mediacover", "movie", "notification", "qualitydefinition", "qualityprofile",
-	"artist", "queue", "rootfolder", "series", "system", "tag", "wanted", "health", "history", "diskspace", "customfilter", "episodefile", "seasonpass",
+	"artist", "queue", "rootfolder", "series", "system", "tag", "wanted", "health", "history", "parse", "diskspace", "customfilter", "episodefile", "seasonpass",
 	"release", "blocklist", "log", "update", "moviefile",
 }
 
@@ -139,7 +139,7 @@ var adminPrefixes = []string{
 var controlPrefixes = []string{
 	"/api/v1/downloads", "/api/v1/downloaders/", "/api/v1/holding", "/api/v1/needs-decision", "/api/v1/releases",
 	"/api/v1/manual-import", "/api/v1/rename", "/api/v1/imports", "/api/v1/search/", "/api/v1/jobs",
-	"/api/v1/subtitles/", "/api/v1/library/copies/search", "/command", "/queue",
+	"/api/v1/subtitles/", "/api/v1/library/copies/search", "/command", "/queue", "/history/failed",
 }
 
 // settingsPrefixes cover how the app is set up and each person's own setup.

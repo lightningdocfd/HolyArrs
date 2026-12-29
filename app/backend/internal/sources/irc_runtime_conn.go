@@ -3,8 +3,6 @@ package sources
 import (
 	"context"
 	"crypto/sha256"
-	"crypto/tls"
-	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -67,8 +65,19 @@ func (r *IRCRuntime) loadRules(ctx context.Context, c *ircConn) {
 	if ctx.Err() != nil {
 		return
 	}
+	keep, listed := map[int64]bool{}, true
 	for _, err := range errs {
-		slog.Warn("irc: a rule was left out", "network", c.name, "error", err)
+		slog.Warn("irc: a rule could not be read", "network", c.name, "error", err)
+		var re *ircRuleError
+		if !errors.As(err, &re) {
+			listed = false
+		} else if re.kept {
+			keep[re.id] = true
+		}
+	}
+	// Without the list of rules nothing is known to have changed.
+	if !listed {
+		return
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -86,6 +95,11 @@ func (r *IRCRuntime) loadRules(ctx context.Context, c *ircConn) {
 		}
 		rr.Matcher.SetCaseMapping(c.cm)
 		live = append(live, ircLiveRule{IRCRuntimeRule: rr, print: p})
+	}
+	for _, l := range c.rules {
+		if keep[l.Rule.ID] {
+			live = append(live, l)
+		}
 	}
 	c.rules = live
 }
@@ -133,16 +147,6 @@ func (c *ircConn) dial(ctx context.Context, network, addr string) (net.Conn, err
 	return conn, err
 }
 
-// badCertificate says the error is a failed check of the server's
-// certificate, which no retry fixes.
-func badCertificate(err error) bool {
-	var cv *tls.CertificateVerificationError
-	var ua x509.UnknownAuthorityError
-	var he x509.HostnameError
-	var ci x509.CertificateInvalidError
-	return errors.As(err, &cv) || errors.As(err, &ua) || errors.As(err, &he) || errors.As(err, &ci)
-}
-
 // run is the network's loop body. It returns only when ctx ends; after a
 // stop that no retry can fix it records the reason and waits, so the
 // supervisor does not start it again against the same refusal. An edit
@@ -156,25 +160,12 @@ func (c *ircConn) run(ctx context.Context) error {
 		return fmt.Errorf("reading the stored settings: %w", err)
 	}
 	secrets := ircSecretTexts(cfg)
-	rctx, rcancel := context.WithCancel(ctx)
-	defer rcancel()
 	w := c.newWriter(ctx, secrets)
 	defer w.close()
-	var fatal sync.Once
-	fatalStop := func(why string) {
-		fatal.Do(func() {
-			w.state("failed", why)
-			rcancel()
-		})
-	}
 	cfg.Dial = c.dial
 	cfg.Timing = c.rt.Timing
 	cfg.OnMessage = c.onMessage(w)
 	cfg.OnEvent = func(ev irc.Event) {
-		if ev.Kind == irc.EventDisconnected && badCertificate(ev.Err) {
-			fatalStop("the server's certificate could not be checked")
-			return
-		}
 		if ev.Kind == irc.EventCaseMapping {
 			c.setCaseMapping(ev.CaseMapping)
 			return
@@ -188,16 +179,13 @@ func (c *ircConn) run(ctx context.Context) error {
 		return nil
 	}
 	w.state("connecting", "")
-	err = client.Run(rctx)
+	err = client.Run(ctx)
 	switch {
 	case ctx.Err() != nil:
 		w.state("stopped", "")
 		return nil
 	case irc.IsFatal(err):
 		w.state("failed", w.redact(err.Error()))
-		<-ctx.Done()
-		return nil
-	case rctx.Err() != nil:
 		<-ctx.Done()
 		return nil
 	}
@@ -280,7 +268,13 @@ func (r *IRCRuntime) handle(ctx context.Context, j announceJob) {
 	jobs.Guard("irc_announce", func() { _, _, err = r.Search.OnAnnounce(jctx, j.srcID, j.item, j.keys) })
 	reason := ""
 	if err != nil {
-		reason = "an announce was not handled: " + ircClip(err.Error(), 200)
+		text := err.Error()
+		for _, secret := range append([]string{j.item.Link}, j.keys...) {
+			if secret != "" {
+				text = strings.ReplaceAll(text, secret, "***")
+			}
+		}
+		reason = "an announce was not handled: " + ircClip(text, 200)
 	}
 	r.noteAnnounce(j.ruleID, reason)
 }

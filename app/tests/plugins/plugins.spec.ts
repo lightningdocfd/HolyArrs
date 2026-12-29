@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { noSidewaysScroll, signIn, setUpFresh } from '../helpers/helpers.ts';
 import { dataDir } from '../helpers/data-folder.ts';
@@ -1274,6 +1274,11 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
 			sent.push(route.request().postDataJSON());
 			return route.fulfill({ status: 201, json: { id: 9, name: 'Knaben', site: 'knaben' } });
 		});
+		// No site ships with HolyArrs, so the list comes from the sample cards.
+		const dir = join(import.meta.dirname, '../../backend/internal/sources/testdata/cards');
+		const cards = readdirSync(dir).map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+		const sites = cards.map((c) => ({ id: c.id, name: c.name, url: c.addresses[0], private: c.private, sign_in: c.sign_in.type, user: c.sign_in.user, kinds: c.kinds, ...c.pacing }));
+		await page.route('**/api/v1/sources/sites*', (route) => route.fulfill({ json: { sites, facts: Object.fromEntries(cards.map((c) => [c.id, { about: c.about, languages: c.languages }])), status: {} } }));
 		await page.route('**/api/v1/sources/9/test', (route) => route.fulfill({ json: { ok: true, text: 'ok' } }));
 		await page.goto('/add-ons');
 		await page.getByTestId('addons-tabs').getByRole('link', { name: 'Indexers' }).click();

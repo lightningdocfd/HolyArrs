@@ -1,0 +1,58 @@
+{
+ "format": 1,
+ "id": "subsplease",
+ "name": "SubsPlease",
+ "about": "New anime episodes with English subtitles, usually within hours of airing.",
+ "languages": [
+  "en",
+  "ja"
+ ],
+ "kinds": [
+  "tv"
+ ],
+ "private": false,
+ "addresses": [
+  "https://subsplease.org"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/api/?f=search&tz=UTC&s={text}"
+ },
+ "search_text": "title",
+ "latest": {
+  "path": "/api/?f=latest&tz=UTC"
+ },
+ "reader": {
+  "type": "json",
+  "items": "*.downloads",
+  "fields": {
+   "date": {
+    "from": "^release_date"
+   },
+   "id": {
+    "from": "magnet"
+   },
+   "link": {
+    "from": "magnet"
+   },
+   "size": {
+    "from": "magnet",
+    "re": "[?&]xl=(\\d+)"
+   },
+   "title": {
+    "template": "[SubsPlease] {^show} - {^episode} ({res}p)"
+   }
+  },
+  "magnet_name": true
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

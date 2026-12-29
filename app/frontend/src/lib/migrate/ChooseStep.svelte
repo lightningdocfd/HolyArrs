@@ -102,8 +102,8 @@
 	// People who keep their Plex, Jellyfin or Emby sign-in need no invite.
 	const invitees = $derived(peopleItems.filter((it) => !it.person?.sign_in));
 	const inviteOn = $derived(peopleOn && invitees.length > 0);
-	// Only the owner makes admins, so an admin is not asked who keeps that role.
-	const asked = $derived(peopleItems.filter((it) => it.person?.was_owner || (it.person?.was_admin && session.s.role !== 'admin')));
+	// Only the owner makes admins or says "This is me", so an admin is not asked.
+	const asked = $derived(session.s.role === 'admin' ? [] : peopleItems.filter((it) => it.person?.was_owner || it.person?.was_admin));
 	const pathRules = $derived(!!plan && oldRows.length === 0 && (extra.length > 0 || plan.not_moved.some((n) => n.group === 'titles')));
 	const needFolders = $derived(oldRows.filter((p) => held.includes(p) || !picks[p]));
 	const shared = $derived(sharedTargets(picks, others));

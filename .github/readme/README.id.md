@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: serial dengan nama yang sama kini dibedakan.** Film yang datang dalam dua file menunggu di Tinjau dan tidak lagi masuk setengah, unduhan dari plugin dihapus setelah diimpor, dan semua halaman Pengaturan kini tampil seragam. [Lihat yang baru](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: situs indexer kini berasal dari daftar online.** Situs bisa diperbaiki atau ditambahkan tanpa versi baru, dan entri torrent palsu tidak lagi dipilih dengan sendirinya. [Lihat yang baru](https://holyarrs.com/whats-new/)
 
 > Setiap poster, trailer, dan skor di HolyArrs kamu berasal dari server yang saya jalankan dan bayar sendiri, supaya tetap gratis untuk semua orang. Kalau HolyArrs membuat malam nonton kamu sedikit lebih menyenangkan, sponsor membantu menjaga semuanya tetap menyala untuk kita semua 💛
 >

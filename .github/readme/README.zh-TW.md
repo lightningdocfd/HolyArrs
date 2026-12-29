@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: 同名影集現在能區分開了。** 分成兩個檔案的電影會在待審核中等候，而不是只匯入一半；外掛的下載在匯入後會移除；所有設定頁面的外觀也統一了。 [查看新功能](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: 索引網站現在來自線上清單。** 不需推出新版本就能修正或新增網站，假的種子項目也不會再被自動選取。 [查看新功能](https://holyarrs.com/whats-new/)
 
 > 你的 HolyArrs 裡每一張海報、每一支預告片和每一個評分，都來自我自己架設、自己付費的伺服器，所以它能對所有人保持免費。如果 HolyArrs 讓你的電影夜好過了一點，贊助能讓我們大家的燈一直亮著 💛
 >

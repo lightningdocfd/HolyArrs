@@ -60,10 +60,14 @@ func (m *Manager) retryRemoval(ctx context.Context, p pendingRemoval, byPerson b
 		return ""
 	}
 	notAnswering := dr.Name + " is not answering right now; HolyArrs tries again on the next sync"
-	e, err := m.engine(ctx, dr)
+	e, left, err := m.engineToRemove(ctx, dr, &d)
 	if err != nil {
 		m.removalLater(ctx, p.id, "")
 		return notAnswering
+	}
+	if left != "" {
+		m.removalDone(ctx, p.id)
+		return left
 	}
 	deleteFiles, kept := p.pending != 0, ""
 	if p.pending == removalCheckLater {

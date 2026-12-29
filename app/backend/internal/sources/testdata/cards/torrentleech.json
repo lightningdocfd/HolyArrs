@@ -1,0 +1,111 @@
+{
+ "format": 1,
+ "id": "torrentleech",
+ "name": "TorrentLeech",
+ "about": "Private tracker for movies, shows and music. Needs your browser cookie.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": true,
+ "addresses": [
+  "https://www.torrentleech.org"
+ ],
+ "sign_in": {
+  "type": "cookie"
+ },
+ "pacing": {
+  "gap_ms": 4500,
+  "per_hour": 60,
+  "timeout_ms": 30000
+ },
+ "search": {
+  "path": "/torrents/browse/list/categories/{categories}/exact/1/query/{text}/orderby/seeders/order/desc",
+  "headers": {
+   "Accept": "application/json, text/javascript, */*; q=0.01",
+   "Cookie": "{cookie}"
+  }
+ },
+ "latest": {
+  "path": "/torrents/browse/list/categories/{categories}/newfilter/2/orderby/added/order/desc",
+  "headers": {
+   "Accept": "application/json, text/javascript, */*; q=0.01",
+   "Cookie": "{cookie}"
+  }
+ },
+ "categories": {
+  "movie": [
+   "8",
+   "9",
+   "11",
+   "37",
+   "43",
+   "14",
+   "13",
+   "12",
+   "47",
+   "15",
+   "29",
+   "36"
+  ],
+  "music": [
+   "31",
+   "16"
+  ],
+  "tv": [
+   "26",
+   "32",
+   "27",
+   "34",
+   "35",
+   "44"
+  ]
+ },
+ "reader": {
+  "type": "json",
+  "items": "torrentList",
+  "fields": {
+   "date": {
+    "from": "addedTimestamp"
+   },
+   "id": {
+    "from": "fid"
+   },
+   "imdb": {
+    "from": "imdbID"
+   },
+   "info": {
+    "template": "/torrent/{fid}"
+   },
+   "leechers": {
+    "from": "leechers"
+   },
+   "link": {
+    "template": "/download/{fid}/{filename}"
+   },
+   "seeders": {
+    "from": "seeders"
+   },
+   "size": {
+    "from": "size"
+   },
+   "title": {
+    "from": "name"
+   }
+  },
+  "signed_out_if": [
+   "/user/account/login"
+  ],
+  "blocked_if": [
+   "<title>Just a moment",
+   "Checking your browser"
+  ]
+ },
+ "maintainers": [
+  "lightningdocfd"
+ ]
+}

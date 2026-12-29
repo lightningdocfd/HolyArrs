@@ -20,11 +20,12 @@ describe('built-in sites are told about', () => {
 		expect(en('welcome')['welcome.linkProwlarrOrJackett']).toMatch(/built-in site/i);
 	});
 
-	it('the Sources guide names every built-in site and does not say Jackett or Prowlarr is the only way', () => {
+	it('the built-in sites guide names every site, and the Sources guide does not say Jackett or Prowlarr is the only way', () => {
 		const guide = read('docs/downloads/sources.md');
 		const { sites } = shippedSites();
 		expect(sites.length).toBeGreaterThan(20);
-		for (const s of sites) expect(guide).toContain(s.name);
+		const all = read('docs/downloads/built-in-sites.md');
+		for (const s of sites) expect(all).toContain(s.name);
 		expect(guide).toContain('built-in-sites');
 		expect(guide).not.toMatch(/Most torrent sites have no feed of their own\. For those, run Jackett or Prowlarr/);
 		for (const f of ['docs/start/connect.md', 'docs/downloads/index.md']) expect(read(f)).toMatch(/built-in/i);
