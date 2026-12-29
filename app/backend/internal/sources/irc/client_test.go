@@ -547,8 +547,9 @@ func TestReconnectBackoffAndReset(t *testing.T) {
 	for i := 0; i < 4; i++ {
 		fc := h.srv.accept()
 		delays = append(delays, time.Since(start))
-		fc.close()
+		// Timed from before the close: the client may start its wait at once.
 		start = time.Now()
+		fc.close()
 		h.event(EventDisconnected)
 	}
 	// Gaps between connects are about 20, 40 and 60 (capped) ms.
