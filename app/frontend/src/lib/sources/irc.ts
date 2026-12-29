@@ -113,7 +113,7 @@ export function splitPatterns(text: string): string[] {
 }
 
 // kept is the stored rule, so fields the page does not show (field names, secret fields) stay as they are.
-export function ruleBody(f: IrcRuleForm, kept?: IrcRule): Record<string, unknown> {
+function definitionOf(f: IrcRuleForm, kept?: IrcRule): Record<string, unknown> {
 	const seconds = f.multiline_seconds === '' ? 0 : Number(f.multiline_seconds);
 	const definition: Record<string, unknown> = {
 		channels: f.channels,
@@ -125,11 +125,24 @@ export function ruleBody(f: IrcRuleForm, kept?: IrcRule): Record<string, unknown
 	};
 	if (kept?.definition.fields) definition.fields = kept.definition.fields;
 	if (kept?.definition.secret_fields) definition.secret_fields = kept.definition.secret_fields;
+	return definition;
+}
+
+// Ticking a channel off and on again only moves it, which is not a change.
+const sameDefinition = (a: Record<string, unknown>, b: Record<string, unknown>) => {
+	const shape = (d: Record<string, unknown>) => JSON.stringify({ ...d, channels: [...(d.channels as string[])].sort() });
+	return shape(a) === shape(b);
+};
+
+export function ruleBody(f: IrcRuleForm, kept?: IrcRule): Record<string, unknown> {
+	const definition = definitionOf(f, kept);
 	const body: Record<string, unknown> = {
-		name: f.name.trim(), enabled: f.enabled, definition, kinds: f.kinds, priority: Number(f.priority), tags: f.tags,
+		name: f.name.trim(), enabled: f.enabled, kinds: f.kinds, priority: Number(f.priority), tags: f.tags,
 		downloader_id: f.downloader_id, allow_local_network: f.allow_local_network, freeleech: f.freeleech,
 		categories: splitPatterns(f.categories), exclude_categories: splitPatterns(f.exclude_categories)
 	};
+	// Lines left as they were are not sent, so a correction from the site list that arrived while the form was open stays.
+	if (!kept || !sameDefinition(definition, definitionOf(ruleFormFrom(kept), kept))) body.definition = definition;
 	if (f.clear_passkey) body.clear_passkey = true;
 	else if (f.passkey) body.passkey = f.passkey;
 	return body;
@@ -193,10 +206,11 @@ export function presetBody(p: IrcPreset, f: IrcPresetForm): Record<string, unkno
 	}
 	if (p.passkey) body.passkey = f.passkey;
 	if (p.invite_key && !p.channel_added) body.invite_key = f.invite_key;
-	if (p.channel_key && !p.channel_added && f.channel_key) body.channel_key = f.channel_key;
+	if (p.channel_key && !p.channel_added) body.channel_key = f.channel_key;
 	return body;
 }
 
 export function presetReady(p: IrcPreset | null, f: IrcPresetForm): boolean {
-	return !!p && (p.network_added || !!f.nick.trim()) && (!p.passkey || !!f.passkey) && (!p.invite_key || p.channel_added || !!f.invite_key);
+	return !!p && (p.network_added || !!f.nick.trim()) && (!p.passkey || !!f.passkey) && (!p.invite_key || p.channel_added || !!f.invite_key) &&
+		(!p.channel_key || p.channel_added || !!f.channel_key);
 }

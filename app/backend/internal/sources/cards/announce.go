@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"maps"
 	"net"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -119,8 +119,7 @@ func (a *Announce) check() error {
 		bad("network.name: 1-60 characters")
 	}
 	host, port, err := net.SplitHostPort(a.Network.Server)
-	if n, perr := strconv.Atoi(port); err != nil || perr != nil || n < 1 || n > 65535 || !strings.Contains(host, ".") || net.ParseIP(host) != nil ||
-		strings.ContainsAny(host, " /\\@?#") || host != strings.ToLower(host) {
+	if n, perr := strconv.Atoi(port); err != nil || perr != nil || n < 1 || n > 65535 || !publicName(host) {
 		bad("network.server: a host name in lowercase and a port, as in irc.example.org:6697")
 	}
 	switch a.Network.SignIn {
@@ -128,8 +127,13 @@ func (a *Announce) check() error {
 	default:
 		bad(`network.sign_in: "none", "nickserv" or "sasl"`)
 	}
-	if len(a.Channel.Name) < 2 || !strings.ContainsAny(a.Channel.Name[:1], "#&+!") {
+	if len(a.Channel.Name) < 2 || len(a.Channel.Name) > 200 || !strings.ContainsAny(a.Channel.Name[:1], "#&+!") {
 		bad("channel.name: starts with # & + or !")
+	}
+	if a.Channel.InviteCommand != "" {
+		if bot, words := InviteParts(a.Channel.InviteCommand); words == "" || !inviteBot(bot) {
+			bad("channel.invite_command: a bot's nick and its words; not a services account, a channel or a list")
+		}
 	}
 	if len(a.Announcers) == 0 {
 		bad("announcers: at least one nick")
@@ -148,6 +152,44 @@ func (a *Announce) check() error {
 		bad("maintainers: at least one GitHub name")
 	}
 	return errors.Join(errs...)
+}
+
+var (
+	reHostName = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]{2,59})$`)
+	reBotNick  = regexp.MustCompile("^[A-Za-z_`^|\\[\\]\\\\][A-Za-z0-9_`^|\\[\\]\\\\-]*$")
+)
+
+// publicName says host is a name on the public internet. A last label of
+// letters rules out every written form of an address, such as 127.1 or 0x7f.1.
+func publicName(host string) bool {
+	if !reHostName.MatchString(host) {
+		return false
+	}
+	for _, s := range []string{".localhost", ".localdomain", ".local", ".internal", ".lan", ".home.arpa"} {
+		if strings.HasSuffix(host, s) {
+			return false
+		}
+	}
+	return true
+}
+
+// InviteParts splits an invite command the way it is sent: who gets the
+// message, and what it says.
+func InviteParts(command string) (bot, words string) {
+	rest := strings.TrimSpace(command)
+	first, after, _ := strings.Cut(rest, " ")
+	if strings.EqualFold(first, "msg") || strings.EqualFold(first, "/msg") {
+		rest = strings.TrimSpace(after)
+	}
+	bot, words, _ = strings.Cut(rest, " ")
+	return bot, strings.TrimSpace(words)
+}
+
+// inviteBot refuses a target an entry could use to act as the person: the
+// network's services (NickServ and the like) obey whoever is signed in, and a
+// channel or a list would say it in public.
+func inviteBot(nick string) bool {
+	return reBotNick.MatchString(nick) && !strings.HasSuffix(strings.ToLower(nick), "serv")
 }
 
 // fixedHost says no announced value can choose the host.
@@ -196,7 +238,25 @@ func openAnnounces(list []byte) (got map[string]*Announce, listed []string) {
 	return got, listed
 }
 
-var currentAnnounces atomic.Pointer[map[string]*Announce]
+var (
+	currentAnnounces atomic.Pointer[map[string]*Announce]
+	// currentListed is every id a downloaded list names; nil until one is in use.
+	currentListed atomic.Pointer[map[string]bool]
+)
+
+// AnnounceRemoved says a downloaded list is in use and no longer names id.
+// The built-in list alone proves nothing: an entry set up from a later list is
+// missing from it.
+func AnnounceRemoved(id string) bool {
+	l := currentListed.Load()
+	return l != nil && !(*l)[id]
+}
+
+// AnnounceListed says a downloaded list names id, usable here or not.
+func AnnounceListed(id string) bool {
+	l := currentListed.Load()
+	return l != nil && (*l)[id]
+}
 
 var builtinAnnounces = sync.OnceValue(func() map[string]*Announce {
 	got, _ := openAnnounces(bundle)
@@ -222,13 +282,36 @@ func useAnnounces(list []byte) {
 		}
 	}
 	currentAnnounces.Store(&got)
+	all := map[string]bool{}
+	for _, id := range listed {
+		all[id] = true
+	}
+	currentListed.Store(&all)
 }
 
-// UseAnnouncesForTest puts m in place of the entries in use until the
-// returned func is called.
+// UseAnnouncesForTest acts as a downloaded list naming the keys of m, until
+// the returned func is called. A nil value is listed but unusable here.
 func UseAnnouncesForTest(m map[string]*Announce) (restore func()) {
-	old := currentAnnounces.Load()
-	c := maps.Clone(m)
-	currentAnnounces.Store(&c)
-	return func() { currentAnnounces.Store(old) }
+	old, oldListed := currentAnnounces.Load(), currentListed.Load()
+	use, listed := map[string]*Announce{}, map[string]bool{}
+	for id, a := range m {
+		listed[id] = true
+		if a != nil {
+			use[id] = a
+		}
+	}
+	currentAnnounces.Store(&use)
+	currentListed.Store(&listed)
+	return func() {
+		currentAnnounces.Store(old)
+		currentListed.Store(oldListed)
+	}
+}
+
+// ForgetDownloadedForTest goes back to the built-in list.
+func ForgetDownloadedForTest() {
+	current.Store(nil)
+	currentCounter.Store(0)
+	currentAnnounces.Store(nil)
+	currentListed.Store(nil)
 }

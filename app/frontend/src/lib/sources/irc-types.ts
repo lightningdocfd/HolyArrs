@@ -95,6 +95,8 @@ export interface IrcRule {
 	preset?: string;
 	/** The list now names another server, channel or download host than the rule uses. */
 	list_changed?: boolean;
+	/** The site left the list, which switched the rule off. */
+	list_removed?: boolean;
 }
 
 export interface IrcNetworkForm {
@@ -164,6 +166,10 @@ export interface IrcPreset {
 	channel_key: boolean;
 	network_added: boolean;
 	channel_added: boolean;
+	network_off: boolean;
+	download_host: string;
+	invite_bot: string;
+	invite_text: string;
 }
 
 export interface IrcPresetForm {

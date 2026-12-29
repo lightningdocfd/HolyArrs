@@ -93,7 +93,7 @@ describe('rule form', () => {
 		expect(f.multiline_seconds).toBe(5);
 		expect(f.passkey).toBe('');
 		expect(f.lines[1]).toEqual({ pattern: 'x', optional: true });
-		const body = ruleBody(f, rule);
+		const body = ruleBody({ ...f, announcers: 'Bot\nOther' }, rule);
 		expect(body.definition).toMatchObject({ fields: { size: 'sz' }, secret_fields: ['id'], multiline_timeout_ms: 5000 });
 		expect(body).not.toHaveProperty('passkey');
 		expect(body.downloader_id).toBe(0);
@@ -171,7 +171,8 @@ describe('rule filters', () => {
 describe('a site from the list', () => {
 	const preset: IrcPreset = {
 		id: 'example', name: 'Example Tracker', about: '', kinds: ['movie'], network: 'ExampleNet', server: 'irc.example.org:6697', channel: '#announce',
-		sign_in: 'sasl', passkey: true, invite_key: true, channel_key: false, network_added: false, channel_added: false
+		sign_in: 'sasl', passkey: true, invite_key: true, channel_key: false, network_added: false, channel_added: false,
+		network_off: false, download_host: 'tracker.example.org', invite_bot: 'ExampleBot', invite_text: 'enter {nick} {invite_key}'
 	};
 	const typed = { ...emptyPresetForm(), nick: ' holy ', password: 'pw', passkey: 'key1', invite_key: 'inv', channel_key: 'left over' };
 
@@ -190,5 +191,21 @@ describe('a site from the list', () => {
 		expect(presetReady(preset, { ...typed, nick: ' ' })).toBe(false);
 		expect(presetReady(preset, { ...typed, invite_key: '' })).toBe(false);
 		expect(presetReady(preset, typed)).toBe(true);
+	});
+});
+
+describe('saving a stored rule', () => {
+	it('sends the lines only when they were changed', () => {
+		const f = ruleFormFrom(rule);
+		expect(ruleBody(f, rule)).not.toHaveProperty('definition');
+		expect(ruleBody({ ...f, name: 'Other', priority: 3 }, rule)).not.toHaveProperty('definition');
+		expect(ruleBody({ ...f, url: 'https://t.example/other/{id}' }, rule)).toHaveProperty('definition.url', 'https://t.example/other/{id}');
+		expect(ruleBody(f)).toHaveProperty('definition');
+	});
+
+	it('asks for the channel key a listed site needs', () => {
+		const p = { passkey: false, invite_key: false, channel_key: true, network_added: true, channel_added: false } as IrcPreset;
+		expect(presetReady(p, emptyPresetForm())).toBe(false);
+		expect(presetReady(p, { ...emptyPresetForm(), channel_key: 'k' })).toBe(true);
 	});
 });

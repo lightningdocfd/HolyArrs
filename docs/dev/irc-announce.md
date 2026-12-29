@@ -37,7 +37,11 @@ The signed list the built-in sites come from can hold an `announce` section besi
 
 It is a section of its own so that older versions cope: they read `cards` and ignore other keys, while an unknown key on a card makes them skip that card. An entry with a higher `format` than `cards.AnnounceVersion` is skipped. An unknown key skips the entry, since it could change what the others mean.
 
-`SetupPreset` adds the network (switched off), channel and rule, then switches the network on, and takes its own steps back if one fails. The rule stores the entry's id in `irc_rules.preset`. `ApplyList` runs at start and after a newer list arrives. It updates the definition of rules with a `preset`, and leaves a rule alone when the entry names another server, channel or download origin, so a list change can never move a stored password or passkey. Changing a rule's definition by hand clears `preset`. The list cannot turn on **Reach the local network** or turn TLS off.
+`SetupPreset` adds the network (switched off), channel and rule, then switches the network on, and takes its own steps back if one fails. The rule stores the entry's id in `irc_rules.preset`, and in `preset_terms` what the person agreed to: server, sign-in, channel, invite command, announcers and download address.
+
+`ApplyList` runs at start and after a newer list arrives. While an entry's terms are unchanged it takes the line patterns, field map, secret fields, notice setting and multi-line wait. A change to any of the terms, or an entry this version cannot run, is taken in no part; the rule view gives `list_changed`. A rule whose id a downloaded list no longer names is switched off (`list_removed`). Only a downloaded list can say that, since the built-in one may be older than the entry. Changing a rule's definition by hand clears `preset`; the page leaves the definition out of a save that did not change it. The list cannot turn on **Reach the local network** or turn TLS off.
+
+An invite command from the list may not address a services account, a channel or a list of targets, because it is sent with the person's sign-in. `cards/testdata/announce_cases.json` holds cases that this app and the list repo's check both run.
 
 A rule has one stored passkey, so an entry can use one `{passkey}` key in its download address.
 

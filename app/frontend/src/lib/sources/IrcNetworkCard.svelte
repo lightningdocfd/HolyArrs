@@ -173,6 +173,7 @@
 					<span class="cname">{r.name}</span>
 					<span class="sub">{r.enabled ? (last ? t('irc.lastAnnounce', { ago: ago(last) }) : t('irc.noAnnounceYet')) : t('irc.rule.off')}</span>
 					{#if r.preset}<span class="sub" data-testid="irc-rule-from-list">{t('irc.rule.fromList')}</span>{/if}
+					{#if r.list_removed}<p class="note bad-text" role="status" data-testid="irc-rule-list-removed">{t('irc.rule.listRemoved')}</p>{/if}
 					{#if r.list_changed}<p class="note bad-text" role="status" data-testid="irc-rule-list-changed">{t('irc.rule.listChanged')}</p>{/if}
 					<span class="acts inline">
 						<Button variant="secondary" size="sm" href={to('/settings/sources')} aria-label={t('irc.rule.sourceName', { name: r.name })}>{t('irc.rule.source')}</Button>

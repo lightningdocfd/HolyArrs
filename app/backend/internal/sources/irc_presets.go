@@ -25,6 +25,8 @@ var (
 	ErrIRCPresetNetwork = errors.New("this site's IRC server is already added; leave the nick and password empty to use it")
 	ErrIRCPresetChannel = errors.New("this site's channel is already added; leave the channel key and invite key empty to use it")
 	ErrIRCInviteKey     = errors.New("give the invite key, with no spaces or braces in it")
+	ErrIRCChannelKey    = errors.New("give the channel key")
+	ErrIRCNoPassword    = errors.New("this site does not take that IRC sign-in; leave the password and account empty")
 )
 
 var reIRCInviteKey = regexp.MustCompile(`^[^\s{}]{1,200}$`)
@@ -46,6 +48,12 @@ type IRCPresetView struct {
 	// NetworkAdded and ChannelAdded say what is here already and is used as it is.
 	NetworkAdded bool `json:"network_added"`
 	ChannelAdded bool `json:"channel_added"`
+	// NetworkOff says the network already here is switched off, and stays so.
+	NetworkOff bool `json:"network_off"`
+	// DownloadHost receives the passkey; InviteBot is sent InviteText.
+	DownloadHost string `json:"download_host"`
+	InviteBot    string `json:"invite_bot"`
+	InviteText   string `json:"invite_text"`
 }
 
 // IRCPresetInput is all a person types for a site on the list.
@@ -114,20 +122,29 @@ func presetNetwork(nets []IRCNetwork, p *cards.Announce) (IRCNetwork, bool) {
 	return nets[i], true
 }
 
-// presetMoved says the list now names another server, channel or download host
-// than a rule uses. Taking any of them on its own could send a stored password
-// or passkey somewhere the person never typed it for.
-func presetMoved(r IRCRule, src domain.Source, n IRCNetwork) bool {
+// presetTerms is the part of an entry that says who is trusted and where the
+// person's secrets go. None of it is ever taken from a newer list on its own.
+func presetTerms(p *cards.Announce) string {
+	b, _ := json.Marshal([]any{p.Network.Server, p.Network.SignIn, p.Channel.Name, p.Channel.Key, p.Channel.InviteCommand, p.Announcers, p.URL})
+	return string(b)
+}
+
+// presetUpdate takes from an entry only how its lines are read.
+func presetUpdate(def irc.Rule, p *cards.Announce) irc.Rule {
+	next := presetDefinition(p)
+	def.Lines, def.Fields, def.SecretFields = next.Lines, next.Fields, next.SecretFields
+	def.AcceptNotice, def.MultilineTimeoutMS = next.AcceptNotice, next.MultilineTimeoutMS
+	return def
+}
+
+// presetChanged says the list holds something for this rule that is not taken
+// on its own: new terms, or an entry this version cannot run.
+func presetChanged(r IRCRule) bool {
 	p := cards.Announces()[r.Preset]
 	if p == nil {
-		return false
+		return cards.AnnounceListed(r.Preset)
 	}
-	origin, err := ircOrigin(p.URL)
-	if err != nil {
-		return false
-	}
-	_, same := presetNetwork([]IRCNetwork{n}, p)
-	return !same || origin != src.URL || !channelListed(r.Definition.Channels, p.Channel.Name)
+	return presetTerms(p) != r.PresetTerms || usablePreset(p) != nil
 }
 
 // sameDefinition compares two rules apart from their name, which the engine
@@ -154,8 +171,11 @@ func (s *IRCService) Presets(ctx context.Context) ([]IRCPresetView, error) {
 		v := IRCPresetView{ID: p.ID, Name: p.Name, About: p.About, Kinds: slices.Clone(p.Kinds), Network: p.Network.Name,
 			Server: p.Network.Server, Channel: p.Channel.Name, SignIn: p.Network.SignIn, Passkey: ircUsesPasskey(presetDefinition(p)),
 			InviteKey: strings.Contains(p.Channel.InviteCommand, cards.AnnounceInviteKey), ChannelKey: p.Channel.Key}
+		v.DownloadHost, _ = ircOrigin(p.URL)
+		v.DownloadHost = strings.TrimPrefix(v.DownloadHost, "https://")
+		v.InviteBot, v.InviteText = cards.InviteParts(p.Channel.InviteCommand)
 		if n, ok := presetNetwork(nets, p); ok {
-			v.NetworkAdded = true
+			v.NetworkAdded, v.NetworkOff = true, !n.Enabled
 			chans, err := listIRCChannels(ctx, db, n.ID)
 			if err != nil {
 				return nil, err
@@ -201,6 +221,15 @@ func (s *IRCService) SetupPreset(ctx context.Context, id string, in IRCPresetInp
 	if !added && nick == "" {
 		return IRCRuleView{}, ErrIRCPresetNick
 	}
+	if !added {
+		account := strings.TrimSpace(in.Account)
+		if in.Password != "" && p.Network.SignIn == cards.AnnounceSignInNone || account != "" && p.Network.SignIn != cards.AnnounceSignInSASL {
+			return IRCRuleView{}, ErrIRCNoPassword
+		}
+		if account != "" && in.Password == "" {
+			return IRCRuleView{}, ErrIRCSASL
+		}
+	}
 	var chans []IRCChannel
 	if added {
 		if chans, err = listIRCChannels(ctx, s.Store.Read(), n.ID); err != nil {
@@ -211,6 +240,9 @@ func (s *IRCService) SetupPreset(ctx context.Context, id string, in IRCPresetInp
 	invite := p.Channel.InviteCommand
 	if joined && (in.ChannelKey != "" || in.InviteKey != "") {
 		return IRCRuleView{}, ErrIRCPresetChannel
+	}
+	if !joined && p.Channel.Key && in.ChannelKey == "" {
+		return IRCRuleView{}, ErrIRCChannelKey
 	}
 	if !joined && strings.Contains(invite, cards.AnnounceInviteKey) {
 		if !reIRCInviteKey.MatchString(in.InviteKey) {
@@ -270,7 +302,7 @@ func (s *IRCService) SetupPreset(ctx context.Context, id string, in IRCPresetInp
 		}
 	}
 	rule, err := s.AddRule(ctx, IRCRuleInput{NetworkID: networkID, Name: p.Name, Definition: &def, Passkey: in.Passkey,
-		Kinds: slices.Clone(p.Kinds), preset: p.ID}, by)
+		Kinds: slices.Clone(p.Kinds), preset: p.ID, presetTerms: presetTerms(p)}, by)
 	if err != nil {
 		return IRCRuleView{}, err
 	}
@@ -284,62 +316,83 @@ func (s *IRCService) SetupPreset(ctx context.Context, id string, in IRCPresetInp
 	return rule, nil
 }
 
-// ApplyList brings the lines of every rule set up from the list up to date. A
-// rule whose site moved, and one the new entry cannot run, stays as it is.
+// ApplyList brings the lines of every rule set up from the list up to date,
+// and switches off a rule whose site left the list. One rule that fails does
+// not hold back the others.
 func (s *IRCService) ApplyList(ctx context.Context) error {
-	db := s.Store.Read()
-	rules, err := listIRCRules(ctx, db, 0)
+	rules, err := listIRCRules(ctx, s.Store.Read(), 0)
 	if err != nil {
 		return err
 	}
 	changed := false
+	defer func() {
+		if changed {
+			s.changed()
+		}
+	}()
+	var errs []error
 	for _, r := range rules {
-		p := cards.Announces()[r.Preset]
-		if r.Preset == "" || p == nil {
+		if r.Preset == "" {
 			continue
 		}
+		wrote, err := s.applyEntry(ctx, r)
+		changed = changed || wrote
+		if err != nil {
+			errs = append(errs, fmt.Errorf("rule %q: %w", r.Name, err))
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// applyEntry does ApplyList for one rule and says whether it wrote it.
+func (s *IRCService) applyEntry(ctx context.Context, r IRCRule) (bool, error) {
+	removed := cards.AnnounceRemoved(r.Preset)
+	p := cards.Announces()[r.Preset]
+	var next irc.Rule
+	switch {
+	case removed:
+		if !r.Enabled {
+			return false, nil
+		}
+	case p == nil || presetChanged(r):
+		return false, nil
+	default:
 		var src domain.Source
-		if err := database.Get(ctx, db, "sources", r.SourceID, &src); err != nil {
-			return err
+		if err := database.Get(ctx, s.Store.Read(), "sources", r.SourceID, &src); err != nil {
+			return false, err
 		}
-		n, err := getIRCNetwork(ctx, db, r.NetworkID)
+		if sameDefinition(r.Definition, presetUpdate(r.Definition, p)) {
+			return false, nil
+		}
+		chans, err := listIRCChannels(ctx, s.Store.Read(), r.NetworkID)
 		if err != nil {
+			return false, err
+		}
+		if next, _, err = checkIRCRule(r.Name, presetUpdate(r.Definition, p), channelNames(chans), src.SecretRef != nil); err != nil {
+			return false, err
+		}
+	}
+	wrote := false
+	err := s.Store.Write(ctx, func(tx *sql.Tx) error {
+		// A person may have saved the rule since it was read.
+		now, err := getIRCRule(ctx, tx, r.ID)
+		if err != nil || now.Preset != r.Preset || !sameDefinition(now.Definition, r.Definition) {
 			return err
 		}
-		if presetMoved(r, src, n) {
-			continue
-		}
-		next := presetDefinition(p)
-		next.Channels = r.Definition.Channels
-		next.Name = r.Name
-		if sameDefinition(r.Definition, next) {
-			continue
-		}
-		chans, err := listIRCChannels(ctx, db, r.NetworkID)
-		if err != nil {
-			return err
-		}
-		next, origin, err := checkIRCRule(r.Name, next, channelNames(chans), src.SecretRef != nil)
-		if err != nil || origin != src.URL {
-			log.Printf("announce list: %s: the new entry was not taken for rule %q: %v", p.ID, r.Name, err)
-			continue
-		}
-		err = s.Store.Write(ctx, func(tx *sql.Tx) error {
-			// A person may have saved the rule since it was read.
-			now, err := getIRCRule(ctx, tx, r.ID)
-			if err != nil || now.Preset != r.Preset || !sameDefinition(now.Definition, r.Definition) {
+		if removed {
+			var src domain.Source
+			if err := database.Get(ctx, tx, "sources", now.SourceID, &src); err != nil {
 				return err
 			}
+			now.Enabled, src.State = false, "disabled"
+			if err := database.Update(tx, "sources", &src, domain.System); err != nil {
+				return err
+			}
+		} else {
 			now.Definition = next
-			changed = true
-			return updateIRCRuleTx(tx, &now, domain.System)
-		})
-		if err != nil {
-			return err
 		}
-	}
-	if changed {
-		s.changed()
-	}
-	return nil
+		wrote = true
+		return updateIRCRuleTx(tx, &now, domain.System)
+	})
+	return wrote && err == nil, err
 }

@@ -70,7 +70,7 @@ func ircError(w http.ResponseWriter, err error, what string) {
 	case errors.Is(err, ErrIRCName), errors.Is(err, ErrIRCServer), errors.Is(err, ErrIRCConfig), errors.Is(err, ErrIRCSASL),
 		errors.Is(err, ErrIRCChannelName), errors.Is(err, ErrIRCRuleChannel), errors.Is(err, ErrIRCRule), errors.Is(err, ErrIRCURL), errors.Is(err, ErrIRCURLSecret),
 		errors.Is(err, ErrIRCPasskey), errors.Is(err, ErrIRCPasskeyNeeded), errors.Is(err, ErrIRCPasskeyGroup), errors.Is(err, ErrIRCNetwork), errors.Is(err, ErrIRCFreeleech), errors.Is(err, ErrIRCCategory),
-		errors.Is(err, ErrIRCPresetNick), errors.Is(err, ErrIRCInviteKey),
+		errors.Is(err, ErrIRCPresetNick), errors.Is(err, ErrIRCInviteKey), errors.Is(err, ErrIRCChannelKey), errors.Is(err, ErrIRCNoPassword),
 		errors.Is(err, ErrKinds), errors.Is(err, ErrPriority), errors.Is(err, ErrLimits):
 		webserver.Fail(w, http.StatusBadRequest, err.Error())
 	default:

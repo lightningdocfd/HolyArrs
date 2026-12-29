@@ -682,6 +682,7 @@ downloadUri
 download_clients
 download_count
 download_dir
+download_host
 download_id
 download_link
 download_multiply
@@ -1149,8 +1150,10 @@ installed_version
 installing
 instanceName
 interval
+invite_bot
 invite_command
 invite_key
+invite_text
 ip
 ips
 isAlias
@@ -1319,6 +1322,7 @@ list
 list_bad
 list_changed
 list_counter
+list_removed
 listed
 listen_count
 listeners
@@ -1578,6 +1582,7 @@ net_lock_reason
 network
 network_added
 network_id
+network_off
 networks
 never
 never_add

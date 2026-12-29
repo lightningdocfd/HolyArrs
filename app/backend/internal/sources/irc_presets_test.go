@@ -2,6 +2,7 @@ package sources
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"slices"
 	"strings"
@@ -156,8 +157,12 @@ func TestIRCApplyListKeepsSecretsWhereTheyWereTyped(t *testing.T) {
 
 	for what, move := range map[string]func(*cards.Announce){
 		"download host": func(p *cards.Announce) { p.URL = "https://elsewhere.example.net/get/{id}?passkey={passkey}" },
+		"download path": func(p *cards.Announce) { p.URL = "https://tracker.example.org/log/{id}?passkey={passkey}" },
 		"server":        func(p *cards.Announce) { p.Network.Server = "irc.example.net:6697" },
 		"channel":       func(p *cards.Announce) { p.Channel.Name = "#new" },
+		"announcer":     func(p *cards.Announce) { p.Announcers = []string{"Someone"} },
+		"invite":        func(p *cards.Announce) { p.Channel.InviteCommand = "OtherBot enter {nick} {invite_key}" },
+		"sign-in":       func(p *cards.Announce) { p.Network.SignIn = "nickserv" },
 	} {
 		got := apply(func(p *cards.Announce) { fix(p); move(p); p.Lines[0].Pattern = "^(?P<title>.+) (?P<id>[0-9]+)$" })
 		if !got.ListChanged || got.Definition.Lines[0].Pattern != better || got.Definition.URL != rule.Definition.URL {
@@ -165,7 +170,7 @@ func TestIRCApplyListKeepsSecretsWhereTheyWereTyped(t *testing.T) {
 		}
 	}
 	// A line the reader cannot run leaves the working one.
-	if got := apply(func(p *cards.Announce) { p.Lines[0].Pattern = "(" }); got.Definition.Lines[0].Pattern != better {
+	if got := apply(func(p *cards.Announce) { p.Lines[0].Pattern = "(" }); got.Definition.Lines[0].Pattern != better || !got.ListChanged {
 		t.Fatalf("a broken line was taken: %+v", got)
 	}
 
@@ -183,5 +188,116 @@ func TestIRCApplyListKeepsSecretsWhereTheyWereTyped(t *testing.T) {
 	}
 	if got := apply(fix); !strings.HasPrefix(got.Definition.Lines[0].Pattern, "^Mine") {
 		t.Fatalf("a person's line was replaced: %+v", got)
+	}
+}
+
+func TestIRCApplyListSwitchesOffARuleWhoseSiteLeftTheList(t *testing.T) {
+	svc, _ := ircRig(t)
+	ctx := context.Background()
+	listPreset(t, examplePreset(t))
+	rule, err := svc.SetupPreset(ctx, "example", examplePresetInput, domain.System)
+	if err != nil {
+		t.Fatal(err)
+	}
+	told := 0
+	svc.OnChange = func() { told++ }
+	t.Cleanup(cards.UseAnnouncesForTest(map[string]*cards.Announce{}))
+	if err := svc.ApplyList(ctx); err != nil {
+		t.Fatal(err)
+	}
+	got, err := svc.GetRule(ctx, rule.ID)
+	if err != nil || got.Enabled || !got.ListRemoved || told != 1 {
+		t.Fatalf("after the site left: %+v told %d %v", got, told, err)
+	}
+	if run, errs := svc.RuntimeRules(ctx, rule.NetworkID); len(run) != 0 || len(errs) != 0 {
+		t.Fatalf("still read: %v %v", run, errs)
+	}
+	// Switched on again by hand, it is the person's and stays on.
+	on := true
+	got, err = svc.ChangeRule(ctx, rule.ID, IRCRuleInput{Enabled: &on}, domain.System)
+	if err != nil || !got.Enabled || got.Preset != "" || got.ListRemoved {
+		t.Fatalf("switched on again: %+v %v", got, err)
+	}
+	if err := svc.ApplyList(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ = svc.GetRule(ctx, rule.ID); !got.Enabled {
+		t.Fatal("switched off again")
+	}
+}
+
+func TestIRCApplyListGoesOnPastAFailingRule(t *testing.T) {
+	svc, store := ircRig(t)
+	ctx := context.Background()
+	first, second := examplePreset(t), examplePreset(t)
+	second.ID, second.Name, second.Channel.Name = "second", "Second Tracker", "#second"
+	both := func(a, b *cards.Announce) {
+		t.Cleanup(cards.UseAnnouncesForTest(map[string]*cards.Announce{a.ID: a, b.ID: b}))
+	}
+	both(first, second)
+	broken, err := svc.SetupPreset(ctx, "example", examplePresetInput, domain.System)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := examplePresetInput
+	in.Nick, in.Password = "", ""
+	fine, err := svc.SetupPreset(ctx, "second", in, domain.System)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The first rule's Source row can no longer be read.
+	if err := store.Write(ctx, func(tx *sql.Tx) error {
+		_, err := tx.Exec("UPDATE sources SET extra = 'not json' WHERE id = ?", broken.SourceID)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	const better = "^Added: (?P<title>.+) id=(?P<id>[0-9]+)$"
+	first.Lines[0].Pattern, second.Lines[0].Pattern = better, better
+	both(first, second)
+	told := 0
+	svc.OnChange = func() { told++ }
+	if err := svc.ApplyList(ctx); err == nil {
+		t.Fatal("the failure was not reported")
+	}
+	got, err := svc.GetRule(ctx, fine.ID)
+	if err != nil || got.Definition.Lines[0].Pattern != better || told != 1 {
+		t.Fatalf("the other rule: %+v told %d %v", got, told, err)
+	}
+}
+
+func TestIRCPresetSaysAndRefusesWhatItCannotUse(t *testing.T) {
+	svc, _ := ircRig(t)
+	ctx := context.Background()
+	p := examplePreset(t)
+	p.Channel.Key = true
+	listPreset(t, p)
+	list, err := svc.Presets(ctx)
+	if err != nil || list[0].DownloadHost != "tracker.example.org" || list[0].InviteBot != "ExampleBot" ||
+		list[0].InviteText != "enter {nick} {invite_key}" || list[0].NetworkOff {
+		t.Fatalf("presets %+v %v", list, err)
+	}
+	if _, err := svc.SetupPreset(ctx, "example", examplePresetInput, domain.System); !errors.Is(err, ErrIRCChannelKey) {
+		t.Fatalf("no channel key: %v", err)
+	}
+	p = examplePreset(t)
+	p.Network.SignIn = cards.AnnounceSignInNone
+	listPreset(t, p)
+	if _, err := svc.SetupPreset(ctx, "example", examplePresetInput, domain.System); !errors.Is(err, ErrIRCNoPassword) {
+		t.Fatalf("a password for a site with no sign-in: %v", err)
+	}
+	listPreset(t, examplePreset(t))
+	noPassword := examplePresetInput
+	noPassword.Password, noPassword.Account = "", "me"
+	if _, err := svc.SetupPreset(ctx, "example", noPassword, domain.System); !errors.Is(err, ErrIRCSASL) {
+		t.Fatalf("an account with no password: %v", err)
+	}
+
+	off := false
+	if _, err := svc.AddNetwork(ctx, IRCNetworkInput{Name: "Off", Server: "irc.example.org:6697", Nick: "holy", Enabled: &off}, domain.System); err != nil {
+		t.Fatal(err)
+	}
+	if list, _ = svc.Presets(ctx); !list[0].NetworkAdded || !list[0].NetworkOff {
+		t.Fatalf("a switched off network is not said: %+v", list)
 	}
 }

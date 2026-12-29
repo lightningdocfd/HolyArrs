@@ -9,6 +9,7 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards"
 )
 
 // ircSourceSuffix tells a rule's Source from one a person added by hand.
@@ -49,11 +50,8 @@ func (s *IRCService) ruleView(ctx context.Context, q database.Querier, r IRCRule
 	}
 	v := ruleView(r, src)
 	if v.Preset != "" {
-		n, err := getIRCNetwork(ctx, q, r.NetworkID)
-		if err != nil {
-			return IRCRuleView{}, err
-		}
-		v.ListChanged = presetMoved(r, src, n)
+		v.ListRemoved = cards.AnnounceRemoved(v.Preset)
+		v.ListChanged = presetChanged(r)
 	}
 	return v, nil
 }
@@ -174,7 +172,7 @@ func (s *IRCService) addRule(ctx context.Context, in IRCRuleInput, by domain.Act
 	if err := fillRuleSource(in, &src, true); err != nil {
 		return IRCRuleView{}, err
 	}
-	rule := IRCRule{NetworkID: in.NetworkID, Name: name, Enabled: in.Enabled == nil || *in.Enabled, Definition: def, Preset: in.preset}
+	rule := IRCRule{NetworkID: in.NetworkID, Name: name, Enabled: in.Enabled == nil || *in.Enabled, Definition: def, Preset: in.preset, PresetTerms: in.presetTerms}
 	if err := fillRuleFilter(in, &rule); err != nil {
 		return IRCRuleView{}, err
 	}
@@ -248,7 +246,7 @@ func (s *IRCService) changeRule(ctx context.Context, id int64, in IRCRuleInput, 
 	}
 	// Lines a person changed are theirs from then on.
 	if rule.Preset != "" && in.Definition != nil && !sameDefinition(stored, def) {
-		rule.Preset = ""
+		rule.Preset, rule.PresetTerms = "", ""
 	}
 	rule.Definition, src.URL, src.Name = def, origin, rule.Name+ircSourceSuffix
 	if err := fillRuleSource(in, &src, false); err != nil {
@@ -263,6 +261,10 @@ func (s *IRCService) changeRule(ctx context.Context, id int64, in IRCRuleInput, 
 		if !rule.Enabled {
 			src.State = "disabled"
 		}
+	}
+	// Switching on a rule whose entry left the list makes it the person's own.
+	if rule.Enabled && rule.Preset != "" && cards.AnnounceRemoved(rule.Preset) {
+		rule.Preset, rule.PresetTerms = "", ""
 	}
 	// A Source left disabled under an enabled rule is brought back by saving the rule.
 	if rule.Enabled && src.State == "disabled" {

@@ -3153,6 +3153,8 @@
 	"server.sources.join-not-confirmed": "join not confirmed",
 	"server.sources.no-such-channel": "no such channel",
 	"server.sources.no-such-rule": "no such rule",
+	"server.sources.give-the-channel-key": "give the channel key",
+	"server.sources.this-site-does-not-take-that": "this site does not take that IRC sign-in; leave the password and account empty",
 	"server.sources.that-site-is-not-on-the": "that site is not on the list",
 	"server.sources.give-the-nick-to-join-with": "give the nick to join with",
 	"server.sources.this-site-s-irc-server-is": "this site's IRC server is already added; leave the nick and password empty to use it",

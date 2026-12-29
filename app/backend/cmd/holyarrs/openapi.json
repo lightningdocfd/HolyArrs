@@ -21722,7 +21722,7 @@
       "get": {
         "responses": {
           "200": {
-            "description": "presets: id, name, about, kinds, network, server, channel, sign_in, passkey, invite_key, channel_key, network_added, channel_added"
+            "description": "presets: id, name, about, kinds, network, server, channel, sign_in, passkey, invite_key, channel_key, network_added, channel_added, network_off, download_host, invite_bot, invite_text"
           }
         },
         "summary": "List the sites the announce list can set up",

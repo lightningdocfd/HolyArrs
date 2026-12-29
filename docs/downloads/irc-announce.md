@@ -35,12 +35,15 @@ See [Held-back features](../run/updates.md#held-back-features).
 The [HolyArrs Indexers list](https://github.com/HolyArrs/HolyArrs-Indexers) can say how a site announces in IRC: its server, channel, announcer and line patterns. When it has sites to offer, **Settings > IRC announce** shows **Add a site from the list**.
 
 1. Press **Add a site from the list** and choose the **Site**.
-2. Fill in what it asks for: your **Nick**, your **IRC password**, your **Passkey** and, for some sites, an **Invite key** or a **Channel key**.
-3. Press **Save**.
+2. Check what it shows: the server and channel, the host your passkey is sent to, and, for some sites, the bot that is sent a private message to let you in, with the words.
+3. Fill in what it asks for: your **Nick**, your **IRC password**, your **Passkey** and, for some sites, an **Invite key** or a **Channel key**.
+4. Press **Save**.
 
-HolyArrs adds the network, the channel and the rule for you. It always uses TLS. If you already added the site's server, it is used as it is, with its nick and passwords.
+HolyArrs adds the network, the channel and the rule for you. It always uses TLS. If you already added the site's server, it is used as it is, with its nick and passwords. If that network is switched off, it stays off and the form says so.
 
-The list is the same one that brings the built-in sites, so it arrives with **Add-on updates** on. When the list corrects a site's line patterns, rules you added from it take the correction. A rule whose lines you change yourself is yours from then on. A new server, channel or download address is never taken by itself: the rule says so, and you add the site again after checking with it.
+The list is the same one that brings the built-in sites, so it arrives with **Add-on updates** on. When the list corrects a site's line patterns, rules you added from it take the correction. A rule whose lines you change yourself is yours from then on.
+
+Nothing else is taken by itself. If the list names another server, sign-in, channel, invite command, announcer or download address, or lines this version cannot read, the rule says so and keeps working as it was. Check with the site, then add it again. If the list drops the site, the rule is switched off and says **No longer on the list**. Switch it on to keep using it as your own.
 
 If your site is not on the list, or the button is not there, add it by hand as below.
 

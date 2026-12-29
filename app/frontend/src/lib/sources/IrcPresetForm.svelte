@@ -50,6 +50,11 @@
 		{#if preset}
 			<p class="small muted" data-testid="irc-preset-about">{preset.about}</p>
 			<p class="small muted mono">{preset.server} · {preset.channel}</p>
+			<p class="small" data-testid="irc-preset-host">{t(preset.passkey ? 'irc.preset.passkeyGoes' : 'irc.preset.downloads', { host: preset.download_host })}</p>
+			{#if preset.invite_bot && !preset.channel_added}
+				<p class="small" data-testid="irc-preset-command">{t('irc.preset.command', { bot: preset.invite_bot, command: preset.invite_text })}</p>
+			{/if}
+			{#if preset.network_off}<p class="notice warn" role="status" data-testid="irc-preset-off">{t('irc.preset.networkOff')}</p>{/if}
 			{#if preset.network_added}
 				<p class="small muted" data-testid="irc-preset-added">{t('irc.preset.networkAdded')}</p>
 			{:else}

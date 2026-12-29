@@ -90,7 +90,7 @@ type IRCRuleInput struct {
 	Categories        []string `json:"categories"`
 	ExcludeCategories []string `json:"exclude_categories"`
 	// preset is set only when the rule is made from the announce list.
-	preset string
+	preset, presetTerms string
 }
 
 // String and GoString keep the passkey out of anything that prints the input.
@@ -170,4 +170,6 @@ type IRCRuleView struct {
 	// ListChanged says the list now names another server, channel or
 	// download host than the rule uses, which is never taken on its own.
 	ListChanged bool `json:"list_changed"`
+	// ListRemoved says the entry left the list, which switches the rule off.
+	ListRemoved bool `json:"list_removed"`
 }

@@ -103,4 +103,7 @@ type IRCRule struct {
 	// Preset is the announce list entry that keeps the definition current;
 	// empty for a rule a person wrote or has since changed.
 	Preset string `db:"preset" json:"preset"`
+	// PresetTerms is what the person agreed to when the rule was set up from
+	// the list: who is trusted and where secrets go. See presetTerms.
+	PresetTerms string `db:"preset_terms" json:"-"`
 }

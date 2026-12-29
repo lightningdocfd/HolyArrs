@@ -1,0 +1,1131 @@
+{
+ "cases": [
+  {
+   "name": "the example",
+   "ok": true,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "a raw hole",
+   "ok": true,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id|raw}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "msg before the bot",
+   "ok": true,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "/msg ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "no invite",
+   "ok": true,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": ""
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "invite to NickServ",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "NickServ SET PASSWORD hunter2"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "invite to a service after msg",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "msg ChanServ DROP {channel}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "invite to a service by server",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "nickserv@services.example.org SET PASSWORD x"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "invite to a channel",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "#public my key is {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "invite to two targets",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot,NickServ enter {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "invite to the nick itself",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "{nick} hello"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "invite with no words",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "short address",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "127.1:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "hex address",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "0x7f.1:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "local domain",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "localhost.localdomain:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "mdns name",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.tracker.local:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "costly pattern",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^(a|aa){1000}New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "empty announcer",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     ""
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "bad secret field",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ],
+    "secret_fields": [
+     "bad name"
+    ]
+   }
+  },
+  {
+   "name": "endless multiline wait",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ],
+    "multiline_timeout_ms": 999999999
+   }
+  },
+  {
+   "name": "key after a semicolon",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}&x=1;key=0123456789",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "key under an escaped name",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?pass%6Bey=0123456789",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "unknown hole mode",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id|x}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "unclosed hole",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}&a={",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "underscore in the host",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker_1.example.org/get/{id}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "no such port",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org:99999/get/{id}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "thirteen lines",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^(?P<title>.+) (?P<id>[0-9]+)$"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     },
+     {
+      "pattern": "x"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "a passkey group",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^(?P<title>.+) (?P<id>[0-9]+) (?P<passkey>.+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "unknown field",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ],
+    "fields": {
+     "seeders": "id"
+    }
+   }
+  },
+  {
+   "name": "space in the channel",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#two words",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "control character in the name",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Bad\u0007Name",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  }
+ ],
+ "escapes": [
+  [
+   "plain-1.0_~",
+   "plain-1.0_~"
+  ],
+  [
+   "two words",
+   "two%20words"
+  ],
+  [
+   "a+b",
+   "a%2Bb"
+  ],
+  [
+   "a/b?c&d=e#f",
+   "a%2Fb%3Fc%26d%3De%23f"
+  ],
+  [
+   ".",
+   "%2E"
+  ],
+  [
+   "..",
+   "%2E%2E"
+  ],
+  [
+   "é",
+   "%C3%A9"
+  ],
+  [
+   "100%",
+   "100%25"
+  ]
+ ]
+}
