@@ -449,8 +449,8 @@ The Auth column is the permission a caller needs, as pinned in the snapshot. The
 | PUT | `/api/v1/irc/networks/{id}/rules/{rule_id}` | settings |  |
 | DELETE | `/api/v1/irc/networks/{id}/rules/{rule_id}` | settings |  |
 | GET | `/api/v1/irc/networks/{id}/status` | manage_library |  |
-| GET | `/api/v1/irc/presets` | unlisted |  |
-| POST | `/api/v1/irc/presets/{id}/setup` | unlisted |  |
+| GET | `/api/v1/irc/presets` | manage_library |  |
+| POST | `/api/v1/irc/presets/{id}/setup` | settings |  |
 
 ## jobs
 
