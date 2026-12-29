@@ -14,7 +14,7 @@ import (
 func TestIRCAnnounceUpgradeKeepsEverySourceColumn(t *testing.T) {
 	dir := t.TempDir()
 	ctx := context.Background()
-	old, err := Open(dir, Options{MainMigrations: upTo(t, 305)})
+	old, err := Open(dir, Options{MainMigrations: upTo(t, 291)})
 	if err != nil {
 		t.Fatal(err)
 	}
