@@ -36,7 +36,7 @@ Outside connections go through `core/outbound`, so the local-network rules apply
 
 ## The announce log
 
-`irc_log.go` keeps the last 200 lines of each network in memory, at most 400 characters each. The reader adds one entry per listening rule, or one saying why no rule listens, and the worker adds the result. `ircRedact` runs before anything is stored: it strips control codes, then hides the connection's secrets, the rules' passkeys, what a pattern captures under a secret name, and any part of an address that reads like a key. A long run outside an address stays, so info hashes can be checked. `GET /api/v1/irc/networks/{id}/log` needs the settings permission and a strong sign-in, and is left out of the read-only routes.
+`irc_log.go` keeps the last 200 lines of each channel in memory, at most 400 characters each. The reader adds one entry per listening rule, or one saying why no rule listens, and the worker adds the result. `Matcher.Marks` says what a pattern picked out; `ircLogParts` cuts the already redacted line at those values, so marking never sees unredacted text. `ircRedact` runs before anything is stored: it strips control codes, then hides the connection's secrets, the rules' passkeys, what a pattern captures under a secret name, and any part of an address that reads like a key. A long run outside an address stays, so info hashes can be checked. `GET /api/v1/irc/networks/{id}/channels/{channel_id}/log` needs the settings permission and a strong sign-in, and is left out of the read-only routes.
 
 ## Routes
 

@@ -2,6 +2,7 @@ package sources
 
 import (
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
@@ -118,9 +119,9 @@ func (h *Handlers) restartIRCNetwork(w http.ResponseWriter, r *http.Request) {
 	webserver.WriteJSON(w, http.StatusAccepted, map[string]any{"restarting": true})
 }
 
-// ircNetworkLog answers the last channel lines and what was made of them.
+// ircChannelLog answers a channel's last lines and what was made of them.
 // Channel text is other people's, so it asks as much as changing the network.
-func (h *Handlers) ircNetworkLog(w http.ResponseWriter, r *http.Request) {
+func (h *Handlers) ircChannelLog(w http.ResponseWriter, r *http.Request) {
 	if !webserver.RequireStrong(w, r) {
 		return
 	}
@@ -128,9 +129,18 @@ func (h *Handlers) ircNetworkLog(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	id, ok := ircPathID(w, r, "channel_id", "channel")
+	if !ok {
+		return
+	}
+	i := slices.IndexFunc(n.Channels, func(c IRCChannelView) bool { return c.ID == id })
+	if i < 0 {
+		webserver.Fail(w, http.StatusNotFound, "no such channel")
+		return
+	}
 	lines := []IRCLogEntry{}
 	if h.IRCRun != nil {
-		lines = h.IRCRun.Log(n.ID)
+		lines = h.IRCRun.Log(n.ID, n.Channels[i].Name)
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	webserver.WriteJSON(w, http.StatusOK, map[string]any{"lines": lines})

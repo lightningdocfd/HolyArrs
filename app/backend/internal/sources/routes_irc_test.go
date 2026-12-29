@@ -37,8 +37,9 @@ func (f *fakeIRCRun) Dropped() uint64                             { return 3 }
 func (f *fakeIRCRun) Filtered() uint64                            { return 5 }
 func (f *fakeIRCRun) PendingNote(int64) (time.Time, string, bool) { return time.Time{}, "", false }
 func (f *fakeIRCRun) Handled() uint64                             { return 7 }
+func (f *fakeIRCRun) ForgetChannelLog(int64, string)              {}
 func (f *fakeIRCRun) ForgetLog(int64)                             {}
-func (f *fakeIRCRun) Log(int64) []IRCLogEntry {
+func (f *fakeIRCRun) Log(int64, string) []IRCLogEntry {
 	return []IRCLogEntry{{Channel: "#announce", Nick: "Bot", Text: "New: line", Outcome: ircLogRead}}
 }
 

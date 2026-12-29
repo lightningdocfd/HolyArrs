@@ -214,7 +214,8 @@ func (c *ircConn) onMessage(w *ircWriter) func(irc.Message) {
 			}
 		}()
 		rules := c.snapshot()
-		entry, logged := c.logLine(msg, rules)
+		entry, channel := c.logLine(msg, rules)
+		logged := channel != ""
 		heard, deaf := false, irc.OtherChannel
 		for _, l := range rules {
 			if h := l.Matcher.Hears(msg); h != irc.Heard {
@@ -224,7 +225,7 @@ func (c *ircConn) onMessage(w *ircWriter) func(irc.Message) {
 			heard = true
 			e := entry
 			e.Rule = l.Rule.Name
-			c.readWith(w, l, msg, e, logged)
+			c.readWith(w, l, msg, e, channel)
 		}
 		// A services bot answering in the channel is not an announce, so it is not logged.
 		if heard || !logged || msg.Kind == irc.KindNotice && strings.HasSuffix(strings.ToLower(msg.Nick), "serv") {
@@ -238,21 +239,22 @@ func (c *ircConn) onMessage(w *ircWriter) func(irc.Message) {
 		default:
 			entry.Outcome = ircLogNoRule
 		}
-		c.rt.addLog(c.id, entry)
+		c.rt.addLog(c.id, channel, entry)
 	}
 }
 
-// logLine is the redacted start of a log entry. It is false for a message
-// outside the joined channels, which is never kept.
-func (c *ircConn) logLine(msg irc.Message, rules []ircLiveRule) (IRCLogEntry, bool) {
+// logLine is the redacted start of a log entry and the joined channel it
+// belongs to. The channel is empty for any other message, which is never kept.
+func (c *ircConn) logLine(msg irc.Message, rules []ircLiveRule) (IRCLogEntry, string) {
 	c.mu.Lock()
 	cm := c.cm
 	c.mu.Unlock()
-	if !slices.ContainsFunc(c.channels, func(name string) bool { return cm.Equal(name, msg.Channel) }) {
-		return IRCLogEntry{}, false
+	i := slices.IndexFunc(c.channels, func(name string) bool { return cm.Equal(name, msg.Channel) })
+	if i < 0 {
+		return IRCLogEntry{}, ""
 	}
 	secrets := c.hidden(msg.Text, rules)
-	return IRCLogEntry{At: time.Now().UTC(), Channel: ircRedact(msg.Channel, secrets), Nick: ircRedact(msg.Nick, secrets), Text: ircRedact(msg.Text, secrets)}, true
+	return IRCLogEntry{At: time.Now().UTC(), Channel: ircRedact(msg.Channel, secrets), Nick: ircRedact(msg.Nick, secrets), Text: ircRedact(msg.Text, secrets)}, c.channels[i]
 }
 
 // hidden lists what must not be kept from a line: the connection's secrets,
@@ -267,13 +269,17 @@ func (c *ircConn) hidden(text string, rules []ircLiveRule) []string {
 }
 
 // readWith reads a message with a rule that listens to it.
-func (c *ircConn) readWith(w *ircWriter, l ircLiveRule, msg irc.Message, e IRCLogEntry, logged bool) {
+func (c *ircConn) readWith(w *ircWriter, l ircLiveRule, msg irc.Message, e IRCLogEntry, channel string) {
 	log := func(outcome string) uint64 {
-		if !logged {
+		if channel == "" {
 			return 0
 		}
 		e.Outcome = outcome
-		return c.rt.addLog(c.id, e)
+		if outcome != ircLogNoMatch {
+			secrets := c.hidden(msg.Text, c.snapshot())
+			e.Parts = ircLogParts(e.Text, l.Matcher.Marks(msg.Text), secrets)
+		}
+		return c.rt.addLog(c.id, channel, e)
 	}
 	rel, err := l.Matcher.Match(msg)
 	switch {

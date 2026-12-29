@@ -3065,6 +3065,28 @@
             ],
             "type": "string"
           },
+          "parts": {
+            "description": "The text cut into what the rule picked out and the rest.",
+            "items": {
+              "properties": {
+                "part": {
+                  "enum": [
+                    "title",
+                    "category",
+                    "size",
+                    "freeleech",
+                    "address"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
           "result": {
             "enum": [
               "chosen",
@@ -21398,14 +21420,22 @@
         "x-holyarrs-scope": "write"
       }
     },
-    "/api/v1/irc/networks/{id}/log": {
+    "/api/v1/irc/networks/{id}/channels/{channel_id}/log": {
       "get": {
-        "description": "The last 200 lines seen in the joined channels and what each rule made of them, newest first, with keys and passwords hidden. Kept in memory only. Needs a password sign-in or an API key.",
-        "operationId": "getIRCNetworkLog",
+        "description": "The channel's last 200 lines and what each rule made of them, newest first, with keys and passwords hidden. Kept in memory only. Needs a password sign-in or an API key.",
+        "operationId": "getIRCChannelLog",
         "parameters": [
           {
             "in": "path",
             "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "channel_id",
             "required": true,
             "schema": {
               "type": "integer"
@@ -21452,7 +21482,7 @@
             "description": "No such network."
           }
         },
-        "summary": "Get the recent lines of an IRC network",
+        "summary": "Get the recent lines of an IRC channel",
         "tags": [
           "IRC"
         ],

@@ -1,7 +1,7 @@
 // IRC announce: the form to request mapping and the words for a network's state.
 import type { Tone } from '#lib/core/format.ts';
 import { t } from '#lib/core/i18n/i18n.svelte.ts';
-import type { IrcChannel, IrcChannelForm, IrcLogLine, IrcNetwork, IrcNetworkForm, IrcRule, IrcRuleForm, IrcState, IrcStatus } from './irc-types.ts';
+import type { IrcChannel, IrcChannelForm, IrcLogLine, IrcLogPartName, IrcNetwork, IrcNetworkForm, IrcRule, IrcRuleForm, IrcState, IrcStatus } from './irc-types.ts';
 
 /** The longest invite command the server takes (the bot name and its text together). */
 export const inviteLimit = 501;
@@ -207,4 +207,25 @@ export function logWord(l: IrcLogLine): string {
 export function logDetail(l: IrcLogLine): string {
 	const result = l.result === 'chosen' ? t('irc.log.chosen') : l.result === 'held' ? t('irc.log.held') : l.result === 'not_picked' ? t('irc.log.notPicked') : l.result === 'failed' ? t('irc.log.failed') : '';
 	return [l.title, l.category, l.freeleech ? t('irc.rule.freeleech') : '', result].filter(Boolean).join(' · ');
+}
+
+/** The parts of a line a rule picks out, in the legend's order. */
+export const logParts: IrcLogPartName[] = ['title', 'category', 'size', 'freeleech', 'address'];
+
+export function partWord(part: IrcLogPartName): string {
+	switch (part) {
+		case 'title': return t('irc.log.part.title');
+		case 'category': return t('irc.log.part.category');
+		case 'size': return t('irc.log.part.size');
+		case 'freeleech': return t('irc.rule.freeleech');
+		default: return t('irc.log.part.address');
+	}
+}
+
+/** The mark beside a line: the words say the same, so it never carries the meaning alone. */
+export function logTone(l: IrcLogLine): 'ok' | 'wait' | 'fail' | 'idle' {
+	if (l.outcome === 'read') return 'ok';
+	if (l.outcome === 'filtered' || l.outcome === 'waiting') return 'wait';
+	if (l.outcome === 'dropped' || l.outcome === 'unreadable') return 'fail';
+	return 'idle';
 }

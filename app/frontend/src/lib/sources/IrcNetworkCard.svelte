@@ -23,7 +23,8 @@
 	let rules = $state<IrcRule[]>([]);
 	let rulesError = $state('');
 	let restarting = $state(false);
-	let showLog = $state(false);
+	let logOf = $state<number | null>(null);
+	let switching = $state<number | null>(null);
 	let channelForm = $state<IrcChannel | 'new' | null>(null);
 	let ruleForm = $state<IrcRule | 'new' | null>(null);
 
@@ -91,6 +92,18 @@
 			toasts.push(t('irc.channel.couldntRemove'), 'fail', { body: message(e) });
 		}
 	}
+	async function setChannel(c: IrcChannel, box: HTMLInputElement) {
+		switching = c.id;
+		try {
+			await api.put(`${base}/channels/${c.id}`, { enabled: box.checked });
+			await reload();
+		} catch (e) {
+			box.checked = c.enabled;
+			toasts.push(t('irc.channel.couldntSwitch', { name: c.name }), 'fail', { body: message(e) });
+		} finally {
+			switching = null;
+		}
+	}
 	async function removeRule(r: IrcRule) {
 		if (!(await ask(t('irc.rule.confirmRemove', { name: r.name }), { yes: t('irc.remove'), danger: true }))) return;
 		try {
@@ -128,12 +141,9 @@
 	{/if}
 	<div class="acts">
 		<Button variant="secondary" size="sm" disabled={restarting || !network.enabled} aria-busy={restarting} onclick={restart} data-testid="irc-restart" aria-label={t('irc.network.restartName', { name: network.name })}>{t('irc.network.restart')}</Button>
-		<Button variant="secondary" size="sm" onclick={() => (showLog = !showLog)} aria-expanded={showLog} aria-controls="irc-log-{network.id}" aria-label={t('irc.log.openName', { name: network.name })}>{t('irc.log.button')}</Button>
 		<Button variant="secondary" size="sm" onclick={onedit} aria-label={t('irc.network.changeName', { name: network.name })}>{t('irc.change')}</Button>
 		<Button variant="secondary" size="sm" onclick={removeNetwork} aria-label={t('irc.network.removeName', { name: network.name })}>{t('irc.remove')}</Button>
 	</div>
-
-	{#if showLog}<IrcLog networkId={network.id} id="irc-log-{network.id}" />{/if}
 
 	<h3 class="sec">{t('irc.channel.title')}</h3>
 	{#if channelForm}
@@ -148,13 +158,16 @@
 				{@const reason = live?.reason ?? c.last_error}
 				{@const joined = live ? live.joined : c.joined}
 				<li class="row-item" data-testid="irc-channel">
+					<label class="switch"><input type="checkbox" role="switch" checked={c.enabled} disabled={switching === c.id} onchange={(e) => setChannel(c, e.currentTarget)} aria-label={t('irc.channel.switchName', { name: c.name })} data-testid="irc-channel-switch" /><span class="sw" aria-hidden="true"></span></label>
 					<span class="mono cname">{c.name}</span>
 					<span class="st {channelTone({ enabled: c.enabled, joined }, reason)}"><i></i><span data-testid="irc-channel-state">{channelWord({ enabled: c.enabled, joined }, reason, netState)}</span></span>
 					{#if c.has_key}<span class="tag">{t('irc.channel.hasKey')}</span>{/if}
 					<span class="acts inline">
+						<Button variant="secondary" size="sm" onclick={() => (logOf = logOf === c.id ? null : c.id)} aria-expanded={logOf === c.id} aria-controls="irc-log-{c.id}" aria-label={t('irc.log.openName', { name: c.name })}>{t('irc.log.button')}</Button>
 						<Button variant="secondary" size="sm" onclick={() => (channelForm = c)} aria-label={t('irc.channel.changeName', { name: c.name })}>{t('irc.change')}</Button>
 						<Button variant="secondary" size="sm" onclick={() => removeChannel(c)} aria-label={t('irc.channel.removeName', { name: c.name })}>{t('irc.remove')}</Button>
 					</span>
+					{#if logOf === c.id}<IrcLog networkId={network.id} channelId={c.id} name={c.name} id="irc-log-{c.id}" />{/if}
 				</li>
 			{/each}
 		</ul>

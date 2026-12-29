@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { logDetail, logWord, channelBody, channelFormFrom, channelSecrets, channelTone, channelWord, countsLine, hasPassword, ircHost, secretsExposed, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord } from './irc.ts';
+import { logDetail, logTone, logWord, partWord, channelBody, channelFormFrom, channelSecrets, channelTone, channelWord, countsLine, hasPassword, ircHost, secretsExposed, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord } from './irc.ts';
 import type { IrcNetwork, IrcRule } from './irc-types.ts';
 
 const network: IrcNetwork = {
@@ -187,5 +187,16 @@ describe('announce log', () => {
 	it('lists what was read and what became of it', () => {
 		expect(logDetail({ ...line, outcome: 'read', title: 'A.Title', category: 'TV', freeleech: true, result: 'held' })).toBe('A.Title · TV · Freeleech · held');
 		expect(logDetail({ ...line, outcome: 'no_match' })).toBe('');
+	});
+});
+
+describe('log marks', () => {
+	const line = { at: '2026-01-01T00:00:00Z', channel: '#a', nick: 'Bot', text: 'x' };
+	it('names each part and tones each outcome', () => {
+		expect([partWord('title'), partWord('freeleech'), partWord('address')]).toEqual(['Title', 'Freeleech', 'Address']);
+		expect(logTone({ ...line, outcome: 'read' })).toBe('ok');
+		expect(logTone({ ...line, outcome: 'filtered' })).toBe('wait');
+		expect(logTone({ ...line, outcome: 'dropped' })).toBe('fail');
+		expect(logTone({ ...line, outcome: 'nick' })).toBe('idle');
 	});
 });

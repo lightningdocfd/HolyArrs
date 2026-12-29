@@ -179,7 +179,7 @@ GET /api/v1/home see
 GET /api/v1/imports see
 GET /api/v1/irc/networks see
 GET /api/v1/irc/networks/{id} see
-GET /api/v1/irc/networks/{id}/log settings
+GET /api/v1/irc/networks/{id}/channels/{channel_id}/log settings
 GET /api/v1/irc/networks/{id}/rules see
 GET /api/v1/irc/networks/{id}/rules/{rule_id} see
 GET /api/v1/irc/networks/{id}/status see

@@ -1,11 +1,13 @@
 package sources
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 )
 
@@ -45,18 +47,18 @@ func TestIRCLogKeepsTheLastLines(t *testing.T) {
 	r := &IRCRuntime{}
 	var first uint64
 	for i := 0; i < ircLogLines+5; i++ {
-		n := r.addLog(1, IRCLogEntry{Size: int64(i)})
+		n := r.addLog(1, "#A", IRCLogEntry{Size: int64(i)})
 		if i == 0 {
 			first = n
 		}
 	}
-	got := r.Log(1)
+	got := r.Log(1, "#a")
 	if len(got) != ircLogLines || got[0].Size != ircLogLines+4 || got[len(got)-1].Size != 5 {
 		t.Fatalf("%d lines, %d to %d", len(got), got[0].Size, got[len(got)-1].Size)
 	}
 	r.setLog(1, first, func(*IRCLogEntry) { t.Error("a line pushed out was changed") })
 	r.keepLogs(map[int64]string{2: "other"})
-	if len(r.Log(1)) != 0 {
+	if len(r.Log(1, "#a")) != 0 {
 		t.Fatal("a removed network kept its lines")
 	}
 }
@@ -75,7 +77,7 @@ func TestIRCLogSaysWhatHappened(t *testing.T) {
 	x.settle(1)
 	x.quiet()
 
-	lines := x.rt.Log(x.netID)
+	lines := x.rt.Log(x.netID, "#announce")
 	var got []string
 	for _, l := range lines {
 		got = append(got, l.Nick+":"+l.Outcome+":"+l.Filter+":"+l.Result)
@@ -87,6 +89,17 @@ func TestIRCLogSaysWhatHappened(t *testing.T) {
 	if strings.Join(got, " ") != want {
 		t.Fatalf("got %q, want %q", strings.Join(got, " "), want)
 	}
+	var marked []string
+	var whole strings.Builder
+	for _, p := range lines[0].Parts {
+		whole.WriteString(p.Text)
+		if p.Part != "" {
+			marked = append(marked, p.Part+"="+p.Text)
+		}
+	}
+	if whole.String() != lines[0].Text || strings.Join(marked, " ") != "title="+ircWanted+" size=4.2 GiB address=2 category=Movies/HD" {
+		t.Errorf("parts %q of %q", marked, lines[0].Text)
+	}
 	if read := lines[0]; read.Title != ircWanted || read.Category != "Movies/HD" || read.Size == 0 || read.Rule != "Tracker" {
 		t.Fatalf("read line %+v", read)
 	}
@@ -95,7 +108,8 @@ func TestIRCLogSaysWhatHappened(t *testing.T) {
 func TestIRCLogRouteNeedsAStrongSignInAndIsNotStored(t *testing.T) {
 	srv, _, _ := ircRoutesServer(t, &fakeIRCRun{})
 	id := idOf(t, do(t, "POST", srv.URL+"/api/v1/irc/networks", ircNetBody, http.StatusCreated))
-	url := srv.URL + "/api/v1/irc/networks/" + ircID(id) + "/log"
+	ch := idOf(t, do(t, "POST", srv.URL+"/api/v1/irc/networks/"+ircID(id)+"/channels", `{"name":"#announce"}`, http.StatusCreated))
+	url := srv.URL + "/api/v1/irc/networks/" + ircID(id) + "/channels/" + ircID(ch) + "/log"
 	res, err := http.Get(url)
 	if err != nil {
 		t.Fatal(err)
@@ -104,7 +118,8 @@ func TestIRCLogRouteNeedsAStrongSignInAndIsNotStored(t *testing.T) {
 	if res.StatusCode != http.StatusOK || res.Header.Get("Cache-Control") != "no-store" {
 		t.Fatalf("%d %q", res.StatusCode, res.Header.Get("Cache-Control"))
 	}
-	do(t, "GET", srv.URL+"/api/v1/irc/networks/999/log", "", http.StatusNotFound)
+	do(t, "GET", srv.URL+"/api/v1/irc/networks/999/channels/1/log", "", http.StatusNotFound)
+	do(t, "GET", srv.URL+"/api/v1/irc/networks/"+ircID(id)+"/channels/999/log", "", http.StatusNotFound)
 }
 
 // Skipping the sign-in on the local network is not enough to read channel text.
@@ -113,8 +128,50 @@ func TestIRCLogRefusesAWeakSignIn(t *testing.T) {
 	r := httptest.NewRequest(http.MethodGet, "/api/v1/irc/networks/1/log", nil)
 	r = r.WithContext(webserver.ContextWith(r.Context(), webserver.Caller{Via: "local_network"}))
 	w := httptest.NewRecorder()
-	h.ircNetworkLog(w, r)
+	h.ircChannelLog(w, r)
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+}
+
+// Turning a channel off leaves it and keeps what is stored for it.
+func TestIRCChannelTurnedOffIsLeftAndKept(t *testing.T) {
+	x := newIRCFix(t, 0)
+	ctx := context.Background()
+	c, err := x.svc.AddChannel(ctx, x.netID, IRCChannelInput{Name: "#extra", Key: "chan-key", InviteCommand: ptr("msg Bot letmein {nick}")}, domain.System)
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := func() bool {
+		for _, ch := range x.network().Channels {
+			if ch.ID == c.ID {
+				return ch.Joined
+			}
+		}
+		return false
+	}
+	x.start()
+	x.ready()
+	waitFor(t, "joined", joined)
+	off := false
+	v, err := x.svc.ChangeChannel(ctx, c.ID, IRCChannelInput{Enabled: &off}, domain.System)
+	if err != nil || v.Enabled || !v.HasKey || !v.HasInviteCommand {
+		t.Fatalf("off %+v %v", v, err)
+	}
+	cfg, err := x.svc.NetworkConfig(ctx, x.netID)
+	if err != nil || len(cfg.Channels) != 1 || cfg.Channels[0].Name != "#announce" {
+		t.Fatalf("joins %d %v", len(cfg.Channels), err)
+	}
+	waitFor(t, "a new connection", func() bool { return x.srv.connections() >= 2 })
+	x.ready()
+	waitFor(t, "left", func() bool { return !joined() })
+	on := true
+	if _, err := x.svc.ChangeChannel(ctx, c.ID, IRCChannelInput{Enabled: &on}, domain.System); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "joined again", joined)
+	cfg, err = x.svc.NetworkConfig(ctx, x.netID)
+	if err != nil || len(cfg.Channels) != 2 || cfg.Channels[1].Key != "chan-key" || cfg.Channels[1].InviteCommand == "" {
+		t.Fatalf("kept %v", err)
 	}
 }
