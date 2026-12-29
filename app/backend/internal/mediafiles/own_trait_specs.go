@@ -21,7 +21,7 @@ var SpecSources = []string{"cam", "telesync", "telecine", "workprint", "dvd", "t
 var SpecResolutions = []int{360, 480, 540, 576, 720, 1080, 2160}
 
 // specKinds are the test kinds a person may use, in the order shown.
-var specKinds = []string{"name", "group", "language", "source", "resolution", "size", "release_type", "edition", "year"}
+var specKinds = []string{"name", "group", "language", "source", "resolution", "size", "release_type", "edition", "year", "indexer_flag"}
 
 // spanishVariants are the language values a language test takes besides
 // the codes, "original" and "any": Spain's and Latin America's Spanish.
@@ -100,6 +100,10 @@ func CheckOwnSpecs(specs []OwnSpec) ([]OwnSpec, error) {
 				return nil, fieldErr("specs", "Condition %d: give a from and a to year, to not before from.", n)
 			}
 			s.Value = strconv.Itoa(a) + "-" + strconv.Itoa(b)
+		case "indexer_flag":
+			if !slices.Contains(IndexerFlags, s.Value) {
+				return nil, fieldErr("specs", "Condition %d: pick an indexer flag.", n)
+			}
 		default:
 			return nil, fieldErr("specs", "Condition %d: pick what it tests.", n)
 		}

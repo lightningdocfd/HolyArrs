@@ -232,9 +232,9 @@ func TestKidLimitTakesEffectWithoutSigningOut(t *testing.T) {
 func TestAPIKeyCarriesKidLimit(t *testing.T) {
 	f := gated(t, Options{})
 	own := ownerOf(t, f)
-	// Making a key needs settings, which a Kid may not hold, so the key is
-	// made first and the limit set afterwards (it then narrows the key too).
-	kai := join(t, f, invite(t, f, own, `{"role":"member","perms":["ask","settings"]}`), "kai")
+	// The key is made first and the limit set afterwards: the limit then
+	// narrows the key too.
+	kai := join(t, f, invite(t, f, own, `{"role":"member","perms":["ask"]}`), "kai")
 	resp, out := kai.do(t, f, "POST", "/api/v1/auth/keys", `{"label":"tablet"}`)
 	if resp.StatusCode != 201 {
 		t.Fatalf("make key: %d %s", resp.StatusCode, out)

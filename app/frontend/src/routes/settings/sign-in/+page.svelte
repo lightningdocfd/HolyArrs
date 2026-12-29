@@ -473,7 +473,7 @@
 
 	{/if}
 
-	<SettingsLinks label={t('settings.signIn.apiKeys')} links={[{ href: '/settings/api#keys-card', label: t('settings.signIn.apiKeys'), note: t('settings.signIn.apiKeysNote') }]} />
+	<SettingsLinks label={t('settings.signIn.apiKeys')} links={[isOwner ? { href: '/settings/api#keys-card', label: t('settings.signIn.apiKeys'), note: t('settings.signIn.apiKeysNote') } : { href: '/settings/account#keys-me', label: t('settings.signIn.apiKeys'), note: t('settings.signIn.apiKeysNoteMine') }]} />
 
 	<MoreOptions>
 		{#if settingsOk}

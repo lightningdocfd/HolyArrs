@@ -1,5 +1,6 @@
 // Helpers for steering a torrent Downloader by hand from the Downloads page: the Add sheet, the selection, the seeding rules and the row actions. Pure, so they can be tested.
 import { personText } from '../core/plain.ts';
+import { mayRemove } from './rowmenu.ts';
 import { t } from '#lib/core/i18n/i18n.svelte.ts';
 
 /** One add's answer from the server. */
@@ -38,7 +39,7 @@ export type TrackerProblem = 'error' | 'warning' | 'announce';
 type Tracked = { tracker?: string; tracker_problem?: TrackerProblem; members?: Tracked[] };
 
 /** What the toolbar's Start, Pause and Remove work on: the ticked rows if any, else the open row. */
-export type ToolTarget = { protocol?: string; downloader_kind?: string; state?: string; can_act: boolean; client_locked?: boolean; phase?: string };
+export type ToolTarget = { protocol?: string; downloader_kind?: string; state?: string; can_act: boolean; client_locked?: boolean; hide_only?: boolean; downloader_gone?: boolean; phase?: string };
 
 /** Reads the Add box, one link per line; blank lines are skipped. A line that is no magnet, http(s) link or info hash is bad. */
 export function splitLinks(text: string): { links: string[]; bad: string[] } {
@@ -310,7 +311,8 @@ export function problemWords(n: number): string {
 export function toolbarTargets<T extends ToolTarget>(picked: T[], open: T | undefined, want: 'paused' | 'running' | 'any', able: (r: T) => boolean = () => true): { rows: T[]; why: string } {
 	const pool = picked.length ? picked : open ? [open] : [];
 	if (!pool.length) return { rows: [], why: t('downloads.target.select') };
-	const live = pool.filter((r) => r.can_act && able(r));
+	// Remove has one rule everywhere: mayRemove, which also takes an ended job of a read-only Downloader (#2547).
+	const live = pool.filter((r) => (want === 'any' ? mayRemove(r) : r.can_act) && able(r));
 	// "Done" only when every blocked row has truly finished; a running row without permission or on a read-only Downloader stays read-only.
 	if (!live.length) {
 		const blocked = pool.filter((r) => !r.can_act);

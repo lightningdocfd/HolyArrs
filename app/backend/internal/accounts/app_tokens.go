@@ -204,6 +204,11 @@ func (a *Auth) removeMyAppToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	who, _ := webserver.From(r.Context())
+	// As with API keys: a leaked key must not sign the person's apps out.
+	if !canManageKeys(who) {
+		fail(w, http.StatusForbidden, "sign in to remove an app sign-in; a key cannot remove one")
+		return
+	}
 	if device, ok := a.removeAppToken(w, r, who.UserID); ok {
 		a.accountEvent(r, who.UserID, "app_token_removed", who.Name+" removed the app sign-in on "+device, map[string]any{"device": device})
 		w.WriteHeader(http.StatusNoContent)

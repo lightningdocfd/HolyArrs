@@ -182,6 +182,8 @@ func FuzzRead(f *testing.F) {
 	f.Add([]byte("fLaC\x84\x00\x00\x08\x00\x00\x00\x00\xff\xff\xff\xff"))
 	f.Add(m4a(true, textItem("\xa9alb", "a"), numItem("trkn", 2, 9), freeform("MusicBrainz Album Id", "ce37f6b9-fa75-4e59-950f-716ec7e91637")))
 	f.Add(m4aKeys([]string{"title", "track"}, "a", "3/9"))
+	f.Add(opusFile(1, 48000, "TITLE=a", "TRACKNUMBER=2"))
+	f.Add(vorbisFile(44100, 44100, "TITLE=a"))
 	f.Fuzz(func(t *testing.T, b []byte) {
 		_ = Length(bytes.NewReader(b), int64(len(b)))
 		got, _ := Read(bytes.NewReader(b))

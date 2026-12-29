@@ -192,7 +192,7 @@ Drop `(holyarrs/)?` from the patterns when you use no URL base, or change it to 
 `/metrics` gives counts in the Prometheus text format. It is off until you switch it on.
 
 1. Set `HOLYARRS_METRICS=1` and restart.
-2. Make a key with only the `metrics_read` scope. The key screen makes full-access keys, so make one there (**Settings > API Keys**), use it for this one call, then revoke it:
+2. Make a key with only the `metrics_read` scope. The key screen has no metrics-only choice, so as the owner or an admin make an **Everything you may do** key there (**My account > API keys**), use it for this one call, then revoke it:
 
    ```
    curl -X POST http://holyarrs:6262/api/v1/auth/keys -H "X-Api-Key: <full key>" -H "Content-Type: application/json" -d '{"label": "prometheus", "scopes": ["metrics_read"]}'

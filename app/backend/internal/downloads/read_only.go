@@ -21,6 +21,7 @@ var optionalInterfaces = []reflect.Type{
 	reflect.TypeFor[Controller](),
 	reflect.TypeFor[TorrentController](),
 	reflect.TypeFor[TorrentInspector](),
+	reflect.TypeFor[TorrentReader](),
 	reflect.TypeFor[Retrier](),
 	reflect.TypeFor[AllLister](),
 	reflect.TypeFor[ActiveLister](),
@@ -83,10 +84,12 @@ type roRTorrent struct {
 	roActiveLister
 }
 
-// roTransmission is Transmission's shape: the engine plus the full list.
+// roTransmission is Transmission's shape: the engine, the full list and what
+// the detail tabs read.
 type roTransmission struct {
 	*roCore
 	roAllLister
+	roTorrentReader
 }
 
 // roAria2 is aria2's shape: the engine plus the row controls and its run id.
@@ -103,6 +106,8 @@ type roController struct{ c *roCore }
 type roTorrentController struct{ c *roCore }
 
 type roTorrentInspector struct{ c *roCore }
+
+type roTorrentReader struct{ c *roCore }
 
 type roRetrier struct{ c *roCore }
 
@@ -199,6 +204,18 @@ func (r roTorrentInspector) Properties(ctx context.Context, id string) (TorrentD
 
 func (r roTorrentInspector) TorrentFiles(ctx context.Context, id string) ([]TorrentFile, error) {
 	return r.c.inner.(TorrentInspector).TorrentFiles(ctx, id)
+}
+
+func (r roTorrentReader) TorrentFiles(ctx context.Context, id string) ([]TorrentFile, error) {
+	return r.c.inner.(TorrentReader).TorrentFiles(ctx, id)
+}
+
+func (r roTorrentReader) Peers(ctx context.Context, id string) ([]Peer, error) {
+	return r.c.inner.(TorrentReader).Peers(ctx, id)
+}
+
+func (r roTorrentReader) Trackers(ctx context.Context, id string) ([]Tracker, error) {
+	return r.c.inner.(TorrentReader).Trackers(ctx, id)
 }
 
 func (roTorrentInspector) SetFilePriority(context.Context, string, []int, int) error {
@@ -328,7 +345,7 @@ func readOnlyWrap(inner Engine, allowAdd bool) Engine {
 	case shapeOf(&Aria2{}):
 		return roAria2{c, roController{c}, roSessioner{c}}
 	case shapeOf(&Transmission{}):
-		return roTransmission{c, roAllLister{c}}
+		return roTransmission{c, roAllLister{c}, roTorrentReader{c}}
 	}
 	return c
 }

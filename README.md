@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: indexer sites now come from an online list.** A site can be fixed or added without a new version, and fake torrent listings are no longer picked by themselves. [See what's new](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: everyone can have their own API keys.** Quality Rules can score freeleech and other indexer flags, the Transmission detail tabs work again, and French movies keep their French titles. [See what's new](https://holyarrs.com/whats-new/)
 
 > Every poster, trailer and score in your HolyArrs comes from a server I run and pay for myself, so it stays free for everyone. If HolyArrs made movie night a little better, a sponsor keeps the lights on for all of us 💛
 >

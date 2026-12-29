@@ -105,6 +105,92 @@ func (s *Service) RecheckAdoptedPoints(ctx context.Context) (int, error) {
 	})
 }
 
+// RecheckTrackPoints runs once per install. Good enough points used to be
+// counted from the name alone, so a file that reaches them with its audio
+// tracks or size stayed marked "better copy wanted". Only marked files are
+// judged again: no search starts because of it.
+func (s *Service) RecheckTrackPoints(ctx context.Context) (int, error) {
+	const key = "track_points_rechecked"
+	if database.SettingOr(ctx, s.Store.Read(), "this_app", key, "") != "" {
+		return 0, nil
+	}
+	sets, err := database.Select[mediafiles.PickRules](ctx, s.Store.Read(), "pick_rules", "1=1 ORDER BY id")
+	if err != nil {
+		return 0, err
+	}
+	var ids []int64
+	for _, p := range sets {
+		if p.Body.GoodEnoughPoints == nil {
+			continue
+		}
+		vs, err := mediafiles.VersionIDsWithPickRules(ctx, s.Store.Read(), p.ID)
+		if err != nil {
+			return 0, err
+		}
+		for _, v := range vs {
+			marked, err := mediafiles.MarkedSlotIDs(ctx, s.Store.Read(), v)
+			if err != nil {
+				return 0, err
+			}
+			ids = append(ids, marked...)
+		}
+	}
+	// By Slot, not by Version: a show can have thousands of marked episodes,
+	// too many for one write.
+	return s.repairVersions(ctx, ids, key, func(tx *sql.Tx, id int64) (int, error) {
+		var sl mediafiles.Slot
+		if err := database.Get(ctx, tx, "slots", id, &sl); errors.Is(err, database.ErrNotFound) {
+			return 0, nil
+		} else if err != nil {
+			return 0, err
+		}
+		var v mediafiles.Version
+		if err := database.Get(ctx, tx, "versions", sl.VersionID, &v); err != nil {
+			return 0, err
+		}
+		var t mediafiles.Title
+		if err := database.Get(ctx, tx, "titles", v.TitleID, &t); err != nil {
+			return 0, err
+		}
+		var pr mediafiles.PickRules
+		if err := database.Get(ctx, tx, "pick_rules", v.PickRulesID, &pr); err != nil {
+			return 0, err
+		}
+		return clearMarksTx(ctx, tx, v, t, pr, []mediafiles.Slot{sl}, domain.System)
+	})
+}
+
+// clearMarksTx clears the mark of the Slots whose File is good enough after all,
+// and does nothing else: no search starts, and a File still short stays as it
+// is. A Slot that looks for a copy of a File gone from disk keeps looking.
+func clearMarksTx(ctx context.Context, tx *sql.Tx, v mediafiles.Version, t mediafiles.Title, pr mediafiles.PickRules, slots []mediafiles.Slot, by domain.Actor) (int, error) {
+	changed := 0
+	for _, sl := range slots {
+		looks := sl.State == mediafiles.SlotBetterWanted
+		if sl.FileID == nil || sl.GoodEnough && !looks {
+			continue
+		}
+		var f mediafiles.File
+		if err := database.Get(ctx, tx, "files", *sl.FileID, &f); err != nil || !slotGoodTx(ctx, tx, v, t, pr, sl, f) {
+			continue
+		}
+		rests := looks && f.State == "present"
+		if sl.GoodEnough && !rests {
+			continue
+		}
+		if rests {
+			if err := mediafiles.MoveSlotTx(tx, sl.ID, mediafiles.SlotInLibrary, "the points of its file were counted again", by); err != nil {
+				return 0, err
+			}
+		}
+		if err := mediafiles.MarkSlotGoodTx(tx, sl.ID); err != nil {
+			return 0, err
+		}
+		changed++
+	}
+	return changed, nil
+}
+
 // rejudgeVersions reads the quality of each Version's files again (adopted
 // ones only unless all), then marks the setting done.
 func (s *Service) rejudgeVersions(ctx context.Context, versionIDs []int64, all bool, setting string) (int, error) {
@@ -113,6 +199,8 @@ func (s *Service) rejudgeVersions(ctx context.Context, versionIDs []int64, all b
 	})
 }
 
+// repairVersions runs repair on each Version (or Slot) id, 50 in a write, then
+// marks the setting done.
 func (s *Service) repairVersions(ctx context.Context, versionIDs []int64, setting string, repair func(*sql.Tx, int64) (int, error)) (int, error) {
 	changed := 0
 	// Small writes, so the app stays responsive on a large Library.
@@ -179,10 +267,12 @@ func rejudgeVersionTx(ctx context.Context, tx *sql.Tx, versionID int64, all bool
 
 // OldRelease is what the old app recorded of the release one of its files
 // came from: the name it was downloaded as (Sonarr's and Radarr's scene
-// name) and its release group.
+// name), its release group and its indexer flags.
 type OldRelease struct {
 	Name  string `json:"name,omitempty"`
 	Group string `json:"group,omitempty"`
+	// Flags are its indexer flags (mediafiles.IndexerFlags).
+	Flags []string `json:"flags,omitempty"`
 }
 
 // SetRecordedFiles stores what the old app recorded for each of a title's
@@ -255,12 +345,19 @@ func (s *Service) setRecordedFiles(ctx context.Context, titleID, versionID int64
 // file name (as adoption sets it) or empty: a name HolyArrs took from a
 // Release it downloaded is kept. The group is set only when the File has
 // none or the rest of an ID tag: the old app's, else the one its new release
-// name names.
+// name names. The flags are taken only when the File has none.
 func takeOldRelease(f *mediafiles.File, r OldRelease) bool {
-	if f.Origin != "adopted" || r == (OldRelease{}) {
+	if f.Origin != "adopted" || r.Name == "" && r.Group == "" && len(r.Flags) == 0 {
 		return false
 	}
 	changed := false
+	if len(r.Flags) > 0 && len(mediafiles.SourceFlags(f.MediaInfo)) == 0 {
+		if f.MediaInfo == nil {
+			f.MediaInfo = map[string]any{}
+		}
+		f.MediaInfo[mediafiles.SourceFlagsKey] = r.Flags
+		changed = true
+	}
 	base := strings.TrimSuffix(path.Base(f.RelativePath), path.Ext(f.RelativePath))
 	if r.Name != "" && (f.ReleaseName == nil || *f.ReleaseName == "" || *f.ReleaseName == base) && r.Name != base {
 		name := r.Name

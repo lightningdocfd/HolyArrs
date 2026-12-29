@@ -618,10 +618,20 @@ func (im *Importer) recordByHand(ctx context.Context, r *ByHandResult, src, targ
 		// A file of another size than its name claims is judged by what it is.
 		mediafiles.RecordReleaseQuality(info, release, p)
 	}
+	f := &mediafiles.File{SlotIDs: []int64{sl.ID}, VersionID: ver.ID, RelativePath: filepath.ToSlash(rel), Size: size, AddedAt: time.Now().UTC(),
+		Quality:   mediafiles.Quality{Resolution: p.Resolution.Value, Source: p.Source.Value, Codec: p.Codec.Value, HDR: p.HDR.Value},
+		Languages: InspectedLanguages(facts), MediaInfo: info, ReleaseName: &release, Origin: "imported", PlacedBy: r.PlacedBy,
+		FellBack: r.FellBack, Role: "main", State: "present"}
+	if g := p.Group.Value; g != "" && item.Kind != "track" {
+		f.Group = &g
+	}
+	if item.Kind == "track" {
+		f.Quality, f.Languages = mediafiles.Quality{Source: strings.TrimPrefix(strings.ToLower(filepath.Ext(src)), ".")}, []string{}
+	}
 	var pr mediafiles.PickRules
 	ge := false
 	if database.Get(ctx, im.Store.Read(), "pick_rules", ver.PickRulesID, &pr) == nil {
-		ge, _ = mediafiles.ImportedFile(mediafiles.RecordedName(release, info), p.Group.Value, info, ver, ti, pr.Body)
+		ge, _ = mediafiles.PlacedFile(*f, release, ver, ti, pr.Body)
 	}
 	state, why := mediafiles.SlotInLibrary, "imported by hand"
 	if !ge && mediafiles.SlotKept(sl, item.KeepUpToDate, ver.KeepUpToDate) {
@@ -659,16 +669,6 @@ func (im *Importer) recordByHand(ctx context.Context, r *ByHandResult, src, targ
 				now, rec.old.ID); err != nil {
 				return err
 			}
-		}
-		f := &mediafiles.File{SlotIDs: []int64{sl.ID}, VersionID: ver.ID, RelativePath: filepath.ToSlash(rel), Size: size, AddedAt: time.Now().UTC(),
-			Quality:   mediafiles.Quality{Resolution: p.Resolution.Value, Source: p.Source.Value, Codec: p.Codec.Value, HDR: p.HDR.Value},
-			Languages: InspectedLanguages(facts), MediaInfo: info, ReleaseName: &release, Origin: "imported", PlacedBy: r.PlacedBy,
-			FellBack: r.FellBack, Role: "main", State: "present"}
-		if g := p.Group.Value; g != "" && item.Kind != "track" {
-			f.Group = &g
-		}
-		if item.Kind == "track" {
-			f.Quality, f.Languages = mediafiles.Quality{Source: strings.TrimPrefix(strings.ToLower(filepath.Ext(src)), ".")}, []string{}
 		}
 		// A library scan may have noted this file as found, with or without its episodes; that note gives way.
 		srcRel := f.RelativePath

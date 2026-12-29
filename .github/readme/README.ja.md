@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: インデクサーのサイトをオンラインの一覧から取得するようになりました。** 新しいバージョンがなくてもサイトの修正や追加ができ、偽のトレント情報が自動で選ばれることもなくなりました。 [新機能を見る](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: 誰でも自分の API キーを持てるようになりました。** クオリティルールでフリーリーチなどのインデクサーフラグにスコアを付けられ、Transmission の詳細タブがまた動くようになり、フランス映画はフランス語のタイトルのままになります。 [新機能を見る](https://holyarrs.com/whats-new/)
 
 > HolyArrs のポスター、予告編、スコアはすべて、私が自分で運営し費用を払っているサーバーから届いています。だから誰でも無料で使えます。HolyArrs で映画の夜が少しでも楽しくなったなら、スポンサーになってみんなの明かりを灯し続けてください 💛
 >

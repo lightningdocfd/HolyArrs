@@ -11,7 +11,7 @@ A data pack is a JSON file with data only. It cannot run code, fetch an address,
 ## Before you start
 
 - You are the owner.
-- You have an API key with the `admin` scope. Keys with `health_read`, `read` or `write` are refused.
+- You have an API key with the `admin` scope (**Everything you may do** when you make it). Keys with `health_read`, `read` or `write` are refused.
 - You have the pack JSON. Use the pack you were given, or write one from the shape under **For experts**.
 
 ## Move a pack

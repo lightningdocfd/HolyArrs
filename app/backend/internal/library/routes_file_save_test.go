@@ -157,11 +157,24 @@ func TestFileSaveNamesTheFileSafely(t *testing.T) {
 		w.Header().Get("Content-Type") != "video/mp4" {
 		t.Fatalf("non-ASCII: %d %q %v", w.Code, cd, w.Header())
 	}
-	quoted := g.add(`Say "hi"; now.mkv`, "x", "main", "present")
-	if cd := g.get("GET", quoted, nil, nil).Header().Get("Content-Disposition"); cd != `attachment; filename="Say \"hi\"; now.mkv"` {
-		t.Fatalf("quotes: %q", cd)
+	spaced := g.add("Say hi; now.mkv", "x", "main", "present")
+	if cd := g.get("GET", spaced, nil, nil).Header().Get("Content-Disposition"); cd != `attachment; filename="Say hi; now.mkv"` {
+		t.Fatalf("spaces: %q", cd)
+	}
+	// A quote stays in the name and the header escapes it, and a line break
+	// never reaches the header. Windows can't create such files, so these are
+	// checked in memory on every platform.
+	if cd := saveDisposition(saveName(g.dir + `/Say "hi"; now.mkv`)); cd != `attachment; filename="Say \"hi\"; now.mkv"` {
+		t.Fatalf("quote in name: %q", cd)
+	}
+	if cd := saveDisposition(saveName(g.dir + "/Bad\r\nSet-Cookie: x=1.mkv")); cd != `attachment; filename="BadSet-Cookie: x=1.mkv"` {
+		t.Fatalf("line break in name: %q", cd)
 	}
 	if runtime.GOOS != "windows" {
+		quoted := g.add(`Say "hi"; now.mkv`, "x", "main", "present")
+		if cd := g.get("GET", quoted, nil, nil).Header().Get("Content-Disposition"); cd != `attachment; filename="Say \"hi\"; now.mkv"` {
+			t.Fatalf("quotes: %q", cd)
+		}
 		// A line break in a name on disk can't reach the header.
 		broken := g.add("Bad\r\nSet-Cookie: x=1.mkv", "x", "main", "present")
 		w := g.get("GET", broken, nil, nil)

@@ -9,7 +9,7 @@ Call the same JSON API the web app uses, under `/api/v1`, from your own scripts.
 
 ## Make your first call
 
-1. Open **Settings > API > API keys** and make a key. Copy it now; it is shown once. A key made there has the `all` scope; see [the API guide](../dev/api.md) for a narrower one.
+1. Open **My account**, find **API keys**, make a key and pick what it may do: **Look only** when it only reads. Copy it now; it is shown once. Everyone can make their own keys; a key never does more than its person may. The owner also sees everyone's keys in **Settings > API Keys**. See [the API guide](../dev/api.md) for narrower scopes.
 2. Send it in the `X-Api-Key` header on every call. Never put it in the address.
 3. Call the base address. Under a URL base of `/holyarrs`, it is `http://your-server:6262/holyarrs/api/v1`.
 
@@ -182,9 +182,10 @@ The Auth column is the permission a caller needs, as pinned in the snapshot. The
 | POST | `/api/v1/auth/invites/{token}/media-server/{kind}` | unlisted |  |
 | POST | `/api/v1/auth/invites/{token}/plex/finish` | unlisted |  |
 | POST | `/api/v1/auth/invites/{token}/plex/start` | unlisted |  |
-| GET | `/api/v1/auth/keys` | settings |  |
-| POST | `/api/v1/auth/keys` | settings |  |
-| DELETE | `/api/v1/auth/keys/{id}` | settings |  |
+| GET | `/api/v1/auth/keys` | signed_in |  |
+| POST | `/api/v1/auth/keys` | signed_in |  |
+| PUT | `/api/v1/auth/keys/{id}` | signed_in |  |
+| DELETE | `/api/v1/auth/keys/{id}` | signed_in |  |
 | POST | `/api/v1/auth/login` | unlisted |  |
 | POST | `/api/v1/auth/login/two-factor` | unlisted |  |
 | POST | `/api/v1/auth/logout` | self |  |

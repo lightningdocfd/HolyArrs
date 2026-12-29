@@ -11,8 +11,8 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/library/trashtest"
 )
 
-// TestTrashBuildParity pins what TRaSH sync makes of the test tree, so
-// sharing its converter with the old-apps import changes nothing for it.
+// TestTrashBuildParity pins what TRaSH sync makes of the test tree, so a
+// change to the converter it shares with the old-apps import shows.
 func TestTrashBuildParity(t *testing.T) {
 	c := NewTrashGuides()
 	c.Raw, c.API = trashtest.Serve(t, trashtest.Files)

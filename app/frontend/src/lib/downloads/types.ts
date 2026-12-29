@@ -69,7 +69,7 @@ export interface OwnTrait {
 /** One test (condition) of a trait: synced, imported or built by hand. */
 export interface OwnSpec {
 	name: string;
-	kind: 'name' | 'group' | 'edition' | 'language' | 'source' | 'modifier' | 'resolution' | 'size' | 'release_type' | 'year';
+	kind: 'name' | 'group' | 'edition' | 'language' | 'source' | 'modifier' | 'resolution' | 'size' | 'release_type' | 'year' | 'indexer_flag';
 	value: string;
 	negate?: boolean;
 	required?: boolean;

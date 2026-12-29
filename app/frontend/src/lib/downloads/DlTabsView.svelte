@@ -10,7 +10,7 @@
 	import { badKind, logDays, quietPeers } from './panel-words.ts';
 	import { problem } from './problem.ts';
 	import { stageOf } from './status-tabs.ts';
-	import { repairSteps, serverRows } from './usenet.ts';
+	import { editable, repairSteps, serverRows } from './usenet.ts';
 	import { live, type PaneDetail } from './pane-detail.svelte.ts';
 	import PersonText from '#lib/ui/PersonText.svelte';
 	import { personText } from '#lib/core/plain.ts';
@@ -22,6 +22,7 @@
 	let { r, tab, pane, importOf, watch, mayEdit }: { r: DownloadRow; tab: PaneTab; pane: PaneDetail; importOf: Map<number, ImportRecord>; watch: boolean; mayEdit: (r: DownloadRow) => boolean } = $props();
 
 	const tor = $derived(protocolOf(r) === 'torrent');
+	const edits = $derived(!watch && mayEdit(r) && editable(r.downloader_kind));
 	const d = $derived(pane.det.id === r.id ? pane.det.detail : undefined);
 
 	function dirAllSkipped(list: { name: string; priority: number }[]): Map<string, boolean> {
@@ -102,7 +103,7 @@
 			{/if}
 			<div class="fbar" hidden={files.length === 1}>
 				<input type="search" class="tfld" bind:this={pane.fqEl} bind:value={pane.fq} placeholder={t('downloads.tv.filter')} aria-label={t('downloads.tv.filter')} onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pane.fq = ''; } }} data-testid="dl-files-filter" />
-				{#if pane.fsel.size && !watch && mayEdit(r)}
+				{#if pane.fsel.size && edits}
 					<span class="k" aria-live="polite" data-testid="dl-files-picked">{pane.fsel.size} {t('downloads.sel.selected')}</span>
 					{#each PRIOS as o (o.v)}<button type="button" class="xbn" disabled={pane.filesBusy} onclick={() => pane.setPrio(r, indexesUnder(files, pane.fsel), o.v)} data-testid="dl-files-prio-{o.v}">{o.label}</button>{/each}
 					<button type="button" class="xbn" onclick={() => (pane.fsel = new Set())} data-testid="dl-files-clear">{t('downloads.sel.clear')}</button>
@@ -117,7 +118,7 @@
 						<td class="c-name"><span class="fn" title={f.name}>{f.name.split('/').pop()}</span></td>
 						<td class="c-num c-size">{bytes(f.size)}</td>
 						<td class="c-prog"><span class="pbar"><i style="width: {pc}%"></i></span><span class="pv">{pc}%</span></td>
-						<td class="c-prio"><select class="pick" aria-label={t('downloads.tv.prioOf', { name: f.name })} value={PRIOS.some((o) => o.v === f.priority) ? f.priority : 1} disabled={watch || pane.filesBusy || !mayEdit(r)} onchange={(e) => pane.setPrio(r, [f.index], Number(e.currentTarget.value))}>{#each PRIOS as o (o.v)}<option value={o.v}>{o.label}</option>{/each}</select></td>
+						<td class="c-prio"><select class="pick" aria-label={t('downloads.tv.prioOf', { name: f.name })} value={f.priority === -1 || PRIOS.some((o) => o.v === f.priority) ? f.priority : 1} disabled={!edits || pane.filesBusy} onchange={(e) => pane.setPrio(r, [f.index], Number(e.currentTarget.value))}>{#if f.priority === -1}<option value={-1}>{t('downloads.priority.low')}</option>{/if}{#each PRIOS as o (o.v)}<option value={o.v}>{o.label}</option>{/each}</select></td>
 					</tr></tbody>
 				</table></div>
 			{:else if !shownF.length}
@@ -126,17 +127,17 @@
 			<div class="tblw" data-testid="dl-filetable"><table class="t2">
 				<thead><tr><th class="c-chk"><span class="sr">{t('downloads.tv.download')}</span></th><th class="c-name">{t('downloads.fact.name')}</th><th class="c-num c-size">{t('downloads.pf.size')}</th><th class="c-prog">{t('downloads.col.progress')}</th><th class="c-prio">{t('downloads.act.priority')}</th><th class="c-num c-rem">{t('downloads.tv.remaining')}</th></tr></thead>
 				<tbody>
-					{#each rowsT as x, ri (x.key)}
+					{#each rowsT as x, ri (`${x.i}|${x.key}`)}
 						{@const pc = x.size ? Math.floor((x.done / x.size) * 100) : 0}
 						{@const f = x.dir ? undefined : shownF[x.i]}
 						{@const skipped = f ? f.priority === 0 : (dirSkipped.get(x.key) ?? false)}
 						<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 						<tr class:sel={pane.sel[`${r.id}:f`] === x.key || pane.fsel.has(x.key)} class:off={skipped} tabindex={ri === 0 ? 0 : -1} aria-selected={pane.fsel.has(x.key)} onclick={(e) => pane.fileClick(e, r, keys, x.key)} onkeydown={(e) => { trNav(e); if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pane.fileClick(e, r, keys, x.key); } }} data-testid="dl-filerow">
-							<td class="c-chk"><input type="checkbox" checked={!skipped} disabled={watch || pane.filesBusy || !mayEdit(r)} aria-label={t('downloads.tv.downloadFile', { name: x.name })} onclick={(e) => e.stopPropagation()} onchange={(e) => pane.setPrio(r, fileIndexes(files, x.key), e.currentTarget.checked ? 1 : 0)} /></td>
+							<td class="c-chk"><input type="checkbox" checked={!skipped} disabled={!edits || pane.filesBusy} aria-label={t('downloads.tv.downloadFile', { name: x.name })} onclick={(e) => e.stopPropagation()} onchange={(e) => pane.setPrio(r, fileIndexes(files, x.key), e.currentTarget.checked ? 1 : 0)} /></td>
 							<td class="c-name"><span class="fnm" style="padding-left: {x.depth * 14}px">{#if x.dir}<button type="button" class="fold" class:shut={pane.closed[`${r.id}|${x.key}`]} aria-label={t(pane.closed[`${r.id}|${x.key}`] ? 'downloads.tv.expandName' : 'downloads.tv.collapseName', { name: x.name })} aria-expanded={!pane.closed[`${r.id}|${x.key}`]} onclick={(e) => { e.stopPropagation(); pane.closed[`${r.id}|${x.key}`] = !pane.closed[`${r.id}|${x.key}`]; }}><Icon name="chevronDown" size={14} stroke={2.2} /></button>{:else}<span class="fold sp0"></span>{/if}<span class="fn" title={x.key}>{x.name}</span></span></td>
 							<td class="c-num c-size">{bytes(x.size)}</td>
 							<td class="c-prog"><span class="pbar"><i style="width: {pc}%"></i></span><span class="pv">{pc}%</span></td>
-							<td class="c-prio">{#if f}<select class="pick" aria-label={t('downloads.tv.prioOf', { name: x.name })} value={PRIOS.some((o) => o.v === f.priority) ? f.priority : 1} disabled={watch || pane.filesBusy || !mayEdit(r)} onclick={(e) => e.stopPropagation()} onchange={(e) => pane.setPrio(r, [f.index], Number(e.currentTarget.value))}>{#each PRIOS as o (o.v)}<option value={o.v}>{o.label}</option>{/each}</select>{/if}</td>
+							<td class="c-prio">{#if f}<select class="pick" aria-label={t('downloads.tv.prioOf', { name: x.name })} value={f.priority === -1 || PRIOS.some((o) => o.v === f.priority) ? f.priority : 1} disabled={!edits || pane.filesBusy} onclick={(e) => e.stopPropagation()} onchange={(e) => pane.setPrio(r, [f.index], Number(e.currentTarget.value))}>{#if f.priority === -1}<option value={-1}>{t('downloads.priority.low')}</option>{/if}{#each PRIOS as o (o.v)}<option value={o.v}>{o.label}</option>{/each}</select>{/if}</td>
 							<td class="c-num c-rem">{bytes(Math.max(0, x.size - x.done))}</td>
 						</tr>
 					{/each}
@@ -154,7 +155,7 @@
 			<div class="tblw" data-testid="dl-peertable"><table class="t2">
 				<thead><tr><th class="c-name">{t('downloads.tv.address')}</th><th class="c-cl">{t('downloads.tv.client')}</th><th class="c-prog">{t('downloads.col.progress')}</th><th class="c-num">↓</th><th class="c-num">↑</th><th class="c-fl">{t('downloads.tv.flags')}</th></tr></thead>
 				<tbody>
-					{#each peers as p, ri (p.address)}
+					{#each peers as p, ri (ri)}
 						<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 						<tr class:sel={pane.sel[`${r.id}:p`] === p.address} tabindex={ri === 0 ? 0 : -1} onclick={() => (pane.sel[`${r.id}:p`] = p.address)} onkeydown={(e) => { trNav(e); if (e.key === 'Enter') pane.sel[`${r.id}:p`] = p.address; }} data-testid="dl-peerrow">
 							<td class="c-name"><span class="fn">{p.address}</span></td>
@@ -177,14 +178,14 @@
 			<div class="tblw" data-testid="dl-trackertable"><table class="t2">
 				<thead><tr><th class="c-name">{t('downloads.col.tracker')}</th><th class="c-num c-tier">{t('downloads.tv.tier')}</th><th>{t('downloads.col.status')}</th><th class="c-num">{t('downloads.facet.peers')}</th><th class="c-num">{t('downloads.facet.seeds')}</th><th class="c-msg">{t('downloads.hd.message')}</th><th class="c-num">{t('downloads.tv.nextCheck')}</th></tr></thead>
 				<tbody>
-					{#each trs as x, ri (x.url + x.tier)}
+					{#each trs as x, ri (ri)}
 						<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 						<tr class:sel={pane.sel[`${r.id}:t`] === (x.ref || x.url)} class:fixed={x.fixed} tabindex={ri === 0 ? 0 : -1} onclick={() => pane.pickTracker(r, x)} onkeydown={(e) => { trNav(e); if (e.key === 'Enter') pane.pickTracker(r, x); }} data-testid="dl-trackerrow" data-fixed={x.fixed ? 'true' : undefined}>
 							<td class="c-name"><span class="fn">{x.url}</span></td>
 							<td class="c-num c-tier">{x.fixed ? '' : x.tier}</td>
 							<td><span class="st-{x.status === 'working' ? 'working' : x.status === 'not_contacted' ? 'updating' : 'error'}">{TRACKER_WORD[x.status] ?? x.status}</span></td>
-							<td class="c-num">{x.peers}</td>
-							<td class="c-num">{x.seeds}</td>
+							<td class="c-num">{x.peers < 0 ? '–' : x.peers}</td>
+							<td class="c-num">{x.seeds < 0 ? '–' : x.seeds}</td>
 							<td class="c-msg"><span class="fn">{x.message}</span></td>
 							<td class="c-num">{x.next_check ? mmss(x.next_check) : x.fixed ? '' : '–'}</td>
 						</tr>
@@ -192,7 +193,7 @@
 					{#if !trs.length}<tr><td colspan="7"><GhostEmpty compact testid="dl-trackers-none" title={t('downloads.tv.noTrackers')} text={t('downloads.tv.noTrackersText')} /></td></tr>{/if}
 				</tbody>
 			</table></div>
-			{#if !watch && mayEdit(r) && r.downloader_id && r.hash}
+			{#if edits && r.downloader_id && r.hash}
 				{@const chosen = trs.find((x) => x.ref && pane.sel[`${r.id}:t`] === x.ref)}
 				<div class="tred" data-testid="dl-tracker-edit">
 					{#if chosen}
@@ -399,6 +400,8 @@
 	}
 	@media (max-width: 640px) {
 		:global(.pb) .tblw { max-height: 40dvh; }
+		/* The table scrolls sideways here, so a name keeps room to be read. */
+		.t2 .c-name, .t2 .c-msg { min-width: 180px; max-width: 180px; }
 		.fold { width: 32px; height: 32px; }
 		.xbn, .calm.slim .xbn { min-height: 32px; }
 		:global(.pb) .t2 td.c-chk input[type='checkbox'] { width: 24px; height: 24px; }

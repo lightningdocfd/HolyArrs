@@ -45,6 +45,8 @@ type Caller struct {
 	// says member. It gives no rights: only the owner's own account and
 	// their own choices read it, through IsOwner.
 	OwnerHere bool `json:"-"`
+	// LessHere is true for anyone the requests address takes rights from.
+	LessHere bool `json:"-"`
 	// TwoFactor says two-factor sign-in is on for this person.
 	TwoFactor bool
 	// MustTwoFactor is set for an admin without two-factor sign-in when the

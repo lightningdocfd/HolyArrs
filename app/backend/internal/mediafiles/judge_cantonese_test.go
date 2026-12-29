@@ -80,3 +80,16 @@ func TestCantoneseTitleOtherLanguageChecks(t *testing.T) {
 		t.Errorf("synced rules wanting Chinese refused a bare name: %+v", v.Reasons)
 	}
 }
+
+// A title marked "mo", the old code for Moldavian, is a Romanian one (#2862).
+func TestMoldavianTitleIsRomanian(t *testing.T) {
+	b := GoodEveryday()
+	b.Language = LanguageRule{OriginalOK: true}
+	for name, refused := range map[string]bool{"Some.Movie.2004.Romanian.1080p.BluRay.x264-GRP": false, "Some.Movie.2004.Russian.1080p.BluRay.x264-GRP": true} {
+		var v Verdict
+		v.language(releasename.Parse(name, releasename.Hints{}), b, &TitleRef{OriginalLanguage: "mo"})
+		if v.failed() != refused {
+			t.Errorf("%s: refused %v, want %v: %+v", name, v.failed(), refused, v.Reasons)
+		}
+	}
+}

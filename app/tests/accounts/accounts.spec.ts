@@ -110,6 +110,44 @@ test('a member links their Plex account from My account for the watchlist, and u
 	await expect(mine).toHaveCount(0);
 });
 
+test('a member makes and revokes their own API key from My account, and the owner sees it named', async () => {
+	// Ana's password sign-in is still fresh; make it look stale so the card must ask first.
+	const me = /\/api\/v1\/auth\/me(\?|$)/;
+	let stale = true;
+	await ana.route(me, async (r) => {
+		const res = await r.fetch();
+		await r.fulfill(stale ? { response: res, json: { ...(await res.json()), recent_proof: false } } : { response: res });
+	});
+	await ana.goto('/settings/account');
+	const card = ana.locator('#keys-me');
+	await card.locator('summary').click();
+	const box = card.getByTestId('confirm-sign-in');
+	await expect(box).toBeVisible();
+	await expect(card.getByLabel('Key name')).toHaveCount(0);
+	stale = false;
+	await box.getByLabel('HolyArrs password').fill(memberPw);
+	await box.getByRole('button', { name: 'Confirm' }).click();
+	await ana.unroute(me);
+	await card.getByLabel('Key name').fill('ana phone');
+	// My account starts on Look and change.
+	await expect(card.getByLabel('What it may do')).toHaveValue('read,write');
+	await card.getByRole('button', { name: 'Make a key' }).click();
+	await expect(card.locator('code.key')).toContainText('hak_');
+
+	await own.goto('/settings/api');
+	const row = own.getByTestId('api-key').filter({ hasText: 'ana phone' });
+	await expect(row).toContainText("ana's key");
+	const hint = await row.locator('.mono').innerText();
+	await row.getByRole('button', { name: 'Revoke' }).click();
+	await expect(own.getByTestId('ask-text')).toContainText("ana's key");
+	await expect(own.getByTestId('ask-text')).toContainText(hint);
+	await own.getByTestId('ask-no').click();
+
+	await card.getByRole('button', { name: 'Revoke' }).click();
+	await ana.getByTestId('ask-yes').click();
+	await expect(card.getByText('No API keys')).toBeVisible();
+});
+
 test('a member sees Home, the Library, Search, Requests and My account only', async () => {
 	// Inside Settings the menu lists the Settings pages, so start from Home.
 	await ana.goto('/');
@@ -278,13 +316,21 @@ test('sign in with Jellyfin makes a member', async ({ browser }) => {
 
 	// A first HolyArrs password, for when Jellyfin is down.
 	const first = `${mediaUser.password}-holyarrs`;
-	await mum.goto('/account');
+	await mum.goto('/settings/account');
+	const keys = mum.locator('#keys-me');
+	await keys.locator('summary').click();
+	await keys.getByLabel('Key name').fill('Before password');
+	await keys.getByRole('button', { name: 'Make a key' }).click();
+	await expect(keys.locator('code.key')).toBeVisible();
+	await expect(keys.getByTestId('api-key')).toHaveCount(1);
 	await mum.getByRole('button', { name: 'Set a password' }).click();
 	await expect(mum.getByLabel('Current password')).toHaveCount(0);
 	await mum.getByLabel('New password', { exact: true }).fill(first);
 	await mum.getByLabel('Confirm new password').fill(first);
 	await mum.getByRole('button', { name: 'Set password' }).click();
 	await expect(mum.getByText('Password set', { exact: false })).toBeVisible();
+	await expect(keys.locator('code.key')).toHaveCount(0);
+	await expect(keys.getByTestId('api-key')).toHaveCount(0);
 	const back = await fresh(browser);
 	await back.goto('/login');
 	await back.getByLabel('Name').fill('Mum');

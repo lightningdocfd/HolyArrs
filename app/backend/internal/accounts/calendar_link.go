@@ -12,8 +12,9 @@ import (
 )
 
 // Calendar links: each person's own key for the calendar feed. It is an API
-// key holding only calendar_read, so it is listed, logged and removed like
-// any key, and ends with the person's account.
+// key holding only calendar_read, so it is logged and removed like any key
+// and ends with the person's account. Its own card shows it to its person;
+// the owner's key list shows everyone else's, to revoke one that leaked.
 
 const (
 	calendarFeedPath  = "/api/v1/calendar.ics"

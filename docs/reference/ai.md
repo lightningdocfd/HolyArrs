@@ -99,7 +99,7 @@ Release names, site and Downloader errors and log lines are written by others, s
 
 ### What each AI key may do
 
-Each AI key also has eight tick boxes, a second limit on top of the tools above. They're set when the key is made; the owner or an admin can change them later with **Change** next to the key, and the change counts from the key's next call. The key still can't do more than the person who made it.
+Each AI key has eight tick boxes. They limit what the app can do within the permissions of the person who made the key. If you can change settings, select **Change** next to one of your keys to update its boxes. The owner can change any key. Changes take effect on the next call.
 
 | Tick box | Lets the app | On for new keys |
 |---|---|---|
@@ -126,6 +126,7 @@ When an app tries something its key doesn't allow, it gets a message naming the 
 | "request from another site or host name refused" | Add the name to `HOLYARRS_ALLOWED_HOSTS`. |
 | "This AI app is not registered with HolyArrs." | Remove HolyArrs from the app and add it again. |
 | "Sign in with your password to manage AI keys." | Sign out and back in with your password, or ask the owner. |
+| "you hold as many API keys as a person may" | Revoke a key in **My account > API keys** or **Settings > AI Apps**, then connect again. |
 | A tool is missing | Check the person's permissions and which parts are on. |
 | "too many calls from this key" | Wait the seconds shown. |
 | "the person has not approved this yet" | Open the link the app gave you (`/ai/approve`) while signed in, and press Approve. |
@@ -138,8 +139,8 @@ When an app tries something its key doesn't allow, it gets a message naming the 
 
 - The card lists each AI key: name, last 4 characters, made and last used.
 - **Revoke** stops an app at once. **Make a key by hand** names a new key.
-- What an AI key may do: in **Settings > AI Apps** (`/settings/ai`), card **Linked AI apps**, open **Make a key by hand**. Eight tick boxes: **See library and activity**, **Add and request**, **Control downloads**, **Change settings**, **Delete**, **Admin (users, keys, backups, updates)**, **Approve requests** and **Plugin tools**. The first four start ticked. The list shows each key's boxes in short form, such as *Can: See · Add · Downloads · Settings · Approve*. The owner and admins can change a key's boxes with **Change** next to it (`PUT /api/v1/auth/keys/{id}` with `mcp_groups`, signed in, not with a key); its scopes stay fixed.
-- The owner sees every AI key; others who may change settings see their own. Managing keys needs that permission and a recent password sign-in.
+- What an AI key may do: in **Settings > AI Apps** (`/settings/ai`), card **Linked AI apps**, open **Make a key by hand**. The table above lists all eight tick boxes. The first four start ticked. The list shows each key's boxes in short form, such as *Can: See · Add · Downloads · Settings · Approve*. Each person who may change settings can change their own key's boxes, and the owner any key's, with **Change** next to it (`PUT /api/v1/auth/keys/{id}` with `mcp_groups`, signed in, not with a key); its scopes stay fixed.
+- The owner sees every AI key, each with its person's name; others see their own. Making an AI key or changing its boxes needs the settings permission and a recent sign-in: a password confirmation, or signing in again with Plex, Jellyfin, Emby, Silo or single sign-on. Revoking one needs only the recent sign-in.
 - A key stops working when its account is turned off.
 - While **Let AI apps connect** is off, a keyed app gets not found; an app without a key is still sent to sign in. The owner clicking **Allow** turns it on.
 - In **Downloads > History**, set **Who** to **AI apps**. Requests show as **By AI** with the app and person; refused ones as **Not done** with the reason. Look-ups are not written.

@@ -79,7 +79,7 @@ Line breaks and terminal colour codes inside values are shown escaped, so a valu
 | `GET /api/v1/logs?level=&q=&from=&to=&offset=&limit=` | Owner, admins | Lines and a total |
 | `GET /api/v1/logs/download` | Owner, admins | Newest 2 MB as plain text |
 
-API keys need the admin scope for all three.
+API keys need the admin scope for all three (**Everything you may do** when you make the key).
 
 </details>
 

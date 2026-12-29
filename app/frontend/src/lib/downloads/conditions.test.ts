@@ -11,6 +11,7 @@ describe('trait conditions', () => {
 	it('starts pick lists on a usable value', () => {
 		expect(blankSpec('language').value).toBe('original');
 		expect(specOf(blankSpec('release_type')).value).toBe('season_pack');
+		expect(specOf(blankSpec('indexer_flag')).value).toBe('freeleech');
 	});
 	it('flags what the server would refuse', () => {
 		expect(checkSpecs([])).not.toBeNull();

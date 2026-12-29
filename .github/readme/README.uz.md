@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Homiylar"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: indekser saytlari endi onlayn ro‘yxatdan olinadi.** Saytni yangi versiyasiz tuzatish yoki qo‘shish mumkin, soxta torrent e’lonlari esa endi o‘z-o‘zidan tanlanmaydi. [Yangiliklarni ko‘ring](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: endi har kimning o‘z API kalitlari bo‘lishi mumkin.** Sifat qoidalari freeleech va boshqa indekser belgilariga ball bera oladi, Transmission tafsilot yorliqlari yana ishlaydi va fransuz filmlari fransuzcha nomlarini saqlab qoladi. [Yangiliklarni ko‘ring](https://holyarrs.com/whats-new/)
 
 > HolyArrs’dagi har bir poster, treyler va reyting men o‘zim yuritadigan va o‘zim pul to‘laydigan serverdan keladi, shuning uchun u hamma uchun bepul qoladi. Agar HolyArrs kino kechangizni biroz yaxshiroq qilgan bo‘lsa, homiylik hammamiz uchun chiroqni yoqib turadi 💛
 >

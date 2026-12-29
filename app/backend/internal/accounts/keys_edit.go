@@ -13,17 +13,22 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 )
 
-// editKey changes an AI key's tick boxes. Only the owner and admins may,
-// and only signed in: a key never edits a key. Like delete, an admin reaches
-// only their own keys; the owner reaches every key. Scopes stay fixed. The key's
-// next call reads the new tick boxes, since every call reads them afresh.
+// editKey changes an AI key's tick boxes, only signed in: a key never edits
+// a key. Like delete, a person reaches only their own keys; the owner
+// reaches every key. Scopes stay fixed. The key's next call reads the new
+// tick boxes, since every call reads them afresh.
 func (a *Auth) editKey(w http.ResponseWriter, r *http.Request) {
-	if !webserver.RequireStrong(w, r) {
+	if !keysHere(w, r) {
 		return
 	}
 	who, _ := webserver.From(r.Context())
-	if who.Via == "api_key" || (who.Role != webserver.RoleOwner && who.Role != webserver.RoleAdmin) {
-		fail(w, http.StatusForbidden, "only the owner and admins may change a key, signed in")
+	if who.Via == "api_key" {
+		fail(w, http.StatusForbidden, "sign in to change a key; a key cannot change one")
+		return
+	}
+	// Tick boxes are what an AI key may do, so changing them needs what making one does.
+	if !who.Has(webserver.PermSettings) {
+		fail(w, http.StatusForbidden, "an AI key needs the settings permission, as connecting an AI app does")
 		return
 	}
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)

@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"html"
 	"log"
 	"net"
@@ -494,6 +495,11 @@ func (a *Auth) aiConnectAllow(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, msg)
 		return
 	}
+	// Say so here, where the person is: at the token swap only the AI app hears it.
+	if errors.Is(a.atKeyCap(r.Context(), a.s.Read(), who.UserID), errTooManyKeys) {
+		fail(w, http.StatusConflict, "you hold as many API keys as a person may; revoke one first")
+		return
+	}
 	code := token(32)
 	if !a.codes.put(a.now(), code, aiCode{client: req.client, redirect: req.redirect, challenge: req.challenge, resource: req.resource,
 		user: who.UserID, until: a.now().Add(aiCodeFor)}) {
@@ -532,6 +538,10 @@ func (a *Auth) aiToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	k, err := a.issueAIKey(r, c)
+	if errors.Is(err, errTooManyKeys) {
+		oauthFail(w, http.StatusBadRequest, "invalid_grant", "this person holds as many API keys as a person may; revoke one in HolyArrs first")
+		return
+	}
 	if err != nil {
 		log.Printf("auth: AI sign-in key: %v", err)
 		oauthFail(w, http.StatusInternalServerError, "server_error", "something went wrong; see the log")
@@ -558,6 +568,9 @@ func (a *Auth) issueAIKey(r *http.Request, c aiCode) (string, error) {
 	scopes, _ := json.Marshal([]string{webserver.ScopeMCP})
 	var id int64
 	err = a.s.WriteCore(r.Context(), func(tx *sql.Tx) error {
+		if err := a.atKeyCap(r.Context(), tx, c.user); err != nil {
+			return err
+		}
 		var err error
 		id, err = insertKey(r.Context(), tx, now, string(actor), c.user, c.client.Name, string(scopes), "", sum(k), k[len(k)-4:])
 		return err

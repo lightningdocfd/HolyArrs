@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Commanditaires"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: les sites d'indexeurs proviennent maintenant d'une liste en ligne.** Un site peut être corrigé ou ajouté sans nouvelle version, et les fausses fiches de torrents ne sont plus choisies automatiquement. [Voir les nouveautés](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: chacun peut avoir ses propres clés d'API.** Les Règles de qualité peuvent noter le freeleech et les autres indicateurs d'indexeur, les onglets de détails de Transmission fonctionnent de nouveau et les films français gardent leurs titres français. [Voir les nouveautés](https://holyarrs.com/whats-new/)
 
 > Chaque affiche, bande-annonce et note dans ton HolyArrs vient d'un serveur que je fais rouler et que je paie moi-même, pour que ça reste gratuit pour tout le monde. Si HolyArrs a rendu ta soirée cinéma un peu plus agréable, un commanditaire garde les lumières allumées pour nous tous 💛
 >

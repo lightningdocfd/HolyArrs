@@ -13,13 +13,6 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 )
 
-func init() {
-	UseLanguages(func(s string) string {
-		s, _, _ = strings.Cut(s, "-") // as the real one does: "lo-fi" gives lo
-		return map[string]string{"en": "en", "eng": "en", "english": "en", "fr": "fr", "french": "fr", "de": "de", "es": "es", "sv": "sv", "in": "id", "be": "be", "mt": "mt", "eo": "eo", "ku": "ku", "ckb": "ckb", "ky": "ky", "kir": "ky", "lo": "lo", "lao": "lo", "tg": "tg", "as": "as", "asm": "as", "ceb": "ceb", "jav": "jv", "or": "or", "ori": "or", "su": "su", "sun": "su", "ht": "ht", "hat": "ht", "haitian": "ht", "mg": "mg", "gd": "gd", "sd": "sd", "snd": "sd", "ha": "ha", "hausa": "ha", "ibo": "ig", "so": "so", "som": "so", "somali": "so", "yo": "yo", "yor": "yo"}[s]
-	})
-}
-
 func targetsOf(sf []sideFile) string {
 	var out []string
 	for _, f := range sf {
@@ -203,14 +196,66 @@ func TestSideFilesTitleWordIsNoLanguage(t *testing.T) {
 		{"Be-By.2016.1080p.mkv", "be-by.srt", "M.srt"},
 		{"3f9a1c.mkv", "Just.So-So.srt", "M.srt"},
 		{"3f9a1c.mkv", "Lo-Fi.srt", "M.srt"},
+		{"Mo.Money.1992.1080p.mkv", "Mo.Money.eng.srt", "M.en.srt"}, // "mo" and "mol" are also old codes of Romanian (#2862)
+		{"Mo.Money.1992.1080p.mkv", "Mo.Money.srt", "M.srt"},
+		{"Mo.Money.1992.1080p.mkv", "Mo.Money.mo.srt", "M.ro.srt"},
+		{"3f9a1c.mkv", "Little.Mo.srt", "M.srt"},
+		{"Moldovan.Job.2010.mkv", "Moldovan.Job.eng.srt", "M.en.srt"},
+		{"Movie.2001.1080p.mkv", "Movie.2001.mol.srt", "M.ro.srt"},
+		{"Movie.2001.1080p.mkv", "Movie.2001.mo_MD.forced.srt", "M.ro.forced.srt"},
+		{"Movie.2001.1080p.mkv", "2_Moldavian.srt", "M.ro.srt"},
 	} {
 		if got := targetsOf(sideFilesFor("/d/"+c[0], "/lib/M/M.mkv", []string{"/d/" + c[1]}, true, false, []string{"srt"})); got != c[2] {
 			t.Errorf("%s beside %s: got %s, want %s", c[1], c[0], got, c[2])
 		}
 	}
-	for _, c := range [][2]string{{"Show.S01E02.So.Long.en.srt", "M.en.srt"}, {"Show.S01E02.So.Long.srt", "M.srt"}, {"Show.S01E02.Den.som.vet.sv.srt", "M.sv.srt"}, {"Show.S01E02.som.srt", "M.so.srt"}, {"Show.S01E02.Yo-Yo.srt", "M.srt"}, {"Show.S01E02.Title.be-BY.srt", "M.be.srt"}, {"Show - S01E02 - So.srt", "M.srt"}, {"Show - S01E02.so.srt", "M.so.srt"}} {
+	for _, c := range [][2]string{{"Show.S01E02.So.Long.en.srt", "M.en.srt"}, {"Show.S01E02.So.Long.srt", "M.srt"}, {"Show.S01E02.Den.som.vet.sv.srt", "M.sv.srt"}, {"Show.S01E02.som.srt", "M.so.srt"}, {"Show.S01E02.Yo-Yo.srt", "M.srt"}, {"Show.S01E02.Title.be-BY.srt", "M.be.srt"}, {"Show - S01E02 - So.srt", "M.srt"}, {"Show - S01E02.so.srt", "M.so.srt"}, {"Mo.S01E02.eng.srt", "M.en.srt"}, {"Mo.S01E02.ara.forced.srt", "M.ar.forced.srt"}, {"Mo.S01E02.srt", "M.srt"}, {"Mo.S01E02.mo.srt", "M.ro.srt"}} {
 		if got := targetsOf(sideFilesFor("/d/Show.S01E02.1080p.mkv", "/lib/M/M.mkv", []string{"/d/" + c[0]}, false, true, []string{"srt"})); got != c[1] {
 			t.Errorf("%s: got %s, want %s", c[0], got, c[1])
+		}
+	}
+}
+
+// Common languages are title words too ("It", "No", "My"), and a region, a
+// site or "Latin" after the language is not another language.
+func TestSideFilesTitleIsNoCommonLanguage(t *testing.T) {
+	if languageOf("it") != "it" || languageOf("Burmese") != "my" {
+		t.Fatal("not the real language list")
+	}
+	for _, c := range [][3]string{
+		{"It.2017.1080p.mkv", "It.2017.eng.srt", "M.en.srt"},
+		{"No.Time.to.Die.2021.1080p.mkv", "No.Time.to.Die.eng.srt", "M.en.srt"},
+		{"My.Movie.2020.1080p.mkv", "My.Movie.eng.srt", "M.en.srt"},
+		{"3f9a1c.mkv", "It.2017.eng.srt", "M.en.srt"},
+		{"3f9a1c.mkv", "No.Time.to.Die.eng.srt", "M.en.srt"},
+		{"3f9a1c.mkv", "My.Movie.en.srt", "M.en.srt"},
+		{"3f9a1c.mkv", "My.Movie.en.forced.srt", "M.en.forced.srt"},
+		{"3f9a1c.mkv", "It.2017.srt", "M.srt"},
+		{"It.2017.1080p.mkv", "It.en.srt", "M.en.srt"},
+		{"It.2017.1080p.mkv", "It.2017.it.srt", "M.it.srt"},
+		{"It.2017.1080p.mkv", "2_it.srt", "M.it.srt"},
+		{"It.2017.1080p.mkv", "it.srt", "M.it.srt"},
+		{"It.2017.1080p.mkv", "it.forced.srt", "M.it.forced.srt"},
+		{"My.Movie.2020.1080p.mkv", "My.Movie.srt", "M.srt"},
+		{"My.Movie.2020.1080p.mkv", "My.Movie.my.srt", "M.my.srt"},
+		{"No.So.Bad.2020.1080p.mkv", "No.So.eng.srt", "M.en.srt"},
+		{"The.French.Dispatch.2021.1080p.mkv", "The.French.Dispatch.2021.en.srt", "M.en.srt"},
+		{"The.French.Dispatch.2021.1080p.mkv", "The.French.Dispatch.srt", "M.srt"},
+		{"French.Dispatch.2021.1080p.mkv", "French.forced.srt", "M.fr.forced.srt"},
+		{"3f9a1c.mkv", "As.Good.as.It.Gets.1997.srt", "M.srt"},
+		{"Movie.2016.1080p.mkv", "2_English_Track.srt", "M.en.srt"},
+		{"Movie.2016.1080p.mkv", "Movie.2016.fr.GRP.srt", "M.fr.srt"},
+		{"Movie.FRENCH.DVDRip.x264.mkv", "Movie.FRENCH.DVDRip.srt", "M.fr.srt"},
+		{"Movie.2016.1080p.mkv", "Movie.2016.pt_BR.srt", "M.pt.srt"},
+		{"Movie.2016.1080p.mkv", "Movie.2016.fr_CA.srt", "M.fr.srt"},
+		{"Movie.2016.1080p.mkv", "Movie.2016.English.YTS.LT.srt", "M.en.srt"},
+		{"Movie.2016.1080p.mkv", "Movie.2016.en.from.my.site.srt", "M.en.srt"},
+		{"Movie.2016.1080p.mkv", "Spanish (Latin American).srt", "M.es.srt"},
+		{"3f9a1c.mkv", "My.Show.S01E05.srt", "M.srt"},
+		{"3f9a1c.mkv", "Show.S01E05.No.Way.eng.srt", "M.en.srt"},
+	} {
+		if got := targetsOf(sideFilesFor("/d/"+c[0], "/lib/M/M.mkv", []string{"/d/Subs/" + c[1]}, true, false, []string{"srt"})); got != c[2] {
+			t.Errorf("%s beside %s: got %s, want %s", c[1], c[0], got, c[2])
 		}
 	}
 }

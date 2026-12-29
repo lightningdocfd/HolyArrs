@@ -16,7 +16,7 @@ test.beforeAll(async ({ browser }) => {
 	await signIn(page, owner());
 	// A Library movie to find; earlier specs may have added it already.
 	await page.goto('/library');
-	await page.locator('[data-testid="library-card"], [data-testid="library-row"]').or(page.getByRole('heading', { name: 'Nothing here yet' })).first().waitFor();
+	await page.locator('[data-testid="library-card"], [data-testid="library-row"]').or(page.getByRole('heading', { name: 'No movies yet' })).first().waitFor();
 	if (!(await page.locator('[data-testid="library-card"], [data-testid="library-row"]', { hasText: 'Driftwood Moon' }).count())) {
 		const dialog = await addFromSearch(page, 'Driftwood Moon', 'Driftwood Moon');
 		await dialog.getByLabel('Search when added').uncheck();
@@ -231,4 +231,35 @@ test('AI apps and plain-words search fit a phone screen', async () => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/settings/ai');
 	await page.getByRole('checkbox', { name: 'Let AI apps connect' }).uncheck();
+});
+
+test('an AI key with no boxes checked can still be changed after reload', async () => {
+	await page.goto('/settings/ai');
+	const row = page.locator('#ai-keys li').filter({ hasText: 'Claude Desktop' });
+	await row.getByTestId('ai-key-edit').click();
+	const form = page.getByTestId('ai-key-edit-form');
+	for (const box of await form.getByRole('checkbox').all()) await box.uncheck();
+	await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+	await expect(row.getByTestId('ai-key-groups')).toContainText('nothing');
+	await page.reload();
+	await expect(row.getByTestId('ai-key-groups')).toContainText('nothing');
+	await row.getByTestId('ai-key-edit').click();
+	await form.getByRole('checkbox', { name: 'See library and activity' }).check();
+	await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+	await expect(row.getByTestId('ai-key-groups')).toHaveText('Can: See');
+});
+
+test('the owner can revoke AI keys when the AI settings page is unavailable', async () => {
+	const me = /\/api\/v1\/auth\/me(\?|$)/;
+	await page.route(me, async (route) => {
+		const response = await route.fetch();
+		const data = await response.json();
+		await route.fulfill({ response, json: { ...data, held: [...(data.held ?? []), 'ai_apps'] } });
+	});
+	await page.goto('/settings/api');
+	const row = page.getByTestId('api-key').filter({ hasText: 'Claude Desktop' });
+	await row.getByRole('button', { name: 'Revoke' }).click();
+	await page.getByTestId('ask-yes').click();
+	await expect(row).toHaveCount(0);
+	await page.unroute(me);
 });

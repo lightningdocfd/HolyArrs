@@ -46,9 +46,10 @@ func (t OwnTrait) OldApp() bool { return t.Source == "import" || t.Source == Sou
 // comma-separated), resolution (a number), size ("over-upto" in GB, either
 // end open), language (a language code, "original" or "any"; "!" before a
 // code fits any other language), release_type (single, multi or
-// season_pack) or year ("from-to"). Tests of one kind pass when no Required
-// one fails and at least one of them passes; the trait matches when every
-// kind passes. Negate turns a test's answer around.
+// season_pack), year ("from-to") or indexer_flag (one of IndexerFlags).
+// Tests of one kind pass when no Required one fails and at least one of them
+// passes; the trait matches when every kind passes. Negate turns a test's
+// answer around.
 type OwnSpec struct {
 	Name     string `json:"name"`
 	Kind     string `json:"kind"`

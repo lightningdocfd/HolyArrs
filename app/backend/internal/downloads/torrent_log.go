@@ -108,7 +108,8 @@ func stateLines(prev, cur torrentSnap) []DownloadLogLine {
 
 // trackerLines are the lines for tracker messages that changed. The first
 // sighting of a tracker records nothing; an empty new message records
-// nothing either. Hosts only: addresses in messages are cut to their host.
+// nothing either. Trackers are told apart by Ref, as one site can have several.
+// Hosts only: addresses in messages are cut to their host.
 func trackerLines(prev map[string]string, cur []Tracker) ([]DownloadLogLine, map[string]string) {
 	next := map[string]string{}
 	var out []DownloadLogLine
@@ -121,8 +122,12 @@ func trackerLines(prev map[string]string, cur []Tracker) ([]DownloadLogLine, map
 		if msg == "" {
 			msg = t.Status
 		}
-		next[host] = msg
-		if was, ok := prev[host]; prev != nil && ok && was != msg && msg != "" {
+		key := t.Ref
+		if key == "" {
+			key = host
+		}
+		next[key] = msg
+		if was, ok := prev[key]; prev != nil && ok && was != msg && msg != "" {
 			out = append(out, DownloadLogLine{Kind: "tracker", Summary: host + ": " + msg})
 		}
 	}

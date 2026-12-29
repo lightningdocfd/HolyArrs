@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Borge"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: indekseerderwerwe kom nou van 'n aanlyn lys.** 'n Werf kan sonder 'n nuwe weergawe reggemaak of bygevoeg word, en vals torrentlyste word nie meer vanself gekies nie. [Kyk wat is nuut](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: elkeen kan hul eie API-sleutels hê.** Kwaliteitreëls kan punte gee vir freeleech en ander indekseerdervlae, die detailoortjies van Transmission werk weer, en Franse flieks behou hul Franse titels. [Kyk wat is nuut](https://holyarrs.com/whats-new/)
 
 > Elke plakkaat, voorskou en telling in jou HolyArrs kom van 'n bediener wat ek self bestuur en self voor betaal, sodat dit vir almal gratis bly. As HolyArrs fliekaand 'n bietjie beter gemaak het, hou 'n borg die ligte aan vir ons almal 💛
 >

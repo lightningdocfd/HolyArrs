@@ -28,6 +28,11 @@ export function controllable(kind?: string): boolean {
 	return !kind || kind === 'qbittorrent' || kind === 'sabnzbd';
 }
 
+/** Whether the Downloader kind lets HolyArrs choose a torrent's files and edit its trackers. The others can show both at most. An unknown kind is allowed and the server answers. */
+export function editable(kind?: string): boolean {
+	return !kind || !['transmission', 'deluge', 'rtorrent', 'aria2'].includes(kind);
+}
+
 /** The words for a Usenet job's step after the download, from client_hint. */
 export const STEP_WORD: Record<string, string> = {
 	get verifying() { return t('downloads.step.verifying'); },

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/releasename"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 )
 
 // A UNIT3D Source is any tracker that runs UNIT3D: the person gives its
@@ -33,6 +34,7 @@ type unit3dAttrs struct {
 	NumFile      looseValue `json:"num_file"`
 	Freeleech    looseValue `json:"freeleech"`
 	DoubleUpload looseValue `json:"double_upload"`
+	Internal     looseValue `json:"internal"`
 	Seeders      looseValue `json:"seeders"`
 	Leechers     looseValue `json:"leechers"`
 	TMDb         looseValue `json:"tmdb_id"`
@@ -69,13 +71,25 @@ func (v looseValue) num() int64 {
 	return 0
 }
 
-// full says the whole download is free: "100%", 100, or true and 1 from
-// versions that only had on and off.
-func (v looseValue) full() bool {
-	if strings.HasSuffix(v.raw, "%") || v.num() > 1 {
-		return v.num() >= 100
+// discount is the flag for how much of the download is free: "100%", 100, or
+// true and 1 from versions that only had on and off, make it freeleech. ""
+// for none, or for a part no flag names.
+func (v looseValue) discount() string {
+	n := v.num()
+	if !strings.HasSuffix(v.raw, "%") && n <= 1 && v.yes() {
+		n = 100
 	}
-	return v.yes()
+	switch {
+	case n >= 100:
+		return mediafiles.FlagFreeleech
+	case n == 75:
+		return mediafiles.FlagFreeleech75
+	case n == 50:
+		return mediafiles.FlagHalfleech
+	case n == 25:
+		return mediafiles.FlagFreeleech25
+	}
+	return ""
 }
 
 func (v looseValue) yes() bool { return v.raw == "true" || v.num() > 0 }
@@ -174,9 +188,16 @@ func parseUnit3D(body []byte) ([]Item, error) {
 			Title: strings.TrimSpace(x.Name), Link: unit3dKeyless(x.DownloadLink), InfoURL: webLink(x.DetailsLink), GUID: x.DetailsLink,
 			Protocol: "torrent", Size: x.Size.num(), Files: int(x.NumFile.num()), Seeders: x.Seeders.count(),
 			TMDb: int(x.TMDb.num()), TVDB: int(x.TVDB.num()),
-			// "100%" on current versions, true on older ones; a part discount still counts against the ratio.
-			Freeleech: x.Freeleech.full(), DoubleUpload: x.DoubleUpload.yes(),
 			Languages: mediaInfoLanguages(x.MediaInfo),
+		}
+		if flag := x.Freeleech.discount(); flag != "" {
+			it.addFlag(flag)
+		}
+		if x.DoubleUpload.yes() {
+			it.addFlag(mediafiles.FlagDoubleUpload)
+		}
+		if x.Internal.yes() {
+			it.addFlag(mediafiles.FlagInternal)
 		}
 		if len(it.Languages) == 0 {
 			it.Languages = bdInfoLanguages(x.BDInfo)

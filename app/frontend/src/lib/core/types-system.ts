@@ -8,6 +8,8 @@ export interface ApiKey {
 	last_used_at?: string;
 	scopes?: string[];
 	mcp_groups?: string[];
+	// The key's person, when it is not the caller's own (the owner's full list).
+	owner?: string;
 }
 
 export interface UpdateInfo {

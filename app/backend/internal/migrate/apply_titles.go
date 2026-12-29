@@ -70,26 +70,9 @@ func (r *run) title(it Item) (string, string) {
 		// Added while this import ran (a list sync, downloads auto-add) and
 		// still empty: it takes the old app's files where they are, so they
 		// are not searched for again (#1884).
-		// A merged movie's main copy only when its 4K copy has a folder of
-		// its own; that 4K copy is added by hand, as for any title here.
-		if t.Music == nil && (t.FourK == nil || fourKOwnFolder(t)) {
-			if vid, lfID := r.emptyMain(id, t); vid != 0 {
-				dir := filepath.ToSlash(filepath.Join(filepath.FromSlash(t.Library), t.Folder))
-				if r.dry {
-					return ResAdopt, "uses the folder " + dir + " where it is; no file is moved or renamed"
-				}
-				if r.linkEmpty(id, vid, lfID, t) {
-					placedNote := placedWords(r.placeByOldEpisodes(id, lfID, t, true)) + r.aliasNote(id, t)
-					_ = r.recordQualities(id, t)
-					d := "uses the folder " + dir + " where it is"
-					d += placedNote
-					if t.FourK != nil {
-						if _, fourK := r.copyVersions(id, t); fourK == 0 {
-							d += "; add its 4K copy on the title page"
-						}
-					}
-					return ResAdopted, d
-				}
+		if t.Music == nil {
+			if res, d, ok := r.takeFolder(id, t, false); ok {
+				return res, d
 			}
 		}
 		if t.Music == nil {
@@ -113,10 +96,7 @@ func (r *run) title(it Item) (string, string) {
 			}
 			return ResAlready, d
 		}
-		if r.dry {
-			return ResChange, "keeps its imported artist and album choices"
-		}
-		return r.keepMusic(it, id)
+		return r.artistHere(it, id)
 	}
 	lib := filepath.FromSlash(t.Library)
 	dir := filepath.Join(lib, t.Folder)
@@ -127,9 +107,9 @@ func (r *run) title(it Item) (string, string) {
 	// Library folders group unchecked) keeps its titles behind: they are
 	// not added somewhere else, so nothing is downloaded twice. The dry run
 	// says the same.
-	lfID := r.id("SELECT id FROM library_folders WHERE path = ?", filepath.Clean(lib))
+	lfID, folderKind := r.id("SELECT id FROM library_folders WHERE path = ?", filepath.Clean(lib)), library.FolderKind(t.Kind)
 	if lfID == 0 && isDir(lib) {
-		if r.dry && !r.foldersOff && slices.Contains(r.coming[t.Kind], filepath.Clean(lib)) {
+		if r.dry && !r.foldersOff && slices.Contains(r.coming[folderKind], filepath.Clean(lib)) {
 			lfID = -1 // the folder itself comes over in this same run
 		} else {
 			r.attn, r.attnFolder = AttnUnchecked, filepath.ToSlash(filepath.Clean(lib))
@@ -165,17 +145,17 @@ func (r *run) title(it Item) (string, string) {
 	if lfID == 0 {
 		var here string
 		var lookOnly bool
-		_ = r.m.Store.Read().QueryRowContext(r.ctx, "SELECT id, path, look_only FROM library_folders WHERE kind = ? ORDER BY look_only, id LIMIT 1", t.Kind).Scan(&lfID, &here, &lookOnly)
+		_ = r.m.Store.Read().QueryRowContext(r.ctx, "SELECT id, path, look_only FROM library_folders WHERE kind = ? ORDER BY look_only, id LIMIT 1", folderKind).Scan(&lfID, &here, &lookOnly)
 		// The dry run counts a folder this same run adds before its titles,
 		// as the real run then finds it: writable, so ahead of a look-only one.
 		if r.dry && (lfID == 0 || lookOnly) {
-			if c := r.firstComing(t.Kind); c != "" {
+			if c := r.firstComing(folderKind); c != "" {
 				lfID, here = -1, c
 			}
 		}
 		if lfID == 0 {
 			r.missing = t.Library
-			return ResNotFound, "its Library folder " + t.Library + " is not on this server, and there is no " + t.Kind + " Library folder here to add it to; add one and import again"
+			return ResNotFound, "its Library folder " + t.Library + " is not on this server, and there is no " + folderKind + " Library folder here to add it to; add one and import again"
 		}
 		wantedLib, wantedDir = lib, dir
 		// The same folder name in the Library folder here holds the movie
@@ -453,8 +433,11 @@ func (r *run) addNoFiles(lfID int64, t *TitlePlan, seasonsDiffer bool) (int64, e
 			EpisodeOrder: t.EpisodeOrder, NewSeasons: t.NewSeasons, SeasonFolders: t.SeasonFolders}, r.by)
 		return id, err
 	case "artist":
-		id, _, err := r.m.Library.AddArtist(r.ctx, t.ID, library.ArtistAddOptions{LibraryFolderID: lfID, WhyAdded: "import",
-			Adopt: &library.MusicAdoption{FolderName: t.Folder}}, r.by)
+		opt := library.ArtistAddOptions{LibraryFolderID: lfID, WhyAdded: "import", Adopt: &library.MusicAdoption{FolderName: t.Folder}}
+		if p := t.Music; p != nil { // the old app's kinds from the start, so no other album is wanted
+			opt.AlbumTypes, opt.SecondaryTypes, opt.ReleaseStatuses = p.AlbumTypes, p.SecondaryTypes, p.ReleaseStatuses
+		}
+		id, _, err := r.m.Library.AddArtist(r.ctx, t.ID, opt, r.by)
 		if err != nil {
 			return 0, err
 		}

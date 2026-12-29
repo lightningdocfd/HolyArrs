@@ -119,6 +119,10 @@ func compileSpecs(specs []OwnSpec) ([]ownSpec, bool) {
 			if !slices.Contains(ReleaseTypes, s.Value) {
 				return nil, false
 			}
+		case "indexer_flag":
+			if !slices.Contains(IndexerFlags, s.Value) {
+				return nil, false
+			}
 		case "year":
 			lo, hi, found := strings.Cut(s.Value, "-")
 			a, err1 := strconv.Atoi(strings.TrimSpace(lo))
@@ -251,6 +255,8 @@ func (s ownSpec) test(trait string, p releasename.Result) bool {
 		}
 	case "release_type":
 		hit = releaseType(p) == s.Value
+	case "indexer_flag":
+		hit = slices.Contains(p.SourceFlags, s.Value)
 	case "year":
 		// The name's year, else the title's.
 		y := p.Year.Value

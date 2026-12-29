@@ -231,9 +231,14 @@ func TestFormats_KindsAndSkips(t *testing.T) {
 	if tr := h.trait(h.formatTrait("radarr", all)); len(tr.Specs) != 0 || !tr.OldApp() {
 		t.Fatalf("empty: %+v", tr)
 	}
+	st, out = h.do("radarr", "POST", "customformat", formatBody(0, "Internal", false, spec("Internal", "IndexerFlagSpecification", false, true, "value", 32)))
+	internal := int64(decodeObj(t, st, out, 201)["id"].(float64))
+	if tr := h.trait(h.formatTrait("radarr", internal)); len(tr.Specs) != 1 || tr.Specs[0].Kind != "indexer_flag" || tr.Specs[0].Value != "internal" {
+		t.Fatalf("indexer flag: %+v", tr)
+	}
 	// A format turned unreadable drops its trait.
 	st, _ = h.do("radarr", "PUT", fmt.Sprintf("customformat/%d", fr), formatBody(fr, "Not French", false,
-		spec("x", "IndexerFlagSpecification", false, false, "value", 1)))
+		spec("x", "IndexerFlagSpecification", false, false, "value", 64)))
 	if st != 202 || h.formatTrait("radarr", fr) != 0 {
 		t.Fatalf("now skipped: %d", st)
 	}

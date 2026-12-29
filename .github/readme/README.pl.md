@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: strony indekserów pochodzą teraz z listy w internecie.** Stronę można naprawić lub dodać bez nowej wersji, a fałszywe torrenty nie są już wybierane same. [Co nowego](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: każdy może mieć własne klucze API.** Reguły jakości mogą punktować freeleech i inne flagi indekserów, karty szczegółów Transmission znów działają, a francuskie filmy zachowują francuskie tytuły. [Co nowego](https://holyarrs.com/whats-new/)
 
 > Każdy plakat, zwiastun i ocena w twoim HolyArrs pochodzą z serwera, który sam utrzymuję i opłacam, żeby był darmowy dla wszystkich. Jeśli HolyArrs choć trochę umilił ci wieczór z filmem, sponsoring pozwala utrzymać to światło dla nas wszystkich 💛
 >

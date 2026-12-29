@@ -1,11 +1,12 @@
 <!-- Popover to show, hide and reorder table columns. -->
 <script lang="ts">
 	import Popover from '#lib/ui/Popover.svelte';
+	import Sheet from '#lib/ui/Sheet.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { moveColumn, type Column } from './table.ts';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 
-	let { columns, cut = [], phone = false, onchange, onreset }: { columns: Column[]; cut?: string[]; phone?: boolean; onchange: (c: Column[]) => void; onreset: () => void } = $props();
+	let { columns, cut = [], sheet = false, note = false, open = $bindable(false), onchange, onreset }: { columns: Column[]; cut?: string[]; sheet?: boolean; note?: boolean; /** Phones: the ⋯ menu opens the list as a sheet. */ open?: boolean; onchange: (c: Column[]) => void; onreset: () => void } = $props();
 
 	let dragFrom = $state<number | null>(null);
 	let dragOver = $state<number | null>(null);
@@ -30,33 +31,39 @@
 	}
 </script>
 
-<Popover label={t('mediafiles.columns.title')} icon="eye" text={t('mediafiles.columns.title')} variant="button" width={260} align="end">
-	{#snippet children()}
-		<div class="chooser">
-			<p class="head">{t('mediafiles.columns.title')}</p>
-			{#if phone}<p class="note">{t('mediafiles.columns.phoneNote')}</p>{/if}
-			<ul bind:this={list}>
-				{#each columns as c, i (c.id)}
-					<li
-						class:over={dragOver === i && dragFrom !== i}
-						class:dragging={dragFrom === i}
-						draggable="true"
-						ondragstart={(e) => { dragFrom = i; e.dataTransfer?.setData('text/plain', c.id); }}
-						ondragover={(e) => { e.preventDefault(); dragOver = i; }}
-						ondragleave={() => (dragOver = dragOver === i ? null : dragOver)}
-						ondrop={(e) => { e.preventDefault(); drop(i); }}
-						ondragend={() => (dragFrom = dragOver = null)}
-					>
-						<label><input type="checkbox" aria-label={c.label} checked={c.on} onchange={() => toggle(i)} /> <span class="lab"><span>{c.label}</span>{#if c.on && cut.includes(c.id)}<small class="cut">{t('mediafiles.columns.hiddenAtWidth')}</small>{/if}</span></label>
-						<button type="button" class="grip" aria-label={t('mediafiles.columns.move', { label: c.label })} onkeydown={(e) => handleKey(e, i)}><Icon name="menu" size={15} /></button>
-					</li>
-				{/each}
-			</ul>
-			<button type="button" class="reset" onclick={onreset}>{t('mediafiles.columns.reset')}</button>
-			<span class="sr-only" aria-live="polite">{said}</span>
-		</div>
-	{/snippet}
-</Popover>
+{#snippet chooser()}
+	<div class="chooser" class:sheet>
+		{#if !sheet}<p class="head">{t('mediafiles.columns.title')}</p>{/if}
+		{#if note}<p class="note">{t('mediafiles.columns.phoneNote')}</p>{/if}
+		<ul bind:this={list}>
+			{#each columns as c, i (c.id)}
+				<li
+					class:over={dragOver === i && dragFrom !== i}
+					class:dragging={dragFrom === i}
+					draggable="true"
+					ondragstart={(e) => { dragFrom = i; e.dataTransfer?.setData('text/plain', c.id); }}
+					ondragover={(e) => { e.preventDefault(); dragOver = i; }}
+					ondragleave={() => (dragOver = dragOver === i ? null : dragOver)}
+					ondrop={(e) => { e.preventDefault(); drop(i); }}
+					ondragend={() => (dragFrom = dragOver = null)}
+				>
+					<label><input type="checkbox" aria-label={c.label} checked={c.on} onchange={() => toggle(i)} /> <span class="lab"><span>{c.label}</span>{#if c.on && cut.includes(c.id)}<small class="cut">{t('mediafiles.columns.hiddenAtWidth')}</small>{/if}</span></label>
+					<button type="button" class="grip" aria-label={t('mediafiles.columns.move', { label: c.label })} onkeydown={(e) => handleKey(e, i)}><Icon name="menu" size={15} /></button>
+				</li>
+			{/each}
+		</ul>
+		<button type="button" class="reset" onclick={onreset}>{t('mediafiles.columns.reset')}</button>
+		<span class="sr-only" aria-live="polite">{said}</span>
+	</div>
+{/snippet}
+
+{#if sheet}
+	<Sheet bind:open title={t('mediafiles.columns.title')} placement="bottom">{@render chooser()}</Sheet>
+{:else}
+	<Popover label={t('mediafiles.columns.title')} icon="eye" text={t('mediafiles.columns.title')} variant="button" width={260} align="end">
+		{#snippet children()}{@render chooser()}{/snippet}
+	</Popover>
+{/if}
 
 <style>
 	.chooser { display: flex; flex-direction: column; gap: 4px; }
@@ -75,4 +82,6 @@
 	.grip:focus-visible, .reset:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	/* Sticky so Reset stays reachable when the list scrolls. */
 	.reset { margin-top: 4px; padding: 8px; border: 0; border-top: 1px solid var(--line); color: var(--accent); font: var(--t-callout); text-align: left; cursor: pointer; position: sticky; bottom: -6px; margin-bottom: -6px; padding-bottom: 14px; background: var(--surface-1); z-index: 1; }
+	/* In the phone's sheet the list is the page: Reset simply ends it. */
+	.sheet .reset { position: static; }
 </style>

@@ -93,6 +93,8 @@ func TestAIRegisterLimited(t *testing.T) {
 // signInAIApp runs the sign-in an AI app does (MCP authorization): learn
 // where to sign in, register, open the browser, allow, swap the code.
 func TestAIAppSignsInWithoutAPastedKey(t *testing.T) {
+	const limit = 3
+	t.Setenv(EnvAPIKeyLimit, itoa(limit))
 	f := setup(t, Options{})
 	turnAIOn(t, f)
 	m := http.NewServeMux()
@@ -272,6 +274,48 @@ func TestAIAppSignsInWithoutAPastedKey(t *testing.T) {
 	// It reaches nothing else.
 	if resp, _ := call(t, bare, "GET", f.srv.URL+"/api/v1/titles", "", map[string]string{"Authorization": "Bearer " + out.Access}); resp.StatusCode != 401 {
 		t.Fatalf("bearer off the AI route: %d", resp.StatusCode)
+	}
+
+	// 7. The key cap: a code allowed before the person filled it gets no key,
+	// and the allow page then says so to the person.
+	previous := back.Query().Get("code")
+	resp, body = call(t, c, "POST", f.srv.URL+"/api/v1/auth/ai-connect", string(allowBody), map[string]string{CSRFHeader: csrf})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("allow before filling the limit: %d %s", resp.StatusCode, body)
+	}
+	allow.Redirect = ""
+	jsonOf(t, body, &allow)
+	back, err = url.Parse(allow.Redirect)
+	if err != nil || back.Query().Get("code") == "" || back.Query().Get("code") == previous {
+		t.Fatal("expected a fresh code before filling the limit")
+	}
+	var uid int64
+	_ = f.s.Read().QueryRow("SELECT owner_user_id FROM api_keys WHERE scope = '[\"mcp\"]' LIMIT 1").Scan(&uid)
+	held := 0
+	if err := f.s.WriteCore(context.Background(), func(tx *sql.Tx) error {
+		n, err := countKeys(context.Background(), tx, uid)
+		for i := n; err == nil && i < limit; i++ {
+			_, err = insertKey(context.Background(), tx, database.FormatTime(time.Now()), `"test"`, uid, "filler", `["read"]`, "", "filler-hash-"+itoa(int64(i)), "abcd")
+		}
+		held = limit
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	resp, body = tok(form(back.Query().Get("code"), verifier))
+	var failure struct {
+		Error       string `json:"error"`
+		Description string `json:"error_description"`
+	}
+	jsonOf(t, body, &failure)
+	if resp.StatusCode != http.StatusBadRequest || failure.Error != "invalid_grant" || !strings.Contains(failure.Description, "revoke one") {
+		t.Fatalf("token at the cap: %d %s", resp.StatusCode, body)
+	}
+	if n, _ := countKeys(context.Background(), f.s.Read(), uid); n != held {
+		t.Fatalf("keys after a refused token: %d, want %d", n, held)
+	}
+	if resp, body := call(t, c, "POST", f.srv.URL+"/api/v1/auth/ai-connect", string(allowBody), map[string]string{CSRFHeader: csrf}); resp.StatusCode != 409 || !strings.Contains(body, "revoke one first") {
+		t.Fatalf("allow at the cap: %d %s", resp.StatusCode, body)
 	}
 	// A revoked or wrong key is told to sign in again.
 	resp, _ = call(t, bare, "POST", f.srv.URL+"/api/v1/mcp", `{}`, map[string]string{"Authorization": "Bearer " + out.Access + "x"})

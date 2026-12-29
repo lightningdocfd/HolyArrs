@@ -40,11 +40,14 @@ func addLanguages(have []string, v string) []string {
 // the file's own report always win. lib is the shows the name may be of: a
 // season named in it ("Show Rising 1-6") is read as that season.
 func parseItem(it Item, h releasename.Hints, lib ...mediafiles.TitleRef) releasename.Result {
-	if len(it.Languages) == 0 {
-		return withSourceAudio(mediafiles.ParseForLibrary(it.Title, h, lib), it)
+	if len(it.Languages) > 0 {
+		h.NoLanguage = nil // the tag says it for this very release
 	}
-	h.NoLanguage = nil // the tag says it for this very release
 	p := withSourceAudio(mediafiles.ParseForLibrary(it.Title, h, lib), it)
+	p.SourceFlags = slices.Clone(it.Flags)
+	if len(it.Languages) == 0 {
+		return p
+	}
 	p.SourceLanguages = slices.Clone(it.Languages)
 	if len(p.Languages) > 0 && !p.MoreAudio() && !it.AudioListed {
 		return p
@@ -82,7 +85,8 @@ func withSourceAudio(p releasename.Result, it Item) releasename.Result {
 	return p
 }
 
-// readStored takes back the languages src sent for a stored Release.
+// readStored takes back the languages, audio and indexer flags src sent for a
+// stored Release.
 func (it *Item) readStored(parsed map[string]any, src domain.Source) {
 	raw, _ := parsed["source_languages"].([]any)
 	for _, v := range raw {
@@ -92,18 +96,21 @@ func (it *Item) readStored(parsed map[string]any, src domain.Source) {
 	}
 	it.AudioListed = src.Extra[extraSiteKind] == siteUnit3D
 	it.Audio = storedAudio(parsed)
-	// What an announce said is kept only for its own rule's Releases; other
-	// Sources are judged again as before.
+	for _, f := range mediafiles.SourceFlags(parsed) {
+		it.addFlag(f)
+	}
+	// Only an IRC announce names a category.
 	if src.Format == "irc" {
-		it.Freeleech = storedFreeleech(parsed)
 		it.Category = storedCategory(parsed)
 	}
 }
 
-// asJudged gives a stored Release's name the audio track and languages it was
-// judged with, which its Source may have sent beside the name.
+// asJudged gives a stored Release's name the audio track, languages and
+// indexer flags it was judged with, which its Source may have sent beside the
+// name.
 func asJudged(p releasename.Result, parsed map[string]any) releasename.Result {
 	p = withSourceAudio(p, Item{Audio: storedAudio(parsed)})
+	p.SourceFlags = mediafiles.SourceFlags(parsed)
 	var langs []string
 	raw, _ := parsed["languages"].([]any)
 	for _, v := range raw {

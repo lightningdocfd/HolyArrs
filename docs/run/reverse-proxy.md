@@ -91,6 +91,7 @@ On this address:
 - Everyone counts as a member, you and your admins too, also for the weekly request limits. People sign in, join by invite, look around, ask for titles, follow them, see their own downloads and change their own account.
 - **Settings**, people, managing downloads, and approving or turning down requests are only at `http://<server address>:6262`.
 - First-run setup, **Forgot password?** for the owner, `/sonarr/`, `/radarr/`, `/lidarr/`, AI apps and `/metrics` answer `404`. The rules in the samples do no harm there, but you don't need them.
+- [API keys](../users/sessions.md#your-own-api-keys): members make and revoke theirs here too. You, your admins and anyone with extra permissions manage theirs at 6262.
 - Everyone signs in, also at home with [Skip sign-in on my local network](../users/sign-in.md#skip-sign-in-on-my-local-network) on.
 
 **Invites** are made at 6262, so the link you copy starts with your home address. Change that part before you send it: `https://requests.example.com/invite/...`.

@@ -16,9 +16,9 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 )
 
-// formatsSnapshot is a Radarr profile scoring three formats: one plain
-// pattern, one with a language and a year test, one with an indexer flag
-// (which HolyArrs cannot test).
+// formatsSnapshot is a Radarr profile scoring four formats: one plain
+// pattern, one with a language and a year test, one with an indexer flag, and one with
+// a flag HolyArrs cannot test (Radarr no longer sets it).
 func withFormats(radarr, _, _ *Snapshot) {
 	radarr.Address = "http://radarr:7878"
 	radarr.CustomFormats = []Named{
@@ -27,13 +27,14 @@ func withFormats(radarr, _, _ *Snapshot) {
 			{"name": "German", "kind": "LanguageSpecification", "value.value": float64(4), "language": "German"},
 			{"name": "90s", "kind": "YearSpecification", "value.min": float64(1990), "value.max": float64(1999)}}},
 		{ID: 3, Name: "Freeleech", Items: []map[string]any{{"name": "FL", "kind": "IndexerFlagSpecification", "value.value": float64(1)}}},
+		{ID: 5, Name: "AHD internal", Items: []map[string]any{{"name": "x264", "kind": "ReleaseTitleSpecification", "value.value": "x264"}, {"name": "AHD", "kind": "IndexerFlagSpecification", "value.value": float64(64)}}},
 		{ID: 4, Name: "Unscored", Items: []map[string]any{{"name": "x", "kind": "ReleaseTitleSpecification", "value.value": "x"}}},
 	}
 	radarr.QualityProfiles = []Profile{{ID: 2, Name: "Ultra-HD", Cutoff: "Remux-2160p", UpgradeAllowed: true,
 		Qualities:       []string{"WEBDL-2160p", "Bluray-2160p", "Remux-2160p"},
 		CutoffQualities: []string{"Remux-2160p"},
 		MinScore:        -100, CutoffScore: 20000, MinUpgradeScore: 10,
-		Scores: map[string]int{"x265": 150, "German 90s": -500, "Freeleech": 20}}}
+		Scores: map[string]int{"x265": 150, "German 90s": -500, "Freeleech": 20, "AHD internal": 5}}}
 }
 
 // TestPlanBringsFormats: a scored profile becomes its own Pick rules with
@@ -45,7 +46,7 @@ func TestPlanBringsFormats(t *testing.T) {
 	p := BuildPlan([]Input{{1, radarr}}, Choices{})
 	it := item(t, p, GroupRules, "pick_rules:1:radarr:2")
 	rp := it.Rules
-	if rp.Body == nil || rp.Name != "Ultra-HD" || it.Detail != "becomes Pick rules Ultra-HD · 2 traits" {
+	if rp.Body == nil || rp.Name != "Ultra-HD" || it.Detail != "becomes Pick rules Ultra-HD · 3 traits" {
 		t.Fatalf("rules item %+v", it)
 	}
 	b := rp.Body
@@ -68,18 +69,21 @@ func TestPlanBringsFormats(t *testing.T) {
 			t.Errorf("source id %q", tr.SourceID)
 		}
 	}
-	if len(got) != 2 || got["x265"] != 150 || got["German 90s"] != -500 {
+	if len(got) != 3 || got["x265"] != 150 || got["Freeleech"] != 20 || got["German 90s"] != -500 {
 		t.Fatalf("traits %v", got)
 	}
 	for _, tr := range rp.Traits {
 		if tr.Name == "German 90s" && (tr.Specs[0].Kind != "language" || tr.Specs[0].Value != "de" || tr.Specs[1].Kind != "year" || tr.Specs[1].Value != "1990-1999") {
 			t.Fatalf("German 90s specs %+v", tr.Specs)
 		}
+		if tr.Name == "Freeleech" && (len(tr.Specs) != 1 || tr.Specs[0].Kind != "indexer_flag" || tr.Specs[0].Value != "freeleech") {
+			t.Fatalf("Freeleech specs %+v", tr.Specs)
+		}
 	}
-	if len(rp.Skipped) != 1 || rp.Skipped[0].Name != "Freeleech" || !strings.Contains(rp.Skipped[0].Reason, "indexer flag") {
+	if len(rp.Skipped) != 1 || rp.Skipped[0].Name != "AHD internal" || !strings.Contains(rp.Skipped[0].Reason, "indexer flag") {
 		t.Fatalf("skipped %+v", rp.Skipped)
 	}
-	if n, ok := notMoved(p, "radarr custom_formats[3]"); !ok || !strings.Contains(n.Why, "nothing in the old app gives it points") {
+	if n, ok := notMoved(p, "radarr custom_formats[4]"); !ok || !strings.Contains(n.Why, "nothing in the old app gives it points") {
 		t.Fatalf("unscored format %+v %v", n, ok)
 	}
 	// Turned off, the profile is a ready-made match as before.
@@ -125,12 +129,12 @@ func TestMoveImportsFormatsOnce(t *testing.T) {
 	if got := lineOf(t, mv.Report, "pick_rules:"+strconv.FormatInt(l.snaps[0], 10)+":radarr:2"); got.Result != ResCreated {
 		t.Fatalf("move %+v", got)
 	}
-	if n := l.count(t, "SELECT count(*) FROM own_traits WHERE source = 'import'"); n != 2 {
+	if n := l.count(t, "SELECT count(*) FROM own_traits WHERE source = 'import'"); n != 3 {
 		t.Fatalf("%d imported traits", n)
 	}
 	var pr []mediafiles.PickRules
 	pr, err := database.Select[mediafiles.PickRules](context.Background(), l.st.Read(), "pick_rules", "name = 'Ultra-HD'")
-	if err != nil || len(pr) != 1 || len(pr[0].Body.Traits) != 2 || pr[0].Body.Synced == nil || pr[0].Body.Synced.From != "import" {
+	if err != nil || len(pr) != 1 || len(pr[0].Body.Traits) != 3 || pr[0].Body.Synced == nil || pr[0].Body.Synced.From != "import" {
 		t.Fatalf("pick rules %+v %v", pr, err)
 	}
 	if n := l.count(t, "SELECT count(*) FROM versions WHERE pick_rules_id = ?", pr[0].ID); n == 0 {
@@ -138,7 +142,7 @@ func TestMoveImportsFormatsOnce(t *testing.T) {
 	}
 	// Moving again brings nothing twice.
 	l.move(t, Choices{})
-	if n := l.count(t, "SELECT count(*) FROM own_traits WHERE source = 'import'"); n != 2 {
+	if n := l.count(t, "SELECT count(*) FROM own_traits WHERE source = 'import'"); n != 3 {
 		t.Fatalf("after a second move %d traits", n)
 	}
 	if n := l.count(t, "SELECT count(*) FROM pick_rules WHERE json_extract(body, '$.synced.from') = 'import'"); n != 1 {
@@ -167,7 +171,7 @@ func TestUndoRemovesUnusedImport(t *testing.T) {
 		r.Titles = nil
 	})
 	mv := l.move(t, Choices{})
-	if n := l.count(t, "SELECT count(*) FROM own_traits WHERE source = 'import'"); n != 2 {
+	if n := l.count(t, "SELECT count(*) FROM own_traits WHERE source = 'import'"); n != 3 {
 		t.Fatalf("%d imported traits", n)
 	}
 	if u := l.undo(t, mv.ID); u.State != "undone" {
@@ -297,9 +301,9 @@ func TestModifierIsItsOwnKind(t *testing.T) {
 // name become two Pick rules, and each app's titles name their own; a
 // scored format that cannot be brought says why in the not-moved list.
 func TestSameProfileNameInTwoApps(t *testing.T) {
-	flag := Named{ID: 2, Name: "Freeleech", Items: []map[string]any{{"name": "FL", "kind": "IndexerFlagSpecification", "value.value": float64(1)}}}
+	flag := Named{ID: 2, Name: "Old flag", Items: []map[string]any{{"name": "Old", "kind": "IndexerFlagSpecification", "value.value": float64(1024)}}}
 	prof := Profile{ID: 4, Name: "Lab", UpgradeAllowed: true, Qualities: []string{"WEBDL-1080p"}, CutoffQualities: []string{"WEBDL-1080p"},
-		Scores: map[string]int{"x265": 50, "Freeleech": 11}}
+		Scores: map[string]int{"x265": 50, "Old flag": 11}}
 	son := &Snapshot{Kind: Sonarr, Address: "http://son:1", CustomFormats: []Named{oneFormat, flag}, QualityProfiles: []Profile{prof}}
 	rad := &Snapshot{Kind: Radarr, Address: "http://rad:1", CustomFormats: []Named{oneFormat, flag}, QualityProfiles: []Profile{prof}}
 	p := BuildPlan([]Input{{1, son}, {2, rad}}, Choices{})

@@ -34,7 +34,7 @@ Today's split (from the test): see 199, admin 134, settings 116, control 55, add
 ## Storage and check
 
 - `api_keys.mcp_groups` (migration 0123) holds each key's tick boxes as JSON. New keys start with `see`, `add`, `control`, `settings` (`mcpkeys.Default`); keys made before 0123 get all six groups, so they keep everything they could do.
-- `POST /api/v1/auth/keys` takes and returns `mcp_groups` for an `mcp` key; `GET` lists them. `PUT /api/v1/auth/keys/{id}` with `{"mcp_groups": [...]}` changes them: owner or admin, signed in (never a key), recent password; scopes stay fixed. Every key call reads the groups afresh, so the change counts from the next call.
+- `POST /api/v1/auth/keys` takes and returns `mcp_groups` for an `mcp` key; `GET` lists them. `PUT /api/v1/auth/keys/{id}` with `{"mcp_groups": [...]}` changes them: anyone with the settings permission for their own keys, the owner for any key, signed in (never a key), recent password; scopes stay fixed. Every key call reads the groups afresh, so the change counts from the next call.
 - Every AI tool reaches the app through `Handlers.call` (`internal/ai/tools.go`), which runs `mcpkeys.Allows` first. A refused route becomes a tool error naming the tick box, e.g. "This key can't Delete. The owner can turn it on in Settings → Keys."
 - The AI connections switch (`this_app.mcp_enabled`, off until the owner turns it on) answers 404 when off, as before.
 

@@ -82,9 +82,10 @@ How each start treats them:
 
 - An owner who exists keeps their name and password. Change those in **My account**, or with `reset-owner`. Changing the password in **My account** removes the owner's API keys, the file's key too, so put a new key in the file before the next start.
 - The same key file keeps the same key. To change the key, put a new one in the file: the old key stops working on the next start.
+- The startup key counts toward the owner's `HOLYARRS_API_KEY_LIMIT`. You can replace an existing startup key at the limit. If the owner has no room for a new key, raise the limit or temporarily unset the key source (`HOLYARRS_API_KEY_FILE` or `HOLYARRS__AUTH__APIKEY`) and `HOLYARRS_API_KEY_SCOPES` if set. Restart, revoke a key, then restore the variables and restart again.
 - `HOLYARRS_API_KEY_SCOPES` changes the key's scopes on the next start. It is `all` when unset.
-- Remove `HOLYARRS_API_KEY_FILE` and the key stays. Delete it in **Settings > API Keys** if you no longer use it.
-- A removed key never comes back: one deleted in **Settings > API Keys** or through the API, or removed by a password change. While the file still holds it, HolyArrs does not start; put a new key in the file.
+- Remove `HOLYARRS_API_KEY_FILE` and any `HOLYARRS_API_KEY_SCOPES` and the key stays. Delete it in **Settings > API Keys > Keys for other apps** if you no longer use it.
+- A removed key never comes back: one deleted in **Settings > API Keys > Keys for other apps** or through the API, or removed by a password change. While the file still holds it, HolyArrs does not start; put a new key in the file.
 - `reset-owner` removes every API key. The next start makes the file's key again, unless that key was removed earlier; then put a new key in the file.
 - Restoring a backup also restores the list of removed keys as it was then, so a key removed after that backup works again. If a key leaked, put a new key in the file after a restore.
 - When a value has to be fixed, HolyArrs shows a plain page saying why instead of starting, and keeps it up until you fix the value and restart.

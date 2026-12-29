@@ -100,8 +100,7 @@ func (b *slotCurrentBatch) of(ctx context.Context, db *sql.DB, it mediafiles.Ite
 	}
 	if mediafiles.IsMusicRules(b.pr.Body) {
 		if word := b.trackFormat(ctx, db, f); word != "" {
-			if cur := mediafiles.CurrentOf(name+" ["+word+"]", f.Size, f.AddedAt, b.pr.Body); cur.Step != "" {
-				cur.Protocol, _ = f.MediaInfo["protocol"].(string)
+			if cur := mediafiles.CurrentOfTrackFile(f, name+" ["+word+"]", b.pr.Body); cur.Step != "" {
 				return &cur, true
 			}
 		}
@@ -156,8 +155,7 @@ func currentOfFile(ctx context.Context, db *sql.DB, ti mediafiles.Title, sl medi
 	}
 	if mediafiles.IsMusicRules(pr.Body) {
 		if word := trackFormat(ctx, db, f); word != "" {
-			if cur := mediafiles.CurrentOf(name+" ["+word+"]", f.Size, f.AddedAt, pr.Body); cur.Step != "" {
-				cur.Protocol, _ = f.MediaInfo["protocol"].(string)
+			if cur := mediafiles.CurrentOfTrackFile(f, name+" ["+word+"]", pr.Body); cur.Step != "" {
 				return &cur, true
 			}
 		}

@@ -82,7 +82,7 @@ func (a *Web) clientCategories(w http.ResponseWriter, r *http.Request) {
 	if err != nil || have == nil {
 		have = []string{}
 	}
-	webserver.WriteJSON(w, http.StatusOK, map[string]any{"listed": err == nil, "categories": have, "picks": CategoryPicks(have)})
+	webserver.WriteJSON(w, http.StatusOK, map[string]any{"listed": err == nil, "categories": have, "picks": CategoryPicks(d, have)})
 }
 
 // settleCategories fits a just saved Downloader's categories to its

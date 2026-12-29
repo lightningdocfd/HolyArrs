@@ -21,7 +21,7 @@ test('a primary button standing directly in a form keeps its fill', async () => 
 	await expect(make).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
-test('the name box beside it keeps its top border', async () => {
+test('the key name box keeps its top border', async () => {
 	await expect(page.locator('#key-label')).not.toHaveCSS('border-top-width', '0px');
 });
 
@@ -107,6 +107,10 @@ test('a session from an API key names its sign-in method in words', async ({ bro
 	await p.goto('/settings/account');
 	await expect(p.locator('main')).toContainText('Sign-in method');
 	await expect(p.locator('main')).not.toContainText('accounts.account.');
+	const keys = p.locator('#keys-me');
+	await keys.locator('summary').click();
+	await expect(keys).toContainText('Sign in through the browser without an API key');
+	await expect(keys.getByTestId('confirm-sign-in')).toHaveCount(0);
 	await ctx.close();
 });
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { copyText } from '#lib/ui/clipboard.ts';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { SkSettings } from '#lib/ui/sk/index.ts';
@@ -11,16 +10,15 @@
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import MoreOptions from '#lib/ui/MoreOptions.svelte';
-	import { SeerrCard } from '#lib/arrapi/index.ts';
+	import { ApiKeysCard, SeerrCard } from '#lib/arrapi/index.ts';
+	import Words from '#lib/ui/Words.svelte';
 	import { curl, filterOps, groups, operations, type ApiOp, type Spec } from '#lib/arrapi/index.ts';
 	import { onMount } from 'svelte';
 	import { to } from '#lib/core/paths.ts';
-	import { api, ApiError } from '#lib/core/api.ts';
+	import { api } from '#lib/core/api.ts';
 	import { plainMessage as message } from '#lib/core/settings.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { session } from '#lib/core/session.svelte.ts';
-import { ago, date } from '#lib/core/format.ts';
-import type { ApiKey } from '#lib/core/types.ts';
 
 	let spec = $state<Spec | null>(null);
 	let ops = $state<ApiOp[]>([]);
@@ -47,52 +45,6 @@ import type { ApiKey } from '#lib/core/types.ts';
 	}
 
 
-	// API keys for other apps: make one (shown once), see when each was last used, revoke.
-	let keys = $state<ApiKey[]>([]);
-	let keysNote = $state('');
-	let label = $state('');
-	let making = $state(false);
-	let fresh = $state<{ key: string; label: string } | null>(null);
-
-	function strongNote(e: unknown): string {
-		return e instanceof ApiError && e.status === 403 ? t('arrapi.keys.signIn') : message(e);
-	}
-
-	async function loadKeys() {
-		try {
-			keys = (await api.get<{ keys: ApiKey[] }>('/auth/keys')).keys;
-		} catch (e) {
-			keysNote = strongNote(e);
-		}
-	}
-
-	async function makeKey(e: SubmitEvent) {
-		e.preventDefault();
-		if (!label.trim()) return;
-		making = true;
-		try {
-			const r = await api.post<{ id: number; label: string; key: string }>('/auth/keys', { label: label.trim() });
-			fresh = { key: r.key, label: r.label };
-			label = '';
-			keys = (await api.get<{ keys: ApiKey[] }>('/auth/keys')).keys;
-		} catch (err) {
-			toasts.push(t('arrapi.keys.makeFail'), 'fail', { body: strongNote(err) });
-		} finally {
-			making = false;
-		}
-	}
-
-	async function revoke(k: ApiKey) {
-		if (!(await ask(t('arrapi.keys.revokeConfirm', { label: k.label }), { yes: t('ui.ask.revoke'), danger: true }))) return;
-		try {
-			await api.del(`/auth/keys/${k.id}`);
-			keys = keys.filter((x) => x.id !== k.id);
-			toasts.push(t('arrapi.keys.revoked'), 'ok');
-		} catch (e) {
-			toasts.push(t('arrapi.keys.revokeFail'), 'fail', { body: strongNote(e) });
-		}
-	}
-
 	async function load() {
 		loading = true;
 		error = '';
@@ -108,7 +60,6 @@ import type { ApiKey } from '#lib/core/types.ts';
 
 	onMount(() => {
 		void load();
-		if (session.can('settings')) void loadKeys();
 	});
 </script>
 
@@ -118,46 +69,11 @@ import type { ApiKey } from '#lib/core/types.ts';
 
 <div class="sc-form">
 <SettingsCard id="keys-card" title={t('settings.api.keysTitle')} description={t('settings.api.keysHint')}>
-	{#if session.can('settings')}
-		<form onsubmit={makeKey}>
-			<div class="srow">
-				<div class="txt"><label for="key-label">{t('arrapi.keys.name')}</label><span class="hint">{t('settings.api.nameHint')}</span></div>
-				<div class="ctl">
-					<input id="key-label" class="input" bind:value={label} placeholder={t('arrapi.keys.placeholder')} maxlength="64" autocomplete="off" />
-					<Button icon="key" variant="primary" type="submit" disabled={making || !label.trim()} aria-busy={making}>{t('arrapi.keys.make')}</Button>
-				</div>
-			</div>
-		</form>
-		{#if keysNote}
-			<div class="srow"><p class="notice warn">{keysNote}</p></div>
-		{:else}
-			{#if fresh}
-				<div class="srow">
-					<div class="fresh" role="status">
-						<p class="small"><b>{fresh.label}</b>{t('arrapi.keys.freshBody')}</p>
-						<code class="key mono">{fresh.key}</code>
-						<div class="row acts">
-							<Button icon="copy" type="button" onclick={() => copy(fresh?.key ?? '', t('arrapi.keys.copied'))}>{t('arrapi.keys.copy')}</Button>
-							<Button variant="plain" type="button" onclick={() => (fresh = null)}>{t('arrapi.keys.close')}</Button>
-						</div>
-					</div>
-				</div>
-			{/if}
-			{#each keys as k (k.id)}
-				<div class="srow" data-testid="api-key">
-					<div class="txt">
-						<span class="label">{k.label} <span class="mono xs muted">{k.hint}</span></span>
-						<span class="hint">{k.last_used_at ? t('arrapi.keys.madeUsed', { made: date(k.created_at), ago: ago(k.last_used_at) }) : t('arrapi.keys.madeNever', { made: date(k.created_at) })}</span>
-					</div>
-					<div class="ctl"><Button type="button" onclick={() => revoke(k)}>{t('arrapi.keys.revoke')}</Button></div>
-				</div>
-			{:else}
-				<div class="srow">
-					<div class="txt"><span class="label">{t('settings.api.yourKeys')}</span></div>
-					<div class="ctl"><span class="hint">{t('arrapi.keys.none')}</span></div>
-				</div>
-			{/each}
-		{/if}
+	<!-- Everyone keeps their own keys in My account; here the owner sees everyone's. -->
+	{#if session.s.role === 'owner'}
+		<ApiKeysCard />
+	{:else}
+		<div class="srow"><p class="hint below"><Words key="settings.api.keysMine" links={{ a: to('/settings/account#keys-me') }} /></p></div>
 	{/if}
 	<div class="srow base" id="api-start">
 		<div class="txt"><span class="label">{t('settings.api.baseTitle')}</span><span class="hint">{t('settings.api.baseHint')}</span></div>
@@ -270,19 +186,6 @@ import type { ApiKey } from '#lib/core/types.ts';
 	.base .cmd { max-width: 100%; }
 	.scope { align-items: start; }
 	.scope-note { margin: 0; overflow-wrap: anywhere; }
-	/* A key just made: shown once, so it stands out until closed. */
-	.fresh {
-		grid-column: 1 / -1;
-		display: flex;
-		flex-direction: column;
-		gap: var(--s-2);
-		padding: var(--s-4);
-		border: 1px solid var(--ha-red);
-		background: var(--ha-red-soft);
-		border-radius: var(--r-btn);
-	}
-	.key { word-break: break-all; font-size: 14px; }
-	.acts { gap: var(--s-2); }
 	.ops {
 		list-style: none;
 		padding: 0;

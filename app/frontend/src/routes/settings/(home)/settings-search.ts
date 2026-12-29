@@ -10,7 +10,7 @@ export interface SettingEntry {
 	anchor: string;
 	words?: string;
 	advanced?: boolean;
-	need?: 'users';
+	need?: 'users' | 'owner';
 	/** Set on the hand-made entries below: the base of their message keys, so their label and words can be shown in the person's language. */
 	id?: string;
 }
@@ -255,7 +255,8 @@ export const settingIndex: SettingEntry[] = [
 	e('/settings/sign-in', 'sso-card', 'Single sign-on', 'sso oidc openid connect authentik authelia keycloak trusted proxy forward auth unlink'),
 	e('/settings/sign-in', 'hosts-card', 'Allowed host names', 'host names domain dns rebinding reverse proxy hostname', true),
 	e('/settings/sign-in', 'proxy-card', 'Trusted proxies', 'reverse proxy forward auth', true),
-	e('/settings/api', 'keys-card', 'API keys', 'api key token make revoke'),
+	// Only the owner sees everyone's keys there; the rest find theirs under My API keys.
+	{ ...e('/settings/api', 'keys-card', 'API keys', 'api key token make revoke'), need: 'owner' },
 
 	e('/settings/media-servers', '', 'Media servers', 'plex jellyfin emby silo library update notify'),
 	e('/settings/media-servers', 'playback-monitoring', 'Monitor playback', 'plex playback monitoring watching now history'),
@@ -291,7 +292,8 @@ export const settingIndex: SettingEntry[] = [
 	e('/settings/account', 'watchlist-me', 'My Plex watchlist', 'plex watchlist requests my account'),
 	e('/settings/account', 'wetrakr-me', 'My WeTrakr watchlist', 'wetrakr watchlist requests sign in my account'),
 	e('/settings/account', 'calendar-link', 'Calendar link', 'calendar ical ics subscribe google apple thunderbird'),
-	e('/settings/account', 'sessions-me', 'My signed-in devices', 'sessions devices sign out everywhere')
+	e('/settings/account', 'sessions-me', 'My signed-in devices', 'sessions devices sign out everywhere'),
+	e('/settings/account', 'keys-me', 'My API keys', 'api key token make revoke reset my account', true)
 ];
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');

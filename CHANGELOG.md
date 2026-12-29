@@ -4,6 +4,36 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.4.22] - 2026-12-29
+
+### Added
+- Everyone can make, see and revoke their own API keys in My account. A key never does more than its person may, and the owner can revoke them all. ([#311](https://github.com/HolyArrs/HolyArrs/issues/311) [#2474](https://github.com/HolyArrs/HolyArrs/pull/2474) [#3431](https://github.com/HolyArrs/HolyArrs/pull/3431)) [@maaximal]
+- Quality Rules can score indexer flags like freeleech and internal, and TRaSH Guides sync takes formats that test language, release type, year or edition. Files moved over from Sonarr or Radarr keep their flags. ([#457](https://github.com/HolyArrs/HolyArrs/issues/457) [#2806](https://github.com/HolyArrs/HolyArrs/pull/2806) [#3436](https://github.com/HolyArrs/HolyArrs/pull/3436)) [@IonBazan] [@zeezey] [@Harybo]
+
+### Changed
+- On a phone, the Library's top row has Movies, TV shows and Music buttons. The view choices and Columns moved into the ⋯ menu. ([#3182](https://github.com/HolyArrs/HolyArrs/issues/3182)) [PCSD]
+- After "Sync again", TRaSH language formats count. A French film with an unlabelled English dub can score very low and be replaced if upgrades are allowed. ([#2806](https://github.com/HolyArrs/HolyArrs/pull/2806))
+
+### Fixed
+- Remove clears finished and failed jobs of a read-only Downloader from the page, and says how many were removed and hidden. ([#2547](https://github.com/HolyArrs/HolyArrs/issues/2547)) [chesh]
+- A new Downloader no longer takes other apps' categories, like sonarr or radarr, when Show only HolyArrs items is on. ([#3350](https://github.com/HolyArrs/HolyArrs/issues/3350)) [@NickWalters] [@zeezey]
+- The Files, Peers and Trackers tabs work with Transmission. ([#3348](https://github.com/HolyArrs/HolyArrs/issues/3348)) [@thomasdelaet] [@baptiste-gislot]
+- French titles no longer take the Canadian name, also in file names. ([#3346](https://github.com/HolyArrs/HolyArrs/issues/3346)) [@tifredfr]
+- Music in .opus and .ogg files is matched by its tags, and a whole album in one file is no longer taken for a single track. ([#3249](https://github.com/HolyArrs/HolyArrs/issues/3249)) [@Y4JS0N]
+- An extra song in the middle of an album no longer takes another track's place. ([#3351](https://github.com/HolyArrs/HolyArrs/issues/3351)) [@zeezey]
+- Import: the preview no longer says artists are left out when their music folder comes along. ([#3013](https://github.com/HolyArrs/HolyArrs/issues/3013)) [@Y4JS0N]
+- Import: artists come over as wanted when their old folder is gone, and importing again links the real files. ([#3430](https://github.com/HolyArrs/HolyArrs/pull/3430)) [@Y4JS0N]
+- Home no longer calls a better copy of something you already had new. ([#2948](https://github.com/HolyArrs/HolyArrs/issues/2948)) [@wai-lau] [zeppu1]
+- Subtitles: the old Moldavian codes mo and mol are read as Romanian. ([#2862](https://github.com/HolyArrs/HolyArrs/issues/2862)) [@jcharette]
+- A word in a film's title no longer sets an imported subtitle's language. ([#3445](https://github.com/HolyArrs/HolyArrs/pull/3445))
+- Files that reach your good enough points with their audio tracks or size are no longer marked "Below good enough". Files marked wrong are corrected once after the update. ([#3289](https://github.com/HolyArrs/HolyArrs/issues/3289) [#3466](https://github.com/HolyArrs/HolyArrs/pull/3466)) [@zeezey]
+- Make a trait: "Conditions" is no longer cut off. ([#3444](https://github.com/HolyArrs/HolyArrs/issues/3444))
+- Themes with Square controls show a crisp edge around the picked choice. ([#3452](https://github.com/HolyArrs/HolyArrs/issues/3452))
+
+### Docs
+- The old-app API page says which settings apps like Profilarr and Recyclarr can read and change. An extra wait rule sent by an app no longer makes Quality Rules prefer Usenet. ([#2873](https://github.com/HolyArrs/HolyArrs/issues/2873)) [@zeezey]
+- The file save test now runs on Windows. ([#2664](https://github.com/HolyArrs/HolyArrs/issues/2664)) [@Trauma-Mama] [@wai-lau]
+
 ## [1.4.21] - 2026-12-29
 ### Added
 - Indexers: many more sites can be picked by name, such as NZBgeek, DrunkenSlug, NZBFinder, SceneTime, SpeedApp, Redacted and Orpheus. Paste your key and HolyArrs fills in the rest. Most are experimental, so tell us how they work for you. ([#3395](https://github.com/HolyArrs/HolyArrs/pull/3395), [#3410](https://github.com/HolyArrs/HolyArrs/pull/3410), [#3425](https://github.com/HolyArrs/HolyArrs/pull/3425), [#3373](https://github.com/HolyArrs/HolyArrs/issues/3373), [#3384](https://github.com/HolyArrs/HolyArrs/issues/3384), [#3424](https://github.com/HolyArrs/HolyArrs/issues/3424))

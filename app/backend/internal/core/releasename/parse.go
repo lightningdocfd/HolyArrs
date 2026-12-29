@@ -217,6 +217,9 @@ type Result struct {
 	// SourceAudio is the main audio track the Source's own report named;
 	// it fills Audio when the release name says none.
 	SourceAudio *Audio `json:"source_audio,omitempty"`
+	// SourceFlags are the indexer flags the Source sent (freeleech,
+	// internal, scene). Parse leaves them unset.
+	SourceFlags []string `json:"source_flags,omitempty"`
 	// TitleYear is the matched title's year when the judge knows it (0:
 	// not known); a year trait test reads it when the name has no year.
 	TitleYear int `json:"-"`

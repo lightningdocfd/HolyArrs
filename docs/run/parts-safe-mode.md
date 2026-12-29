@@ -107,7 +107,7 @@ The first log line says whether it is on and why.
 
 <details class="ha-more"><summary>API key scopes</summary>
 
-Make a key in **Settings > API Keys** and send it in the `X-Api-Key` header.
+Make a key in **My account > API keys** and send it in the `X-Api-Key` header.
 
 | Scope | Reaches |
 |---|---|

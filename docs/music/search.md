@@ -33,7 +33,7 @@ Turn a Release down and HolyArrs never picks it again for this album.
 |---|---|
 | Feed check | While an album misses a track, HolyArrs reads the music categories of your Indexers. A new Release that fits is chosen or held. |
 | Nightly search | One search per missing album. Turn it off with **Search for missing albums too**. |
-| Better copies | An album below **Good enough** keeps looking. A new Release replaces it only if it is better for every track you already have. |
+| Better copies | An album below **Good enough** keeps looking. A new Release replaces it only if it is better for every track you already have. A track you have also reaches the good enough points when its size gives it them, not only its name. |
 
 Albums that are not out yet are never searched by themselves. A hand search still runs, and each verdict says the date check was skipped.
 

@@ -2,6 +2,7 @@ package library
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/library/trashtest"
@@ -29,7 +30,7 @@ func TestBuild(t *testing.T) {
 			t.Errorf("trait %+v lacks its source or tests", pl.Trait)
 		}
 	}
-	want := map[string]int{"HEVC": -500, "Good group": 1700, "LQ": -20000}
+	want := map[string]int{"HEVC": -500, "Good group": 1700, "LQ": -20000, "Lang only": -10000}
 	if len(got) != len(want) {
 		t.Fatalf("traits %v, want %v", got, want)
 	}
@@ -38,7 +39,7 @@ func TestBuild(t *testing.T) {
 			t.Errorf("%s = %d, want %d", k, got[k], v)
 		}
 	}
-	if len(plan.Skipped) != 1 || plan.Skipped[0].Name != "Lang only" || len(plan.Skipped[0].Kinds) != 1 || plan.Skipped[0].Kinds[0] != "language" {
+	if len(plan.Skipped) != 1 || plan.Skipped[0].Name != "Old HD" || len(plan.Skipped[0].Kinds) != 1 || plan.Skipped[0].Kinds[0] != "year" {
 		t.Fatalf("skipped: %+v", plan.Skipped)
 	}
 	for _, pl := range plan.Traits {
@@ -54,5 +55,46 @@ func TestBuild(t *testing.T) {
 func TestLoadUnknownApp(t *testing.T) {
 	if _, err := NewTrashGuides().Load(context.Background(), "lidarr"); err == nil {
 		t.Fatal("lidarr was accepted")
+	}
+}
+
+// TestTrashConvertKinds: language ids are read with each app's numbering,
+// and release type, year and edition tests are taken only from the app that
+// has them. An id with no language leaves the whole format out.
+func TestTrashConvertKinds(t *testing.T) {
+	cases := []struct{ app, impl, fields, kind, value, skip string }{
+		{"sonarr", "LanguageSpecification", `{"value":-2}`, "language", "original", ""},
+		{"sonarr", "LanguageSpecification", `{"value":4,"exceptLanguage":true}`, "language", "!de", ""},
+		{"sonarr", "LanguageSpecification", `{"value":26}`, "language", "ar", ""},
+		{"radarr", "LanguageSpecification", `{"value":26}`, "language", "hi", ""},
+		{"radarr", "LanguageSpecification", `{"value":-1}`, "language", "any", ""},
+		{"radarr", "LanguageSpecification", `{"value":37}`, "language", "es-419", ""},
+		{"sonarr", "LanguageSpecification", `{"value":0}`, "", "", "language"},
+		{"sonarr", "LanguageSpecification", `{"value":999}`, "", "", "language"},
+		{"sonarr", "ReleaseTypeSpecification", `{"value":3}`, "release_type", "season_pack", ""},
+		{"radarr", "ReleaseTypeSpecification", `{"value":3}`, "", "", "release type"},
+		{"radarr", "YearSpecification", `{"min":1990,"max":1999}`, "year", "1990-1999", ""},
+		{"radarr", "EditionSpecification", `{"value":"IMAX"}`, "edition", "IMAX", ""},
+		{"sonarr", "IndexerFlagSpecification", `{"value":8}`, "indexer_flag", "internal", ""},
+		{"radarr", "IndexerFlagSpecification", `{"value":32}`, "indexer_flag", "internal", ""},
+		{"radarr", "IndexerFlagSpecification", `{"value":1024}`, "", "", "indexer flag"},
+	}
+	for _, c := range cases {
+		var s TrashSpec
+		if err := json.Unmarshal([]byte(`{"name":"x","implementation":"`+c.impl+`","fields":`+c.fields+`}`), &s); err != nil {
+			t.Fatal(err)
+		}
+		name := TrashSpec{Name: "HEVC", Implementation: "ReleaseTitleSpecification"}
+		name.Fields.Value = json.RawMessage(`"HEVC"`)
+		specs, kinds := trashConvert(c.app, []TrashSpec{name, s})
+		if c.skip != "" {
+			if len(kinds) != 1 || kinds[0] != c.skip {
+				t.Errorf("%s %s %s: skipped %v, want %s", c.app, c.impl, c.fields, kinds, c.skip)
+			}
+			continue
+		}
+		if len(kinds) != 0 || len(specs) != 2 || specs[1].Kind != c.kind || specs[1].Value != c.value {
+			t.Errorf("%s %s %s: %+v %v, want %s=%s", c.app, c.impl, c.fields, specs, kinds, c.kind, c.value)
+		}
 	}
 }

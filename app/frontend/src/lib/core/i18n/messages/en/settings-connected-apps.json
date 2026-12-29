@@ -3,7 +3,7 @@
 	"settings.requestApps.whoLink": "Users & Access › Requests",
 	"settings.requestApps.howTitle": "How to connect one",
 	"settings.requestApps.how": "In the request app, add HolyArrs as a Sonarr or Radarr server with this server's address and an API key. Its requests then land in HolyArrs like any other.",
-	"settings.requestApps.keyLink": "Get an API key in API Keys ›",
+	"settings.requestApps.keyLink": "Get a Sonarr or Radarr key in Settings › API",
 	"settings.downloadApps.intro": "Download and indexer apps are set up once, in Downloads.",
 	"settings.downloadApps.downloaders": "Downloaders",
 	"settings.downloadApps.downloadersWhat": "qBittorrent, SABnzbd and other download apps",

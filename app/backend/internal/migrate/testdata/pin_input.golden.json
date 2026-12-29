@@ -63,6 +63,9 @@
             "quality": "s",
             "scene_name": "s",
             "release_group": "s",
+            "source_flags": [
+              "s"
+            ],
             "path": "s",
             "episodes": [
               {

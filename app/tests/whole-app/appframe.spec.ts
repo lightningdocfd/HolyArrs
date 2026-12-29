@@ -44,6 +44,8 @@ test('signed-in devices: see them and sign the others out', async ({ browser }) 
 	await expect(list.getByTestId('session')).toHaveCount(1);
 	await other.goto('/library');
 	await expect(other).toHaveURL(/\/login/);
+	// A shrinking device list can leave a button halfway behind the sticky header.
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 	await axe(page, '/account');
 	await phone(page, '/account');
 	await other.context().close();

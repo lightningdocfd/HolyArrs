@@ -72,6 +72,11 @@ type TMDB struct {
 	batchOffUntil time.Time
 	// texts are titles' texts per app language, by "kind|id" (title_text.go).
 	texts map[string]map[string]TitleText
+	// again are titles whose old texts are read again (title_text_again.go).
+	again      map[[2]string]bool // waiting
+	againDone  map[[2]string]bool // asked already, texts still old: gone, or failing
+	againOn    bool
+	againAfter time.Time
 }
 
 type cached struct {

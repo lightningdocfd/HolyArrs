@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -43,7 +44,7 @@ func TestReleasesFromAPI(t *testing.T) {
 			map[string]any{"id": 1, "relativePath": "Season 01/" + renamedFile, "quality": map[string]any{"quality": map[string]any{"name": "WEBDL-1080p"}},
 				"sceneName": renamedFrom, "releaseGroup": "NTb"},
 			map[string]any{"id": 2, "relativePath": "Season 02/" + ringsFile, "quality": map[string]any{"quality": map[string]any{"name": "WEBDL-1080p"}},
-				"sceneName": "", "releaseGroup": "HONE"},
+				"sceneName": "", "releaseGroup": "HONE", "indexerFlags": 9},
 		},
 		"/api/v3/episode": []any{},
 	})
@@ -51,16 +52,16 @@ func TestReleasesFromAPI(t *testing.T) {
 	if f := wantFile(t, bb.Files, renamedFile); f.SceneName != renamedFrom || f.Group != "NTb" || f.Quality != "WEBDL-1080p" {
 		t.Fatalf("renamed %+v", f)
 	}
-	if f := wantFile(t, bb.Files, ringsFile); f.SceneName != "" || f.Group != "HONE" {
+	if f := wantFile(t, bb.Files, ringsFile); f.SceneName != "" || f.Group != "HONE" || !slices.Equal(f.Flags, []string{"freeleech", "internal"}) {
 		t.Fatalf("rings %+v", f)
 	}
 	u, key = radarrAPIWith(t, map[string]any{"/api/v3/movie": []any{
 		map[string]any{"id": 1, "tmdbId": 603, "title": "The Matrix", "year": 1999, "path": "/movies/The Matrix (1999)", "monitored": true, "qualityProfileId": 1,
 			"movieFile": map[string]any{"id": 4, "relativePath": "The Matrix (1999) Bluray-1080p.mkv", "quality": map[string]any{"quality": map[string]any{"name": "Bluray-1080p"}},
-				"sceneName": "The.Matrix.1999.1080p.BluRay.x264-SPARKS", "releaseGroup": "SPARKS"}},
+				"sceneName": "The.Matrix.1999.1080p.BluRay.x264-SPARKS", "releaseGroup": "SPARKS", "indexerFlags": 32}},
 	}})
 	m := findTitle(t, read(t, api(Radarr, u, key)), "The Matrix")
-	if f := wantFile(t, m.Files, "The Matrix (1999) Bluray-1080p.mkv"); f.SceneName != "The.Matrix.1999.1080p.BluRay.x264-SPARKS" || f.Group != "SPARKS" {
+	if f := wantFile(t, m.Files, "The Matrix (1999) Bluray-1080p.mkv"); f.SceneName != "The.Matrix.1999.1080p.BluRay.x264-SPARKS" || f.Group != "SPARKS" || !slices.Equal(f.Flags, []string{"internal"}) {
 		t.Fatalf("movie %+v", f)
 	}
 }
@@ -81,12 +82,12 @@ func TestReleasesFromBackup(t *testing.T) {
 		t.Fatalf("plain %+v", f)
 	}
 	radarr := append(radarrDB(),
-		`CREATE TABLE MovieFiles (Id INTEGER PRIMARY KEY, MovieId INTEGER, RelativePath TEXT, Quality TEXT, SceneName TEXT, ReleaseGroup TEXT)`,
-		`INSERT INTO MovieFiles VALUES (1, 1, 'The Matrix (1999) Bluray-1080p.mkv', '{"quality": 7}', 'The.Matrix.1999.1080p.BluRay.x264-SPARKS', 'SPARKS')`)
+		`CREATE TABLE MovieFiles (Id INTEGER PRIMARY KEY, MovieId INTEGER, RelativePath TEXT, Quality TEXT, SceneName TEXT, ReleaseGroup TEXT, IndexerFlags INTEGER)`,
+		`INSERT INTO MovieFiles VALUES (1, 1, 'The Matrix (1999) Bluray-1080p.mkv', '{"quality": 7}', 'The.Matrix.1999.1080p.BluRay.x264-SPARKS', 'SPARKS', 129)`)
 	p = filepath.Join(t.TempDir(), "radarr.db")
 	makeDB(t, p, radarr...)
 	m := findTitle(t, read(t, file(Radarr, p)), "The Matrix")
-	if f := wantFile(t, m.Files, "The Matrix (1999) Bluray-1080p.mkv"); f.SceneName != "The.Matrix.1999.1080p.BluRay.x264-SPARKS" || f.Group != "SPARKS" || f.Quality != "Bluray-1080p" {
+	if f := wantFile(t, m.Files, "The Matrix (1999) Bluray-1080p.mkv"); f.SceneName != "The.Matrix.1999.1080p.BluRay.x264-SPARKS" || f.Group != "SPARKS" || f.Quality != "Bluray-1080p" || !slices.Equal(f.Flags, []string{"freeleech", "scene"}) {
 		t.Fatalf("movie %+v", f)
 	}
 }
@@ -95,7 +96,7 @@ func TestReleasesFromBackup(t *testing.T) {
 // known.
 func TestFileReleasesSkipsRepeatedBaseNames(t *testing.T) {
 	got := fileReleases([]TitleFile{{Name: "Episode 01.mkv", SceneName: "A-GRP"}, {Name: "Episode 01.mkv", SceneName: "B-GRP"}, {Name: "x.mkv", Group: "HONE"}, {Name: "y.mkv", Quality: "WEBDL-1080p"}})
-	if len(got) != 1 || got["x.mkv"] != (OldRelease{Group: "HONE"}) {
+	if len(got) != 1 || got["x.mkv"].Group != "HONE" || got["x.mkv"].Name != "" {
 		t.Fatalf("%+v", got)
 	}
 }
@@ -216,13 +217,16 @@ func TestMoveBringsSonarrReleases(t *testing.T) {
 // Radarr's movie file comes over the same way.
 func TestMoveBringsRadarrRelease(t *testing.T) {
 	l := newMoveLabWith(t, func(radarr, _, _ *Snapshot) {
-		radarr.Titles[0].Files = []TitleFile{{Name: "The.Matrix.1999.1080p.mkv", Quality: "WEBDL-1080p", SceneName: "The.Matrix.1999.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb", Group: "NTb"}}
+		radarr.Titles[0].Files = []TitleFile{{Name: "The.Matrix.1999.1080p.mkv", Quality: "WEBDL-1080p", SceneName: "The.Matrix.1999.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb", Group: "NTb", Flags: []string{"internal"}}}
 	})
 	groupRules(t, l.st)
 	l.move(t, Choices{})
 	m, ok := movedFiles(t, l)["The.Matrix.1999.1080p.mkv"]
 	if !ok {
 		t.Fatal("the movie was not adopted")
+	}
+	if !slices.Equal(mediafiles.SourceFlags(m.f.MediaInfo), []string{"internal"}) {
+		t.Errorf("flags %v", m.f.MediaInfo)
 	}
 	if deref(m.f.ReleaseName) != "The.Matrix.1999.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb" || deref(m.f.Group) != "NTb" || m.points.Points != 100 {
 		t.Fatalf("release %q group %q points %d %+v", deref(m.f.ReleaseName), deref(m.f.Group), m.points.Points, m.points.Traits)

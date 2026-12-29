@@ -133,7 +133,7 @@ func (s *Service) linkAlbumFolder(ctx context.Context, partID int64, folder stri
 	if len(files) == 0 {
 		return out, nil
 	}
-	mapped, _ := mapTrackFiles(lf.Path, files, tracks, ns)
+	mapped, _ := mapTrackFiles(lf.Path, t.Name, files, tracks, ns)
 	if dry {
 		for _, f := range mapped {
 			if f.slot != 0 {
@@ -190,7 +190,11 @@ func (s *Service) linkAlbumFolder(ctx context.Context, partID int64, folder stri
 			if err := mediafiles.SetReleaseNameTx(ctx, tx, id, release); err != nil {
 				return err
 			}
-			ge := mediafiles.ReachesGoodEnough(release, pr.Body)
+			var file mediafiles.File
+			if err := database.Get(ctx, tx, "files", id, &file); err != nil {
+				return err
+			}
+			ge := mediafiles.OwnedFileReachesGoodEnough(file, release, v, t, pr.Body)
 			state, why := mediafiles.SlotInLibrary, "linked to its album folder by hand"
 			if !ge && v.KeepUpToDate && t.KeepUpToDate {
 				state, why = mediafiles.SlotBetterWanted, "linked by hand below good enough, so a better copy is sought"
@@ -259,6 +263,9 @@ func albumFolderTracks(ctx context.Context, db Reader, partID, versionID int64) 
 		}
 		if it.Name != nil {
 			tr.Name = *it.Name
+		}
+		if it.RecordingID != nil {
+			tr.RecordingID = *it.RecordingID
 		}
 		slotID, err := mediafiles.SlotIDOfItem(ctx, db, it.ID, versionID)
 		if err != nil {

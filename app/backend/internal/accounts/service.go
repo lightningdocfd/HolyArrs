@@ -83,6 +83,7 @@ const userCols = "u.id, u.name, u.role, u.perms, u.totp_secret_id IS NOT NULL, u
 
 // Auth guards every route.
 type Auth struct {
+	keyLimit        int
 	s               *database.Store
 	now             func() time.Time
 	hash            hashParams
@@ -196,6 +197,7 @@ func New(s *database.Store, opt Options) *Auth {
 		a.now = time.Now
 	}
 	a.vault, a.http, a.plexURL, a.plexApp, a.safeMode, a.configUnmapped = opt.Vault, opt.HTTP, opt.PlexURL, opt.PlexAppURL, opt.SafeMode, opt.ConfigUnmapped
+	a.keyLimit = apiKeyLimit(os.Getenv(EnvAPIKeyLimit))
 	a.discreetSignin = opt.DiscreetSignin
 	a.tester = testClient()
 	if a.http == nil {

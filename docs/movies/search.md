@@ -55,7 +55,7 @@ Releases and files under those words now count as this movie. Each one is one mo
 | --- | --- |
 | Every 15 min | Reads the newest releases from each Indexer with its feed on. A release that fits a movie you want is judged by its Quality Rules, then chosen or held. Releases for other movies, and for movies with **Keep up to date** off, are dropped. |
 | Each night | Searches up to 20 missing titles, longest unsearched first. Skips movies not out yet, movies already downloading, and movies with **Keep up to date** off. |
-| Always | A copy below **Good enough** keeps looking. A better release replaces it. A copy in none of the audio languages its Quality Rules want is never good enough, whatever its points. A release in one of them replaces it at the same or a better quality. The release your copy came from, found again on another Indexer or over Usenet instead of torrent, never counts as better. |
+| Always | A copy below **Good enough** keeps looking. A better release replaces it. A copy in none of the audio languages its Quality Rules want is never good enough, whatever its points. A release in one of them replaces it at the same or a better quality. A copy you have also reaches the good enough points when its audio tracks and size give it them, not only its name. The release your copy came from, found again on another Indexer or over Usenet instead of torrent, never counts as better. |
 
 To search every missing title now, open **Library**, filter to **Missing** and press **Search all missing**. HolyArrs says how many titles it will search and asks first.
 

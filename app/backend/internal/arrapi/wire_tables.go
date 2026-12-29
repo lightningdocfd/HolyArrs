@@ -81,12 +81,7 @@ func languageCode(name string) string { return subtitles.OldAppLanguageCode(name
 
 // formatLanguageCode is languageCode for a format's language test, which
 // keeps Latin American Spanish apart (es-419) as the old apps do.
-func formatLanguageCode(name string) string {
-	if strings.EqualFold(strings.TrimSpace(name), "spanish (latino)") {
-		return "es-419"
-	}
-	return languageCode(name)
-}
+func formatLanguageCode(name string) string { return subtitles.OldAppFormatLanguage(name) }
 
 // languageByCode finds a side's language for a HolyArrs code: its id and
 // name, ok false when the side has none.

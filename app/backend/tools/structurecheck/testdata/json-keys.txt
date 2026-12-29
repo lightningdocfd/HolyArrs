@@ -207,6 +207,7 @@ anime_library_folder_id
 anime_pattern
 anime_pick_rules_id
 announce
+announce_state
 announcer
 announcers
 announces_dropped
@@ -795,6 +796,7 @@ events
 every_minutes
 every_s
 everyone
+exceptLanguage
 exception
 exclude_categories
 exclusions
@@ -1016,6 +1018,7 @@ hardware
 hasFile
 has_4k
 has_account
+has_announced
 has_copy
 has_file
 has_invite_command
@@ -1150,6 +1153,7 @@ installed_access
 installed_version
 installing
 instanceName
+internal
 interval
 invite_bot
 invite_command
@@ -1232,6 +1236,9 @@ last_activity
 last_air
 last_air_date
 last_announce_at
+last_announce_result
+last_announce_succeeded
+last_announce_timed_out
 last_check
 last_checked
 last_error
@@ -1278,6 +1285,7 @@ leans
 leave_folders
 leaves_at
 leech
+leecher_count
 leechers
 left
 left_out
@@ -1604,6 +1612,7 @@ nextExecution
 next_air_date
 next_air_day
 next_announce
+next_announce_time
 next_check
 next_cursor
 next_episode
@@ -1975,6 +1984,8 @@ rank
 rank_7d_ago
 ranked
 rate_download
+rate_to_client
+rate_to_peer
 rate_upload
 rated
 rating
@@ -2221,6 +2232,7 @@ seed_goal
 seed_name
 seed_weight
 seeder
+seeder_count
 seeders
 seeding
 seeding_minutes
@@ -2386,6 +2398,7 @@ sourceType
 source_audio
 source_data
 source_file
+source_flags
 source_id
 source_languages
 source_name
@@ -2611,6 +2624,7 @@ trackedDownloadState
 trackedDownloadStatus
 tracker
 tracker_problem
+tracker_stats
 trackers
 trackers_count
 tracking

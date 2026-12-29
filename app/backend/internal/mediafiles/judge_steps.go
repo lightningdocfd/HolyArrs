@@ -259,10 +259,10 @@ func (v *Verdict) language(p releasename.Result, rules PickRulesBody, t *TitleRe
 
 // SameLanguage says whether two language codes name one language. TMDB writes Cantonese as "cn",
 // release names read Chinese, Mandarin and Cantonese as "zh", and audio tracks say "yue" or "cmn".
-// Norwegian tracks say "nb" or "nn", Filipino ones "fil".
+// Norwegian tracks say "nb" or "nn", Filipino ones "fil". "mo" is the old code of Moldavian, which is Romanian.
 func SameLanguage(a, b string) bool {
 	in := func(codes ...string) bool { return slices.Contains(codes, a) && slices.Contains(codes, b) }
-	return strings.EqualFold(a, b) || in("zh", "cn", "yue", "cmn") || in("no", "nb", "nn") || in("tl", "fil")
+	return strings.EqualFold(a, b) || in("zh", "cn", "yue", "cmn") || in("no", "nb", "nn") || in("tl", "fil") || in("ro", "mo")
 }
 
 // containsLanguage says whether list holds code, folding Chinese codes the way SameLanguage does.

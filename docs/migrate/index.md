@@ -96,7 +96,7 @@ What you set up or changed after the import stays, and the undo report lists it:
 
 <details class="ha-more"><summary>API</summary>
 
-API keys need the **admin** scope.
+API keys need the **admin** scope (**Everything you may do** when you make them).
 
 | Route | What it does |
 | --- | --- |

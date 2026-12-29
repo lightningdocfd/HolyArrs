@@ -152,7 +152,10 @@
 .settings-content :is(section.ui-settings, .ui-sheet) .field:not(.ask *, .row-fields *) > :not(:first-child, .hint, .field-error) { justify-self: stretch; min-width: 0; }
 .settings-content :is(section.ui-settings, .ui-sheet) .checkline:not(.box) > span { align-self: center; }
 .settings-content :is(section.ui-settings, .ui-sheet) .field:not(.ask *, .row-fields *) > .ui-seg,
-.settings-content :is(section.ui-settings, .ui-sheet) .field:not(.ask *, .row-fields *) > span > .ui-seg { display: grid; width: 100%; box-sizing: border-box; }
+.settings-content :is(section.ui-settings, .ui-sheet) .field:not(.ask *, .row-fields *) > span > .ui-seg { width: 100%; box-sizing: border-box; }
+/* A wrapping bar keeps its own flex layout, or long names run out of the window. */
+.settings-content :is(section.ui-settings, .ui-sheet) .field:not(.ask *, .row-fields *) > .ui-seg:not(.wrap),
+.settings-content :is(section.ui-settings, .ui-sheet) .field:not(.ask *, .row-fields *) > span > .ui-seg:not(.wrap) { display: grid; }
 .settings-content :is(section.ui-settings, .ui-sheet) .field:not(.ask *, .row-fields *) > span:has(> .ui-seg) { display: block; }
 /* Hairline between rows inside a group, Advanced, and the side panels, like the top-level rows. */
 .settings-content :is(section.ui-settings, .ui-sheet) :is(.ui-group, .adv-body, [data-testid]) > :is(.field, .checkline:not(.box)) + :is(.field, .checkline:not(.box)) { border-top: 1px solid var(--line); }

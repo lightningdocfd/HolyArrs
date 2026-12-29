@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Esponsò"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: sit endeksè yo soti nan yon lis sou entènèt kounye a.** Yo ka repare oswa ajoute yon sit san yon nouvo vèsyon, epi HolyArrs pa chwazi fo anons torrent pou kont li ankò. [Gade sa ki nouvo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: tout moun ka gen pwòp kle API pa yo.** Règ kalite yo ka bay freeleech ak lòt drapo endeksè pwen, onglè detay Transmission yo mache ankò, epi fim franse yo kenbe tit franse yo. [Gade sa ki nouvo](https://holyarrs.com/whats-new/)
 
 > Chak afich, chak bann anons ak chak evalyasyon nan HolyArrs ou soti sou yon sèvè mwen jere epi mwen peye ak pwòp lajan mwen, konsa li rete gratis pou tout moun. Si HolyArrs fè sware fim ou yo yon ti jan pi bèl, yon esponsò ede kenbe limyè a limen pou nou tout 💛
 >

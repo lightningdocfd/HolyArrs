@@ -42,6 +42,15 @@ func OldAppLanguageCode(name string) string {
 	return NormLanguage(n)
 }
 
+// OldAppFormatLanguage is OldAppLanguageCode for a format's language test,
+// which keeps Latin American Spanish apart (es-419) as the old apps do.
+func OldAppFormatLanguage(name string) string {
+	if strings.EqualFold(strings.TrimSpace(name), "spanish (latino)") {
+		return "es-419"
+	}
+	return OldAppLanguageCode(name)
+}
+
 // OldAppLanguageCodeByID is the HolyArrs code of a side's language id ("sonarr"
 // numbering for Sonarr, Radarr's otherwise); "" for none or a non-language.
 func OldAppLanguageCodeByID(side string, id int64) string {

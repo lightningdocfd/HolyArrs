@@ -50,13 +50,14 @@ A pattern that cannot work, such as a track pattern without `{track}` or a movie
 
 HolyArrs matches a file to a track by name first: a track number (`03`, `1-03`, or `103` on a two-disc album), a disc folder (`CD2`, `Disc 2`) and the track name.
 
-It reads the file's tags (the title, track and disc numbers of FLAC and MP3 files) only when:
+It reads the file's tags (the title, track and disc numbers and the MusicBrainz recording id of FLAC, MP3, M4A, Opus and Ogg Vorbis files) only when:
 
 - the name has no number and no track name,
-- two tracks share a name, or
-- the number and the name point to different tracks.
+- two tracks share a name,
+- the number and the name point to different tracks, or
+- the name does not have the title of the track with its number.
 
-The tag title must match the track's name, so a file with wrong tags is left alone. Tags are only read, never changed.
+A recording id counts without a title, see [how files are matched](downloads.md). Otherwise the tag title must match the track's name, so a file with wrong tags is left alone. Tags are only read, never changed.
 
 To match by names only, turn off **Read a track's own tags when its name is not enough**.
 

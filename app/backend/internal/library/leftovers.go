@@ -315,7 +315,6 @@ func (s *Service) matchEpisodesTx(ctx context.Context, tx *sql.Tx, f mediafiles.
 	if f.ReleaseName != nil && *f.ReleaseName != "" {
 		release = *f.ReleaseName
 	}
-	ge := false
 	var t mediafiles.Title
 	if err := database.Get(ctx, tx, "titles", v.TitleID, &t); err != nil {
 		return err
@@ -331,9 +330,7 @@ func (s *Service) matchEpisodesTx(ctx context.Context, tx *sql.Tx, f mediafiles.
 		if err := mediafiles.SetReleaseNameTx(ctx, tx, f.ID, release); err != nil {
 			return err
 		}
-		ge = mediafiles.ReachesGoodEnough(release, pr.Body)
 	} else {
-		ge = mediafiles.OwnedFileReachesGoodEnough(f, release, v, t, pr.Body)
 		// A found note has no Quality until it is linked; the name and the
 		// inspected facts give it, so the row shows the copy's quality.
 		if f.Quality.Resolution == 0 && f.Quality.Source == "" && f.Quality.Codec == "" && len(f.Quality.HDR) == 0 {
@@ -344,6 +341,7 @@ func (s *Service) matchEpisodesTx(ctx context.Context, tx *sql.Tx, f mediafiles.
 			}
 		}
 	}
+	ge := mediafiles.OwnedFileReachesGoodEnough(f, release, v, t, pr.Body)
 	state := mediafiles.SlotInLibrary
 	if !ge && v.KeepUpToDate {
 		state = mediafiles.SlotBetterWanted

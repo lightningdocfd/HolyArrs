@@ -429,6 +429,9 @@ func (s *Searcher) storeAll(ctx context.Context, by domain.Actor, jobID *int64, 
 				if err := updateCountsTx(tx, f.relID, f.item.Seeders, f.item.Peers); err != nil {
 					return err
 				}
+				if err := updateFlagsTx(tx, f.relID, f.item); err != nil {
+					return err
+				}
 				continue
 			}
 			verdict := toMap(v)

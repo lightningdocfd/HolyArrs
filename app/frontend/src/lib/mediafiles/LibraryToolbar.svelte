@@ -8,6 +8,8 @@
 	import Popover from '#lib/ui/Popover.svelte';
 	import { densityLabels, posterLabels, type Density, type PosterSize } from '#lib/ui/library-art.ts';
 	import ColumnChooser from './ColumnChooser.svelte';
+	import LibraryKindSwitch from './LibraryKindSwitch.svelte';
+	import type { ShelfKind } from './last-kind.ts';
 	import LibraryViewSwitch from './LibraryViewSwitch.svelte';
 	import type { Kind } from './library.ts';
 	import { columnsFor, type Column, type LibKind } from './table.ts';
@@ -17,12 +19,14 @@
 
 	type Props = {
 		phone: boolean;
+		/** The list has room for full columns, also under the phone toolbar. */
+		wide: boolean;
 		kind: Kind;
-		kindTitle: string;
 		loaded: boolean;
 		error: string;
 		countText: string;
-		shelfItems: MenuItem[];
+		/** What this person can switch between; shown where there is no side menu. */
+		kinds: ShelfKind[];
 		sidebarCollapsed: boolean;
 		sidebarButton: Snippet;
 		find: Snippet;
@@ -55,17 +59,22 @@
 		deletedCount?: number | null;
 		leavingCount?: number;
 	};
-	let { phone, kind, kindTitle, loaded, error, countText, shelfItems, sidebarCollapsed, sidebarButton, find, sortFilter, view, setView, sizeItems, posterSize, density, listWidth, filtersOn, sortOpen = $bindable(), findOpen = $bindable(), findWords, q = $bindable(), syncUrl, columns, cutIds = [], libKind, setColumns, canManage, shownCount, selecting, startSelecting, stopSelecting, addItems, musicFix, deletedCount = null, leavingCount = 0 }: Props = $props();
+	let { phone, wide, kind, loaded, error, countText, kinds, sidebarCollapsed, sidebarButton, find, sortFilter, view, setView, sizeItems, posterSize, density, listWidth, filtersOn, sortOpen = $bindable(), findOpen = $bindable(), findWords, q = $bindable(), syncUrl, columns, cutIds = [], libKind, setColumns, canManage, shownCount, selecting, startSelecting, stopSelecting, addItems, musicFix, deletedCount = null, leavingCount = 0 }: Props = $props();
 
-	// Phones: Leaving soon, Recently deleted and Add sit behind one ⋯, the four views behind one button, and the search is an icon that opens over the row, so the toolbar keeps to one row.
+	const viewOptions = $derived([{ value: 'rows', label: t('mediafiles.toolbar.rows'), icon: 'menu' }, { value: 'table', label: t('mediafiles.toolbar.banners'), icon: 'image' }, { value: 'posters', label: t('mediafiles.toolbar.posters'), icon: 'grid' }, { value: 'overview', label: t('mediafiles.toolbar.overview'), icon: 'info' }] as { value: View; label: string; icon: 'menu' | 'image' | 'grid' | 'info' }[]);
+	// Phones: the views, Columns, Leaving soon, Recently deleted and Add sit behind one ⋯, and the search is an icon that opens over the row, so the toolbar keeps to one row.
+	let columnsOpen = $state(false);
 	const phoneMore = $derived<MenuItem[]>([
+		...(kinds.length > 1 && loaded && !error ? [{ kind: 'heading', label: countText } as const, { kind: 'separator' } as const] : []),
+		{ kind: 'heading', label: t('mediafiles.view.label') },
+		...viewOptions.map((o) => ({ label: o.label, icon: o.icon, checked: o.value === view, onselect: () => setView(o.value) })),
+		...(kind !== 'all' ? [{ kind: 'separator' } as const, { label: t('mediafiles.columns.title'), icon: 'eye' as const, disabled: view === 'posters', onselect: () => (columnsOpen = true) }] : []),
+		...(canManage && addItems.length ? [{ kind: 'separator' } as const, { kind: 'heading', label: t('mediafiles.toolbar.addTo') } as const] : []),
 		...(canManage ? addItems : []),
 		...(canManage && (leavingCount || deletedCount !== null) ? [{ kind: 'separator' } as const] : []),
 		...(leavingCount ? [{ label: t('mediafiles.cleanup.leavingN', { n: leavingCount }), icon: 'clock' as const, href: to('/library/leaving-soon') }] : []),
 		...(canManage && deletedCount !== null ? [{ label: deletedCount ? t('mediafiles.toolbar.deletedN', { n: deletedCount }) : t('mediafiles.sortFilter.recentlyDeleted'), icon: 'trash' as const, href: to('/library/deleted') }] : [])
 	]);
-	const viewOptions = $derived([{ value: 'rows', label: t('mediafiles.toolbar.rows'), icon: 'menu' }, { value: 'table', label: t('mediafiles.toolbar.banners'), icon: 'image' }, { value: 'posters', label: t('mediafiles.toolbar.posters'), icon: 'grid' }, { value: 'overview', label: t('mediafiles.toolbar.overview'), icon: 'info' }] as { value: View; label: string; icon: 'menu' | 'image' | 'grid' | 'info' }[]);
-	const viewItems = $derived<MenuItem[]>(viewOptions.map((o) => ({ label: o.label, icon: o.icon, checked: o.value === view, onselect: () => setView(o.value) })));
 	let toolbarEl = $state<HTMLElement>();
 	let stuck = $state(false);
 	function checkStuck() {
@@ -79,16 +88,13 @@
 
 <div class="toolbar" class:stuck class:topbar={!phone} role="toolbar" aria-label={t('mediafiles.toolbar.label')} bind:this={toolbarEl} use:registerPageTopbar={!phone}>
 	{#if phone}
-		{#if shelfItems.length > 1}
-			<span class="count shelf"><Menu label={t('mediafiles.toolbar.shelf', { now: kindTitle })} variant="button" icon={kind === 'show' ? 'tv' : kind === 'artist' ? 'music' : 'film'} text={loaded && !error ? countText : kindTitle} items={shelfItems} width={200} align="start" /></span>
-		{:else}
-			<p class="count" aria-live="polite">{#if loaded && !error}{countText}{/if}</p>
-		{/if}
+		<p class="count" class:quiet={kinds.length > 1} aria-live="polite">{#if loaded && !error}{countText}{/if}</p>
 	{:else}
 		{#if sidebarCollapsed}<span class="cap">{@render sidebarButton()}</span>{/if}
 		{@render find()}
 	{/if}
-	<span class="t-view cap">{#if phone}<Menu label={t('mediafiles.view.label')} variant="icon" icon={viewOptions.find((o) => o.value === view)?.icon ?? 'menu'} items={viewItems} width={190} align="start" />{:else}<LibraryViewSwitch value={view} options={viewOptions} onchange={(v) => setView(v)} sizeItems={(view === 'table' || view === 'posters') ? sizeItems : null} sizeLabel={view === 'posters' ? posterLabels[posterSize] : densityLabels[density]} />{/if}</span>
+	{#if kinds.length > 1}<span class="t-kinds cap"><LibraryKindSwitch {kind} {kinds} /></span>{/if}
+	{#if !phone}<span class="t-view cap"><LibraryViewSwitch value={view} options={viewOptions} onchange={(v) => setView(v)} sizeItems={(view === 'table' || view === 'posters') ? sizeItems : null} sizeLabel={view === 'posters' ? posterLabels[posterSize] : densityLabels[density]} /></span>{/if}
 	<span class="filter-btn cap" class:on={filtersOn > 0}>
 		{#if phone}
 			<IconButton icon="sliders" variant="tinted" label={filtersOn ? t('mediafiles.toolbar.sortFilterN', { n: filtersOn }) : t('mediafiles.toolbar.sortFilter')} aria-haspopup="dialog" onclick={() => (sortOpen = true)} data-testid="library-sort-filter" />{#if filtersOn}<b class="fn" aria-hidden="true">{filtersOn}</b>{/if}
@@ -103,7 +109,7 @@
 	{/if}
 	<span class="tool-gap"></span>
 	<span class="t-tools cap">
-	{#if kind !== 'all'}<span class="t-cols" class:off={view === 'posters'} inert={view === 'posters'}><ColumnChooser {columns} cut={cutIds} {phone} onchange={setColumns} onreset={() => setColumns(columnsFor(libKind))} /></span>{/if}
+	{#if kind !== 'all' && !phone}<span class="t-cols" class:off={view === 'posters'} inert={view === 'posters'}><ColumnChooser {columns} cut={cutIds} onchange={setColumns} onreset={() => setColumns(columnsFor(libKind))} /></span>{/if}
 	{#if canManage && shownCount}<span class="t-sel">{#if phone}<IconButton icon="check" variant={selecting ? 'filled' : 'tinted'} label={selecting ? t('mediafiles.toolbar.done') : t('mediafiles.toolbar.select')} onclick={() => (selecting ? stopSelecting() : startSelecting())} data-testid="library-select" />{:else}<Button variant={selecting ? 'primary' : 'secondary'} size="md" icon="check" onclick={() => (selecting ? stopSelecting() : startSelecting())} data-testid="library-select">{selecting ? t('mediafiles.toolbar.done') : t('mediafiles.toolbar.select')}</Button>{/if}</span>{/if}
 	{#if phone}
 		{#if phoneMore.length}<span class="t-add"><Menu label={t('discover.titlePage.moreActions')} variant="icon" icon="more" items={phoneMore} width={220} align="end" /></span>{/if}
@@ -129,6 +135,8 @@
 		</div>
 	{/if}
 </div>
+
+{#if phone && kind !== 'all'}<ColumnChooser {columns} cut={cutIds} sheet note={!wide} bind:open={columnsOpen} onchange={setColumns} onreset={() => setColumns(columnsFor(libKind))} />{/if}
 
 <style>
 	/* Sort and filter is two tall columns: give it the room the window has, so the Sort column never scrolls under the saved-filter footer. */
@@ -178,9 +186,6 @@
 	}
 	.toolbar .count { margin: 0 8px 0 0; min-width: 0; font: var(--t-headline); font-weight: 650; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
 	.toolbar .count:empty { display: none; }
-	.toolbar .count.shelf { display: inline-flex; min-width: 0; }
-	.count.shelf :global(button[aria-haspopup]) { min-width: 0; max-width: 100%; padding-inline: 0 8px; background: none; box-shadow: none; font: var(--t-headline); font-weight: 650; color: var(--text); }
-	.count.shelf :global(button[aria-haspopup] span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.find-box { position: relative; flex: 1 1 220px; max-width: 360px; min-width: 0; }
 	.find-ic { position: absolute; left: 11px; top: 50%; translate: 0 -50%; color: var(--text-muted); display: grid; pointer-events: none; }
 	.find { width: 100%; min-height: 40px; padding-left: 34px; border-radius: var(--r-btn); background: var(--surface-2); border-color: transparent; }
@@ -190,33 +195,37 @@
 	.filter-btn:has(.fn) { display: inline-flex; align-items: center; }
 	.fn { margin: 0 12px 0 -6px; font: 600 14px/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text); }
 	.filter-btn.on :global(button[aria-haspopup]) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 35%, transparent); color: var(--text); }
+	/* The side menu has the three from here up. */
+	@media (min-width: 768px) { .toolbar .t-kinds.t-kinds { display: none; } }
 	.toolbar.topbar .t-view { order: 2; }
 	.toolbar.topbar .filter-btn { order: 3; }
 	.toolbar.topbar .tool-gap { order: 4; }
 	.toolbar.topbar .t-tools { order: 5; }
-	/* Phone: the whole toolbar is one row. Count (shelf) as an icon, view, sort and filter, search, columns, select, add and the amber pair, each a 36px square; the search opens over the row. */
-	@media (max-width: 639px) {
-		/* Buttons are a full tap wide; where the row would run off the screen (very narrow, or with the amber pair) they get narrower, never lower. */
-		.toolbar { --tb: min(var(--tap), calc((100vw - 48px) / 7)); position: relative; flex-wrap: nowrap; justify-content: space-between; gap: 2px; margin: 0 -8px; padding: 8px; }
-		.toolbar:has(.t-fix > :global(*)) { --tb: min(var(--tap), calc((100vw - 136px) / 7)); }
-		.toolbar:has(.t-fix > :global(*)):has(.fn) { --tb: min(var(--tap), calc((100vw - 164px) / 7)); }
-		.t-sel, .t-add, .t-view, .filter-btn, .t-fix { display: inline-flex; }
+	/* Phone: the whole toolbar is one row. Movies, TV shows and Music, then sort and filter, search, select, more and the amber pair; the search opens over the row. */
+	@media (max-width: 767px) {
+		/* Buttons are a full tap wide; with the amber pair on a narrow phone they get narrower, never lower. */
+		.toolbar { --kb: 40px; --tb: min(var(--tap), calc((100vw - 160px) / 4)); position: relative; flex-wrap: nowrap; gap: 2px; margin: 0 -8px; padding: 8px; }
+		.toolbar:has(.t-fix > :global(*)) { --kb: 32px; --tb: min(var(--tap), calc((100vw - 224px) / 4)); }
+		.t-kinds { order: 0; flex: none; margin-inline-end: auto; }
+		.t-kinds :global(button) { min-width: var(--kb); min-height: calc(var(--tap) - 4px); padding: 0; }
+		.t-sel, .t-add, .filter-btn, .t-fix { display: inline-flex; }
 		.t-del { display: inline-flex; }
+		/* Nothing amber to show: no empty slot, so the last button sits at the edge. */
+		.t-fix:not(:has(> :global(*))) { display: none; }
 		.toolbar .count { order: 0; flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; }
-		.toolbar .count.shelf { flex: none; }
-		.t-view { order: 1; }
-		.filter-btn { order: 2; }
+		/* The switch says which kind this is, so the count is read out here and shown in the ⋯ menu. */
+		.toolbar .count.quiet { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+		.filter-btn { order: 2; position: relative; }
 		.t-find { order: 3; }
-		.t-cols { order: 4; display: inline-flex; }
 		.t-sel { order: 5; }
 		.t-del { order: 6; }
 		.t-add { order: 7; }
 		.t-fix { order: 8; }
 		.tool-gap { display: none; }
-		.toolbar :global(.ui-ibtn), .toolbar :global(.trigger.icon), .toolbar :global(.trigger.button) { flex: none; width: var(--tb); height: var(--tap); min-height: var(--tap); padding: 0; justify-content: center; border-radius: var(--r-btn); background: var(--surface-2); }
-		.fn { margin: 0 6px 0 5px; }
+		.toolbar :global(.ui-ibtn), .toolbar :global(.trigger.icon) { flex: none; width: var(--tb); height: var(--tap); min-height: var(--tap); padding: 0; justify-content: center; border-radius: var(--r-btn); background: var(--surface-2); }
+		/* The number sits on the button's corner and takes no room in the row. */
+		.fn { position: absolute; top: 4px; inset-inline-end: 5px; margin: 0; font-size: 11px; pointer-events: none; }
 		.toolbar :global(.ui-ibtn.filled) { background: var(--accent-fill); }
-		.toolbar :global(.trigger.button > span), .toolbar :global(.trigger.button > svg:last-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 		.toolbar .find-box :global(.ui-ibtn) { background: none; }
 		.find-box { position: absolute; inset: 6px 8px; z-index: 2; flex: none; max-width: none; display: flex; align-items: center; background: var(--bg); box-shadow: 0 0 0 8px var(--bg); }
 		.find-box .find { height: 100%; min-height: 0; padding-right: 40px; }

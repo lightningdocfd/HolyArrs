@@ -16,6 +16,7 @@ import (
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/jobs"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/outbound"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/irc"
 )
 
@@ -223,8 +224,13 @@ func (c *ircConn) onMessage(w *ircWriter) func(irc.Message) {
 // ircItem makes the feed item of an announced Release. The address holds the
 // passkey, which cleanLink hides again before anything is stored.
 func ircItem(r IRCRuntimeRule, rel *irc.Release) Item {
-	return Item{Title: rel.Title, GUID: rel.URL, Link: r.Link(rel), Size: rel.Size, Protocol: "torrent", Published: time.Now().UTC(), InfoHash: strings.ToLower(rel.InfoHash),
-		Freeleech: rel.Freeleech, Category: strings.TrimSpace(rel.Category)}
+	it := Item{Title: rel.Title, GUID: rel.URL, Link: r.Link(rel), Size: rel.Size, Protocol: "torrent", Published: time.Now().UTC(), InfoHash: strings.ToLower(rel.InfoHash),
+		Category: strings.TrimSpace(rel.Category)}
+	// As an indexer flag, so Quality Rules score it like any Source's.
+	if rel.Freeleech {
+		it.addFlag(mediafiles.FlagFreeleech)
+	}
+	return it
 }
 
 // enqueue hands a job to the worker, or drops it when the queue is full so a

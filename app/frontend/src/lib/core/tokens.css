@@ -529,7 +529,7 @@ html[data-motion='reduce'] :not(#hl, #hl *), html[data-motion='reduce'] :not(#hl
 :root[data-controls] .ui-btn:is(.secondary, .destructive) { border-color: var(--line-strong); }
 :root[data-controls] :is(.ui-chip, .ui-pill) { box-shadow: inset 0 0 0 1px var(--line-strong); }
 :root[data-controls] :is(.ui-seg, .addon-seg) { box-shadow: inset 0 0 0 1px var(--line-strong); }
-:root[data-controls] .ui-seg .thumb, :root[data-controls] .ui-seg .wrap button[aria-checked='true'] { box-shadow: inset 0 0 0 1px var(--line-strong); }
+:root[data-controls] .ui-seg .thumb, :root[data-controls] .ui-seg.wrap button[aria-checked='true']:where(:not(:focus-visible)) { box-shadow: inset 0 0 0 1px var(--line-strong); }
 :root[data-controls] .input { border-color: var(--line-strong); }
 :root[data-controls] .switch .sw { box-shadow: inset 0 0 0 1px var(--line-strong); }
 

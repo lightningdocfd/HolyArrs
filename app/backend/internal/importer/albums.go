@@ -29,6 +29,8 @@ type Track struct {
 	Name   string
 	SlotID int64
 	Wanted bool
+	// RecordingID is the song's MusicBrainz recording, "" when not known.
+	RecordingID string
 }
 
 // AlbumTarget describes the album a download is placed into.
@@ -45,6 +47,7 @@ type AlbumTarget struct {
 	Naming       *mediafiles.NamingSettings
 	KeepNames    bool
 	Tags         func(path string) (tags.Tags, error)
+	moved        *movedUp // nil: the files planned are all there are
 }
 
 var audioExt = map[string]bool{".flac": true, ".mp3": true, ".m4a": true, ".aac": true, ".ogg": true, ".opus": true, ".wav": true,
@@ -213,6 +216,10 @@ func PlanTracks(cands []Candidate, t AlbumTarget) []mediafiles.PlanStep {
 		}
 		return nil, hits
 	}
+	numbers := t.moved
+	if numbers == nil {
+		numbers = newMovedUp(t.Tracks, t.Artist, plannedFiles(cands, t.Tags))
+	}
 	var steps []mediafiles.PlanStep
 	numberOnly := map[int]bool{} // steps whose file is matched by bareNumber
 	for _, c := range cands {
@@ -235,7 +242,18 @@ func PlanTracks(cands []Candidate, t AlbumTarget) []mediafiles.PlanStep {
 			var tr *Track
 			why := ""
 			if num > 0 {
-				if tr = find(disc, num); tr != nil {
+				tr = find(disc, num)
+				i, moved := noTrack, false
+				longer, _ := byName(base, disc) // "Love Song" also holds "Love"
+				if tr == nil || fold(tr.Name) != "" && (longer != nil && longer != tr || !strings.Contains(fold(base), fold(tr.Name))) {
+					i, moved = numbers.of(c.Path)
+				}
+				switch {
+				case i != noTrack:
+					tr, why = &t.Tracks[i], numbers.why(c.Path)
+				case moved:
+					tr, why = nil, "not the track of its number; another file in the folder is that track"
+				case tr != nil:
 					why = "track number " + strconv.Itoa(num)
 					if disc > 0 {
 						why = "disc " + strconv.Itoa(disc) + ", " + why
@@ -425,6 +443,9 @@ func albumTarget(ctx context.Context, db database.Querier, lf mediafiles.Library
 		}
 		if it.Name != nil {
 			tr.Name = *it.Name
+		}
+		if it.RecordingID != nil {
+			tr.RecordingID = *it.RecordingID
 		}
 		if ss := slots[tr.SlotID]; ss != nil && (ss.live || dryRun) {
 			tr.Wanted = true
