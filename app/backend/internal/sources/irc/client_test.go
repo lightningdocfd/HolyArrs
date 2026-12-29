@@ -387,7 +387,7 @@ func TestISupportCaseMapping(t *testing.T) {
 	}
 }
 
-func TestDefaultCaseMappingWhenUnannounced(t *testing.T) {
+func TestUnknownAnnouncedCaseMappingMeansASCII(t *testing.T) {
 	h := newHarness(t, nil).start()
 	fc := h.srv.accept()
 	fc.register("grab")
