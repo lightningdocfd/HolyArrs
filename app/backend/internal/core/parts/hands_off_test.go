@@ -121,7 +121,7 @@ func TestHandsOffListsAreReal(t *testing.T) {
 		held bool
 	}{
 		{"rename_files", false, false}, {"rename_files", true, true}, {"scan_library_folder", true, true},
-		{"import_download", true, false}, {"grab", true, false}, {"search_slot", true, false}, {"subtitle_search", true, true},
+		{"import_download", true, false}, {"migrate_move", true, false}, {"grab", true, false}, {"search_slot", true, false}, {"subtitle_search", true, true},
 		{"scan_title", true, false}, {"rescan_title", true, true},
 	}
 	for _, tc := range cases {

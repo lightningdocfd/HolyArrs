@@ -24,7 +24,7 @@
 	import PageLoader from '#lib/ui/PageLoader.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { artGone, lightOnDark } from './art-check.ts';
-	import { arrivedHead, attention, setupBlocker, tilesSettled, welcomeRows, downloadMoved, downloadingNow, fallbackRows, homeDownloadsURL, homeStrip, n, pictureWait, upCard, type HomeAnswer, type HomeCard, type HomeRow } from './home.ts';
+	import { arrivedHead, arrivedTitle, attention, setupBlocker, tilesSettled, welcomeRows, downloadMoved, downloadingNow, fallbackRows, homeDownloadsURL, homeStrip, n, pictureWait, upCard, type HomeAnswer, type HomeCard, type HomeRow } from './home.ts';
 	import { localDay } from './home-line.ts';
 	import { MetadataNotice, checkMetadata, detailPath, remember } from '#lib/metadata/index.ts';
 	import { headPath, newPath, ymd, type HeadAnswer, type NewAnswer } from '#lib/discover/index.ts';
@@ -462,16 +462,17 @@
 			{#if cls !== 'big'}
 				{@render picSlide(p, cls, tall)}
 			{:else}
-				{@const cards = [p.c, ...overview.recentArrived.filter((c) => c.title_id !== p.c.title_id && (c.backdrop || c.poster) && !overview.badPic.has(c.title_id))].slice(0, 5)}
-				{@const at = slideAt % cards.length}
-				<div class="slides big" role="group" aria-roledescription={t('home.carousel')} onpointerdown={(e) => (swipeFrom = e.clientX)} onpointerup={(e) => swipeEnd(e, cards.length)}>
+				{@const arrivals = overview.recentArrived.filter((c) => c.title_id !== p.c.title_id && (c.backdrop || c.poster) && !overview.badPic.has(c.title_id)).slice(0, 4)}
+				{@const slides = [p, ...arrivals.map((c) => ({ c, label: arrivedTitle(c.at ? Date.parse(c.at) : undefined, now.getTime()) }))]}
+				{@const at = slideAt % slides.length}
+				<div class="slides big" role="group" aria-roledescription={t('home.carousel')} onpointerdown={(e) => (swipeFrom = e.clientX)} onpointerup={(e) => swipeEnd(e, slides.length)}>
 					<div class="track" style:--dir={slideDir}>
-						{#each cards as c, i (c.title_id)}<div class="slide" class:on={i === at} class:in={i === at && slideFrom >= 0} class:out={i === slideFrom && i !== at} inert={i !== at}>{@render picSlide({ c, label: p.label }, 'big', false)}</div>{/each}
+						{#each slides as slide, i (slide.c.title_id)}<div class="slide" class:on={i === at} class:in={i === at && slideFrom >= 0} class:out={i === slideFrom && i !== at} inert={i !== at}>{@render picSlide(slide, 'big', false)}</div>{/each}
 					</div>
-					{#if cards.length > 1}
-						<button type="button" class="ar pv" aria-label={t('music.previous')} onclick={() => step(-1, cards.length)}><Icon name="chevronLeft" size={20} /></button>
-						<button type="button" class="ar nx" aria-label={t('music.next')} onclick={() => step(1, cards.length)}><Icon name="chevronRight" size={20} /></button>
-						<div class="bars">{#each cards as c, i (c.title_id)}<button type="button" class:on={i === at} aria-label={c.name} aria-current={i === at || undefined} onclick={() => show(i, i > at ? 1 : -1)}><i onanimationend={() => step(1, cards.length)}></i></button>{/each}</div>
+					{#if slides.length > 1}
+						<button type="button" class="ar pv" aria-label={t('music.previous')} onclick={() => step(-1, slides.length)}><Icon name="chevronLeft" size={20} /></button>
+						<button type="button" class="ar nx" aria-label={t('music.next')} onclick={() => step(1, slides.length)}><Icon name="chevronRight" size={20} /></button>
+						<div class="bars">{#each slides as { c }, i (c.title_id)}<button type="button" class:on={i === at} aria-label={c.name} aria-current={i === at || undefined} onclick={() => show(i, i > at ? 1 : -1)}><i onanimationend={() => step(1, slides.length)}></i></button>{/each}</div>
 					{/if}
 				</div>
 			{/if}

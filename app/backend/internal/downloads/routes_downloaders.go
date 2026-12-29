@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
@@ -80,6 +81,8 @@ type DownloaderView struct {
 	Health    HealthView `json:"health"`
 	CheckedAt *time.Time `json:"checked_at,omitempty"`
 	Active    int        `json:"active_downloads"`
+	// Plugin: the plugin that serves it in place of the built-in code.
+	Plugin string `json:"plugin,omitempty"`
 }
 
 func downloaderView(d domain.Downloader, active int) DownloaderView {
@@ -87,7 +90,7 @@ func downloaderView(d domain.Downloader, active int) DownloaderView {
 		CategoryMovies: d.CategoryMovies, CategoryShows: d.CategoryShows, CategoryMusic: d.CategoryMusic,
 		Priority: d.Priority, PathMap: d.PathMap, AllowLocal: d.AllowLocal, Health: HealthOf(d, time.Now()), CheckedAt: d.CheckedAt, Active: active,
 		Writable: d.Writable, WritableLocked: ReadOnlyByEnv(d), ClearFinished: d.ClearFinished, Tags: d.Tags,
-		AfterSeeding: seedingView(d), CategoryAfterImport: d.CategoryAfterImport, OwnOnly: d.OwnOnly, AfterImportPerType: d.AfterImportPerType, CategoryAfterImportMovies: d.CategoryAfterImportMovies, CategoryAfterImportShows: d.CategoryAfterImportShows, CategoryAfterImportMusic: d.CategoryAfterImportMusic, CategoryAfterReplace: d.CategoryAfterReplace}
+		AfterSeeding: seedingView(d), CategoryAfterImport: d.CategoryAfterImport, OwnOnly: d.OwnOnly, AfterImportPerType: d.AfterImportPerType, CategoryAfterImportMovies: d.CategoryAfterImportMovies, CategoryAfterImportShows: d.CategoryAfterImportShows, CategoryAfterImportMusic: d.CategoryAfterImportMusic, CategoryAfterReplace: d.CategoryAfterReplace, Plugin: d.Plugin}
 	if v.Tags == nil {
 		v.Tags = []string{}
 	}
@@ -157,7 +160,7 @@ func downloaderError(w http.ResponseWriter, err error) {
 		webserver.Fail(w, http.StatusConflict, ErrAttemptStopped.Error())
 	case errors.Is(err, ErrPendingAttempt):
 		webserver.Fail(w, http.StatusConflict, ErrPendingAttempt.Error())
-	case errors.Is(err, ErrNameUsed), errors.Is(err, ErrKeyAgain), errors.Is(err, ErrTypeKey), errors.Is(err, ErrBusy):
+	case errors.Is(err, ErrNameUsed), errors.Is(err, ErrKeyAgain), errors.Is(err, ErrTypeKey), errors.Is(err, ErrPluginKey), errors.Is(err, ErrBusy):
 		webserver.Fail(w, http.StatusConflict, err.Error())
 	case errors.Is(err, ErrNoVault):
 		webserver.Fail(w, http.StatusServiceUnavailable, err.Error())
@@ -165,7 +168,7 @@ func downloaderError(w http.ResponseWriter, err error) {
 		webserver.Fail(w, http.StatusNotFound, "no such Downloader")
 	case errors.Is(err, ErrName), errors.Is(err, ErrAdapter), errors.Is(err, ErrURL), errors.Is(err, ErrCategory), errors.Is(err, ErrDelugeLabel), errors.Is(err, ErrAria2Folder), errors.Is(err, ErrSeedGoal), errors.Is(err, ErrSeedTorrent),
 		errors.Is(err, ErrPriority), errors.Is(err, ErrPathMap), errors.Is(err, ErrUsername), errors.Is(err, ErrKeyNeed),
-		errors.Is(err, ErrQbitKey), errors.Is(err, ErrQbitPass), errors.Is(err, ErrBuiltInKey), errors.Is(err, ErrAfterImportCategory), errors.Is(err, ErrAfterImportSame):
+		errors.Is(err, ErrQbitKey), errors.Is(err, ErrQbitPass), errors.Is(err, ErrBuiltInKey), errors.Is(err, ErrAfterImportCategory), errors.Is(err, ErrAfterImportSame), errors.Is(err, ErrPluginServe), errors.Is(err, ErrPluginHost):
 		webserver.Fail(w, http.StatusBadRequest, err.Error())
 	default:
 		webserver.Internal(w, "api", err)
@@ -181,6 +184,22 @@ func readDownloader(w http.ResponseWriter, r *http.Request) (Input, bool) {
 		in.Secret = ""
 	}
 	return in, true
+}
+
+// keepPluginHeld drops the plugin field while the downloader_plugins switch
+// is off, so a hidden feature cannot be set through the API. Clearing it still
+// works, so a name saved while the switch was on can go. A password typed now
+// clears it: it was typed for HolyArrs, not for that plugin. So does an address
+// no plugin may reach.
+func (a *Web) keepPluginHeld(in *Input) {
+	if a.Manager().PluginServe != nil {
+		return
+	}
+	if in.Secret != "" && in.Secret != secrets.Masked || in.URL != "" && !pluginReaches(in.URL) {
+		in.Plugin = new(string)
+	} else if in.Plugin != nil && strings.TrimSpace(*in.Plugin) != "" {
+		in.Plugin = nil
+	}
 }
 
 func idIn(w http.ResponseWriter, r *http.Request, what string) (int64, bool) {
@@ -206,6 +225,7 @@ func (a *Web) addDownloader(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	a.keepPluginHeld(&in)
 	d, err := Add(r.Context(), a.Store, a.Secrets, in, actor(r))
 	if err != nil {
 		downloaderError(w, err)
@@ -229,6 +249,7 @@ func (a *Web) editDownloader(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	a.keepPluginHeld(&in)
 	// A Downloader that had no path pair gets its save root; pairs the owner
 	// removes in this edit stay removed.
 	var before domain.Downloader

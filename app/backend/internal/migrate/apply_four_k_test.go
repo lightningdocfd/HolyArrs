@@ -351,10 +351,7 @@ func TestFourKQualitiesStayOnTheirOwnCopy(t *testing.T) {
 // A 4K copy not downloaded yet has no folder, as Radarr keeps it: it comes
 // over as a wanted 4K Version, and the dry run says so first.
 func TestMoveWantedFourKCopyComesOverWithNoFile(t *testing.T) {
-	l, fourKFile, _ := fourKLab(t, false)
-	if err := os.RemoveAll(filepath.Dir(fourKFile)); err != nil {
-		t.Fatal(err)
-	}
+	l, _, _ := fourKLabIn(t, false, "", "", "The Matrix (1999)")
 	by := domain.Actor{Kind: "user", ID: 1}
 	dry := l.mv.Run(context.Background(), 0, l.plan(t), true, by, nil)
 	if dl := lineOf(t, dry, "title:movie:tmdb:603"); !strings.Contains(dl.Detail, "becomes a 4K Version with no file yet") {
@@ -583,15 +580,14 @@ func TestMoveFourKCopyWhereTheMainCopyLands(t *testing.T) {
 			name += ", no 4K folder yet"
 		}
 		t.Run(name, func(t *testing.T) {
-			l, fourKFile, _ := fourKLab(t, fourKFirst)
+			fourKName := ""
+			if c.fourKOnDisk {
+				fourKName = "The.Matrix.1999.2160p.mkv"
+			}
+			l, fourKFile, _ := fourKLabIn(t, fourKFirst, "", fourKName, "The Matrix (1999)")
 			// The 1080p app's folder is somewhere this server cannot see.
 			if err := os.RemoveAll(l.movies); err != nil {
 				t.Fatal(err)
-			}
-			if !c.fourKOnDisk {
-				if err := os.RemoveAll(filepath.Dir(fourKFile)); err != nil {
-					t.Fatal(err)
-				}
 			}
 			var fourKBefore [32]byte
 			if c.fourKOnDisk {

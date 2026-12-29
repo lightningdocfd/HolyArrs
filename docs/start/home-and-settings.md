@@ -27,6 +27,7 @@ After setup, Home shows:
 | **Needs attention** or **All good** | Problems to fix, or none |
 | Downloads | How many are waiting, downloading and importing |
 | Indexers and Downloaders | How many are working |
+| Picture carousel | New seasons and recent arrivals. An arrival's badge says how recently it was added, such as **New today**. |
 | **Coming up** | Air dates and releases; the owner gets a link to the Calendar |
 | Shortcuts | Explore, trending, Calendar, Search |
 | Uptime | How long HolyArrs has been running |

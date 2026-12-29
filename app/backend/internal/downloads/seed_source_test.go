@@ -163,7 +163,7 @@ type transmissionGoalEngine struct {
 	err   error
 }
 
-func (e *transmissionGoalEngine) setSeedGoal(_ context.Context, id string, g domain.SeedGoal) error {
+func (e *transmissionGoalEngine) SetSeedGoal(_ context.Context, id string, g domain.SeedGoal) error {
 	e.calls = append(e.calls, transmissionGoalCall{id: id, g: g})
 	return e.err
 }

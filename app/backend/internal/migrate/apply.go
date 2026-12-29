@@ -328,11 +328,12 @@ type run struct {
 	foldersOff bool
 	coming     map[string][]string
 	comingAll  []string
-	// left names the planned Library folders set to "Don't bring them";
+	// left names the planned Library folders set to "Don't bring them"; away those
+	// whose share is not mounted (mountPoints);
 	// unseen, by the folder here a path rule points at, an old folder this
 	// server cannot see whose titles are not in that folder.
-	left   map[string]bool
-	unseen map[string]string
+	left, away map[string]bool
+	unseen     map[string]string
 	// claimed is the dry run's record of the folders this import's titles
 	// take here, by claimKey: claimMain for a title's own folder, claimFourK
 	// for a merged movie's 4K copy. The real run reads the Library instead.
@@ -379,7 +380,7 @@ func (r *run) sourceOrMoveTime(source string) (time.Time, error) {
 // folderGroup reads the Library folders group: whether it was left out,
 // and the folders on this server it adds (none whose part is off).
 func (r *run) folderGroup(p *Plan) {
-	r.coming, r.comingAll, r.left, r.unseen, r.movieFolders = map[string][]string{}, nil, map[string]bool{}, map[string]string{}, map[string]int{}
+	r.coming, r.comingAll, r.left, r.unseen, r.movieFolders, r.away = map[string][]string{}, nil, map[string]bool{}, map[string]string{}, map[string]int{}, r.mountPoints(p)
 	for _, g := range p.Groups {
 		for _, it := range g.Items {
 			r.planMovie(it.Title)
@@ -395,7 +396,7 @@ func (r *run) folderGroup(p *Plan) {
 			if f := it.Folder; f != nil && f.Path != f.OldPath && !isDir(filepath.FromSlash(f.OldPath)) && !holdsTitles(p, f.OldPath, f.Path) {
 				r.unseen[filepath.Clean(filepath.FromSlash(f.Path))] = f.OldPath
 			}
-			if f := it.Folder; f != nil && !g.Skipped && !f.Left && r.m.partOn(partOf(it)) && isDir(filepath.FromSlash(f.Path)) {
+			if f := it.Folder; f != nil && !g.Skipped && !f.Left && r.m.partOn(partOf(it)) && isDir(filepath.FromSlash(f.Path)) && !r.away[filepath.Clean(filepath.FromSlash(f.Path))] {
 				r.coming[f.Kind] = append(r.coming[f.Kind], filepath.Clean(filepath.FromSlash(f.Path)))
 				r.comingAll = append(r.comingAll, filepath.Clean(filepath.FromSlash(f.Path)))
 			}

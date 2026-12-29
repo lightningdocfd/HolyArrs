@@ -4,6 +4,28 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.4.23] - 2026-12-29
+### Changed
+- AI apps: the calendar includes the last day asked for, uses your server's time zone, and no longer stops at 25 dates. ([#3251](https://github.com/HolyArrs/HolyArrs/pull/3251), [#3454](https://github.com/HolyArrs/HolyArrs/pull/3454), [#3211](https://github.com/HolyArrs/HolyArrs/issues/3211)) [@SparshKesari] [@zeezey]
+### Fixed
+- Music: an artist you add, or add again, uses the folder it already has, and never one tagged for another artist. ([#3429](https://github.com/HolyArrs/HolyArrs/pull/3429), [#3362](https://github.com/HolyArrs/HolyArrs/issues/3362)) [@zeezey]
+- Import: titles no longer come in without files while the Library folder's share is not mounted. ([#3460](https://github.com/HolyArrs/HolyArrs/pull/3460), [#3459](https://github.com/HolyArrs/HolyArrs/issues/3459))
+- Import from old apps: an import cut off by a restart now finishes in hands-off mode, and stops holding back searches. ([#3389](https://github.com/HolyArrs/HolyArrs/pull/3389), [#3265](https://github.com/HolyArrs/HolyArrs/issues/3265)) [@zeezey]
+- Indexers: one odd name in a feed no longer hides all its other releases. A web page sent in place of a feed counts as a failed answer. ([#3451](https://github.com/HolyArrs/HolyArrs/pull/3451), [#3312](https://github.com/HolyArrs/HolyArrs/issues/3312)) [@thomasdelaet]
+- Requests: a tab shows every request it counts. With a filter on, Clear removes only those. ([#3405](https://github.com/HolyArrs/HolyArrs/pull/3405), [#3390](https://github.com/HolyArrs/HolyArrs/issues/3390)) [chesh]
+- Subtitles: Clean works on a subtitle from another app that ends in .SRT. ([#3276](https://github.com/HolyArrs/HolyArrs/pull/3276), [#3275](https://github.com/HolyArrs/HolyArrs/issues/3275)) [@mandopatriot]
+- Subtitles: Clean keeps Polish, Russian, Greek and other letters in older subtitles. ([#3453](https://github.com/HolyArrs/HolyArrs/pull/3453))
+- Clean-up rules: a rule previewed right after saving can be turned on without a reload. ([#3246](https://github.com/HolyArrs/HolyArrs/pull/3246), [#3245](https://github.com/HolyArrs/HolyArrs/issues/3245)) [@cademsmith]
+- Clean-up rules: a preview counts only for the rule it looked at. ([#3455](https://github.com/HolyArrs/HolyArrs/pull/3455))
+- Home: each slide in the picture carousel shows its own badge. ([#3221](https://github.com/HolyArrs/HolyArrs/pull/3221), [#3219](https://github.com/HolyArrs/HolyArrs/issues/3219)) [@drn]
+- Custom CSS keeps working after you move between pages. ([#3374](https://github.com/HolyArrs/HolyArrs/pull/3374), [#3320](https://github.com/HolyArrs/HolyArrs/issues/3320)) [@zeezey] [@baptiste-gislot]
+- Media servers: importing a secrets file keeps the Address for browsers. ([#3218](https://github.com/HolyArrs/HolyArrs/pull/3218), [#2960](https://github.com/HolyArrs/HolyArrs/issues/2960)) [@baptiste-gislot]
+- Alerts: importing a secrets file keeps the email Alert's staff addresses. ([#3450](https://github.com/HolyArrs/HolyArrs/pull/3450))
+### Plugins
+- A plugin can run your Transmission Downloader, behind a switch that is off for now. ([#2371](https://github.com/HolyArrs/HolyArrs/pull/2371)) [@baptiste-gislot]
+- A site that is only down no longer looks like a refused sign-in, and a job given up on no longer runs later. ([#2371](https://github.com/HolyArrs/HolyArrs/pull/2371)) [@baptiste-gislot]
+- A plugin asking for a title's files no longer hangs while a network share is away. ([#3404](https://github.com/HolyArrs/HolyArrs/pull/3404), [#3372](https://github.com/HolyArrs/HolyArrs/issues/3372)) [@ArChAnG3LsFuRy]
+
 ## [1.4.22] - 2026-12-29
 
 ### Added

@@ -155,7 +155,7 @@ func (g *guardedEngine) run(ctx context.Context, call func() error) error {
 		var network net.Error
 		var status adapterHTTPError
 		switch {
-		case errors.Is(err, ErrReadOnly):
+		case errors.Is(err, ErrReadOnly), err == ErrNotSupported:
 			// Refused before reaching the client, so it says nothing about the client.
 			outcome = outbound.Canceled
 		case errors.Is(err, ErrSyncParse):

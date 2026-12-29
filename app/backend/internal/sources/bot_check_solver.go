@@ -304,8 +304,7 @@ func unwrapPre(b []byte) []byte {
 
 // wellFormedXML says whether b reads as one XML document.
 func wellFormedXML(b []byte) bool {
-	d := xml.NewDecoder(bytes.NewReader(b))
-	d.Strict = true
+	d := outbound.NamesXML(b)
 	roots := 0
 	depth := 0
 	for {

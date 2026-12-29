@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Urraitheoirí"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: is féidir le gach duine a chuid eochracha API féin a bheith aige.** Is féidir le Rialacha cáilíochta scór a thabhairt do freeleech agus do bhratacha eile innéacsóra, oibríonn cluaisíní sonraí Transmission arís, agus coinníonn scannáin Fhraincise a dteidil Fhraincise. [Féach cad atá nua](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: léann aipeanna AI d'fhéilire níos fearr.** Fágann iompórtálacha teidil ar lár nuair nach bhfuil a dtiomántán feistithe, úsáideann ealaíontóir a chuirtear leis an fillteán atá aige cheana, agus ní cheiltíonn ainm aisteach amháin torthaí innéacsóra a thuilleadh. [Féach cad atá nua](https://holyarrs.com/whats-new/)
 
 > Gach póstaer, tréiléar agus scór i do HolyArrs, tagann sé ó fhreastalaí atá á rith agam féin agus a n-íocaim féin as, ionas go bhfanfaidh sé saor in aisce do chách. Má chuir HolyArrs beagán feabhais ar an oíche scannán agat, is iad na hurraitheoirí a choinníonn na soilse ar lasadh dúinn uile 💛
 >

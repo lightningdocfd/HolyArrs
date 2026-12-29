@@ -30,6 +30,9 @@ func (m *Manager) CheckTyped(ctx context.Context, saved domain.Downloader, in In
 	}
 	useSaved := in.Secret == "" && !in.ClearSecret
 	if useSaved && d.SecretRef != nil && !sameTarget(d, saved) {
+		if newPlugin(d.Plugin, saved.Plugin) {
+			return d, Health{}, typedError{ErrPluginKey}
+		}
 		return d, Health{}, typedError{ErrTypeKey}
 	}
 	var e Engine
@@ -70,6 +73,7 @@ func (a *Web) testTyped(w http.ResponseWriter, r *http.Request, saved domain.Dow
 		webserver.Fail(w, http.StatusBadRequest, downloaderHelp)
 		return
 	}
+	a.keepPluginHeld(&in)
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 	defer cancel()
 	start := time.Now()
@@ -99,8 +103,12 @@ func (a *Web) testTyped(w http.ResponseWriter, r *http.Request, saved domain.Dow
 var ErrTypeKey = errors.New("the address or user name differs from the saved one; type the key or password again to test it")
 
 // sameTarget says whether d goes to the same scheme, host, port, path and
-// user name as saved, so the saved key may be sent with it.
+// user name as saved, through no plugin that is new to it, so the saved key
+// may be sent with it.
 func sameTarget(d, saved domain.Downloader) bool {
+	if newPlugin(d.Plugin, saved.Plugin) {
+		return false
+	}
 	a, errA := url.Parse(strings.TrimSpace(d.URL))
 	b, errB := url.Parse(strings.TrimSpace(saved.URL))
 	if errA != nil || errB != nil {

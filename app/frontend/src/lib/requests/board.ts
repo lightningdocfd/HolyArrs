@@ -68,7 +68,7 @@ export interface BoardCtx {
 	readonly approverCounts: Record<ApproverTab, number> & { failed: number };
 	/** True when approverCounts are the server's totals of every request (no type or person filter on), which can be more than the list holds. */
 	readonly totalsKnown: boolean;
-	/** Set when the list holds only the newest requests: how many it shows and how many there are. */
+	/** Set while the open tab has fewer cards than the server counts in it: how many are read and how many there are. */
 	readonly listCap: { shown: number; total: number } | null;
 	setApproverTab(t: ApproverTab): void;
 	readonly approver: boolean;

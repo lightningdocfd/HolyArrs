@@ -20,7 +20,7 @@ HolyArrs only reads the old apps. Nothing in them changes, and your media files 
 1. Open **Settings > Import from Old Apps**. You should see four steps in a row at the top.
 2. **Read your apps:** click **Add an app** for each old app. You should see each app listed with a switch.
 3. **What to import:** turn on the groups you want to bring over.
-4. **Import:** HolyArrs checks what will be added first. Nothing changes yet. Answer any row under **Needs a choice**, then click **Import** and confirm. You can leave the page while it runs.
+4. **Import:** HolyArrs checks what will be added first. Nothing changes yet. Answer any row under **Needs a choice**, then click **Import** and confirm. You can leave the page while it runs. An import that has started also finishes after a restart, and when you turn on hands-off mode.
 5. **Done:** you should see the results per group and **Undo this import**.
 
 Keys and passwords never come over. See [After the import](#after-the-import).

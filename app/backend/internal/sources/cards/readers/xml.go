@@ -6,6 +6,8 @@ import (
 	"errors"
 	"io"
 	"strings"
+
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/outbound"
 )
 
 // xmlRow holds one <item>: each child as its local name ("seeders" for
@@ -19,7 +21,8 @@ func (r xmlRow) get(path, _ string) (string, bool) {
 }
 
 func xmlRows(raw []byte) ([]row, error) {
-	d := xml.NewDecoder(bytes.NewReader(raw))
+	// A character XML does not allow would cut the list short at that name.
+	d := xml.NewDecoder(bytes.NewReader(outbound.CleanXML(raw, "")))
 	d.Strict = false
 	d.Entity = xml.HTMLEntity
 	var out []row

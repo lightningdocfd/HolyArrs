@@ -154,7 +154,8 @@ func (m *Manager) send(ctx context.Context, d domain.Downloader, rel domain.Rele
 		hdr = sourceHeaderFor(src.URL, link, h)
 	}
 	fromPlugin := strings.HasPrefix(src.URL, "plugin://")
-	if d.Adapter == "transmission" || d.Adapter == "deluge" || d.Adapter == "rtorrent" || d.Adapter == "aria2" || d.Adapter == "nzbget" {
+	served := m.pluginServed(d)
+	if !served && (d.Adapter == "transmission" || d.Adapter == "deluge" || d.Adapter == "rtorrent" || d.Adapter == "aria2" || d.Adapter == "nzbget") {
 		if !strings.HasPrefix(link, "magnet:") && (src.ProxyURL != "" || fromPlugin) {
 			return "", false, errors.New("this Downloader cannot yet fetch Release files through a Source proxy")
 		}
@@ -176,7 +177,7 @@ func (m *Manager) send(ctx context.Context, d domain.Downloader, rel domain.Rele
 	// home network, so a link elsewhere is read here too, under that rule.
 	otherHost := allowLocal && sourceLocalHost(link, true) != sourceLocalHost(src.URL, true)
 	if (d.Adapter == "qbittorrent" || d.Adapter == "sabnzbd") && (!allowLocal || noHash || hdr != nil || otherHost) && !strings.HasPrefix(link, "magnet:") ||
-		(PluginAdapter(d.Adapter) || fromPlugin) && !strings.HasPrefix(link, "magnet:") {
+		(PluginAdapter(d.Adapter) || served || fromPlugin) && !strings.HasPrefix(link, "magnet:") {
 		// A plugin download client gets the file, never the Source's link.
 		var rt http.RoundTripper
 		if src.ProxyURL != "" || fromPlugin {
@@ -194,7 +195,10 @@ func (m *Manager) send(ctx context.Context, d domain.Downloader, rel domain.Rele
 		}
 		var magnet string
 		if file, magnet, err = fetchGrabLinkHeader(ctx, link, limit, rt, sourceLocalHost(src.URL, allowLocal), hdr); err == nil && magnet != "" {
-			link, _, err = safeMagnet(magnet, allowLocal)
+			if link, _, err = safeMagnet(magnet, allowLocal); err == nil && hash == "" {
+				// The Release named no hash, and a Downloader takes a magnet only with it.
+				hash = linkHash(link)
+			}
 		}
 		if err != nil {
 			return "", false, err
@@ -236,6 +240,13 @@ func (m *Manager) send(ctx context.Context, d domain.Downloader, rel domain.Rele
 	if file != nil && d.Protocol == "torrent" && packedOnly(torrentFileNames(file)) && m.neverPacked(ctx, []int64{slotID}) {
 		// Known from the .torrent before anything downloads.
 		return "", false, releaseRefused{PackedReason}
+	}
+	if served && file != nil && !allowLocal {
+		// The built-in Transmission code cleans the file itself. A plugin can't
+		// tell which Sources may reach the home network, so it is cleaned here.
+		if file, err = safeTorrent(file); err != nil {
+			return "", false, errors.New("the Release file is not a torrent")
+		}
 	}
 	if d.Adapter == "qbittorrent" && file != nil {
 		// Some trackers print a newline after the file; qBittorrent reads past it.

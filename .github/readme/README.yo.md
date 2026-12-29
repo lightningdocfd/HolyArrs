@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Àwọn alátìlẹ́yìn"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: gbogbo ènìyàn lè ní àwọn kọ́kọ́rọ́ API tirẹ̀ báyìí.** Àwọn Òfin Dídára lè fún freeleech àti àwọn àmì atọ́ka mìíràn ní máàkì, àwọn táàbù àlàyé Transmission ti ń ṣiṣẹ́ padà, àwọn fíìmù Faransé sì ń pa àkọlé Faransé wọn mọ́. [Wo àwọn nǹkan tuntun](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: àwọn áàpù AI ń ka kàlẹ́ńdà rẹ dáradára sí i.** Ìkówọlé ń fi àwọn àkọlé tí dísìkì wọn kò so mọ́ ẹ̀rọ sílẹ̀, òṣèré tí a fi kún un ń lo fódà tó ti ní tẹ́lẹ̀, orúkọ àjèjì kan kò sì fi àwọn àbájáde atọ́ka pamọ́ mọ́. [Wo àwọn nǹkan tuntun](https://holyarrs.com/whats-new/)
 
 > Gbogbo pósítà, fídíò ìpolówó àti máàkì inú HolyArrs rẹ ń wá láti orí sáfà kan tí èmi fúnra mi ń bójú tó, tí mo sì ń sanwó rẹ̀, kí ó lè máa jẹ́ ọ̀fẹ́ fún gbogbo èèyàn. Tí HolyArrs bá ti mú kí alẹ́ fíìmù rẹ dùn sí i, àtìlẹ́yìn rẹ ló ń jẹ́ kí iná máa tàn fún gbogbo wa 💛
 >

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: jokaisella voi olla omat API-avaimensa.** Laatusäännöt voivat pisteyttää freeleechin ja muut indeksoijan merkinnät, Transmissionin lisätietovälilehdet toimivat taas ja ranskalaiset elokuvat säilyttävät ranskankieliset nimensä. [Katso mitä uutta](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: AI-sovellukset lukevat kalenteriasi paremmin.** Tuonti jättää nimikkeet pois, kun niiden asemaa ei ole liitetty, lisätty artisti käyttää jo olemassa olevaa kansiotaan, eikä yksi outo nimi enää piilota indeksoijan tuloksia. [Katso mitä uutta](https://holyarrs.com/whats-new/)
 
 > Jokainen julisteesi, traileri ja arvosana HolyArrsissa tulee palvelimelta, jota ylläpidän ja maksan itse, jotta se pysyy kaikille ilmaisena. Jos HolyArrs paransi elokuvailtaasi edes vähän, sponsorointi pitää valot päällä meille kaikille 💛
 >

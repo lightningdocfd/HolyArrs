@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: kulħadd jista' jkollu ċ-ċwievet API tiegħu.** Ir-Regoli tal-kwalità jistgħu jagħtu punti lil freeleech u bnadar oħra tal-indexers, it-tabs tad-dettalji ta' Transmission reġgħu jaħdmu, u l-films Franċiżi jżommu t-titli Franċiżi tagħhom. [Ara x'hemm ġdid](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: l-apps tal-AI jaqraw il-kalendarju tiegħek aħjar.** L-importazzjonijiet iħallu barra t-titli sakemm id-disk tagħhom ma jkunx immuntat, artist miżjud juża l-fowlder li diġà għandu, u isem stramb wieħed ma għadux jaħbi r-riżultati ta' indexer. [Ara x'hemm ġdid](https://holyarrs.com/whats-new/)
 
 > Kull poster, trailer u klassifikazzjoni f'HolyArrs tiegħek jiġi minn server li nħaddem u nħallas għalih jien stess, biex kollox jibqa' b'xejn għal kulħadd. Jekk HolyArrs għamillek is-serata tal-films xi ftit isbaħ, sponsor iżomm id-dawl mixgħul għalina lkoll 💛
 >

@@ -164,11 +164,13 @@ func addItem(out []any, item map[string]any, have bool, args map[string]any) []a
 	return append(out, item)
 }
 
-func paged(all []any, args map[string]any) map[string]any {
-	pages := max(1, (len(all)+listPage-1)/listPage)
+func paged(all []any, args map[string]any) map[string]any { return pagedBy(all, args, listPage) }
+
+func pagedBy(all []any, args map[string]any, size int) map[string]any {
+	pages := max(1, (len(all)+size-1)/size)
 	// Atoi parses straight to int: a number past int's range gives its largest value (the last page), never a wrapped one.
 	page, _ := strconv.Atoi(str(args, "page"))
 	page = min(max(1, page), pages)
-	from := (page - 1) * listPage
-	return map[string]any{"items": all[from:min(len(all), from+listPage)], "total": len(all), "page": page, "pages": pages}
+	from := (page - 1) * size
+	return map[string]any{"items": all[from:min(len(all), from+size)], "total": len(all), "page": page, "pages": pages}
 }

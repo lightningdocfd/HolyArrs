@@ -22,6 +22,7 @@ type Job struct {
 	ID      string          `json:"id"`
 	Op      string          `json:"op"`
 	Payload json.RawMessage `json:"payload,omitempty"`
+	awaited bool            // a caller waits for the answer
 }
 
 // Answer is a plugin's reply to one Job.
@@ -127,7 +128,7 @@ func (b *Broker) Call(ctx context.Context, plugin, hook, op string, payload any,
 	if err != nil {
 		return nil, err
 	}
-	j := Job{ID: rand.Text(), Op: op, Payload: raw}
+	j := Job{ID: rand.Text(), Op: op, Payload: raw, awaited: true}
 	ch := make(chan Answer, 1)
 	b.mu.Lock()
 	l := b.lanes[key(plugin, hook)]
@@ -199,16 +200,31 @@ func (b *Broker) Next(ctx context.Context, plugin, hook string, within time.Dura
 	b.mu.Unlock()
 	t := time.NewTimer(within)
 	defer t.Stop()
-	select {
-	case j := <-l.jobs:
-		return j, true, nil
-	case <-l.ctx.Done():
-		return Job{}, false, ErrDropped
-	case <-ctx.Done():
-		return Job{}, false, nil
-	case <-t.C:
-		return Job{}, false, nil
+	for {
+		select {
+		case j := <-l.jobs:
+			// A job its caller gave up on is dropped. Doing it later could remove
+			// files on a check that no longer holds.
+			if j.awaited && !b.awaits(j.ID) {
+				continue
+			}
+			return j, true, nil
+		case <-l.ctx.Done():
+			return Job{}, false, ErrDropped
+		case <-ctx.Done():
+			return Job{}, false, nil
+		case <-t.C:
+			return Job{}, false, nil
+		}
 	}
+}
+
+// awaits says a caller still waits for job.
+func (b *Broker) awaits(job string) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	_, ok := b.waiting[job]
+	return ok
 }
 
 // Answer delivers plugin's answer to job. A job of another plugin or hook

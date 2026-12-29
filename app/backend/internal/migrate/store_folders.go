@@ -20,3 +20,8 @@ func libraryFolders(ctx context.Context, st *database.Store) []FolderPlan {
 	}
 	return out
 }
+
+// folderAt is the id of the Library folder at path here (0: none).
+func (r *run) folderAt(lib string) int64 {
+	return r.id("SELECT id FROM library_folders WHERE path = ?", lib)
+}

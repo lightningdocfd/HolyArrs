@@ -28,6 +28,9 @@ func (r *run) fourKDryWords(kind string, fk *FourKPlan) string {
 	if r.left[lib] {
 		return "; its 4K copy is left out: " + filepath.ToSlash(lib) + " is set to \"Don't bring them\""
 	}
+	if why := r.fourKAway(lfID, lib, fk); why != "" {
+		return "; its 4K copy will not be brought: " + why
+	}
 	if lfID == 0 && !slices.Contains(r.coming[kind], lib) {
 		return "; its 4K copy will not be brought: its Library folder " + fk.Library + " is not on this server"
 	}
@@ -281,6 +284,9 @@ func (r *run) addFourK(titleID int64, fk *FourKPlan) string {
 		return "; its 4K copy was left out: " + filepath.ToSlash(lib) + " is set to \"Don't bring them\""
 	}
 	lfID := r.folderAt(lib)
+	if why := r.fourKAway(lfID, lib, fk); why != "" {
+		return "; its 4K copy was not brought: " + why
+	}
 	if lfID == 0 {
 		return "; its 4K copy was not brought: its Library folder " + fk.Library + " is not on this server"
 	}

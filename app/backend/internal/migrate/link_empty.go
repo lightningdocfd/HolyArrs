@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/parts"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/importer"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/library"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
@@ -173,4 +174,22 @@ func fourKOwnFolder(t *TitlePlan) bool {
 	}
 	lib, fkLib := filepath.FromSlash(t.Library), filepath.FromSlash(fk.Library)
 	return claimKey(lib, t.Folder) != claimKey(fkLib, fk.Folder) && !sameFolder(filepath.Join(lib, t.Folder), filepath.Join(fkLib, fk.Folder))
+}
+
+// folderThere refuses a Library folder that cannot be used while hands-off
+// mode is on, when an add does not look at it: with the share away, a title
+// that has its files would come over as wanted and be downloaded again.
+func (r *run) folderThere(lfID int64) error {
+	db := r.m.Store.Read()
+	if !parts.HandsOff(r.ctx, db) {
+		return nil // the add checks it
+	}
+	var lf mediafiles.LibraryFolder
+	if err := database.Get(r.ctx, db, "library_folders", lfID, &lf); err != nil {
+		return err
+	}
+	if h := library.CheckUse(lf, nil); !lf.StandIn && !h.Usable() {
+		return &library.FolderError{Health: h}
+	}
+	return nil
 }

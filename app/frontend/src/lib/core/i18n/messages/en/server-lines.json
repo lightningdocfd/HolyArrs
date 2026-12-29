@@ -3137,6 +3137,8 @@
 	"server.library.deleted-files-of": "Deleted {held} files of {name}",
 	"server.migrate.only-the-owner-can-make-admins": "only the owner can make admins",
 	"server.migrate.you-don-t-have-this-permission": "you don't have this permission yourself, so it is not given",
+	"server.migrate.nothing-is-added-to-it-looks": "nothing is added to {folder}: it looks like its drive or share is not mounted. If the folder is right as it is, add it or select Use this drive in Settings › Libraries, then import again",
+	"server.migrate.it-looks-like-the-drive-or": "it looks like the drive or share of {library} is not mounted; once it is, add the 4K copy on the title page",
 	"server.accounts.sign-in-to-change-a-key-line": "sign in to change a key; a key cannot change one",
 	"server.accounts.sign-in-to-make-an-api": "sign in to make an API key; a key cannot make one",
 	"server.accounts.an-ai-key-needs-the-settings": "an AI key needs the settings permission, as connecting an AI app does",

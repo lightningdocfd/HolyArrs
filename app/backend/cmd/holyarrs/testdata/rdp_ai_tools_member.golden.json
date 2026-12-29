@@ -99,12 +99,16 @@
       "annotations": {
         "readOnlyHint": true
       },
-      "description": "What comes out in the next days: movies and episodes of shows in the Library.",
+      "description": "What comes out from today through the last day asked for: movies, episodes and albums of the Library, and shows people follow. day is the day it comes out where HolyArrs runs; date is in UTC.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "days": {
-            "description": "How many days ahead, 1 to 60 (default 14).",
+            "description": "How many days ahead, 1 to 60 (default 14). 1 is today and tomorrow.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Which page, from 1 (default 1). The answer says how many pages there are.",
             "type": "integer"
           }
         },

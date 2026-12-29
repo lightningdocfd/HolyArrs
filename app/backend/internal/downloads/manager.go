@@ -96,6 +96,11 @@ type Manager struct {
 	// PluginEngine is the download client a plugin serves (adapters
 	// plugin-torrent, plugin-usenet and plugin, URL plugin://<id>); nil means none.
 	PluginEngine func(id string) Engine
+	// PluginServe is the plugin that serves a built-in Downloader kind in
+	// place of HolyArrs's own code, told which Downloader it is for. Nil
+	// while the downloader_plugins switch is off: every Downloader then uses
+	// the built-in code, whatever plugin it names.
+	PluginServe func(plugin string, c PluginConn) Engine
 	// SourceHeader gives headers a Source's own site needs to hand out a
 	// Release file, such as a sign-in cookie; nil or empty needs none. With
 	// one, HolyArrs fetches the file itself and sends it, so the Downloader
@@ -292,6 +297,9 @@ func (m *Manager) EngineFor(ctx context.Context, d domain.Downloader) (Engine, e
 
 // engineWith builds the built-in adapter for d with the given key or password.
 func (m *Manager) engineWith(d domain.Downloader, secret string) (Engine, error) {
+	if m.pluginServed(d) {
+		return m.PluginServe(d.Plugin, PluginConn{ID: d.ID, URL: d.URL, Username: d.Username, Secret: secret, Category: d.Category, Categories: d.Categories(), SentWith: m.sentWith(d.ID)}), nil
+	}
 	h := Client(d.URL, d.AllowLocal)
 	caps := m.speedCapOf(d.ID)
 	if protocol, ok := builtInProtocol(d.Adapter); ok {

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: 誰でも自分の API キーを持てるようになりました。** クオリティルールでフリーリーチなどのインデクサーフラグにスコアを付けられ、Transmission の詳細タブがまた動くようになり、フランス映画はフランス語のタイトルのままになります。 [新機能を見る](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: AI アプリがカレンダーをより正しく読めるようになりました。** ドライブがマウントされていない間、インポートはそのタイトルを除外し、追加したアーティストは既にあるフォルダーを使い、変わった名前が 1 つあってもインデクサーの結果が隠れなくなりました。 [新機能を見る](https://holyarrs.com/whats-new/)
 
 > HolyArrs のポスター、予告編、スコアはすべて、私が自分で運営し費用を払っているサーバーから届いています。だから誰でも無料で使えます。HolyArrs で映画の夜が少しでも楽しくなったなら、スポンサーになってみんなの明かりを灯し続けてください 💛
 >

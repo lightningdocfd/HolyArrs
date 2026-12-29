@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Taageerayaasha"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: qof walba wuxuu yeelan karaa furayaashiisa API.** Xeerarka tayada waxay dhibco siin karaan freeleech iyo calaamadaha kale ee indexer-ka, tabs-ka faahfaahinta Transmission mar kale way shaqeeyaan, filimada Faransiiskuna waxay haystaan cinwaannadooda Faransiiska. [Eeg waxa cusub](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: apps-ka AI si fiican ayay u akhriyaan jadwalkaaga.** Soo gelintu way ka tagtaa cinwaannada aan diskigooda la xirin, fannaanka lagu daray wuxuu isticmaalaa galka uu horeba u lahaa, hal magac oo aan caadi ahaynna mar dambe ma qariyo natiijooyinka indexer-ka. [Eeg waxa cusub](https://holyarrs.com/whats-new/)
 
 > Boostar, trailer iyo buundo kasta oo HolyArrs kaaga muuqda waxay ka yimaadaan server aan anigu maamulo oo aan kharashkiisa jeebkayga ka bixiyo, si uu qof kasta bilaash ugu ahaado. Haddii HolyArrs habeenka filimka wax yar kuu wanaajiyay, taageeradaadu dhammaanteen ayay noo sii shaqaysiisaa 💛
 >

@@ -195,9 +195,10 @@ func (h *Handlers) previewCleanupRule(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	// A preview that could not read the collection does not count.
-	if !out.Unread {
-		if err := stampCleanupPreview(r.Context(), h.Store, id, time.Now().UTC()); err != nil {
+	// A preview that could not read the collection does not count, nor does one
+	// of a watch rule while watch history is off: it finds nothing.
+	if !out.Unread && (out.WatchHistory || !usesWatch(rule.Conditions)) {
+		if err := stampCleanupPreview(r.Context(), h.Store, rule, time.Now().UTC()); err != nil {
 			internalError(w, err)
 			return
 		}

@@ -65,15 +65,17 @@ func TestPluginTrackFilesOverHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	realRoot, _ := filepath.EvalSymlinks(root)
-	e.api.s.PluginFolderOf = func(plugin, file string) (string, string, bool) {
+	e.api.s.PluginFoldersOf = func(plugin string) func(string) (string, string, bool) {
 		if plugin != "checks" {
-			return "", "", false
+			return nil
 		}
-		r, err := filepath.Rel(realRoot, file)
-		if err != nil || !filepath.IsLocal(r) {
-			return "", "", false
+		return func(file string) (string, string, bool) {
+			r, err := filepath.Rel(realRoot, file)
+			if err != nil || !filepath.IsLocal(r) {
+				return "", "", false
+			}
+			return "MUSIC", filepath.ToSlash(r), true
 		}
-		return "MUSIC", filepath.ToSlash(r), true
 	}
 	type slotOut struct {
 		FileID *int64 `json:"file_id"`

@@ -100,6 +100,8 @@ Running it again is safe. Matching items say `unchanged`; only changed items are
 
 An Indexer or Downloader whose address or key changed is paused again. Once you resume one yourself, a rerun leaves it running. An empty `api_key` on an `indexers` entry keeps the stored key; add `clear_key: true` to remove it.
 
+A media server whose address or key changed keeps its other settings, such as **Address for browsers**, and stays on if it was on.
+
 ## Delete the file
 
 With `-delete`, the command overwrites the file with zeros and removes it, only after a run where nothing failed. A read-only mount cannot be deleted from inside the container, so delete it on the host:

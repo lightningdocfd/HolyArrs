@@ -43,7 +43,14 @@ var (
 	ErrAfterImportCategory = errors.New("moving a torrent to another category after import works with qBittorrent only")
 	// ErrAfterImportSame means the category after import is one of the main categories.
 	ErrAfterImportSame = errors.New("the category after import must differ from the Downloader's own categories")
-	ErrBusy            = errors.New("this Downloader still has active downloads; pause it and let them finish first (its category and address cannot change, and it cannot be removed, while they run)")
+	// ErrPluginServe means the plugin named to serve a Downloader cannot.
+	ErrPluginServe = errors.New("only a Transmission Downloader can be served by a plugin for now, named by the plugin's id (lowercase letters, digits and dashes)")
+	// ErrPluginHost: plugins are never let to an IP address or this computer itself.
+	ErrPluginHost = errors.New("a plugin reaches a Downloader by name only, not by IP address: use its container or computer name, such as http://transmission:9091, or leave the plugin empty")
+	// ErrPluginKey keeps a stored password from going to a plugin the owner
+	// did not type it for.
+	ErrPluginKey = errors.New("type the password again to let a plugin serve this Downloader, so the saved one is never given to it by itself")
+	ErrBusy      = errors.New("this Downloader still has active downloads; pause it and let them finish first (its category and address cannot change, and it cannot be removed, while they run)")
 )
 
 // Input holds the fields a caller sets when saving a Downloader.
@@ -80,6 +87,9 @@ type Input struct {
 	// Protocol is the download type of a "plugin" Downloader, one its
 	// plugin declares; other kinds ignore it.
 	Protocol string `json:"protocol"`
+	// Plugin: the id of a plugin that serves this Downloader in place of the
+	// built-in code; "" goes back to the built-in, left out keeps it.
+	Plugin *string `json:"plugin"`
 }
 
 // HealthView is the stored health of a Downloader as shown to users.
@@ -153,7 +163,7 @@ func Change(ctx context.Context, s *database.Store, v *secrets.Vault, id int64, 
 			return ErrPendingAttempt
 		}
 		oldHost, oldCat := hostOf(d.URL), strings.Join(mainCategories(d), "/")
-		oldLogin := d.Username != ""
+		oldLogin, oldPlugin := d.Username != "", d.Plugin
 		if err := fill(in, &d, false); err != nil {
 			return err
 		}
@@ -194,6 +204,9 @@ func Change(ctx context.Context, s *database.Store, v *secrets.Vault, id int64, 
 		}
 		if hostOf(d.URL) != oldHost && d.SecretRef != nil && in.Secret == "" {
 			return ErrKeyAgain
+		}
+		if newPlugin(d.Plugin, oldPlugin) && d.SecretRef != nil && in.Secret == "" {
+			return ErrPluginKey
 		}
 		if err := putSecret(tx, v, &d, in.Secret, by); err != nil {
 			return err
@@ -369,6 +382,13 @@ func fill(in Input, d *domain.Downloader, isNew bool) error {
 		}
 		d.Adapter = in.Adapter
 	}
+	if in.Plugin != nil {
+		p := strings.TrimSpace(*in.Plugin)
+		if p != "" && (!pluginServable[d.Adapter] || !pluginIDRe.MatchString(p)) {
+			return ErrPluginServe
+		}
+		d.Plugin = p
+	}
 	if raw := strings.TrimSpace(in.URL); PluginAdapter(d.Adapter) && (raw != "" || isNew) {
 		if _, ok := PluginID(raw); !ok {
 			return ErrURL
@@ -386,6 +406,9 @@ func fill(in Input, d *domain.Downloader, isNew bool) error {
 			return err
 		}
 		d.URL = strings.TrimRight(raw, "/")
+	}
+	if d.Plugin != "" && !pluginReaches(d.URL) {
+		return ErrPluginHost
 	}
 	if in.Username != nil {
 		if len(*in.Username) > 100 {

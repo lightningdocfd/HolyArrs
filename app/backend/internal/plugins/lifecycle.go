@@ -162,6 +162,9 @@ func (e *Engine) Remove(id string) error {
 		return err
 	}
 	e.dropSaved(id)
+	if e.Removed != nil {
+		e.Removed(id)
+	}
 	return nil
 }
 

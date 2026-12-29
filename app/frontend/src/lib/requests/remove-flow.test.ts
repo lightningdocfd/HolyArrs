@@ -77,6 +77,15 @@ describe('removing requests', () => {
 		expect(calls).toEqual([['post', '/asks/remove', { filter: 'failed', ids: [], failed_downloads: [2] }]]);
 	});
 
+	it('removes no more than the sheet counted, when more cards load while it is open', async () => {
+		let shown = [card(1), card(2)];
+		const f = createRemoveFlow({ load: async () => {} });
+		f.ask({ all: 'finished', n: 2, current: () => shown, filtered: true });
+		shown = [card(2), card(3), card(4)]; // the list read on; card 1 went away
+		await f.confirm();
+		expect(calls).toEqual([['post', '/asks/remove', { ids: [2], only: 'finished' }]]);
+	});
+
 	it('does not clear everything when a filter is on and nothing shown is left', async () => {
 		const f = createRemoveFlow({ load: async () => {} });
 		f.ask({ all: 'finished', n: 1, current: () => [], filtered: true });

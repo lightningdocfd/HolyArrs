@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: denek izan ditzakete beren API gakoak.** Kalitate-arauek freeleech eta indexatzaileen beste marka batzuk puntua ditzakete, Transmission-en xehetasun-fitxek berriro funtzionatzen dute, eta film frantsesek beren izenburu frantsesak mantentzen dituzte. [Berritasunak](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: AI aplikazioek hobeto irakurtzen dute zure egutegia.** Inportazioek izenburuak kanpoan uzten dituzte haien unitatea muntatuta ez dagoen bitartean, gehitutako artista batek lehendik duen karpeta erabiltzen du, eta izen bitxi batek jada ez ditu indexatzaile baten emaitzak ezkutatzen. [Berritasunak](https://holyarrs.com/whats-new/)
 
 > Zure HolyArrs-eko poster, trailer eta puntuazio guztiak nik neuk mantentzen eta ordaintzen dudan zerbitzari batetik datoz, denontzat doakoa izaten jarrai dezan. HolyArrs-ek zure film-gaua pixka bat hobetu badu, babesle izateak argiak piztuta mantentzen ditu denontzat 💛
 >

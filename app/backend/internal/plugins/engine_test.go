@@ -191,6 +191,8 @@ func TestInstallStartStopRemove(t *testing.T) {
 	data := filepath.Join(e.Dir, "tailscale", "data")
 	os.MkdirAll(data, 0o700)
 	os.WriteFile(filepath.Join(data, "login"), []byte("x"), 0o600)
+	var removed []string
+	e.Removed = func(id string) { removed = append(removed, id) }
 	call(t, m, "DELETE", "/api/v1/plugins/tailscale", http.StatusOK)
 	p = row(t, call(t, m, "GET", "/api/v1/plugins", http.StatusOK), "tailscale")
 	if p["installed"] != false {
@@ -200,6 +202,9 @@ func TestInstallStartStopRemove(t *testing.T) {
 		t.Fatalf("plugin folder still there: %v", err)
 	}
 	call(t, m, "DELETE", "/api/v1/plugins/tailscale", http.StatusNotFound)
+	if len(removed) != 1 || removed[0] != "tailscale" {
+		t.Fatalf("told of %v, want the one removal", removed)
+	}
 
 	// Install works again after Remove and starts clean.
 	call(t, m, "POST", "/api/v1/plugins/tailscale/install", http.StatusOK)

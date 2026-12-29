@@ -86,18 +86,18 @@ func (a *handlers) MusicLoops() []jobs.Loop { return a.mh().MusicLoops() }
 func (a *handlers) trackSlots(ctx context.Context, db *sql.DB, p mediafiles.Part) (map[int64][]EpisodeSlot, error) {
 	m, err := discover.TrackSlots(ctx, db, p)
 	if err == nil {
-		discover.AddPluginFiles(ctx, db, m, a.pluginFolderOf())
+		discover.AddPluginFiles(ctx, db, m, a.pluginFoldersOf())
 	}
 	return m, err
 }
 
-// pluginFolderOf is the plugins' FolderOf, nil before they are set up.
-func (a *handlers) pluginFolderOf() discover.FolderOf {
-	if a.s.PluginFolderOf != nil {
-		return a.s.PluginFolderOf
+// pluginFoldersOf is the plugins' FoldersOf, nil before they are set up.
+func (a *handlers) pluginFoldersOf() discover.FoldersOf {
+	if a.s.PluginFoldersOf != nil {
+		return a.s.PluginFoldersOf
 	}
 	if a.s.Plugins == nil {
 		return nil
 	}
-	return a.s.Plugins.FolderOf
+	return a.s.Plugins.FoldersOf
 }

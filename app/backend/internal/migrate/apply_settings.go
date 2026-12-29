@@ -202,6 +202,9 @@ func (r *run) folder(it Item) (string, string) {
 		r.missing = f.Path
 		return ResNotFound, "no folder at " + f.Path + " on this server; add a path rule"
 	}
+	if r.away[filepath.Clean(p)] {
+		return r.leaveOut(f.Path)
+	}
 	if r.dry {
 		return ResCreate, "a " + f.Kind + " Library folder at " + f.Path
 	}

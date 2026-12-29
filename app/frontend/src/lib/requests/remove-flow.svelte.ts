@@ -43,9 +43,12 @@ export function createRemoveFlow(ctx: { load: (quiet?: boolean) => Promise<void>
 	let what = $state<RemoveWhat | null>(null);
 	let error = $state('');
 	let busy = $state(false);
+	// The cards the sheet counted: more can load while it is open, and those were not agreed to.
+	let counted = new Set<number>();
 
 	function ask(w: RemoveWhat) {
 		what = w;
+		counted = new Set('all' in w ? w.current?.().map((a) => a.id) : []);
 		error = '';
 		open = true;
 	}
@@ -59,7 +62,7 @@ export function createRemoveFlow(ctx: { load: (quiet?: boolean) => Promise<void>
 			let w = what;
 			let none = false;
 			if ('all' in w && w.current) {
-				const now = w.current();
+				const now = w.current().filter((a) => counted.has(a.id));
 				// A filter is on and nothing it shows is left: sending no ids would mean everything.
 				none = !!w.filtered && !now.length;
 				w = { ...w, ...clearParts(w.all, now, !!w.filtered) };

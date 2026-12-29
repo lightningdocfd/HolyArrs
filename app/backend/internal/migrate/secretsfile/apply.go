@@ -617,7 +617,7 @@ func (r *run) mediaServer(item, kind, name, addr, tok string, local bool) {
 		return
 	}
 	if _, err := mediaservers.Change(r.ctx, r.d.Store, r.d.Vault, m.ID, mediaservers.Input{Name: m.Name, URL: addr, Token: tok, AllowLocal: &local,
-		PathFrom: m.PathFrom, PathTo: m.PathTo}, r.d.By); err != nil {
+		PathFrom: m.PathFrom, PathTo: m.PathTo, WebURL: m.WebURL}, r.d.By); err != nil {
 		r.fail(item, err)
 		return
 	}
@@ -770,7 +770,7 @@ func (r *run) alert(item string, in alerts.Input, same func(domain.Alert) bool) 
 		return
 	}
 	on := a.Enabled
-	in.Enabled, in.Moments = &on, a.Moments
+	in.Enabled, in.Moments, in.StaffTo = &on, a.Moments, a.StaffTo
 	if _, err := alerts.Change(r.ctx, r.d.Store, r.d.Vault, a.ID, in, r.d.By); err != nil {
 		r.fail(item, err)
 		return
