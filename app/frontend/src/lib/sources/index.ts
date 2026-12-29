@@ -26,3 +26,4 @@ export type { FollowedGroup, GroupRelease } from './groups.ts';
 export type * from './irc-types.ts';
 export { default as IrcNetworkCard } from './IrcNetworkCard.svelte';
 export { default as IrcNetworkForm } from './IrcNetworkForm.svelte';
+export { default as IrcPresetForm } from './IrcPresetForm.svelte';

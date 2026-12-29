@@ -35,6 +35,8 @@ const (
 // registers them only while the irc_announce switch is on, so with it off
 // the paths do not exist.
 func (h *Handlers) IRCRoutes(m *webserver.Router) {
+	m.Handle("GET /api/v1/irc/presets", webserver.PermManageLibrary, http.HandlerFunc(h.listIRCPresets))
+	m.Handle("POST /api/v1/irc/presets/{id}/setup", webserver.PermSettings, http.HandlerFunc(h.setupIRCPreset))
 	m.Handle("GET /api/v1/irc/networks", webserver.PermManageLibrary, http.HandlerFunc(h.listIRCNetworks))
 	m.Handle("POST /api/v1/irc/networks", webserver.PermSettings, http.HandlerFunc(h.addIRCNetwork))
 	m.Handle("GET /api/v1/irc/networks/{id}", webserver.PermManageLibrary, http.HandlerFunc(h.getIRCNetwork))
@@ -56,8 +58,11 @@ func (h *Handlers) IRCRoutes(m *webserver.Router) {
 // ("network", "channel", "rule") for a missing one.
 func ircError(w http.ResponseWriter, err error, what string) {
 	switch {
-	case errors.Is(err, ErrIRCNameUsed), errors.Is(err, ErrIRCChannelUsed), errors.Is(err, ErrIRCChannelInUse), errors.Is(err, ErrIRCSecretAgain):
+	case errors.Is(err, ErrIRCNameUsed), errors.Is(err, ErrIRCChannelUsed), errors.Is(err, ErrIRCChannelInUse), errors.Is(err, ErrIRCSecretAgain),
+		errors.Is(err, ErrIRCPresetNetwork), errors.Is(err, ErrIRCPresetChannel):
 		webserver.Fail(w, http.StatusConflict, err.Error())
+	case errors.Is(err, ErrIRCPreset):
+		webserver.Fail(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, ErrNoVault):
 		webserver.Fail(w, http.StatusServiceUnavailable, err.Error())
 	case errors.Is(err, database.ErrNotFound):
@@ -65,6 +70,7 @@ func ircError(w http.ResponseWriter, err error, what string) {
 	case errors.Is(err, ErrIRCName), errors.Is(err, ErrIRCServer), errors.Is(err, ErrIRCConfig), errors.Is(err, ErrIRCSASL),
 		errors.Is(err, ErrIRCChannelName), errors.Is(err, ErrIRCRuleChannel), errors.Is(err, ErrIRCRule), errors.Is(err, ErrIRCURL), errors.Is(err, ErrIRCURLSecret),
 		errors.Is(err, ErrIRCPasskey), errors.Is(err, ErrIRCPasskeyNeeded), errors.Is(err, ErrIRCPasskeyGroup), errors.Is(err, ErrIRCNetwork), errors.Is(err, ErrIRCFreeleech), errors.Is(err, ErrIRCCategory),
+		errors.Is(err, ErrIRCPresetNick), errors.Is(err, ErrIRCInviteKey),
 		errors.Is(err, ErrKinds), errors.Is(err, ErrPriority), errors.Is(err, ErrLimits):
 		webserver.Fail(w, http.StatusBadRequest, err.Error())
 	default:

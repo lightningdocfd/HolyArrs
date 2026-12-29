@@ -17,6 +17,7 @@ It belongs to the `sources` module. It is held back by the `irc_announce` switch
 | Records and rules | `irc_service*.go`, `irc_validate.go`, `irc_secrets.go`, `irc_input.go`, `store_irc*.go` |
 | Reader | `irc_runtime*.go`: one supervised loop per network, a bounded queue, one worker that calls the Release pick |
 | Routes | `routes_irc*.go` |
+| Sites from the list | `cards/announce.go` (the entry format), `irc_presets.go` (set up and update) |
 
 The engine does not import the database or the rest of the app. A rule is plain data (`irc.Rule`): channels, announcer nicks, line patterns, a torrent address template and a field map. Each rule also gets a real Indexer (a `sources` row) of format `irc`, so limits, priority, tags and the Downloader work unchanged. Passwords, channel keys and passkeys live in the vault; tables hold only references.
 
@@ -30,9 +31,19 @@ With the switch off, the Indexer routes let a rule's Indexer be paused, resumed 
 
 Outside connections go through `core/outbound`, so the local-network rules apply.
 
+## Sites from the list
+
+The signed list the built-in sites come from can hold an `announce` section beside `cards`. Each entry names a network, a channel, the announcer, line patterns and the download address. The format is `cards.Announce`; its source of truth is the `announce/` folder of the [HolyArrs-Indexers](https://github.com/HolyArrs/HolyArrs-Indexers) repo.
+
+It is a section of its own so that older versions cope: they read `cards` and ignore other keys, while an unknown key on a card makes them skip that card. An entry with a higher `format` than `cards.AnnounceVersion` is skipped. An unknown key skips the entry, since it could change what the others mean.
+
+`SetupPreset` adds the network (switched off), channel and rule, then switches the network on, and takes its own steps back if one fails. The rule stores the entry's id in `irc_rules.preset`. `ApplyList` runs at start and after a newer list arrives. It updates the definition of rules with a `preset`, and leaves a rule alone when the entry names another server, channel or download origin, so a list change can never move a stored password or passkey. Changing a rule's definition by hand clears `preset`. The list cannot turn on **Reach the local network** or turn TLS off.
+
+A rule has one stored passkey, so an entry can use one `{passkey}` key in its download address.
+
 ## Routes
 
-All routes sit under `/api/v1/irc/networks` and exist only with the switch on. See [API routes](api-routes.md#irc). After a route change, update `openapi.json` and the route snapshot, then run `go run ./app/backend/tools/apidoc`.
+All routes sit under `/api/v1/irc/networks` and `/api/v1/irc/presets` and exist only with the switch on. See [API routes](api-routes.md#irc). After a route change, update `openapi.json` and the route snapshot, then run `go run ./app/backend/tools/apidoc`.
 
 ## Test it
 

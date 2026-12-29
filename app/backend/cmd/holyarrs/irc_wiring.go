@@ -6,6 +6,15 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources"
 )
 
+// announceRules gives the service that follows the announce list, or nil
+// while IRC announce is off.
+func announceRules(ircs *sources.IRCService, rt *sources.IRCRuntime) *sources.IRCService {
+	if rt == nil {
+		return nil
+	}
+	return ircs
+}
+
 // wireIRC registers the IRC announce runtime while its held-back switch is
 // on: one connection per enabled network, told by the service of every
 // change. With the switch off nothing is registered, so nothing connects.

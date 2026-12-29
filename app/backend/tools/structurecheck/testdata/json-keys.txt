@@ -207,6 +207,7 @@ anime_four_k_pick_rules_id
 anime_library_folder_id
 anime_pattern
 anime_pick_rules_id
+announce
 announcer
 announcers
 announces_dropped
@@ -433,6 +434,8 @@ changed
 changelog_url
 changes
 channel
+channel_added
+channel_key
 channels
 channels_joined
 character
@@ -1147,6 +1150,7 @@ installing
 instanceName
 interval
 invite_command
+invite_key
 ip
 ips
 isAlias
@@ -1313,6 +1317,7 @@ linked_to
 links
 list
 list_bad
+list_changed
 list_counter
 listed
 listen_count
@@ -1571,6 +1576,7 @@ net
 net_best_effort
 net_lock_reason
 network
+network_added
 network_id
 networks
 never

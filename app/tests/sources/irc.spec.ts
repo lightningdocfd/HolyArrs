@@ -254,3 +254,33 @@ test('a rule and a network are removed, and the empty page comes back', async ()
 	await expect(page.getByTestId('irc-network')).toHaveCount(0);
 	await expect(page.getByRole('heading', { name: 'No IRC networks yet' })).toBeVisible();
 });
+
+// The list's sites are served by the page's own routes here: a real entry needs TLS to a public host, which the fake is not.
+test('a site from the list asks only for what is the person\'s own', async () => {
+	const preset = {
+		id: 'example', name: 'Example Tracker', about: 'A made-up tracker.', kinds: ['movie'], network: 'ExampleNet', server: 'irc.example.org:6697',
+		channel: '#announce', sign_in: 'sasl', passkey: true, invite_key: true, channel_key: false, network_added: false, channel_added: false
+	};
+	let sent: unknown;
+	await page.route('**/api/v1/irc/presets', (route) => route.fulfill({ json: { presets: [preset] } }));
+	await page.route('**/api/v1/irc/presets/example/setup', async (route) => {
+		sent = route.request().postDataJSON();
+		await route.fulfill({ status: 201, json: { name: 'Example Tracker' } });
+	});
+	await page.goto('/settings/irc');
+	await page.getByRole('button', { name: 'Add a site from the list' }).click();
+	const form = page.getByTestId('irc-preset-form');
+	await form.getByLabel('Site', { exact: true }).selectOption('example');
+	await expect(form.getByLabel('Server', { exact: true })).toHaveCount(0);
+	await expect(form.getByRole('button', { name: 'Save' })).toBeDisabled();
+	await form.getByLabel('Nick', { exact: true }).fill('holylab');
+	await form.getByLabel('IRC password', { exact: true }).fill(passwordWord);
+	await form.getByLabel('Passkey', { exact: true }).fill(passkeyWord);
+	await form.getByLabel('Invite key', { exact: true }).fill('lab-invite');
+	const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+	expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+	await form.getByRole('button', { name: 'Save' }).click();
+	await expect(form).toHaveCount(0);
+	expect(sent).toEqual({ nick: 'holylab', password: passwordWord, passkey: passkeyWord, invite_key: 'lab-invite' });
+	await page.unrouteAll();
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { channelBody, channelFormFrom, channelSecrets, channelTone, channelWord, countsLine, hasPassword, ircHost, secretsExposed, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord } from './irc.ts';
-import type { IrcNetwork, IrcRule } from './irc-types.ts';
+import { channelBody, channelFormFrom, channelSecrets, channelTone, channelWord, countsLine, hasPassword, ircHost, secretsExposed, emptyChannelForm, emptyNetworkForm, emptyRuleForm, groupsOf, networkBody, networkFormFrom, ruleBody, ruleFormFrom, splitList, splitPatterns, stateTone, stateWord, emptyPresetForm, presetBody, presetReady } from './irc.ts';
+import type { IrcNetwork, IrcPreset, IrcRule } from './irc-types.ts';
 
 const network: IrcNetwork = {
 	id: 1, name: 'Lab', server: 'irc.lab:6697', tls: true, nick: 'holy', username: 'holy', real_name: 'Holy', enabled: true, allow_local_network: false,
@@ -165,5 +165,30 @@ describe('rule filters', () => {
 	});
 	it('splits patterns on new lines only', () => {
 		expect(splitPatterns('a, b\n c ')).toEqual(['a, b', 'c']);
+	});
+});
+
+describe('a site from the list', () => {
+	const preset: IrcPreset = {
+		id: 'example', name: 'Example Tracker', about: '', kinds: ['movie'], network: 'ExampleNet', server: 'irc.example.org:6697', channel: '#announce',
+		sign_in: 'sasl', passkey: true, invite_key: true, channel_key: false, network_added: false, channel_added: false
+	};
+	const typed = { ...emptyPresetForm(), nick: ' holy ', password: 'pw', passkey: 'key1', invite_key: 'inv', channel_key: 'left over' };
+
+	it('sends only what the site asks for', () => {
+		expect(presetBody(preset, typed)).toEqual({ nick: 'holy', password: 'pw', passkey: 'key1', invite_key: 'inv' });
+	});
+
+	it('leaves the nick and passwords out when the server is already added', () => {
+		const there = { ...preset, network_added: true, channel_added: true };
+		expect(presetBody(there, typed)).toEqual({ passkey: 'key1' });
+		expect(presetReady(there, { ...emptyPresetForm(), passkey: 'key1' })).toBe(true);
+	});
+
+	it('is not ready without the nick and keys the site needs', () => {
+		expect(presetReady(null, typed)).toBe(false);
+		expect(presetReady(preset, { ...typed, nick: ' ' })).toBe(false);
+		expect(presetReady(preset, { ...typed, invite_key: '' })).toBe(false);
+		expect(presetReady(preset, typed)).toBe(true);
 	});
 });

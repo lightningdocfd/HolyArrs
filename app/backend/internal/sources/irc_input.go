@@ -89,6 +89,8 @@ type IRCRuleInput struct {
 	Freeleech         string   `json:"freeleech"`
 	Categories        []string `json:"categories"`
 	ExcludeCategories []string `json:"exclude_categories"`
+	// preset is set only when the rule is made from the announce list.
+	preset string
 }
 
 // String and GoString keep the passkey out of anything that prints the input.
@@ -163,4 +165,9 @@ type IRCRuleView struct {
 	Freeleech         string   `json:"freeleech"`
 	Categories        []string `json:"categories"`
 	ExcludeCategories []string `json:"exclude_categories"`
+	// Preset is the announce list entry that keeps the rule's lines current.
+	Preset string `json:"preset"`
+	// ListChanged says the list now names another server, channel or
+	// download host than the rule uses, which is never taken on its own.
+	ListChanged bool `json:"list_changed"`
 }

@@ -233,6 +233,7 @@ func (u *Updater) apply(raw []byte) error {
 		}
 	}
 	current.Store(&got)
+	useAnnounces(payload)
 	currentCounter.Store(counterOf(payload))
 	return nil
 }

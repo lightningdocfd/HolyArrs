@@ -30,6 +30,20 @@ This feature is held back. It is off until you turn it on.
 
 See [Held-back features](../run/updates.md#held-back-features).
 
+## Add a site from the list
+
+The [HolyArrs Indexers list](https://github.com/HolyArrs/HolyArrs-Indexers) can say how a site announces in IRC: its server, channel, announcer and line patterns. When it has sites to offer, **Settings > IRC announce** shows **Add a site from the list**.
+
+1. Press **Add a site from the list** and choose the **Site**.
+2. Fill in what it asks for: your **Nick**, your **IRC password**, your **Passkey** and, for some sites, an **Invite key** or a **Channel key**.
+3. Press **Save**.
+
+HolyArrs adds the network, the channel and the rule for you. It always uses TLS. If you already added the site's server, it is used as it is, with its nick and passwords.
+
+The list is the same one that brings the built-in sites, so it arrives with **Add-on updates** on. When the list corrects a site's line patterns, rules you added from it take the correction. A rule whose lines you change yourself is yours from then on. A new server, channel or download address is never taken by itself: the rule says so, and you add the site again after checking with it.
+
+If your site is not on the list, or the button is not there, add it by hand as below.
+
 ## Add a network
 
 1. Open **Settings > IRC announce** and press **Add an IRC network**.

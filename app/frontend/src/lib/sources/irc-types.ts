@@ -91,6 +91,10 @@ export interface IrcRule {
 	freeleech?: IrcFreeleech;
 	categories?: string[];
 	exclude_categories?: string[];
+	/** The announce list entry that keeps the lines current. */
+	preset?: string;
+	/** The list now names another server, channel or download host than the rule uses. */
+	list_changed?: boolean;
 }
 
 export interface IrcNetworkForm {
@@ -143,4 +147,30 @@ export interface IrcRuleForm {
 	// Category patterns are typed one per line.
 	categories: string;
 	exclude_categories: string;
+}
+
+/** One site of the announce list and what it asks for. */
+export interface IrcPreset {
+	id: string;
+	name: string;
+	about: string;
+	kinds: string[];
+	network: string;
+	server: string;
+	channel: string;
+	sign_in: 'none' | 'nickserv' | 'sasl';
+	passkey: boolean;
+	invite_key: boolean;
+	channel_key: boolean;
+	network_added: boolean;
+	channel_added: boolean;
+}
+
+export interface IrcPresetForm {
+	nick: string;
+	password: string;
+	account: string;
+	passkey: string;
+	invite_key: string;
+	channel_key: string;
 }

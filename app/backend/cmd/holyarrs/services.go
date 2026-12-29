@@ -95,10 +95,10 @@ type services struct {
 	// MetadataModes is where details come from (Settings > Metadata);
 	// MetadataTest checks an own key and MetadataEnvKey says a TMDB key
 	// comes from the Docker settings. nil Modes: the metadata server.
-	MetadataModes  *metadata.Modes
+	MetadataModes *metadata.Modes
 	// OwnAddresses asks the metadata server which public address this
 	// install has (the IP check).
-	OwnAddresses func(ctx context.Context) ([]string, error)
+	OwnAddresses   func(ctx context.Context) ([]string, error)
 	MetadataTest   func(ctx context.Context, key, value, pin string) error
 	MetadataEnvKey bool
 	// ServiceTop reads every streaming service's top list for a region

@@ -47,14 +47,22 @@ func (s *IRCService) ruleView(ctx context.Context, q database.Querier, r IRCRule
 	if err := database.Get(ctx, q, "sources", r.SourceID, &src); err != nil {
 		return IRCRuleView{}, err
 	}
-	return ruleView(r, src), nil
+	v := ruleView(r, src)
+	if v.Preset != "" {
+		n, err := getIRCNetwork(ctx, q, r.NetworkID)
+		if err != nil {
+			return IRCRuleView{}, err
+		}
+		v.ListChanged = presetMoved(r, src, n)
+	}
+	return v, nil
 }
 
 func ruleView(r IRCRule, src domain.Source) IRCRuleView {
 	return IRCRuleView{ID: r.ID, NetworkID: r.NetworkID, SourceID: r.SourceID, Name: r.Name, Enabled: r.Enabled, Definition: r.Definition,
 		HasPasskey: src.SecretRef != nil, Kinds: src.Kinds, Priority: src.Priority, Tags: src.Tags, Limits: src.Limits,
 		DownloaderID: src.DownloaderID, AllowLocal: src.AllowLocal, LastAnnounceAt: r.LastAnnounceAt, LastError: r.LastError,
-		Freeleech: r.Freeleech, Categories: nonNilStrings(r.Categories), ExcludeCategories: nonNilStrings(r.ExcludeCategories)}
+		Freeleech: r.Freeleech, Categories: nonNilStrings(r.Categories), ExcludeCategories: nonNilStrings(r.ExcludeCategories), Preset: r.Preset}
 }
 
 // fillRuleSource validates the Source side of a rule input and copies it onto src.
@@ -166,7 +174,7 @@ func (s *IRCService) addRule(ctx context.Context, in IRCRuleInput, by domain.Act
 	if err := fillRuleSource(in, &src, true); err != nil {
 		return IRCRuleView{}, err
 	}
-	rule := IRCRule{NetworkID: in.NetworkID, Name: name, Enabled: in.Enabled == nil || *in.Enabled, Definition: def}
+	rule := IRCRule{NetworkID: in.NetworkID, Name: name, Enabled: in.Enabled == nil || *in.Enabled, Definition: def, Preset: in.preset}
 	if err := fillRuleFilter(in, &rule); err != nil {
 		return IRCRuleView{}, err
 	}
@@ -222,6 +230,7 @@ func (s *IRCService) changeRule(ctx context.Context, id int64, in IRCRuleInput, 
 			return IRCRuleView{}, err
 		}
 	}
+	stored := rule.Definition
 	if in.Definition != nil {
 		rule.Definition = *in.Definition
 	}
@@ -236,6 +245,10 @@ func (s *IRCService) changeRule(ctx context.Context, id int64, in IRCRuleInput, 
 	}
 	if src.SecretRef != nil && in.Passkey == "" && !in.ClearPasskey && origin != oldOrigin {
 		return IRCRuleView{}, ErrIRCSecretAgain
+	}
+	// Lines a person changed are theirs from then on.
+	if rule.Preset != "" && in.Definition != nil && !sameDefinition(stored, def) {
+		rule.Preset = ""
 	}
 	rule.Definition, src.URL, src.Name = def, origin, rule.Name+ircSourceSuffix
 	if err := fillRuleSource(in, &src, false); err != nil {

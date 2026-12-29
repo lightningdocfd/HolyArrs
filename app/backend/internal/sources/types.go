@@ -100,4 +100,7 @@ type IRCRule struct {
 	Freeleech         string   `db:"freeleech" json:"freeleech"`
 	Categories        []string `db:"categories,json" json:"categories"`
 	ExcludeCategories []string `db:"exclude_categories,json" json:"exclude_categories"`
+	// Preset is the announce list entry that keeps the definition current;
+	// empty for a rule a person wrote or has since changed.
+	Preset string `db:"preset" json:"preset"`
 }

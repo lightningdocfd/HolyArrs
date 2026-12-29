@@ -21718,6 +21718,34 @@
         "x-holyarrs-scope": "read"
       }
     },
+    "/api/v1/irc/presets": {
+      "get": {
+        "responses": {},
+        "summary": "",
+        "x-holyarrs-part": "",
+        "x-holyarrs-permission": "owner",
+        "x-holyarrs-scope": "admin"
+      }
+    },
+    "/api/v1/irc/presets/{id}/setup": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {},
+        "summary": "",
+        "x-holyarrs-part": "",
+        "x-holyarrs-permission": "owner",
+        "x-holyarrs-scope": "admin"
+      }
+    },
     "/api/v1/jobs": {
       "get": {
         "description": "The newest Jobs (searches, imports, renames, scans, health checks).",
