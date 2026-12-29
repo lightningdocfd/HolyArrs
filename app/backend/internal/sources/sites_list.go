@@ -14,16 +14,18 @@ type Site struct {
 	Name    string `json:"name"`
 	URL     string `json:"url"`
 	Private bool   `json:"private"`
-	// SignIn is what the site asks for: "none", "key", "cookie", or
-	// "user_key" (a user id beside the key, or a cookie: IPTorrents).
+	// SignIn is what the site asks for: "none", "key", "cookie", "password"
+	// (a user name and a password, or a cookie), or "user_key" (a user id beside the key, or a cookie: IPTorrents).
 	SignIn string `json:"sign_in"`
 	// Kinds are the media types the site serves.
 	Kinds []string `json:"kinds"`
-	// Uses is the type a named site is read as: torznab, newznab, unit3d or rss.
+	// Uses is the type a named site is read as: torznab, newznab, unit3d, rss or avistaz.
 	Uses string `json:"uses,omitempty"`
 	// KeyName is what the site calls its key or cookie, KeyWhere how to find it.
 	KeyName  string `json:"key_name,omitempty"`
 	KeyWhere string `json:"key_where,omitempty"`
+	// SecondName is what the site calls the secret it asks beside a password.
+	SecondName string `json:"second_name,omitempty"`
 	// Limits are polite defaults: one call at a time with a gap, a cap per hour.
 	GapMS     int `json:"gap_ms"`
 	PerHour   int `json:"per_hour"`
@@ -63,7 +65,7 @@ func siteCard(id string) *cards.Card {
 	if isCoded(id) {
 		return nil
 	}
-	if c := cards.Current()[id]; c != nil && c.Uses == "" {
+	if c := cards.Current()[id]; c != nil && (c.Uses == "" || c.Uses == siteAvistaz) {
 		return c
 	}
 	return nil
@@ -140,7 +142,13 @@ func cardSite(c *cards.Card) (Site, bool) {
 	if len(kinds) == 0 {
 		return Site{}, false
 	}
-	return Site{ID: c.ID, Name: c.Name, URL: c.Addresses[0], Private: c.Private, SignIn: c.SignIn.Type, Uses: c.Uses, KeyName: c.SignIn.Name, KeyWhere: c.SignIn.Where, Kinds: kinds,
+	second := ""
+	if c.SignIn.Login != nil {
+		second = c.SignIn.Login.SecondName
+	} else if c.Uses == siteAvistaz {
+		second = avistazPID
+	}
+	return Site{SecondName: second, ID: c.ID, Name: c.Name, URL: c.Addresses[0], Private: c.Private, SignIn: c.SignIn.Type, Uses: c.Uses, KeyName: c.SignIn.Name, KeyWhere: c.SignIn.Where, Kinds: kinds,
 		GapMS: c.Pacing.GapMS, PerHour: c.Pacing.PerHour, TimeoutMS: c.Pacing.TimeoutMS}, true
 }
 

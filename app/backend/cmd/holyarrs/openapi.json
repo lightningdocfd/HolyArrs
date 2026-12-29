@@ -7102,6 +7102,27 @@
             ],
             "type": "string"
           },
+          "site_agent": {
+            "description": "The browser user agent the cookie was made with.",
+            "type": "string"
+          },
+          "site_login": {
+            "description": "cookie signs in with the browser cookie sent as api_key.",
+            "enum": [
+              "passkey",
+              "password",
+              "cookie"
+            ],
+            "type": "string"
+          },
+          "site_secret": {
+            "description": "The second secret some sites ask beside the password. Empty keeps the saved one.",
+            "type": "string"
+          },
+          "site_user": {
+            "description": "Your user id on the site, or your user name on a site that signs in with a password (api_key is then the password).",
+            "type": "string"
+          },
           "tags": {
             "description": "With any, the Source is searched and its feed matched only for titles that share one. Lowercase labels (#108); spaces become '-', at most 20 of 40 characters. Not sent: kept; an empty list clears them.",
             "items": {
@@ -38222,7 +38243,7 @@
     },
     "/api/v1/sources/{id}/test": {
       "post": {
-        "description": "Reads its caps (or its rss feed) and says the result in plain words. A working answer ends a back-off pause. An Indexer that an IRC rule owns (format irc) is refused with 409; change it with the rule's routes.",
+        "description": "Reads its caps (or its rss feed) and says the result in plain words. A working answer ends a back-off pause. On a site with a password sign-in it also signs in; when the site asks for a picture check or a two-step code, the answer has sign_in, and the next call sends back its step with the answer. An Indexer that an IRC rule owns (format irc) is refused with 409; change it with the rule's routes.",
         "operationId": "testSource",
         "parameters": [
           {
@@ -38234,6 +38255,32 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "sign_in": {
+                    "properties": {
+                      "answer": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "step": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "200": {
             "content": {
@@ -38251,6 +38298,22 @@
                     },
                     "ok": {
                       "type": "boolean"
+                    },
+                    "sign_in": {
+                      "description": "What the site asks of you before it signs in: the picture to read and whether it takes a two-step code.",
+                      "properties": {
+                        "code": {
+                          "type": "boolean"
+                        },
+                        "picture": {
+                          "description": "A data: address.",
+                          "type": "string"
+                        },
+                        "step": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
                     },
                     "text": {
                       "type": "string"

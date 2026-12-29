@@ -26,6 +26,9 @@ func artistForms(name string) []string {
 // punctuationForms are the forms NameForms does not have, kept per name since a
 // feed is matched with every artist.
 func punctuationForms(name string) []string {
+	if strings.EqualFold(name, "Various Artists") {
+		return variousForms
+	}
 	if !strings.ContainsAny(name, "/-+") && !strings.Contains(name, "⚡") && !strings.Contains(name, "‐") {
 		return nil
 	}
@@ -42,6 +45,9 @@ func punctuationForms(name string) []string {
 	punctuationKept.Store(name, out)
 	return out
 }
+
+// variousForms are how releases shorten Various Artists.
+var variousForms = []string{"va", "v a", "various"}
 
 var punctuationKept sync.Map // name -> []string
 

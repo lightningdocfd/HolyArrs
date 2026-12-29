@@ -113,6 +113,8 @@ func HealthOf(src domain.Source) Health {
 		src.State, src.PauseReason, src.PausedUntil = "paused", &k, nil
 	}
 	switch {
+	case src.State == "paused" && src.PauseReason != nil && *src.PauseReason == KindLoginRefused && src.Extra[extraSignInStop] != "" && passwordLogin(src):
+		return Health{State: StateAuthFailed, Text: "The site needs you to sign in again. Press Test.", Until: src.PausedUntil, Reason: "key", Cause: string(doctor.Auth)}
 	case src.State == "disabled":
 		return Health{State: StateDisabled, Text: "Paused by you. HolyArrs does not use it until you resume it."}
 	case src.State == "paused" && src.PauseReason != nil && *src.PauseReason == KindLoginRefused:

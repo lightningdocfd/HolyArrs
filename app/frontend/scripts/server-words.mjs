@@ -60,6 +60,24 @@ const handLines = { 'Because you have {name}': 'suggest',
 	'{d} HolyArrs tries again on its own.': 'sources', 'Source {name}: {d}': 'health',
 	// sources service.go ErrSiteKey and ErrFeedKey: a person adding a site, or giving it a new key, reads these.
 	'this site needs your key: paste it from your account on the site': 'sources', 'this site left the list: paste the whole feed address with your new key in it': 'sources',
+	// sources sites_password.go and sign_in_save.go: signing in to a site with a password, with the site's name in front.
+	...Object.fromEntries([
+		'{name} needs you to sign in again: press Test',
+		'{name} needs you to finish signing in: press Test',
+		'{name} needs your user name and password',
+		'{name} needs your PID',
+		'{name} asks to sign in again',
+		'{name} signed HolyArrs in but still asks to sign in',
+		'{name} shows a check that only works in a browser; sign in with the browser cookie instead',
+		'{name} refused the sign-in',
+		'{name} refused the sign-in: {d}',
+		'{name} did not take the user name and password',
+		'that sign-in ran out; press Test to start again',
+		'the sign-in was changed meanwhile; press Test again',
+		'type a user name of up to 200 characters, on one line',
+		'the address must start with https://, so your password is never sent in the open',
+		'the way to sign in changed; type the password or the cookie again',
+	].map((l) => [l, 'sources'])),
 	// health.go: the update line as History shows it, without the version in use.
 	'HolyArrs {version} is out': 'health',
 	// sources pick_limit.go: why a Release waits.

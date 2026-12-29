@@ -287,6 +287,17 @@ func (v *Vault) GetVersion(ctx context.Context, id int64) (string, [32]byte, err
 	return plain, sha256.Sum256([]byte(stored)), err
 }
 
+// SameTx says, inside the caller's transaction, whether a secret still is the
+// one GetVersion gave this digest for.
+func SameTx(ctx context.Context, q database.Querier, id int64, digest [32]byte) (bool, error) {
+	var stored string
+	err := q.QueryRowContext(ctx, "SELECT value FROM secrets WHERE id = ?", id).Scan(&stored)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil && sha256.Sum256([]byte(stored)) == digest, err
+}
+
 // Values returns every stored secret in the clear, for masking them in the
 // app log only (internal/core/logs). Callers must never log or answer them.
 func (v *Vault) Values(ctx context.Context) ([]string, error) {

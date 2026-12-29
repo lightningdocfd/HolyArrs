@@ -22,6 +22,10 @@ func useNamed(in *Input, src *domain.Source, site *Site) (id string, err error) 
 	if site.SignIn == "key" && key == "" {
 		return "", ErrSiteKey
 	}
+	if site.SignIn != "key" {
+		// The site asks for none, so one typed for another site stays out.
+		in.APIKey = ""
+	}
 	id, in.Protocol = site.ID, namedProtocol(*site)
 	if site.Uses == siteUnit3D {
 		site.ID = siteUnit3D
@@ -32,6 +36,26 @@ func useNamed(in *Input, src *domain.Source, site *Site) (id string, err error) 
 		in.URL, in.APIKey = namedFeed(id, in.URL, key), ""
 	}
 	return id, nil
+}
+
+// sameNamed reads a change that names the site src was added as, as the config
+// file sends it, as a change to the type it was saved as.
+func sameNamed(in *Input, src *domain.Source) {
+	id := src.Extra[extraNamedSite]
+	if in.Format != "site" || id == "" || in.Site != id {
+		return
+	}
+	in.Format, in.Site, in.Protocol = src.Format, src.Extra[extraSiteKind], ""
+	u := strings.TrimRight(strings.TrimSpace(in.URL), "/?")
+	if src.Format != "rss" || u == "" || strings.Contains(u, "?") {
+		return
+	}
+	if strings.HasPrefix(src.URL+"/", u+"/") {
+		// The site's own address, or the saved one: the feed stays where it is.
+		in.URL = ""
+		return
+	}
+	in.URL, _ = splitRSS(namedFeed(id, u, ""))
 }
 
 // namedProtocol is what a site's Releases are downloaded by.
@@ -49,7 +73,13 @@ func namedFeed(id, address, key string) string {
 	if c == nil {
 		return address
 	}
-	return strings.TrimRight(strings.TrimSpace(address), "/") + strings.ReplaceAll(c.Feed, "{key}", url.QueryEscape(key))
+	address = strings.TrimRight(strings.TrimSpace(address), "/?")
+	if strings.Contains(address, "?") {
+		// The whole address with its own query, as pasted from the site.
+		return address
+	}
+	path, _ := splitRSS(c.Feed)
+	return strings.TrimSuffix(address, strings.TrimRight(path, "/")) + strings.ReplaceAll(c.Feed, "{key}", url.QueryEscape(key))
 }
 
 // namedKey is what a new key typed for src is stored as: for a named rss site
@@ -57,17 +87,21 @@ func namedFeed(id, address, key string) string {
 // key alone doesn't say where it goes, so the whole address is asked for.
 func namedKey(src *domain.Source, key, address string) (string, error) {
 	id := src.Extra[extraNamedSite]
-	if key == "" || id == "" || src.Format != "rss" || strings.Contains(address, "?") {
+	if key == "" || id == "" || src.Format != "rss" || strings.Contains(strings.TrimRight(strings.TrimSpace(address), "?"), "?") {
 		return key, nil
 	}
 	site, ok := SiteByID(id)
-	if !ok {
+	if !ok || site.Uses != "rss" {
 		return "", ErrFeedKey
 	}
 	if site.SignIn != "key" {
 		// The feed asks for none, so there is nothing to store.
 		return "", nil
 	}
-	_, q := splitRSS(namedFeed(id, "", key))
+	path, q := splitRSS(namedFeed(id, "", key))
+	if !strings.HasSuffix(src.URL, path) {
+		// The site's feed moved, so the key doesn't fit the saved address.
+		return "", ErrFeedKey
+	}
 	return q, nil
 }

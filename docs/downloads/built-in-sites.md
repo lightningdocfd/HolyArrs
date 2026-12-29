@@ -57,6 +57,28 @@ Some sites on the list are sites HolyArrs knows by name and reads as Torznab, Ne
 
 Music and movie trackers that run Gazelle can be added by name once the list has them. Paste the key or the cookie the site gives you. If the site turns a search down, HolyArrs shows the reason the site gave. For a key site, HolyArrs fetches each file with your key and sends the file to your Downloader.
 
+## Sites with a user name and password
+
+A few private sites give no key and no cookie that lasts. For those, **Add an Indexer** asks for your **User name** and **Password**. Some sites ask one more secret, such as a PIN; the form then has a field for it.
+
+1. Fill in the fields and press **Save**. HolyArrs signs in and tests the Indexer.
+2. If the site shows a picture check, HolyArrs shows you the picture. Type what you see and press **Sign in**.
+3. If your account on the site uses two-step codes, type the code in the same window. HolyArrs doesn't keep it.
+
+HolyArrs keeps the session the site gives, also after a restart, and signs in again by itself when the site ends it. It never answers a picture check or a two-step code for you, and it doesn't keep trying a password the site refused, so the site has no reason to lock your account. The Indexer then says the site needs you to sign in again: press **Test**.
+
+You can always choose **Browser cookie** under **Sign in with** instead. Do that when the site shows a check that only works in a browser.
+
+HolyArrs keeps the password encrypted, never shows it again, and sends it only to the site's own address. That address must start with `https://`, unless you turn on **Reach the local network** for the Indexer.
+
+## AvistaZ sites
+
+AvistaZ and the sites built like it (CinemaZ and PrivateHD) can be added by name once the list has them. Give your **User name**, your **Password** and your **PID**, which is on your profile page on the site. A browser cookie doesn't work for these sites.
+
+Nobody with an account has tried these sites yet, so they say **Experimental**. HolyArrs trades the three for a token and searches with that. It signs in again by itself when the token ends. If the site refuses, HolyArrs shows the reason the site gave and doesn't try again until you press **Test**. A new account is often refused: these sites let only members of a certain rank search this way.
+
+HolyArrs asks by the title's ID, then by name. Many Asian shows leave the season out of the name, so an episode of season 1 is also looked for as `E05`. A whole season named only by its episodes, such as `E01-E16`, is left out. Releases show **Freeleech** and **Double upload** as the site marks them, and **Freeleech only** works. These sites want you to seed for some days, so check their rules and set the Indexer's seed goal to match.
+
 ## Suggested sites
 
 With no Indexers yet, **Settings > Indexers** and the first run setup show **Suggested sites**: Knaben, The Pirate Bay, YTS, EZTV, Nyaa and SubsPlease. They need no account. Press one to add it; HolyArrs tests it right away.
@@ -166,6 +188,9 @@ An Indexer you added earlier with a cookie keeps working. To switch it, open it,
 |---|---|
 | IPTorrents says it needs your user ID and your passkey | Fill in both **User ID** and **Passkey** |
 | A private site needs your browser cookie, or no longer takes it | Sign in on the site and paste a fresh **Cookie** |
+| A site needs your PID | Copy the PID from your profile page on the site, edit the Indexer and paste it |
+| The site needs you to sign in again | Press **Test**. HolyArrs shows the picture or asks for the code if the site wants one |
+| A site shows a check that only works in a browser | Edit the Indexer, set **Sign in with** to **Browser cookie** and paste your cookie |
 | A site needs your key, or refused it | Copy the key from your account on the site, edit the Indexer and paste it |
 | IPTorrents refused the user ID or the passkey | Check both against your profile page. The user ID is digits only |
 | TorrentsCSV or Internet Archive never grabs new episodes on its own | Expected. It has no newest list. Searches still work |
@@ -179,7 +204,7 @@ An Indexer you added earlier with a cookie keeps working. To switch it, open it,
 
 Each site starts with polite limits: one call at a time with a gap, and a cap per hour. Knaben, TorrentsCSV and SubsPlease wait 2 seconds between calls and allow 100 searches an hour. YTS waits 2.5 seconds and allows 100 an hour. Nyaa waits 5 seconds and allows 200 an hour, as a show in absolute order asks one search per episode. The same Nyaa search made again within 2 minutes uses the answer it already has, and does not count. IPTorrents waits 3 seconds and allows 60 an hour. Change them under the Indexer's limits like any other Indexer.
 
-Searches use the title plus `S01E02` or `S01` for shows, the year for movies (except YTS, which uses IMDb ID or title), and artist and album for music, with punctuation as spaces and apostrophes dropped (`AC/DC` as `AC DC`); Internet Archive and BigFANGroup search by the title, without accents and with dotted letters joined (`M.I.A.` as `MIA`). Nyaa uses the title plus the episode number (`12`) for an episode, both ways for 1 to 9 (`05` or `5`, in one search), and the title alone for a season or a movie.
+Searches use the title plus `S01E02` or `S01` for shows, the year for movies (except YTS, which uses IMDb ID or title), and artist and album for music, with punctuation as spaces and apostrophes dropped (`AC/DC` as `AC DC`); a Various Artists album is searched by its name alone, unless that is three letters or fewer; Internet Archive and BigFANGroup search by the title, without accents and with dotted letters joined (`M.I.A.` as `MIA`). Nyaa uses the title plus the episode number (`12`) for an episode, both ways for 1 to 9 (`05` or `5`, in one search), and the title alone for a season or a movie.
 
 </details>
 

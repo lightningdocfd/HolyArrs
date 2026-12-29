@@ -325,3 +325,46 @@ func TestLongerNameOfARerecording(t *testing.T) {
 		}
 	}
 }
+
+// Releases write "VA" for Various Artists; the album is still checked.
+func TestVariousArtistsWrittenShort(t *testing.T) {
+	lib := []TitleRef{{ID: 1, Kind: "artist", Name: "Various Artists"}, {ID: 2, Kind: "artist", Name: "Some Band"}}
+	albums := []AlbumRef{{PartID: 1, Name: "Low Tide", Year: 2020}, {PartID: 2, Name: "Low Tide Vol. 2", Year: 2021}}
+	for _, c := range []struct {
+		name          string
+		artist, album int64
+	}{
+		{"Various Artists - Low Tide (2020) [FLAC]", 1, 1},
+		{"VA - Low Tide (2020) [FLAC]", 1, 1},
+		{"V.A. - Low Tide (2020) [FLAC]", 1, 1},
+		{"V/A - Low Tide (2020) [FLAC]", 1, 1},
+		{"Various - Low Tide (2020) [FLAC]", 1, 1},
+		{"VA-Low_Tide-WEB-2020-GRP", 1, 1},
+		{"VA-Low_Tide_Vol._2-WEB-2021-GRP", 1, 2},
+		{"VA Low Tide 2020 FLAC", 1, 1},
+		{"VA - Other Thing (2020) [FLAC]", 1, 0},
+		{"Some Band - Low Tide (2020) [FLAC]", 2, 0},
+		{"Vader - Low Tide (2020) [FLAC]", 0, 0},
+		{"VA - Discography (1990-2020) [FLAC]", 0, 0},
+	} {
+		p := releasename.Parse(c.name, releasename.Hints{Music: true})
+		m := MatchTitle(p, lib)
+		var artist, album int64
+		if m.Title != nil {
+			artist = m.Title.ID
+		}
+		if artist == 1 {
+			if a, _, _ := MatchAlbum(p, m.Title.Name, albums); a != nil {
+				album = a.PartID
+			}
+		}
+		if artist != c.artist || album != c.album {
+			t.Errorf("%s: artist %d, album %d; want %d, %d", c.name, artist, album, c.artist, c.album)
+		}
+	}
+	// An artist really called so comes first.
+	va := append(lib, TitleRef{ID: 3, Kind: "artist", Name: "VA"})
+	if m := MatchTitle(releasename.Parse("VA - Low Tide (2020) [FLAC]", releasename.Hints{Music: true}), va); m.Title == nil || m.Title.ID != 3 {
+		t.Errorf("an artist called VA: %+v", m)
+	}
+}

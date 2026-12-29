@@ -109,6 +109,38 @@ func TestUnit3DRefusals(t *testing.T) {
 	}
 }
 
+// Some trackers send a refused or expired token to their sign-in page, when
+// searching and when asked for a download link.
+func TestUnit3DSignInPageIsARefusedToken(t *testing.T) {
+	page := ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/login" {
+			http.Redirect(w, r, "/login", http.StatusFound)
+			return
+		}
+		_, _ = w.Write([]byte(page))
+	}))
+	t.Cleanup(srv.Close)
+	c := New(Config{URL: srv.URL, APIKey: "old", Protocol: "torrent", Format: "site", Site: siteUnit3D, AllowLocal: true})
+	for body, kind := range map[string]string{
+		`<html><form><input id="password" type="password" name="password"></form></html>`: KindLoginRefused,
+		`<HTML><INPUT NAME=pw TYPE=password></HTML>`:                                      KindLoginRefused,
+		`<html>Down for maintenance. Your password is safe.</html>`:                       KindBroken,
+		`<html><input type="text" name="password_hint"></html>`:                           KindBroken,
+		``: KindBroken,
+	} {
+		page = body
+		_, search := c.Search(context.Background(), Query{Title: "x"})
+		_, grab := c.unit3dGrabLink(context.Background(), srv.URL+"/torrent/download/123")
+		for _, err := range []error{search, grab} {
+			var se *Error
+			if !errors.As(err, &se) || se.Kind != kind {
+				t.Errorf("%s: %v, want %s", body, err, kind)
+			}
+		}
+	}
+}
+
 func TestUnit3DSourceNeedsItsAddress(t *testing.T) {
 	_, err := Add(context.Background(), nil, nil, Input{Name: "UTP", Format: "site", Site: siteUnit3D, APIKey: "tok"}, domain.Actor{})
 	if !errors.Is(err, ErrURL) {

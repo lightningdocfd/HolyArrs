@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptrace"
 	"net/url"
+	"regexp"
 	"strings"
 	"sync/atomic"
 
@@ -195,17 +196,30 @@ func (c *Client) send(ctx context.Context, method, raw string, payload []byte, h
 	return body, err
 }
 
+var (
+	errRedirectAway = errors.New("the Source redirected to another host or scheme; refused")
+	errRedirectLoop = errors.New("too many redirects")
+)
+
 // sameHostRedirect follows a redirect only to the same host, so the key in
 // the query never goes to another server.
 func sameHostRedirect(req *http.Request, via []*http.Request) error {
 	if len(via) >= 5 {
-		return errors.New("too many redirects")
+		return errRedirectLoop
 	}
 	if req.URL.Host != via[0].URL.Host || req.URL.Scheme != via[0].URL.Scheme {
-		return errors.New("the Source redirected to another host or scheme; refused")
+		return errRedirectAway
 	}
 	return nil
 }
+
+var (
+	keyWords    = regexp.MustCompile(`(?i)\b(api[ _-]?key|passkey|credentials)\b`)
+	refuseWords = regexp.MustCompile(`(?i)\b(invalid|wrong|incorrect|missing|unknown|bad|expired|not (valid|found|recogni[sz]ed))\b`)
+)
+
+// saysKeyRefused reads the words of an error that came without a code.
+func saysKeyRefused(s string) bool { return keyWords.MatchString(s) && refuseWords.MatchString(s) }
 
 // feedError reads a Newznab error answer, an error root with a code and a
 // description.
@@ -220,7 +234,7 @@ func feedError(body []byte) error {
 	}
 	kind := KindBroken
 	switch {
-	case e.Code >= 100 && e.Code < 200:
+	case e.Code >= 100 && e.Code < 200, e.Code == 0 && saysKeyRefused(e.Description):
 		kind = KindLoginRefused
 	case e.Code == 429 || e.Code == 500 || e.Code == 501:
 		kind = KindRateLimited

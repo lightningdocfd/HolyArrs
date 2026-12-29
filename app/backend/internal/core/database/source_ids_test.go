@@ -214,7 +214,7 @@ func TestSourceIDsMigrationKeepsRows(t *testing.T) {
 		before[i] = downloaderRows(t, old.Read(), q)
 	}
 	_ = old.Close()
-	s, err := Open(dir, Options{})
+	s, err := Open(dir, Options{MainMigrations: upTo(t, 187)})
 	if err != nil {
 		t.Fatal(err)
 	}

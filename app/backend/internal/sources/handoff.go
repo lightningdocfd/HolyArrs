@@ -117,7 +117,7 @@ func takesCookie(site string) bool {
 		return true
 	}
 	card := siteCard(site)
-	return card != nil && card.SignIn.Type == "cookie"
+	return card != nil && card.Uses == "" && (card.SignIn.Type == "cookie" || card.SignIn.Type == "password")
 }
 
 func (h *Handlers) makeHandoff(w http.ResponseWriter, r *http.Request) {
@@ -201,9 +201,9 @@ func (h *Handlers) receiveHandoff(w http.ResponseWriter, r *http.Request) {
 	login := "cookie"
 	agent := in.Agent
 	change := Input{Name: src.Name, APIKey: cookie, SiteAgent: &agent}
-	// IPTorrents also takes user id + passkey, so it is switched to its cookie;
-	// a cookie card signs in only one way.
-	if src.Extra[extraSiteKind] == "iptorrents" {
+	// IPTorrents also takes user id + passkey, and a password site its
+	// password, so they are switched to the cookie; a cookie card signs in only one way.
+	if src.Extra[extraSiteKind] == "iptorrents" || passwordLogin(src) {
 		change.SiteLogin = &login
 	}
 	x, err := Change(r.Context(), h.Store, h.Vault, id, change, held.by)
@@ -214,5 +214,5 @@ func (h *Handlers) receiveHandoff(w http.ResponseWriter, r *http.Request) {
 	}
 	h.PublishSource(x)
 	// The Source is checked straight away, so the add-on can say whether searches work.
-	h.runTestWith(w, r, x, false, held.by, map[string]any{"name": x.Name})
+	h.runTestWith(w, r, x, false, held.by, map[string]any{"name": x.Name}, nil)
 }

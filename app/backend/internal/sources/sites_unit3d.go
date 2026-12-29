@@ -151,10 +151,21 @@ func (c *Client) unit3dFilter(ctx context.Context, base string, v url.Values) ([
 	return parseUnit3D(body)
 }
 
+var passwordField = regexp.MustCompile(`(?i)<input[^>]*\btype\s*=\s*["']?password\b`)
+
+// unit3dUnread is the error for an answer that is not the tracker's JSON. A
+// sign-in page means it refused the token, which may have expired.
+func unit3dUnread(body []byte, msg string) error {
+	if passwordField.Match(body) {
+		return &Error{Kind: KindLoginRefused, Msg: "the tracker sent its sign-in page; the API token may be wrong or expired"}
+	}
+	return &Error{Kind: KindBroken, Msg: msg}
+}
+
 func parseUnit3D(body []byte) ([]Item, error) {
 	var a unit3dAnswer
 	if err := json.Unmarshal(body, &a); err != nil || a.Data == nil {
-		return nil, &Error{Kind: KindBroken, Msg: "the answer is not a UNIT3D torrent list"}
+		return nil, unit3dUnread(body, "the answer is not a UNIT3D torrent list")
 	}
 	out := make([]Item, 0, len(a.Data))
 	for _, d := range a.Data {
@@ -451,7 +462,7 @@ func (c *Client) unit3dGrabLink(ctx context.Context, link string) (string, error
 		} `json:"data"`
 	}
 	if json.Unmarshal(body, &one) != nil {
-		return "", &Error{Kind: KindBroken, Msg: "the tracker's answer for the torrent could not be read"}
+		return "", unit3dUnread(body, "the tracker's answer for the torrent could not be read")
 	}
 	got := cmp.Or(one.Attributes.DownloadLink, one.Data.Attributes.DownloadLink)
 	if got == "" {

@@ -117,6 +117,8 @@ type Source struct {
 	// PathSecretRef holds the passkeys an rss address keeps in its path;
 	// the stored URL has a marker in their place.
 	PathSecretRef *int64 `db:"path_secret_ref"`
+	// SiteSecretRef holds the second secret a site asks beside the password.
+	SiteSecretRef *int64 `db:"site_secret_ref"`
 	// Tags: with any, this Source serves only titles that share one of them.
 	Tags []string `db:"tags,json"`
 	// MultiLanguages are the languages a release named MULTi carries on this

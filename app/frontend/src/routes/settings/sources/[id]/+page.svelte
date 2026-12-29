@@ -8,8 +8,8 @@
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import TestTag from '#lib/ui/TestTag.svelte';
 	import ConnectHelp from '#lib/ui/ConnectHelp.svelte';
-	import { barHeight, ms, opWords, uses, healthTone, healthWord, pausedUntil } from '#lib/sources/index.ts';
-	import type { SourceCall, SourceDay, SourceHealth, SourceView } from '#lib/sources/index.ts';
+	import { barHeight, ms, opWords, uses, healthTone, healthWord, pausedUntil, SignInSheet } from '#lib/sources/index.ts';
+	import type { SignInAsk, SourceCall, SourceDay, SourceHealth, SourceView } from '#lib/sources/index.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
 	import { live } from '#lib/core/live.svelte.ts';
 	import { onMount } from 'svelte';
@@ -28,14 +28,22 @@
 	let trying = $state(false);
 	let tried = $state<{ ok: boolean; text: string; extra?: string; hover?: string } | null>(null);
 
-	async function tryNow() {
+	// What the site asks of the person before it signs in, as on the list of Indexers.
+	let signIn = $state<{ ask: SignInAsk | null; failed: string } | null>(null);
+
+	async function tryNow(said?: { step: string; answer: string; code: string }) {
 		if (!src) return;
 		trying = true;
+		const inWindow = !!signIn;
 		try {
-			const r = await api.post<{ ok: boolean; text: string; ms: number }>(`/sources/${src.id}/try`);
+			const r = await api.post<{ ok: boolean; text: string; ms: number; sign_in?: SignInAsk }>(`/sources/${src.id}/${said ? 'test' : 'try'}`, said ? { sign_in: said } : undefined);
+			// Once closed, the window stays closed.
+			if (r.sign_in && !!signIn === inWindow) signIn = { ask: r.sign_in, failed: '' };
+			else if (signIn) signIn = r.ok ? null : { ask: null, failed: r.text };
 			tried = { ok: r.ok, text: r.text, hover: r.ok ? `${r.text} (${ms(r.ms)})` : '', extra: r.ok ? testCount(r.text) : '' };
 		} catch (e) {
 			tried = { ok: false, text: message(e) };
+			if (signIn) signIn = { ask: null, failed: message(e) };
 		} finally {
 			trying = false;
 			await load();
@@ -80,6 +88,10 @@
 	const kindWord = (k: string) => (kindKeys[k] ? t(`settings.sourceDetail.kind.${kindKeys[k]}`) : words(k));
 </script>
 
+{#if signIn && src}
+	<SignInSheet name={src.name} ask={signIn.ask} failed={signIn.failed} busy={trying} onanswer={(step, answer, code) => tryNow({ step, answer, code })} onagain={() => tryNow()} onclose={() => (signIn = null)} />
+{/if}
+
 <svelte:head><title>{t('settings.sourceDetail.pageTitle', { name: src?.name ?? t('settings.sourceDetail.source') })} · HolyArrs</title></svelte:head>
 
 <PageHeader
@@ -89,7 +101,7 @@
 >
 	{#snippet actions()}
 		{#if src}
-			{#if src.state === 'paused'}<Button type="button" disabled={trying} aria-busy={trying} onclick={tryNow} data-testid="source-try">{t('settings.sourceDetail.tryNow')}</Button>{/if}
+			{#if src.state === 'paused'}<Button type="button" disabled={trying} aria-busy={trying} onclick={() => tryNow()} data-testid="source-try">{t('settings.sourceDetail.tryNow')}</Button>{/if}
 			<span class="chip {healthTone(src.health)}" data-testid="health-state">{healthWord(src.health)}</span>
 		{/if}
 	{/snippet}

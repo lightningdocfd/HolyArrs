@@ -631,6 +631,9 @@ func joinInts(ns []int) string {
 // albumQuery builds the Source query for an album.
 func albumQuery(ti mediafiles.Title, part mediafiles.Part) Query {
 	q := Query{Music: true, Artist: ti.Name, Album: part.Name, Title: ti.Name + " " + part.Name}
+	if byAlbumAlone(ti.Name, part.Name) {
+		q.Artist, q.Title = "", part.Name
+	}
 	if part.ReleaseDate != nil {
 		q.Year = part.ReleaseDate.Year()
 	}

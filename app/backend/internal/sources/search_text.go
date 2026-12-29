@@ -39,6 +39,14 @@ func musicText(s string) string {
 	return strings.Join(words, " ")
 }
 
+// byAlbumAlone says to search an album without its artist. Many sites file a
+// Various Artists album under the tracks' artists or "VA", where the words
+// "Various Artists" find nothing. A name of up to three letters keeps them:
+// alone it would find too much.
+func byAlbumAlone(artist, album string) bool {
+	return strings.EqualFold(artist, "Various Artists") && len([]rune(strings.ReplaceAll(musicText(album), " ", ""))) > 3
+}
+
 var apostrophes = strings.NewReplacer("'", "", "’", "", "‘", "", "`", "")
 
 func isWordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }

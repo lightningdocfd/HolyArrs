@@ -21,8 +21,8 @@
 	import ConnectHelp from '#lib/ui/ConnectHelp.svelte';
 	import { ConnectBridge } from '#lib/sources/index.ts';
 	import { partOff } from '#lib/mediafiles/index.ts';
-	import { healthTone, healthWord, pausedUntil, SourceCheck, emptyForm, formBody, formFrom, ms, uses, asksUser, cookieSite, feedOnly, followSites, loadSites, pickSite, siteByID, siteList, siteProtocol, switchFormat, freeleechKnown, sendToChoices, type SourceForm } from '#lib/sources/index.ts';
-	import type { SourceHealth, SourceView } from '#lib/sources/index.ts';
+	import { healthTone, healthWord, pausedUntil, SourceCheck, emptyForm, formBody, formFrom, ms, uses, asksUser, cookieSite, passwordSite, tokenSite, SignInSheet, feedOnly, followSites, loadSites, pickSite, siteByID, siteList, keySiteOf, siteProtocol, switchFormat, freeleechKnown, sendToChoices, type SourceForm } from '#lib/sources/index.ts';
+	import type { SignInAsk, SourceHealth, SourceView } from '#lib/sources/index.ts';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { live } from '#lib/core/live.svelte.ts';
@@ -184,10 +184,17 @@
 	const siteNeedsKey = $derived((siteByID(form.site)?.sign_in ?? 'none') !== 'none');
 	const siteToken = $derived(form.site === 'unit3d' || siteByID(form.site)?.uses === 'unit3d');
 	// keySite is the list's entry for this Source: its own words for the key.
-	const keySite = $derived(siteByID(form.named_site || form.site));
+	const keySite = $derived(keySiteOf(form));
 	const siteNeedsUser = $derived(asksUser(form.site));
 	// A cookie site signs in only with the browser cookie, as IPTorrents can.
-	const siteCookie = $derived(cookieSite(form.site) || (siteNeedsUser && form.site_login === 'cookie'));
+	const sitePassword = $derived(passwordSite(form.site));
+	const siteTrades = $derived(tokenSite(form.site));
+	const siteCookie = $derived(cookieSite(form.site) || ((siteNeedsUser || sitePassword) && form.site_login === 'cookie'));
+	// The other way to sign in needs its own secret, so the saved one doesn't stand in for it.
+	function changeLogin(v: string) {
+		form.site_login = v === 'cookie' ? 'cookie' : 'passkey';
+		form.api_key = '';
+	}
 
 	function setFormat(v: string) {
 		switchFormat(form, v as SourceForm['format']);
@@ -219,13 +226,22 @@
 		}
 	}
 
-	async function test(s: SourceView, how: 'test' | 'try' = 'test') {
+	// A site that wants something only a person can give, such as the words in a picture.
+	let signIn = $state<{ source: SourceView; ask: SignInAsk | null; failed: string } | null>(null);
+
+	async function test(s: SourceView, how: 'test' | 'try' = 'test', said?: { step: string; answer: string; code: string }) {
 		testing = s.id;
+		// The window follows one Source: another one's test leaves it alone, and once closed it stays closed.
+		const inWindow = signIn?.source.id === s.id;
+		const windowIsMine = () => signIn?.source.id === s.id;
 		try {
-			const r = await api.post<{ ok: boolean; text: string; ms: number; health: SourceHealth }>(`/sources/${s.id}/${how}`);
+			const r = await api.post<{ ok: boolean; text: string; ms: number; health: SourceHealth; sign_in?: SignInAsk }>(`/sources/${s.id}/${how}`, said ? { sign_in: said } : undefined);
+			if (r.sign_in && (windowIsMine() || (!inWindow && !signIn))) signIn = { source: s, ask: r.sign_in, failed: '' };
+			else if (windowIsMine()) signIn = r.ok ? null : { source: s, ask: null, failed: r.text };
 			results[s.id] = { ok: r.ok, text: r.text, hover: r.ok ? `${r.text} (${ms(r.ms)})` : '', extra: r.ok ? testCount(r.text) : '' };
 		} catch (err) {
 			results[s.id] = { ok: false, text: message(err) };
+			if (windowIsMine()) signIn = { source: s, ask: null, failed: message(err) };
 		} finally {
 			testing = 0;
 			await load();
@@ -335,6 +351,14 @@
 						</select>
 					</Field>
 				{/if}
+				{#if sitePassword && !siteTrades}
+					<Field id="so-login" label={t('settings.sources.siteLoginLabel')}>
+						<select id="so-login" class="input" value={form.site_login} onchange={(e) => changeLogin(e.currentTarget.value)} data-testid="so-login">
+							<option value="passkey">{t('settings.sources.siteLoginPassword')}</option>
+							<option value="cookie">{t('settings.sources.siteLoginCookie')}</option>
+						</select>
+					</Field>
+				{/if}
 				{#if siteCookie}
 					<Field id="so-key" label={t('settings.sources.siteCookieLabel')} hint={t('settings.sources.siteCookieHint')}>
 						<input id="so-key" class="input mono" type="password" bind:value={form.api_key} autocomplete="new-password" spellcheck="false" />
@@ -342,12 +366,24 @@
 					<Field id="so-agent" label={t('settings.sources.siteAgentLabel')} hint={t('settings.sources.siteAgentHint')}>
 						<input id="so-agent" class="input mono" bind:value={form.site_agent} maxlength="500" autocomplete="off" spellcheck="false" />
 					</Field>
+				{:else if sitePassword}
+					<Field id="so-user" label={keySite?.key_name || t('settings.sources.siteNameLabel')} hint={siteTrades ? undefined : keySite?.key_where}>
+						<input id="so-user" class="input" bind:value={form.site_user} maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" />
+					</Field>
+					<Field id="so-key" label={t('settings.sources.sitePasswordLabel')} hint={t('settings.sources.sitePasswordHint')}>
+						<input id="so-key" class="input" type="password" bind:value={form.api_key} autocomplete="new-password" aria-describedby="so-key-hint" />
+					</Field>
+					{#if keySite?.second_name}
+						<Field id="so-second" label={keySite.second_name} hint={(siteTrades && keySite.key_where) || t('settings.sources.siteSecondHint')}>
+							<input id="so-second" class="input" type="password" bind:value={form.site_secret} autocomplete="new-password" aria-describedby="so-second-hint" />
+						</Field>
+					{/if}
 				{:else if siteNeedsUser}
 					<Field id="so-user" label={t('settings.sources.siteUserLabel')} hint={t('settings.sources.siteUserHint')}>
 						<input id="so-user" class="input mono" bind:value={form.site_user} inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" />
 					</Field>
 				{/if}
-				{#if siteNeedsKey && !siteCookie}
+				{#if siteNeedsKey && !siteCookie && !sitePassword}
 					<Field id="so-key" label={keySite?.key_name || (siteToken ? t('settings.sources.tokenLabel') : keySite?.sign_in === 'key' ? t('settings.sources.apiKeyLabel') : t('settings.sources.siteKeyLabel'))} hint={keySite?.key_where || (siteToken ? t('settings.sources.tokenHint') : t('settings.sources.siteKeyHint'))}>
 						<input id="so-key" class="input mono" type="password" bind:value={form.api_key} autocomplete="new-password" spellcheck="false" />
 					</Field>
@@ -455,6 +491,11 @@
 	</form>
 {/if}
 </Sheet>
+
+{#if signIn}
+	{@const s = signIn.source}
+	<SignInSheet name={s.name} ask={signIn.ask} failed={signIn.failed} busy={testing === s.id} onanswer={(step, answer, code) => test(s, 'test', { step, answer, code })} onagain={() => test(s)} onclose={() => (signIn = null)} />
+{/if}
 
 {#if !loaded}
 	<SkSettings rows={1} />

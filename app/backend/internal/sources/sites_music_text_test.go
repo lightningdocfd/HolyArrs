@@ -147,3 +147,56 @@ func TestIndexerMusicSearchKeepsMarks(t *testing.T) {
 		}
 	}
 }
+
+// A Various Artists album is asked for by its name alone, on built-in
+// sites and on Torznab and Newznab. A very short name keeps the artist.
+func TestVariousArtistsSearchText(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct{ artist, album, want string }{
+		{"Various Artists", "Low Tide", "Low Tide"},
+		{"various artists", "Now 47", "Now 47"},
+		{"Various Artists", "1", "Various Artists 1"},
+		{"Various Artists", "V.2.", "Various Artists V 2"},
+		{"Various Artists", "!!!", "Various Artists"},
+		{"Various Artists", "千のナイフ", "千のナイフ"},
+		{"The Various Artists Band", "Low Tide", "The Various Artists Band Low Tide"},
+	} {
+		q := albumOf(c.artist, c.album)
+		if got := siteText(q); got != c.want {
+			t.Errorf("siteText(%q, %q) = %q, want %q", c.artist, c.album, got, c.want)
+		}
+		v, _, err := searchValues(q, Caps{Search: true}, true)
+		if err != nil || v.Get("q") != c.want {
+			t.Errorf("%q %q by words: q = %q (err %v), want %q", c.artist, c.album, v.Get("q"), err, c.want)
+		}
+	}
+
+	// Every built-in site, the ones that search by the title too.
+	for _, s := range Sites() {
+		if !slices.Contains(s.Kinds, "music") {
+			continue
+		}
+		all, err := askedOf(t, s.ID, albumOf("Various Artists", "Low Tide"))
+		if !strings.Contains(all, "Low Tide") || strings.Contains(all, "Various") {
+			t.Errorf("%s: asked %q (err %v), want Low Tide without the artist", s.ID, all, err)
+		}
+	}
+
+	// Torznab and Newznab with fields of their own.
+	for _, c := range []struct {
+		fields []string
+		album  string
+		want   url.Values
+	}{
+		{[]string{"q", "artist", "album"}, "Low Tide", url.Values{"t": {"music"}, "album": {"Low Tide"}}},
+		{[]string{"q", "artist"}, "Low Tide", url.Values{"t": {"music"}, "q": {"Low Tide"}}},
+		{[]string{"q"}, "Low Tide", url.Values{"t": {"music"}, "q": {"Low Tide"}}},
+		{[]string{"q", "artist", "album"}, "1", url.Values{"t": {"music"}, "artist": {"Various Artists"}, "album": {"1"}}},
+	} {
+		caps := Caps{Search: true, MusicSearch: true, Params: map[string][]string{"music": c.fields}}
+		v, _, err := searchValues(albumOf("Various Artists", c.album), caps, true)
+		if err != nil || v.Encode() != c.want.Encode() {
+			t.Errorf("%v, %q: asked %q (err %v), want %q", c.fields, c.album, v.Encode(), err, c.want.Encode())
+		}
+	}
+}

@@ -71,6 +71,8 @@ export interface SourceView {
 	// site_login is 'cookie' when the Source signs in with a browser cookie.
 	site_login?: string;
 	site_agent?: string;
+	// site_secret is masked when a second secret beside the password is saved.
+	site_secret?: string;
 	url: string;
 	api_key: string;
 	use_for: SourceUse;
@@ -96,6 +98,13 @@ export interface SourceView {
 	proxy_password: string;
 	proxy_allow_local_network: boolean;
 	summary: SourceSummary;
+}
+
+// SignInAsk is what a site asks of the person: step goes back with the answer.
+export interface SignInAsk {
+	step: string;
+	picture?: string;
+	code: boolean;
 }
 
 export interface SourceDay {

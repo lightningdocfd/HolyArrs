@@ -3155,5 +3155,21 @@
 	"server.sources.no-such-rule": "no such rule",
 	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",
 	"server.sources.the-irc-reader-is-not-running": "the IRC reader is not running",
-	"server.sources.turn-the-network-on-first": "turn the network on first"
+	"server.sources.turn-the-network-on-first": "turn the network on first",
+	"server.sources.asks-to-sign-in-again": "{name} asks to sign in again",
+	"server.sources.did-not-take-the-user-name": "{name} did not take the user name and password",
+	"server.sources.needs-you-to-finish-signing-in": "{name} needs you to finish signing in: press Test",
+	"server.sources.needs-you-to-sign-in-again": "{name} needs you to sign in again: press Test",
+	"server.sources.needs-your-user-name-and-password-line": "{name} needs your user name and password",
+	"server.sources.refused-the-sign-in": "{name} refused the sign-in",
+	"server.sources.refused-the-sign-in-2": "{name} refused the sign-in: {d}",
+	"server.sources.shows-a-check-that-only-works": "{name} shows a check that only works in a browser; sign in with the browser cookie instead",
+	"server.sources.signed-holyarrs-in-but-still-asks": "{name} signed HolyArrs in but still asks to sign in",
+	"server.sources.that-sign-in-ran-out-press": "that sign-in ran out; press Test to start again",
+	"server.sources.the-address-must-start-with-https": "the address must start with https://, so your password is never sent in the open",
+	"server.sources.the-sign-in-was-changed-meanwhile": "the sign-in was changed meanwhile; press Test again",
+	"server.sources.the-site-needs-you-to-sign": "The site needs you to sign in again. Press Test.",
+	"server.sources.the-way-to-sign-in-changed": "the way to sign in changed; type the password or the cookie again",
+	"server.sources.type-a-user-name-of-up": "type a user name of up to 200 characters, on one line",
+	"server.sources.needs-your-pid": "{name} needs your PID"
 }

@@ -12,7 +12,10 @@ export interface SourceForm {
 	named_site: string;
 	site_user: string;
 	// site_login is how an IPTorrents Source signs in: user id + passkey, or a browser cookie.
+	// 'passkey' also stands for the password of a site that signs in with one.
 	site_login: 'passkey' | 'cookie';
+	// site_secret is the second secret some sites ask beside the password.
+	site_secret: string;
 	// site_agent is the browser user agent sent with the cookie.
 	site_agent: string;
 	protocol: 'torrent' | 'usenet';
@@ -93,6 +96,7 @@ export function emptyForm(): SourceForm {
 		named_site: '',
 		site_user: '',
 		site_login: 'passkey',
+		site_secret: '',
 		site_agent: '',
 		protocol: 'torrent',
 		url: '',
@@ -135,6 +139,7 @@ export function formFrom(s: SourceView): SourceForm {
 		named_site: s.named_site ?? '',
 		site_user: s.site_user ?? '',
 		site_login: s.site_login === 'cookie' ? 'cookie' : 'passkey',
+		site_secret: s.site_secret ?? '',
 		site_agent: s.site_agent ?? '',
 		protocol: s.protocol,
 		url: s.url,
@@ -177,6 +182,12 @@ const animeSites = ['subsplease', 'nyaa', 'acgrip', 'mikan', 'tokyotoshokan', 'b
 export function siteByID(id: string): BuiltInSite | undefined {
 	return siteList.sites?.find((x) => x.id === id);
 }
+
+// passwordSite says whether a site signs in with a user name and a password.
+export const passwordSite = (id: string) => siteByID(id)?.sign_in === 'password';
+
+// tokenSite says whether a password site trades the password for a token, so a browser cookie is no use there.
+export const tokenSite = (id: string) => siteByID(id)?.uses === 'avistaz';
 
 // asksUser says whether a site takes a user id beside the key (IPTorrents).
 export const asksUser = (id: string) => siteByID(id)?.sign_in === 'user_key';
@@ -231,6 +242,8 @@ export function pickSite(f: SourceForm, id: string): void {
 	const s = siteByID(id);
 	if (!s) return;
 	const before = siteByID(f.site);
+	// A key belongs to the site it was typed for.
+	if (f.site !== s.id) f.api_key = '';
 	f.site = s.id;
 	f.protocol = siteProtocol(s.id);
 	f.url = s.url;
@@ -250,9 +263,9 @@ export function switchFormat(f: SourceForm, to: SourceForm['format']): void {
 	f.format = to;
 }
 
-// freeleechKnown says the Source marks freeleech torrents: a torrent Torznab feed or a UNIT3D tracker, also one picked by name.
+// freeleechKnown says the Source marks freeleech torrents: a torrent Torznab feed, a UNIT3D tracker or an AvistaZ site, also one picked by name.
 export function freeleechKnown(f: Pick<SourceForm, 'format' | 'protocol' | 'site'>): boolean {
-	return (f.format === 'torznab' && f.protocol === 'torrent') || (f.format === 'site' && (f.site === 'unit3d' || ['unit3d', 'torznab'].includes(siteByID(f.site)?.uses ?? '')));
+	return (f.format === 'torznab' && f.protocol === 'torrent') || (f.format === 'site' && (f.site === 'unit3d' || ['unit3d', 'torznab', 'avistaz'].includes(siteByID(f.site)?.uses ?? '')));
 }
 
 // An rss Source only feeds.
@@ -264,6 +277,9 @@ function codeList(v: string): string[] {
 		.filter(Boolean);
 }
 
+// keySiteOf is the list's entry whose words for the key the form shows: the site picked now, or the one a saved Source was added as.
+export const keySiteOf = (f: Pick<SourceForm, 'format' | 'site' | 'named_site'>) => siteByID(f.named_site || (f.format === 'site' ? f.site : ''));
+
 // feedOnly says the Source can't be searched: an rss feed, also one picked by name.
 export const feedOnly = (f: Pick<SourceForm, 'format' | 'site'>) => f.format === 'rss' || (f.format === 'site' && siteByID(f.site)?.uses === 'rss');
 
@@ -273,10 +289,10 @@ export function formBody(f: SourceForm): Record<string, unknown> {
 		name: f.name.trim(),
 		format: f.format,
 		...(f.format === 'site' ? { site: f.site } : {}),
-		...(f.format === 'site' && asksUser(f.site)
+		...(f.format === 'site' && (asksUser(f.site) || passwordSite(f.site))
 			? f.site_login === 'cookie'
 				? { site_login: 'cookie', site_agent: f.site_agent.trim() }
-				: { site_login: 'passkey', site_user: f.site_user.trim() }
+				: { site_login: 'passkey', site_user: f.site_user.trim(), ...(passwordSite(f.site) && f.site_secret ? { site_secret: f.site_secret } : {}) }
 			: f.format === 'site' && cookieSite(f.site)
 				? { site_agent: f.site_agent.trim() }
 				: {}),
