@@ -97,7 +97,8 @@ func (s *Service) recheckWantedLanguage(ctx context.Context, by domain.Actor) (i
 
 // recheckAudioTx judges the Slots of a file again when a new read of it (info)
 // finds another edition or other audio than was stored, and its Version or
-// Pick rules ask for one.
+// Pick rules ask for one. With only good enough points asked, it just clears
+// marks: no search starts.
 func recheckAudioTx(ctx context.Context, tx *sql.Tx, was mediafiles.File, info map[string]any, by domain.Actor) error {
 	newEdition := was.MediaInfo["edition"] != info["edition"]
 	if !newEdition && mediafiles.NoAudioTrack(was.MediaInfo) == mediafiles.NoAudioTrack(info) && was.MediaInfo["audio_unknown"] == info["audio_unknown"] && was.MediaInfo["first_audio_language"] == info["first_audio_language"] && slices.Equal(mediafiles.FileLanguages(was.MediaInfo, nil), mediafiles.FileLanguages(info, nil)) {
@@ -111,7 +112,8 @@ func recheckAudioTx(ctx context.Context, tx *sql.Tx, was mediafiles.File, info m
 	if err := database.Get(ctx, tx, "pick_rules", v.PickRulesID, &pr); err != nil {
 		return err
 	}
-	if len(v.AudioLanguages) == 0 && !pr.Body.Language.AsksLanguage() && (!newEdition || v.Edition == "") {
+	pointsOnly := len(v.AudioLanguages) == 0 && !pr.Body.Language.AsksLanguage() && (!newEdition || v.Edition == "")
+	if pointsOnly && pr.Body.GoodEnoughPoints == nil {
 		return nil
 	}
 	var t mediafiles.Title
@@ -120,6 +122,10 @@ func recheckAudioTx(ctx context.Context, tx *sql.Tx, was mediafiles.File, info m
 	}
 	slots, err := database.Select[mediafiles.Slot](ctx, tx, "slots", "file_id = ?", was.ID)
 	if err != nil {
+		return err
+	}
+	if pointsOnly {
+		_, err = clearMarksTx(ctx, tx, v, t, pr, slots, by)
 		return err
 	}
 	_, err = goodEnoughSlotsTx(ctx, tx, v, t, pr, slots, t.KeepUpToDate, by)

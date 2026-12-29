@@ -2,10 +2,12 @@ package sources
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/irc"
 )
 
@@ -52,7 +54,7 @@ func TestIRCFreeleechOnlyDropsPaidAnnounces(t *testing.T) {
 	if len(x.chosenCalls()) != 1 || x.rt.Filtered() != 1 {
 		t.Fatalf("chosen %v filtered %d", x.chosenCalls(), x.rt.Filtered())
 	}
-	if !storedFreeleech(rel.Parsed) || storedCategory(rel.Parsed) != "Movies/HD" {
+	if rel.Parsed[freeleechKey] != true || !slices.Contains(mediafiles.SourceFlags(rel.Parsed), mediafiles.FlagFreeleech) || storedCategory(rel.Parsed) != "Movies/HD" {
 		t.Fatalf("parsed %v", rel.Parsed)
 	}
 	v := releaseView(rel)
@@ -71,7 +73,7 @@ func TestIRCFreeleechAnyKeepsPaidAnnounces(t *testing.T) {
 	x.ready()
 	x.srv.announce("#announce", "Bot", ircCatLine(ircOther, 1, "Movies/HD", ""))
 	x.settle(1)
-	if x.rt.Filtered() != 0 || storedFreeleech(relByName(t, x.f, ircOther).Parsed) {
+	if x.rt.Filtered() != 0 || relByName(t, x.f, ircOther).Parsed[freeleechKey] == true {
 		t.Fatalf("filtered %d, or a paid Release was marked free", x.rt.Filtered())
 	}
 }

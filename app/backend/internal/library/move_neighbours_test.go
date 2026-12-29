@@ -19,7 +19,8 @@ type plainSubs struct{}
 func (plainSubs) IsBeside(base, name string) bool {
 	return strings.HasPrefix(name, base+".") && strings.HasSuffix(name, ".srt")
 }
-func (plainSubs) TextSub([]byte) bool { return true }
+func (plainSubs) TextSub([]byte) bool                 { return true }
+func (plainSubs) OldAppLanguage(string, int64) string { return "" }
 
 // sharedWorld is a folder "Alien Collection" with three movies in it, and an
 // empty Library folder to move them to.

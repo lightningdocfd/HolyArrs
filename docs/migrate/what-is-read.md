@@ -69,7 +69,7 @@ When the owner reads an app with a typed key, HolyArrs keeps that address and ke
 
 ## Who may read
 
-The owner and admins, signed in with their password. The local network sign-in skip does not count. An API key needs the **admin** scope.
+The owner and admins, signed in with their password. The local network sign-in skip does not count. An API key needs the **admin** scope (**Everything you may do** when you make it).
 
 ## If it does not work
 

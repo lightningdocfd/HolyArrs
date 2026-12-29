@@ -81,6 +81,34 @@
     "UpdatedBy": {
      "kind": ""
     },
+    "Name": "Lang only",
+    "Match": "name",
+    "Terms": [],
+    "Source": "trash",
+    "SourceID": "sonarr:f3",
+    "Specs": [
+     {
+      "name": "Not English",
+      "kind": "language",
+      "value": "en",
+      "negate": true
+     }
+    ],
+    "Renamed": false
+   },
+   "Points": -10000
+  },
+  {
+   "Trait": {
+    "ID": 0,
+    "CreatedAt": "0001-01-01T00:00:00Z",
+    "CreatedBy": {
+     "kind": ""
+    },
+    "UpdatedAt": "0001-01-01T00:00:00Z",
+    "UpdatedBy": {
+     "kind": ""
+    },
     "Name": "LQ",
     "Match": "name",
     "Terms": [],
@@ -100,9 +128,9 @@
  ],
  "Skipped": [
   {
-   "name": "Lang only",
+   "name": "Old HD",
    "kinds": [
-    "language"
+    "year"
    ],
    "reason": "it tests something HolyArrs cannot test yet"
   }

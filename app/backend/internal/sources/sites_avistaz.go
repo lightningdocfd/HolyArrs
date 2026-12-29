@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/releasename"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards"
 )
 
@@ -289,7 +290,10 @@ func parseAvistaz(name string, body []byte) ([]Item, error) {
 			continue
 		}
 		it := Item{Title: strings.TrimSpace(x.FileName), Link: x.Download, InfoURL: webLink(x.URL), GUID: x.URL, Protocol: "torrent",
-			Size: x.Size.num(), Files: int(x.Files.num()), Seeders: x.Seeders.count(), DoubleUpload: x.UpCount.num() >= 2}
+			Size: x.Size.num(), Files: int(x.Files.num()), Seeders: x.Seeders.count()}
+		if x.UpCount.num() >= 2 {
+			it.addFlag(mediafiles.FlagDoubleUpload)
+		}
 		if it.Title == "" {
 			it.Title = strings.TrimSpace(x.Title)
 		}
@@ -309,7 +313,7 @@ func parseAvistaz(name string, body []byte) ([]Item, error) {
 			it.Published = t.UTC()
 		}
 		if f, err := strconv.ParseFloat(x.DownCount.raw, 64); err == nil && f == 0 {
-			it.Freeleech = true
+			it.addFlag(mediafiles.FlagFreeleech)
 		}
 		var ids struct {
 			IMDb looseValue `json:"imdb"`

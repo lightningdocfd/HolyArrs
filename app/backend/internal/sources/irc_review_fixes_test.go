@@ -39,8 +39,8 @@ func TestStoredItemKeepsFreeleechAndCategory(t *testing.T) {
 		t.Fatalf("lost on reading back: %+v", it)
 	}
 	var other Item
-	other.readStored(map[string]any{freeleechKey: true, categoryKey: "Movies/HD"}, domain.Source{Format: "torznab"})
-	if other.Freeleech || other.Category != "" {
+	other.readStored(map[string]any{categoryKey: "Movies/HD"}, domain.Source{Format: "torznab"})
+	if other.Category != "" {
 		t.Fatalf("another Source's Release took what only an announce says: %+v", other)
 	}
 }

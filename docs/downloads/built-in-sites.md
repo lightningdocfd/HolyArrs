@@ -164,7 +164,7 @@ After saving, you cannot change the site of an Indexer. To switch, add a new one
 
 **Mikan** searches its RSS feed by title and reads recent uploads for its newest list. It gives no seeder counts.
 
-**UNIT3D** is the software many private trackers run. HolyArrs asks the tracker's API by the movie's or show's ID, then by name when that finds nothing. Where a release has MediaInfo, the audio languages come from it instead of the name. Disc releases use their BDInfo the same way. Releases show **Freeleech** and **Double upload** as the tracker marks them, and **Freeleech only** works as on a Torznab feed. Older UNIT3D versions are read too.
+**UNIT3D** is the software many private trackers run. HolyArrs asks the tracker's API by the movie's or show's ID, then by name when that finds nothing. Where a release has MediaInfo, the audio languages come from it instead of the name. Disc releases use their BDInfo the same way. Releases show **Freeleech** and **Double upload** as the tracker marks them, and **Freeleech only** works as on a Torznab feed. Traits can test those marks, part freeleech and the tracker's internal mark with the **Indexer flag** condition. Older UNIT3D versions are read too.
 
 **IPTorrents** is a private site. It searches with your own account, through the site's own RSS. A search gives the 100 newest matches, with their seeders. **IPTorrents (cookie)** reads the site's own list with your browser cookie instead.
 

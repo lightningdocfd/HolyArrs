@@ -10,11 +10,11 @@ export function needsConfirm(action: Sensitive, s: { localRecent: boolean; via: 
 	return !s.localRecent;
 }
 
-// Someone with no HolyArrs password confirms by signing in again with Plex, Jellyfin, Emby or single sign-on (the provider is made to ask again). Gives that way's name, or '' when a password box is the right ask. A trusted proxy can't confirm anything.
+// Someone with no HolyArrs password confirms by signing in again with Plex, Jellyfin, Emby, Silo or single sign-on (the provider is made to ask again). Gives that way's name, or '' when a password box is the right ask. A trusted proxy can't confirm anything.
 export function outsideWay(s: { via: string; hasPassword?: boolean; authMethod?: string }): string {
 	if (s.via !== 'session' || s.hasPassword !== false) return '';
 	if (s.authMethod === 'oidc') return t('accounts.account.method.sso');
-	return ({ plex: 'Plex', jellyfin: 'Jellyfin', emby: 'Emby' } as Record<string, string>)[s.authMethod ?? ''] ?? '';
+	return ({ plex: 'Plex', jellyfin: 'Jellyfin', emby: 'Emby', silo: 'Silo' } as Record<string, string>)[s.authMethod ?? ''] ?? '';
 }
 
 // A visit let in by the local-network skip is no sign-in, so a password box here can never confirm it. Gives the sign-in page link that comes back to `back` (an app path), or '' when this visit can confirm in place.

@@ -202,7 +202,10 @@
             "releases": {
               "s": {
                 "name": "s",
-                "group": "s"
+                "group": "s",
+                "flags": [
+                  ""
+                ]
               }
             },
             "history": [

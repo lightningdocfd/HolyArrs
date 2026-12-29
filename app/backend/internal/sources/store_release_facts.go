@@ -8,6 +8,7 @@ import (
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 )
 
 // ReleaseFacts is what the old apps' History and hooks tell of a Release.
@@ -142,4 +143,22 @@ func learnedHashes(ctx context.Context, q database.Lister, k listingKey) []strin
 // heldReleases reads those of the Releases that are held, oldest first.
 func heldReleases(ctx context.Context, q database.Lister, ids []int64) ([]domain.Release, error) {
 	return database.Select[domain.Release](ctx, q, "releases", "state = 'held' AND id IN (SELECT value FROM json_each(?)) ORDER BY id", jsonText(ids))
+}
+
+// updateFlagsTx keeps the indexer flags a stored Release was judged with, so
+// the File imported from it scores the same: a site can start or end a
+// freeleech between two reads of its feed.
+func updateFlagsTx(tx *sql.Tx, releaseID int64, it Item) error {
+	marks := map[string]any{mediafiles.SourceFlagsKey: nil, freeleechKey: nil, doubleUploadKey: nil}
+	if len(it.Flags) > 0 {
+		marks[mediafiles.SourceFlagsKey] = it.Flags
+	}
+	if it.Freeleech {
+		marks[freeleechKey] = true
+	}
+	if it.DoubleUpload {
+		marks[doubleUploadKey] = true
+	}
+	_, err := tx.Exec("UPDATE releases SET parsed = json_patch(parsed, json(?)) WHERE id = ?", jsonText(marks), releaseID)
+	return err
 }

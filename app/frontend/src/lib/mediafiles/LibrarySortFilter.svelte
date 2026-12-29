@@ -30,6 +30,8 @@
 		groupSets: boolean;
 		missingMode?: 'off' | 'on' | 'only';
 		phone: boolean;
+		/** The list has room for full columns, also under the phone toolbar. */
+		wide: boolean;
 		view: string;
 		sizeItems: MenuItem[];
 		foot: Snippet;
@@ -38,7 +40,7 @@
 		syncUrl: () => void;
 		onclose: () => void;
 	};
-	let { kind, sort, filter, counts, askers, series, folders, subsTitles, anyoneWatched, loaded, myId, canManage, anyPart, deletedCount, groupSets = $bindable(), missingMode = $bindable('off'), phone, view, sizeItems, foot, setSort, setFilter, syncUrl, onclose }: Props = $props();
+	let { kind, sort, filter, counts, askers, series, folders, subsTitles, anyoneWatched, loaded, myId, canManage, anyPart, deletedCount, groupSets = $bindable(), missingMode = $bindable('off'), phone, wide, view, sizeItems, foot, setSort, setFilter, syncUrl, onclose }: Props = $props();
 	const folderChoices = $derived(folderChoicesFor(folders, kind));
 
 	// Counts stay blank until the Library has loaded, so a 0 only ever means 0.
@@ -152,8 +154,8 @@
 			</div>
 		{/if}
 	</section>
-	{#if phone && view === 'posters'}
-		<section class="sf-col sf-size" aria-label={t('mediafiles.toolbar.posters')}>
+	{#if phone && (view === 'posters' || (view === 'table' && wide))}
+		<section class="sf-col sf-size" aria-label={view === 'posters' ? t('mediafiles.toolbar.posters') : t('mediafiles.toolbar.banners')}>
 			{#each sizeItems as it, i (i)}
 				{#if it.kind === 'heading'}<h3 class="sf-h">{it.label}</h3>
 				{:else if it.kind !== 'separator'}{@render sfRow(it.label, !!it.checked, () => it.onselect?.())}{/if}

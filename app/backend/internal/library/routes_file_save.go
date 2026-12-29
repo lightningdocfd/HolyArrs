@@ -59,7 +59,7 @@ func saveType(name string) string {
 
 // saveName is the file name the browser is told to use: the last part of
 // the Library path without control characters, which could break the
-// header. Non-ASCII goes as filename* (mime.FormatMediaType does that).
+// header.
 func saveName(rel string) string {
 	name := strings.Map(func(r rune) rune {
 		if unicode.IsControl(r) || r == '/' || r == '\\' {
@@ -71,6 +71,12 @@ func saveName(rel string) string {
 		return "file" + path.Ext(rel)
 	}
 	return name
+}
+
+// saveDisposition is the Content-Disposition that offers name as the saved
+// file's name. Non-ASCII goes as filename* (mime.FormatMediaType does that).
+func saveDisposition(name string) string {
+	return mime.FormatMediaType("attachment", map[string]string{"filename": name})
 }
 
 // errNotSaveable is any reason a file is not there to save; the answer is
@@ -104,7 +110,7 @@ func (h *FileSaveHandlers) save(w http.ResponseWriter, r *http.Request) {
 	name := saveName(rel)
 	hd := w.Header()
 	hd.Set("Content-Type", saveType(name))
-	hd.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+	hd.Set("Content-Disposition", saveDisposition(name))
 	hd.Set("X-Content-Type-Options", "nosniff")
 	hd.Set("Cache-Control", "private, no-store")
 	// The tag follows the file's size and time, so a resume (If-Range) of a

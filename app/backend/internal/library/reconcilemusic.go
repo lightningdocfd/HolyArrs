@@ -162,7 +162,7 @@ func (s *Service) reconcileFoundTracksOf(ctx context.Context, lf mediafiles.Libr
 			if err := mediafiles.SetReleaseNameTx(ctx, tx, f.ID, release); err != nil {
 				return err
 			}
-			ge := mediafiles.ReachesGoodEnough(release, pr.Body)
+			ge := mediafiles.OwnedFileReachesGoodEnough(f, release, v, t, pr.Body)
 			state, why := mediafiles.SlotInLibrary, "found in "+v.FolderName+" by a library scan"
 			if !ge && v.KeepUpToDate && t.KeepUpToDate {
 				state, why = mediafiles.SlotBetterWanted, "found below good enough, so a better copy is sought"

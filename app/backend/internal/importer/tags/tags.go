@@ -36,7 +36,7 @@ func (t Tags) Empty() bool { return t == Tags{} }
 
 // Limits on what is read.
 const (
-	MaxTagBytes   = 256 << 10 // the most bytes of an ID3v2 tag or a FLAC comment block read
+	MaxTagBytes   = 256 << 10 // the most bytes of an ID3v2 tag, a FLAC comment block or Ogg comments read
 	maxBlocks     = 64        // FLAC metadata blocks looked at
 	maxComments   = 4096      // Vorbis comments looked at
 	maxValueBytes = 1024      // the longest value kept
@@ -44,12 +44,12 @@ const (
 )
 
 // ErrNoTags says the file holds no tag this package reads.
-var ErrNoTags = errors.New("no ID3v2, FLAC or MP4 tags")
+var ErrNoTags = errors.New("no ID3v2, FLAC, MP4 or Ogg tags")
 
 // ErrNotRegular says the path is not a regular file.
 var ErrNotRegular = errors.New("not a regular file")
 
-// ReadFile reads the tags of an MP3, FLAC or MP4 (.m4a) file.
+// ReadFile reads the tags of an MP3, FLAC, MP4 (.m4a) or Ogg (.opus, .ogg) file.
 // Anything but a regular file (a folder, a link, a device or pipe) is
 // refused before it is opened. A path with a ".." part is refused, and the
 // rest must be absolute (it starts at its volume's root).
@@ -97,6 +97,11 @@ func Read(r io.ReadSeeker) (Tags, error) {
 		return readID3(r, magic[3])
 	case string(magic[:]) == "fLaC":
 		return readFLAC(r)
+	case string(magic[:]) == "OggS":
+		if _, err := r.Seek(0, io.SeekStart); err != nil {
+			return Tags{}, ErrNoTags
+		}
+		return readOgg(r)
 	}
 	// An MP4 file (.m4a, .mp4) opens with a box size, then "ftyp".
 	var kind [4]byte

@@ -22,7 +22,7 @@ func TestDropStaleRelease(t *testing.T) {
 	for _, c := range cases {
 		release, group := c.release, "GRP"
 		f := mediafiles.File{RelativePath: "Show/Season 1/Show - S01E02.mkv", ReleaseName: &release, Group: &group}
-		info := map[string]any{mediafiles.RecordedQualityKey: c.recorded}
+		info := map[string]any{mediafiles.RecordedQualityKey: c.recorded, mediafiles.SourceFlagsKey: []any{"internal"}}
 		if c.header != "" {
 			info["resolution"] = c.header
 		}
@@ -33,6 +33,8 @@ func TestDropStaleRelease(t *testing.T) {
 		}
 		if dropped := c.wantRecorded == ""; dropped != (f.Group == nil) {
 			t.Errorf("%+v: group %v", c, f.Group)
+		} else if _, kept := info[mediafiles.SourceFlagsKey]; kept == dropped {
+			t.Errorf("%+v: indexer flags kept %v", c, kept)
 		}
 	}
 }

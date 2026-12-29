@@ -72,7 +72,7 @@ func TestLang_VariantFileTags(t *testing.T) {
 
 // Imported side files are renamed with the same tags HolyArrs writes.
 func TestLang_SideTag(t *testing.T) {
-	for in, want := range map[string]string{"zh-tw": "zh-Hant", "chs": "zh-Hans", "pt-br": "pt-BR", "eng": "en", "yue": "yue", "nonsense": ""} {
+	for in, want := range map[string]string{"zh-tw": "zh-Hant", "chs": "zh-Hans", "pt-br": "pt-BR", "eng": "en", "yue": "yue", "mo": "ro", "mol": "ro", "mo-MD": "ro", "Moldovan": "ro", "nonsense": ""} {
 		if got := sideTag(in); got != want {
 			t.Errorf("sideTag(%q) = %q, want %q", in, got, want)
 		}

@@ -118,7 +118,7 @@ func (a *Web) downloadSwarm(w http.ResponseWriter, r *http.Request) {
 	var hash string
 	err := a.Manager().Inspect(r.Context(), id, func(e Engine, ext string) error {
 		hash = ext
-		return asTorrent(e, func(t TorrentController) error {
+		return asReader(e, func(t TorrentReader) error {
 			var err error
 			if out.Trackers, err = t.Trackers(r.Context(), ext); err != nil {
 				return err
@@ -258,7 +258,7 @@ func (a *Web) downloadFiles(w http.ResponseWriter, r *http.Request) {
 	}
 	var files []TorrentFile
 	err := a.Manager().Inspect(r.Context(), id, func(e Engine, ext string) error {
-		return asInspector(e, func(t TorrentInspector) error {
+		return asReader(e, func(t TorrentReader) error {
 			var err error
 			files, err = t.TorrentFiles(r.Context(), ext)
 			return err

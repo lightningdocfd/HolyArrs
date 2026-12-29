@@ -381,6 +381,17 @@ func goodEnoughTx(ctx context.Context, tx *sql.Tx, v mediafiles.Version, keep bo
 	return goodEnoughSlotsTx(ctx, tx, v, t, pr, slots, keep, by)
 }
 
+// slotGoodTx says whether File f of Slot sl is good enough by the Pick rules and
+// its Version's choices.
+func slotGoodTx(ctx context.Context, tx *sql.Tx, v mediafiles.Version, t mediafiles.Title, pr mediafiles.PickRules, sl mediafiles.Slot, f mediafiles.File) bool {
+	name := f.RelativePath
+	if f.ReleaseName != nil && *f.ReleaseName != "" {
+		name = *f.ReleaseName
+	}
+	return mediafiles.OwnedFileReachesGoodEnough(f, name, v, t, pr.Body) && fileMeetsVersionChoices(v, f) &&
+		!(pr.Body.ReplaceUnderMin && underMinTx(ctx, tx, v, sl, name, f, pr.Body))
+}
+
 func goodEnoughSlotsTx(ctx context.Context, tx *sql.Tx, v mediafiles.Version, t mediafiles.Title, pr mediafiles.PickRules, slots []mediafiles.Slot, keep bool, by domain.Actor) ([]SlotChange, error) {
 	var out []SlotChange
 	for _, sl := range slots {
@@ -388,14 +399,7 @@ func goodEnoughSlotsTx(ctx context.Context, tx *sql.Tx, v mediafiles.Version, t 
 		if err := database.Get(ctx, tx, "files", *sl.FileID, &f); err != nil {
 			continue
 		}
-		name := f.RelativePath
-		if f.ReleaseName != nil && *f.ReleaseName != "" {
-			name = *f.ReleaseName
-		}
-		ge := mediafiles.OwnedFileReachesGoodEnough(f, name, v, t, pr.Body) && fileMeetsVersionChoices(v, f)
-		if ge && pr.Body.ReplaceUnderMin {
-			ge = !underMinTx(ctx, tx, v, sl, name, f, pr.Body)
-		}
+		ge := slotGoodTx(ctx, tx, v, t, pr, sl, f)
 		var live, itemKept, album bool
 		if err := tx.QueryRowContext(ctx, `SELECT p.dropped_at IS NULL, COALESCE(p.kind = 'album', 0), i.keep_up_to_date = 1 AND (p.id IS NULL OR p.keep_up_to_date = 1 AND (p.kind != 'album' OR p.included = 1))
 			FROM items i LEFT JOIN parts p ON p.id = i.part_id WHERE i.id = ?`, sl.ItemID).Scan(&live, &album, &itemKept); err != nil {

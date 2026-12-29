@@ -17,6 +17,8 @@ func TestWithOriginal(t *testing.T) {
 		{"kept translation wins", map[string]TitleText{"de": {Name: "Elser – Er hätte die Welt verändert"}}, "de", "Elser", "Elser – Er hätte die Welt verändert", "", "de"},
 		{"english original adds nothing", map[string]TitleText{}, "en", "13 Minutes", "", "", "en"},
 		{"both portuguese", map[string]TitleText{}, "pt", "Cidade de Deus", "Cidade de Deus", "", "pt-br"},
+		{"cantonese film, zh-cn without a name", map[string]TitleText{"zh-cn": {Overview: "x"}}, "cn", "食神", "食神", "x", "zh-cn"},
+		{"cantonese film, taiwan's name wins", map[string]TitleText{"zh-tw": {Name: "食神TW"}}, "cn", "食神", "食神TW", "", "zh-tw"},
 		{"norwegian nb", map[string]TitleText{}, "no", "Trolljegeren", "Trolljegeren", "", "nb"},
 		{"norwegian nn", map[string]TitleText{}, "no", "Trolljegeren", "Trolljegeren", "", "nn"},
 		{"empty original", map[string]TitleText{}, "de", "  ", "", "", "de"},

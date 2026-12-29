@@ -75,7 +75,7 @@ type Tracker struct {
 	Tier    int    `json:"tier"`
 	Status  string `json:"status"` // working, not_contacted, not_working, error, unreachable, disabled
 	Message string `json:"message"`
-	Seeds   int    `json:"seeds"`
+	Seeds   int    `json:"seeds"` // Seeds and Peers are -1 when the tracker has not said
 	Peers   int    `json:"peers"`
 	// NextCheck is seconds until the next announce, 0 when unknown.
 	NextCheck int64 `json:"next_check"`
@@ -145,7 +145,7 @@ type TorrentDetail struct {
 }
 
 // TorrentFile is one file inside a torrent. Priority is 0 skip, 1 normal,
-// 6 high, 7 maximum.
+// 6 high, 7 maximum, and -1 low, which only some clients have.
 type TorrentFile struct {
 	Index    int     `json:"index"`
 	Name     string  `json:"name"`
@@ -428,10 +428,10 @@ func (q *Qbittorrent) Trackers(ctx context.Context, id string) ([]Tracker, error
 			if r.Status == 0 {
 				st = "disabled"
 			}
-			fixed = append(fixed, Tracker{URL: name, Tier: -1, Status: st, Message: redactURLs(r.Msg), Seeds: max(r.Seeds, 0), Peers: max(r.Peers, 0), Fixed: true})
+			fixed = append(fixed, Tracker{URL: name, Tier: -1, Status: st, Message: redactURLs(r.Msg), Seeds: max(r.Seeds, -1), Peers: max(r.Peers, -1), Fixed: true})
 			continue
 		}
-		out = append(out, Tracker{URL: trackerHost(r.URL), Tier: r.Tier, Status: qbitTrackerStatus[r.Status], Message: redactURLs(r.Msg), Seeds: max(r.Seeds, 0), Peers: max(r.Peers, 0), NextCheck: max(r.Next, 0), Ref: trackerRef(r.URL)})
+		out = append(out, Tracker{URL: trackerHost(r.URL), Tier: r.Tier, Status: qbitTrackerStatus[r.Status], Message: redactURLs(r.Msg), Seeds: max(r.Seeds, -1), Peers: max(r.Peers, -1), NextCheck: max(r.Next, 0), Ref: trackerRef(r.URL)})
 	}
 	return append(out, fixed...), nil
 }

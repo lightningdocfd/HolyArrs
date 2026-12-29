@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: 索引站点现在来自在线列表。** 无需发布新版本就能修复或添加站点，虚假的种子条目也不会再被自动选中。 [查看新功能](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: 现在每个人都能拥有自己的 API 密钥。** 质量规则可以为免费下载及其他索引器标记打分，Transmission 详情标签页恢复正常，法国电影保留法语片名。 [查看新功能](https://holyarrs.com/whats-new/)
 
 > 你的 HolyArrs 里每一张海报、每一段预告片和每一个评分，都来自我自己运营、自己付费的服务器，所以它对所有人都免费。如果 HolyArrs 让你的电影之夜更好了一点，赞助一下，就能为我们所有人留着这盏灯 💛
 >

@@ -1,4 +1,5 @@
-import { hidesOnly, mayRemove, paneKeys, rowItems, skippedWords } from './rowmenu.ts';
+import { hideDropsImport } from './downloaders.ts';
+import { hideJobs, hidesOnly, mayRemove, paneKeys, removedWords, rowItems, skippedWords } from './rowmenu.ts';
 import { describe, expect, it } from 'vitest';
 
 const tor = { can_act: true, protocol: 'torrent', downloader_kind: 'qbittorrent', downloader_id: 1, hash: 'h', phase: 'downloading', state: 'downloading' };
@@ -93,6 +94,47 @@ describe('Remove on a read-only Downloader (#2547)', () => {
 	});
 	it('a removed Downloader clears the record, not a hide', () => {
 		expect(hidesOnly({ ...done, downloader_gone: true })).toBe(false);
+	});
+	it('keeps Remove, and nothing else, in a copy menu in the Trackers list', () => {
+		expect(paneKeys({ ...done, title_id: 4, can_import: true }, true)).toEqual(['remove']);
+		expect(paneKeys({ ...done, title_id: 4, can_import: true })).toEqual([]);
+		expect(paneKeys(running, true)).toEqual([]);
+	});
+	it('hides 4100 jobs in calls of 1000, and one refused call keeps only its own rows', async () => {
+		const jobs = Array.from({ length: 4100 }, (_, i) => ({ ...done, client_item: true, downloader_id: 2, hash: `h${i}` }));
+		const sizes: number[] = [];
+		const res = await hideJobs([...jobs, { ...running, client_item: true, downloader_id: 2, hash: 'run' }, { ...done, downloader_id: 2, hash: 'own' }], async (_, h) => {
+			sizes.push(h.length);
+			if (sizes.length === 2) throw new Error('no');
+			return sizes.length === 1 ? { count: 998, running: 1 } : { count: h.length };
+		});
+		expect(sizes).toEqual([1000, 1000, 1000, 1000, 100]);
+		expect(res.skipped).toBe(2);
+		expect(res.running).toBe(1);
+		expect(res.failed).toEqual(jobs.slice(1000, 2000));
+		expect(res.errors).toHaveLength(1);
+	});
+	it('asks each Downloader for its own jobs', async () => {
+		const asked: [number, string[]][] = [];
+		const job = (downloader_id: number, hash: string) => ({ ...done, client_item: true, downloader_id, hash });
+		await hideJobs([job(2, 'a'), job(3, 'b'), job(2, 'c')], async (id, h) => (asked.push([id, h]), undefined));
+		expect(asked).toEqual([[2, ['a', 'c']], [3, ['b']]]);
+	});
+	it('warns only when hiding ends an import that has not happened', () => {
+		const own = { ...done, state: 'finished', phase: 'waiting_to_import', client_item: false, protocol: 'torrent', downloader: 'Q' } as Parameters<typeof hideDropsImport>[0];
+		expect(hideDropsImport(own)).toBe(true);
+		expect(hideDropsImport({ ...own, phase: 'done' })).toBe(false);
+		expect(hideDropsImport({ ...own, client_item: true })).toBe(false);
+		expect(hideDropsImport({ ...own, state: 'failed', phase: 'failed' })).toBe(false);
+		expect(hideDropsImport({ ...own, hide_only: false })).toBe(false);
+	});
+	it('never calls a hidden job removed', () => {
+		expect(removedWords(100, 4000)).toEqual(['100 downloads removed', '4000 downloads hidden']);
+		expect(removedWords(0, 3)).toEqual(['3 downloads hidden']);
+		expect(removedWords(2, 0)).toEqual(['2 downloads removed']);
+		expect(removedWords(1, 0)).toHaveLength(1);
+		expect(removedWords(0, 1)).toHaveLength(1);
+		expect(removedWords(0, 0)).toEqual([]);
 	});
 	it('names the running ones left out of a select-all', () => {
 		expect(skippedWords([done, running], [done])).toContain('still running');

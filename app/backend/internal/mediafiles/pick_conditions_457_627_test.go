@@ -20,6 +20,7 @@ func TestHandMadeConditions(t *testing.T) {
 		{Kind: "size", Value: "1-5"},
 		{Kind: "release_type", Value: "season_pack"},
 		{Kind: "year", Value: "1990-2030"},
+		{Kind: "indexer_flag", Value: "internal"},
 		{Kind: "name", Value: `(?<!AD[ ._-])\bCASTELLANO\b`},
 	}}
 	if err := CheckOwnTrait(&good); err != nil {
@@ -39,6 +40,8 @@ func TestHandMadeConditions(t *testing.T) {
 		{{Kind: "name", Value: "("}},
 		{{Kind: "name", Value: ""}},
 		{{Kind: "flag", Value: "1"}},
+		{{Kind: "indexer_flag", Value: "1"}},
+		{{Kind: "indexer_flag", Value: ""}},
 		make([]OwnSpec, SpecMaxHandTests+1),
 	}
 	for i, specs := range bad {

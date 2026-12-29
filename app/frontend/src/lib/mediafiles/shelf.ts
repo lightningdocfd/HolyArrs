@@ -1,16 +1,8 @@
-// Phones have no side menu: the Library title menu switches between Movies, TV shows and Music,
-// and also leads to the Library stats for people who look after the Library.
-export type ShelfEntry = { key: 'movie' | 'show' | 'artist' | 'stats'; href: string };
+// Phones have no side menu: the Library page itself switches between Movies, TV shows and Music.
+import type { ShelfKind } from './last-kind.ts';
 
-export function shelfEntries(o: { on: (part: 'movies' | 'shows' | 'music') => boolean; kid: boolean; manage: boolean }): ShelfEntry[] {
-	const kinds = (
-		[
-			['movie', 'movies'],
-			['show', 'shows'],
-			['artist', 'music']
-		] as const
-	).filter(([k, part]) => o.on(part) && !(k === 'artist' && o.kid));
-	const list: ShelfEntry[] = kinds.map(([k]) => ({ key: k, href: `/library?kind=${k}` }));
-	if (o.manage) list.push({ key: 'stats', href: '/library/stats' });
-	return list;
+/** The kinds this person can open: parts that are off are left out, and Music for a Kid. */
+export function shelfKinds(on: (part: 'movies' | 'shows' | 'music') => boolean, kid: boolean): ShelfKind[] {
+	const all = [['movie', 'movies'], ['show', 'shows'], ['artist', 'music']] as const;
+	return all.filter(([kind, part]) => on(part) && !(kind === 'artist' && kid)).map(([kind]) => kind);
 }

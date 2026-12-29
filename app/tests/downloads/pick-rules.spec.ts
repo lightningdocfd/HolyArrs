@@ -194,6 +194,32 @@ test('your own trait is made, used in Never and taken out of the rules when remo
 	}
 });
 
+// A trait built from an indexer flag condition keeps the flag picked.
+test('a trait is made from an indexer flag condition', async () => {
+	const me = (await (await page.request.get('/api/v1/auth/me')).json()) as { csrf: string };
+	try {
+		await page.goto('/settings/pick-rules');
+		await page.locator('#own-traits').getByRole('button', { name: 'Make a trait' }).click();
+		const sheet = page.getByRole('dialog', { name: 'Make a trait' });
+		await sheet.getByLabel('Name').fill('From inside');
+		await sheet.getByTestId('ot-match').getByText('Conditions', { exact: true }).click();
+		// The four choices don't fit on one line here: they wrap, and nothing slides sideways (#3444).
+		const sideways = await sheet.locator('form').evaluate((f) => f.parentElement!.scrollWidth - f.parentElement!.clientWidth);
+		expect(sideways).toBeLessThanOrEqual(0);
+		const cond = sheet.getByTestId('ot-condition');
+		await cond.getByLabel('What condition 1 tests').selectOption({ label: 'Indexer flag' });
+		await expect(cond.getByLabel('Value')).toHaveValue('freeleech');
+		await cond.getByLabel('Value').selectOption({ label: 'Internal' });
+		await sheet.getByRole('button', { name: 'Make trait' }).click();
+		await expect(page.getByTestId('own-trait')).toContainText('Indexer flag: Internal');
+		await page.reload();
+		await expect(page.getByTestId('own-trait')).toContainText('Indexer flag: Internal');
+	} finally {
+		const ts = ((await (await page.request.get('/api/v1/own-traits')).json()) as { own_traits: { id: number }[] }).own_traits;
+		for (const t of ts) await page.request.delete(`/api/v1/own-traits/${t.id}`, { headers: { 'X-CSRF-Token': me.csrf } });
+	}
+});
+
 // A trait an app sent keeps its tests; only its name is yours to change,
 // and the app sending it again leaves that name.
 test('a trait an app sent is renamed and keeps the name when sent again', async () => {

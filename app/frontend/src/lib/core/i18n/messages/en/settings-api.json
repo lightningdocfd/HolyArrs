@@ -28,6 +28,7 @@
 	"settings.api.yourKeys": "Your keys",
 	"settings.api.keysHint": "Other apps send a key in the X-Api-Key header, never in the address. Each key is shown once, when you make it.",
 	"settings.api.nameHint": "Name it after the app that will use it",
+	"settings.api.keysMine": "Make and revoke your own keys in <a>My account</a>.",
 	"settings.api.baseTitle": "Base address",
 	"settings.api.baseHint": "Every call starts here",
 	"settings.api.openapiHint": "The whole API in one file, for code tools",

@@ -18,8 +18,8 @@ func catsOf(d DownloaderView) []string {
 	return out
 }
 
-// One qBittorrent, two Downloaders split by tag, each showing only
-// its own categories. The auto-pick must not hand the newer Downloader a
+// One qBittorrent, two Downloaders split by tag. The
+// auto-pick must not hand the newer Downloader a
 // category the older one already lists: that shared category makes the same
 // jobs show on both and keeps the same_downloader health line up, and the
 // person never chose the pick. The kind falls back to the Downloader's own
@@ -34,19 +34,19 @@ func TestAutoPickSkipsTwinCategories(t *testing.T) {
 	f.cats = []string{"tv", "movies", "music"}
 	q := httptest.NewServer(f)
 	t.Cleanup(q.Close)
-	add := func(name, main string, tags []string, own bool) DownloaderView {
+	add := func(name, main string, tags []string) DownloaderView {
 		t.Helper()
 		var d DownloaderView
 		_ = json.Unmarshal(do(t, "POST", srv.URL+"/api/v1/downloaders", body(map[string]any{
 			"name": name, "kind": "qbittorrent", "url": q.URL, "category": main, "secret": key,
-			"tags": tags, "own_only": own, "allow_local_network": true}), 201), &d)
+			"tags": tags, "allow_local_network": true}), 201), &d)
 		return d
 	}
-	main := add("qBittorrent", "holyarrs", []string{}, true)
+	main := add("qBittorrent", "holyarrs", []string{})
 	if main.CategoryShows != "tv" || main.CategoryMovies != "movies" || main.CategoryMusic != "music" {
 		t.Fatalf("the first Downloader picks the client's categories: %+v", main)
 	}
-	anime := add("qBittorrent - Anime", "holyarrs-anime", []string{"anime", "anime-movies"}, true)
+	anime := add("qBittorrent - Anime", "holyarrs-anime", []string{"anime", "anime-movies"})
 	if anime.CategoryShows != "" || anime.CategoryMovies != "" || anime.CategoryMusic != "" {
 		t.Fatalf("the twin was given a category the first one lists: %+v", anime)
 	}

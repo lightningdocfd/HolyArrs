@@ -255,7 +255,7 @@
 	const able = (r: DownloadRow) => pausable(r) && !r.client_locked && busy !== r.id;
 	const startT = $derived(toolbarTargets(pickedRows, openRow, 'paused', able));
 	const pauseT = $derived(toolbarTargets(pickedRows, openRow, 'running', able));
-	const removeT = $derived(toolbarTargets(pickedRows, openRow, 'any', (r) => mayRemove(r) && busy !== r.id));
+	const removeT = $derived(toolbarTargets(pickedRows, openRow, 'any', (r) => busy !== r.id));
 	$effect(() => {
 		const ids = new Set(list.map((r) => r.id));
 		if ([...picked].some((id) => !ids.has(id))) picked = new Set([...picked].filter((id) => ids.has(id)));
@@ -330,7 +330,6 @@
 	}
 	// The pane menu is the row's list minus what the pane shows as buttons, plus a torrent's checks, force start, sheets and Mark failed.
 	function paneMenu(r: DownloadRow, copy = false): MenuItem[] {
-		if (!r.can_act) return [];
 		const off = busy === r.id || queueBusy === r.id;
 		const items = menuItems(r, paneKeys(r, copy));
 		const extra = new Set(paneExtras(r, { steer: !!onsteer && mayEdit(r), fail: !watch && !inHistory(r) && !r.client_item }));

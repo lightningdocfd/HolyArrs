@@ -109,6 +109,8 @@ func appLanguage(tag string) string {
 		return "id"
 	case "jw":
 		return "jv" // the old code for Javanese
+	case "mo", "mol":
+		return "ro"
 	case "tl":
 		return "fil"
 	case "sh":
@@ -193,7 +195,10 @@ type tmdbTranslation struct {
 
 // titleTexts picks each app language's text from TMDB's translations: the
 // language's first country, then its others, field by field. English is
-// the record itself and is left out, as are languages with no text.
+// the record itself and is left out, as are languages with no text. A first
+// country that is listed without a name gets no other country's, only the
+// second country's: as on TMDB's own page, the title's English or original
+// name is shown (#3346: France got Canada's).
 func titleTexts(list []tmdbTranslation) map[string]TitleText {
 	out := map[string]TitleText{}
 	for _, lang := range textLanguages {
@@ -218,8 +223,9 @@ func titleTexts(list []tmdbTranslation) map[string]TitleText {
 		}
 		slices.SortStableFunc(same, func(a, b tmdbTranslation) int { return rank(a) - rank(b) })
 		var x TitleText
+		ownCountry := len(same) > 0 && rank(same[0]) == 0
 		for _, tr := range same {
-			if x.Name == "" {
+			if x.Name == "" && (!ownCountry || rank(tr) < 2) {
 				x.Name = strings.TrimSpace(cmp.Or(tr.Data.Title, tr.Data.Name))
 			}
 			if x.Overview == "" {
@@ -229,7 +235,8 @@ func titleTexts(list []tmdbTranslation) map[string]TitleText {
 				x.Tagline = strings.TrimSpace(tr.Data.Tagline)
 			}
 		}
-		if x != (TitleText{}) {
+		// An empty es-419 entry still counts as kept, else it borrows Spain's (textIn).
+		if x != (TitleText{}) || lang == "es-419" && ownCountry {
 			out[lang] = x
 		}
 	}
@@ -249,8 +256,12 @@ func withOriginal(texts map[string]TitleText, origLang, origName string) map[str
 	if !strings.EqualFold(origLang, "en") {
 		texts["original"] = TitleText{Name: origName}
 	}
+	own := strings.ToLower(origLang)
+	if own == "cn" {
+		own = "zh" // TMDB's code for Cantonese: its name is written in Chinese
+	}
 	for _, lang := range textLanguages {
-		if code, _ := tmdbParts(lang); lang == "en" || code != strings.ToLower(origLang) {
+		if code, _ := tmdbParts(lang); lang == "en" || code != own {
 			continue
 		}
 		if x := texts[lang]; x.Name == "" {
@@ -266,6 +277,7 @@ func textKey(kind, tmdbID string) string { return "title_text|" + kind + "|" + t
 // keepTexts keeps a title's texts in memory and on Disk, as long as other
 // kept details.
 func (t *TMDB) keepTexts(ctx context.Context, kind, tmdbID string, texts map[string]TitleText) {
+	texts[pickedKey] = TitleText{}
 	t.rememberTexts(kind, tmdbID, texts)
 	if t.Disk == nil {
 		return
@@ -281,6 +293,10 @@ func (t *TMDB) rememberTexts(kind, tmdbID string, texts map[string]TitleText) {
 	defer t.mu.Unlock()
 	if t.texts == nil || len(t.texts) >= startup.LowMemoryPick(maxCache, 200) {
 		t.texts = map[string]map[string]TitleText{}
+	}
+	_, have := t.texts[kind+"|"+tmdbID][pickedKey]
+	if _, fresh := texts[pickedKey]; have && !fresh {
+		return // old texts read from Disk just before the new ones were kept
 	}
 	t.texts[kind+"|"+tmdbID] = texts
 }
@@ -299,7 +315,7 @@ func textIn(texts map[string]TitleText, lang string) TitleText {
 }
 
 // KeptText is a title's text in an app language, from what its details
-// left (memory, then Disk); it never asks outside. ok is false when no
+// left (memory, then Disk); it never waits for an outside answer. ok is false when no
 // details were read for the title yet; an empty text means English.
 func (t *TMDB) KeptText(ctx context.Context, kind, tmdbID, lang string) (TitleText, bool) {
 	t.mu.Lock()
@@ -311,6 +327,9 @@ func (t *TMDB) KeptText(ctx context.Context, kind, tmdbID, lang string) (TitleTe
 			ok = true
 			t.rememberTexts(kind, tmdbID, texts)
 		}
+	}
+	if oldPick(texts, lang) {
+		t.pickAgain([2]string{kind, tmdbID})
 	}
 	return textIn(texts, lang), ok
 }
@@ -329,7 +348,8 @@ func (t *TMDB) KeptTexts(ctx context.Context, refs [][2]string, lang string) map
 	}
 	out := make(map[[2]string]TitleText)
 	seen := make(map[[2]string]struct{}, len(refs))
-	var missing [][2]string
+	var missing, old [][2]string
+	defer func() { t.pickAgain(old...) }()
 	t.mu.Lock()
 	for _, ref := range refs {
 		if ref[0] == "" || ref[1] == "" {
@@ -342,6 +362,9 @@ func (t *TMDB) KeptTexts(ctx context.Context, refs [][2]string, lang string) map
 		if texts, ok := t.texts[ref[0]+"|"+ref[1]]; ok {
 			if x := textIn(texts, lang); x != (TitleText{}) {
 				out[ref] = x
+			}
+			if oldPick(texts, lang) {
+				old = append(old, ref)
 			}
 			continue
 		}
@@ -369,6 +392,9 @@ func (t *TMDB) KeptTexts(ctx context.Context, refs [][2]string, lang string) map
 				}
 				ref := byKey[k]
 				loaded[ref[0]+"|"+ref[1]] = texts
+				if oldPick(texts, lang) {
+					old = append(old, ref)
+				}
 				if x := textIn(texts, lang); x != (TitleText{}) {
 					out[ref] = x
 				}
@@ -380,6 +406,9 @@ func (t *TMDB) KeptTexts(ctx context.Context, refs [][2]string, lang string) map
 			var texts map[string]TitleText
 			if err == nil && found && json.Unmarshal(b, &texts) == nil {
 				loaded[ref[0]+"|"+ref[1]] = texts
+				if oldPick(texts, lang) {
+					old = append(old, ref)
+				}
 				if x := textIn(texts, lang); x != (TitleText{}) {
 					out[ref] = x
 				}

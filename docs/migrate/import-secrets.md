@@ -10,7 +10,7 @@ Fill in one file with your Indexers, Downloaders, media servers, subtitle sites 
 ## Before you start
 
 - HolyArrs runs in Docker with its config at `/config`.
-- You can make an owner API key in **Settings > API Keys**.
+- You can make an owner API key in **Settings > API Keys > Keys for other apps**.
 
 ## Import the file
 
@@ -30,7 +30,7 @@ Fill in one file with your Indexers, Downloaders, media servers, subtitle sites 
      - /srv/holyarrs/holyarrs-secrets.yaml:/run/secrets/holyarrs.yaml:ro
    ```
 
-5. Make an owner API key with the **admin** scope in **Settings > API Keys**. Put it in the file's `holyarrs` block with the address `http://127.0.0.1:6262`.
+5. Make an owner API key in **Settings > API Keys > Keys for other apps** and pick **Everything you may do**. Put it in the file's `holyarrs` block with the address `http://127.0.0.1:6262`.
 6. Try a dry run. It changes nothing:
 
    ```sh

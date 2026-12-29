@@ -42,7 +42,7 @@ func TestSilentFileHoldsNoLanguage(t *testing.T) {
 				if got := fileMeetsLanguage(name, c.facts, ver, title, rules); got != c.want {
 					t.Errorf("fileMeetsLanguage = %v, want %v", got, c.want)
 				}
-				good, holds := ImportedFile(name, "", c.facts, ver, title, rules)
+				good, holds := ImportedFile(File{MediaInfo: c.facts}, name, ver, title, rules)
 				if holds != c.want || good && !holds {
 					t.Errorf("ImportedFile = %v, %v, want holds %v", good, holds, c.want)
 				}

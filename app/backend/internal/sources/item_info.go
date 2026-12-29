@@ -41,12 +41,7 @@ func estimatedBitrate(size int64, parsed map[string]any) int64 {
 // categoryKey keeps the category an IRC announce named for a Release.
 const categoryKey = "category"
 
-// storedFreeleech and storedCategory read back what was kept with a Release.
-func storedFreeleech(parsed map[string]any) bool {
-	b, _ := parsed[freeleechKey].(bool)
-	return b
-}
-
+// storedCategory reads back the category kept with a Release.
 func storedCategory(parsed map[string]any) string {
 	s, _ := parsed[categoryKey].(string)
 	return s

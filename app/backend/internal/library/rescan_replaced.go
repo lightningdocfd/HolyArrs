@@ -125,6 +125,10 @@ func dropStaleRelease(f *mediafiles.File, info map[string]any) {
 		f.ReleaseName = &own
 		dropped = true
 	}
+	// A file never renamed says it by its own name.
+	if dropped || stale(own) {
+		delete(info, mediafiles.SourceFlagsKey)
+	}
 	if dropped {
 		f.Group = nil
 		if g := releasename.Parse(own, releasename.Hints{}).Group.Value; g != "" {

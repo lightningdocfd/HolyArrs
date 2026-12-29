@@ -236,16 +236,16 @@ func (s *slimSeasons) UnmarshalJSON(b []byte) error {
 }
 
 // slimFile is a movie's file: its name, recorded quality and the release
-// it came from (scene name and group).
+// it came from (scene name, group and indexer flags).
 type slimFile struct {
-	ID, RelativePath, Quality, SceneName, ReleaseGroup any
-	ok                                                 bool
+	ID, RelativePath, Quality, SceneName, ReleaseGroup, IndexerFlags any
+	ok                                                               bool
 }
 
 func (f *slimFile) UnmarshalJSON(b []byte) error {
-	var v struct{ ID, RelativePath, Quality, SceneName, ReleaseGroup any }
+	var v struct{ ID, RelativePath, Quality, SceneName, ReleaseGroup, IndexerFlags any }
 	if decodeNumbers(b, &v) == nil {
-		f.ID, f.RelativePath, f.Quality, f.SceneName, f.ReleaseGroup, f.ok = v.ID, v.RelativePath, v.Quality, v.SceneName, v.ReleaseGroup, true
+		f.ID, f.RelativePath, f.Quality, f.SceneName, f.ReleaseGroup, f.IndexerFlags, f.ok = v.ID, v.RelativePath, v.Quality, v.SceneName, v.ReleaseGroup, v.IndexerFlags, true
 	}
 	return nil
 }
@@ -294,6 +294,9 @@ func (t *slimTitle) row() map[string]any {
 		if t.MovieFile.ReleaseGroup != nil {
 			f["releasegroup"] = t.MovieFile.ReleaseGroup
 		}
+		if t.MovieFile.IndexerFlags != nil {
+			f["indexerflags"] = t.MovieFile.IndexerFlags
+		}
 		m["moviefile"] = f
 	}
 	return m
@@ -335,7 +338,7 @@ func decodeNumbers(b []byte, v any) error {
 // file and episode lists; an episode is kept when it has a file or is
 // switched off.
 func keepEpisodeFile(m map[string]any) map[string]any {
-	return pick(m, []string{"id", "relativepath", "quality", "scenename", "releasegroup"})
+	return pick(m, []string{"id", "relativepath", "quality", "scenename", "releasegroup", "indexerflags"})
 }
 
 func keepEpisode(m map[string]any) map[string]any {

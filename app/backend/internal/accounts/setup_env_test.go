@@ -823,3 +823,49 @@ func TestEnvOwnerStillGetsTheWizard(t *testing.T) {
 		t.Fatal("the wizard counts as finished for an owner made from the files")
 	}
 }
+
+func TestEnvKeyLimitAndRotation(t *testing.T) {
+	clearEnvSetup(t)
+	t.Setenv(EnvAPIKeyLimit, "1")
+	f := gated(t, Options{})
+	own := ownerOf(t, f)
+	manual := newTestAPIKey(t, f, own, "phone", "read")
+	first := envKeyValue()
+	for _, source := range []string{EnvAPIKey, "HOLYARRS__AUTH__APIKEY"} {
+		t.Run(source, func(t *testing.T) {
+			value := first
+			if source == EnvAPIKey {
+				value = envFile(t, first)
+			}
+			t.Setenv(source, value)
+			t.Setenv(EnvAPIKeyScopes, "read")
+			var setupErr *EnvSetupError
+			if err := applyEnv(t, f.a); !errors.Is(err, errTooManyKeys) || !errors.As(err, &setupErr) {
+				t.Fatalf("expected a startup refusal explaining the limit, got %v", err)
+			}
+			for _, name := range []string{source, EnvAPIKeyLimit, EnvAPIKeyScopes} {
+				if !strings.Contains(setupErr.Public, name) {
+					t.Errorf("missing %s in startup instructions", name)
+				}
+			}
+			if strings.Contains(setupErr.Public, value) || strings.Contains(setupErr.Public, first) {
+				t.Error("startup instructions exposed the configured value")
+			}
+		})
+	}
+	if envKeyCount(t, f) != 0 {
+		t.Fatal("added a file key above the limit")
+	}
+	if resp, out := own.do(t, f, "DELETE", "/api/v1/auth/keys/"+itoa(manual.ID), ""); resp.StatusCode != 204 {
+		t.Fatalf("remove manual key: %d %s", resp.StatusCode, out)
+	}
+	for _, k := range []string{first, first, envKeyValue()} {
+		t.Setenv(EnvAPIKey, envFile(t, k))
+		if err := applyEnv(t, f.a); err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := f.a.checkKey(t.Context(), k); !ok || envKeyCount(t, f) != 1 {
+			t.Fatal("expected exactly one working file key")
+		}
+	}
+}

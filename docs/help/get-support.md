@@ -51,7 +51,7 @@ In your message, say what you did, what you expected and what happened. Attach t
 
 <details class="ha-more"><summary>Get the bundle from the API</summary>
 
-`GET /api/v1/support/bundle` with an owner or admin key holding the `admin` scope, sent in `X-Api-Key`, returns the same zip.
+`GET /api/v1/support/bundle` with an owner or admin key holding the `admin` scope (**Everything you may do** when it was made), sent in `X-Api-Key`, returns the same zip.
 
 </details>
 

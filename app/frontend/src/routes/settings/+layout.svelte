@@ -147,6 +147,9 @@
 			if (!el || el === done) return;
 			done = el;
 			for (let d = el.closest('details'); d; d = d.parentElement?.closest('details') ?? null) if (!d.open) d.open = true;
+			// A card that is all Advanced holds its fold inside: open that too.
+			const ownFold = el.matches('.ui-settings') && !el.querySelector(':scope > .body') ? el.querySelector<HTMLDetailsElement>(':scope > details') : null;
+			if (ownFold && !ownFold.open) ownFold.open = true;
 			const spot = (el.closest('.field, .checkline, fieldset') as HTMLElement | null) ?? el;
 			spot.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
 			const focusable = el.matches('input, select, textarea, button, a[href], [tabindex]') ? el : (el.querySelector('input, select, textarea, button') as HTMLElement | null);

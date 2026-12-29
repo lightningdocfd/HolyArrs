@@ -29,3 +29,8 @@ func (Names) IsBeside(base, name string) bool { return IsBeside(base, name) }
 
 // TextSub reports whether the start of a .sub file is plainly text.
 func (Names) TextSub(head []byte) bool { return subtext.TextSub(head) }
+
+// OldAppLanguage is the language test value of an old app's language id.
+func (Names) OldAppLanguage(app string, id int64) string {
+	return OldAppFormatLanguage(OldAppLanguages[app][id])
+}

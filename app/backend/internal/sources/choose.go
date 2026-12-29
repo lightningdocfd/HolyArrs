@@ -173,7 +173,7 @@ func (s *Searcher) Choose(ctx context.Context, releaseID, slotID int64, force bo
 
 	// A music Slot that already has a copy as good is treated as refused, not silently replaced.
 	if c.cur != nil && mediafiles.IsMusicRules(c.pr.Body) {
-		jr := mediafiles.ReleaseFacts{Name: rel.Name, Parse: releasename.Parse(rel.Name, releasename.Hints{Size: rel.Size, Music: true}), Size: rel.Size, Protocol: rel.Protocol}
+		jr := mediafiles.ReleaseFacts{Name: rel.Name, Parse: asJudged(releasename.Parse(rel.Name, releasename.Hints{Size: rel.Size, Music: true}), rel.Parsed), Size: rel.Size, Protocol: rel.Protocol}
 		if why := mediafiles.GainsWhy(jr, c.pr.Body, c.cur); why != "" {
 			refused = true
 			overridden = append(overridden, trackName(c.it)+" "+why)
@@ -686,7 +686,7 @@ func (s *Searcher) albumSearchSlots(ctx context.Context, rel domain.Release) (ga
 	if err != nil {
 		return nil, nil, nil, ""
 	}
-	jr := mediafiles.ReleaseFacts{Name: rel.Name, Parse: releasename.Parse(rel.Name, releasename.Hints{Size: rel.Size, Music: true}), Size: rel.Size, Protocol: rel.Protocol}
+	jr := mediafiles.ReleaseFacts{Name: rel.Name, Parse: asJudged(releasename.Parse(rel.Name, releasename.Hints{Size: rel.Size, Music: true}), rel.Parsed), Size: rel.Size, Protocol: rel.Protocol}
 	for _, sl := range slots {
 		if !canTakePick(sl.State) && !StuckChoice(sl, time.Now()) || TurnedDownFor(rel, sl.ID) {
 			continue

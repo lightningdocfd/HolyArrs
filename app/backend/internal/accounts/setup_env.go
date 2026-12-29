@@ -70,6 +70,7 @@ type EnvSetup struct {
 	password       string // from HOLYARRS__AUTH__INITIALPASSWORD instead of a file
 	ownerPwVarName string // that variable as written, for errors
 	key            string
+	keyVar         string // the configured source name, for startup errors
 	scopes         []string
 }
 
@@ -155,7 +156,7 @@ func readEnvSetup() (EnvSetup, error) {
 		return EnvSetup{}, fmt.Errorf("%s: %s", from, msg)
 	}
 	var err error
-	e.key = k
+	e.key, e.keyVar = k, from
 	if e.scopes, err = parseEnvScopes(scopes); err != nil {
 		return EnvSetup{}, err
 	}
@@ -353,9 +354,12 @@ func (a *Auth) ApplyEnvSetup(ctx context.Context, e EnvSetup) error {
 		if e.key == "" {
 			return nil
 		}
-		return envKeyTx(ctx, tx, e, database.FormatTime(now), &d)
+		return a.envKeyTx(ctx, tx, e, database.FormatTime(now), &d)
 	})
 	if err != nil {
+		if errors.Is(err, errTooManyKeys) {
+			return refused(fmt.Errorf("cannot add the key from %s: %w for the owner. Raise %s or temporarily unset %s and %s, restart and revoke a key before trying again", e.keyVar, err, EnvAPIKeyLimit, e.keyVar, EnvAPIKeyScopes))
+		}
 		if errors.Is(err, errNoOwnerForKey) || errors.Is(err, errKeyTaken) || errors.Is(err, errKeyRevoked) || errors.Is(err, errRevokedUnreadable) {
 			return refused(err)
 		}
@@ -368,7 +372,7 @@ func (a *Auth) ApplyEnvSetup(ctx context.Context, e EnvSetup) error {
 // envKeyTx makes the owner hold exactly one key from EnvAPIKey: kept when the
 // file is the same, its scopes brought in line, and replaced when the file
 // holds a new key.
-func envKeyTx(ctx context.Context, tx *sql.Tx, e EnvSetup, now string, d *envDone) error {
+func (a *Auth) envKeyTx(ctx context.Context, tx *sql.Tx, e EnvSetup, now string, d *envDone) error {
 	scopeJSON, _ := json.Marshal(e.scopes)
 	want := sum(e.key)
 	revoked, err := revokedKeys(ctx, tx)
@@ -413,6 +417,12 @@ func envKeyTx(ctx context.Context, tx *sql.Tx, e EnvSetup, now string, d *envDon
 			err = errKeyTaken
 		}
 		return err
+	}
+	// Rotation adds no key, even if the limit has since been lowered.
+	if len(keys) == 0 {
+		if err := a.atKeyCap(ctx, tx, owner); err != nil {
+			return err
+		}
 	}
 	d.made, err = insertKey(ctx, tx, now, systemActor, owner, envKeyLabel, string(scopeJSON), "", want, e.key[len(e.key)-4:])
 	return err

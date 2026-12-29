@@ -197,7 +197,7 @@ func TestMemberPermissionsOnRoutes(t *testing.T) {
 		{"PUT", "/api/v1/auth/settings", 403, 400},
 		{"GET", "/api/v1/users", 403, 200},
 		{"POST", "/api/v1/users/invites", 403, 201},
-		{"GET", "/api/v1/auth/keys", 403, 200},
+		{"GET", "/api/v1/auth/keys", 200, 200}, // their own keys
 		{"GET", "/api/v1/not-in-the-table", 403, 200},
 		{"GET", "/api/v1/auth/me", 200, 200},
 		{"GET", "/settings", 200, 200}, // the page itself; its data calls are refused

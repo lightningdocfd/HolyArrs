@@ -293,3 +293,11 @@ func TestTextLanguageCoversAppLanguages(t *testing.T) {
 		}
 	}
 }
+
+func TestAppLanguageMoldavianMapsToRomanian(t *testing.T) {
+	for in, want := range map[string]string{"mo": "ro", "MO": "ro", "mo-MD": "ro", "mol": "ro", "zh-MO": "zh-tw"} {
+		if got := appLanguage(in); got != want {
+			t.Errorf("appLanguage(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

@@ -10,9 +10,9 @@ import (
 // maxSync is how far past the tag a first MP3 frame is looked for.
 const maxSync = 64 << 10
 
-// LengthFile is the play length of an MP3, FLAC or MP4 (.m4a) file in
+// LengthFile is the play length of an MP3, FLAC, MP4 (.m4a) or Ogg (.opus, .ogg) file in
 // milliseconds, read from its headers only (a FLAC STREAMINFO block, an MP4
-// movie header, an MP3 Xing or VBRI header, or a constant bitrate times the size); 0 when it cannot be told.
+// movie header, the last Ogg page, an MP3 Xing or VBRI header, or a constant bitrate times the size); 0 when it cannot be told.
 func LengthFile(path string) int {
 	fi, err := os.Lstat(path)
 	if err != nil || !fi.Mode().IsRegular() {
@@ -56,6 +56,12 @@ func Length(r io.ReadSeeker, size int64) int {
 		return flacLength(r)
 	}
 	if start == 0 {
+		if string(h[:4]) == "OggS" {
+			if _, err := r.Seek(0, io.SeekStart); err != nil {
+				return 0
+			}
+			return oggLength(r, size)
+		}
 		if _, err := io.ReadFull(r, h[4:8]); err == nil && string(h[4:8]) == "ftyp" {
 			return mp4Length(r)
 		}

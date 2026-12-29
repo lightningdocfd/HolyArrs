@@ -20,12 +20,25 @@ import (
 // CurrentOfOwnedFile is CurrentOfTitleFile for File f (JudgeName of name,
 // its size, import time, audio tracks and stored group).
 func CurrentOfOwnedFile(f File, name string, v Version, t Title, rules PickRulesBody) Current {
-	cur := currentOfTitleFile(JudgeName(name, f.MediaInfo), f.ReleaseGroup(), f.Size, f.AddedAt, FileLanguages(f.MediaInfo, v.AudioLanguages), t, rules)
+	return currentOfJudged(JudgeName(name, f.MediaInfo), f, name, v, t, rules)
+}
+
+// currentOfJudged is CurrentOfOwnedFile with the name's JudgeName worked out.
+func currentOfJudged(judge string, f File, name string, v Version, t Title, rules PickRulesBody) Current {
+	cur := currentOfTitleFile(judge, f.ReleaseGroup(), SourceFlags(f.MediaInfo), f.Size, f.AddedAt, FileLanguages(f.MediaInfo, v.AudioLanguages), t, rules)
 	withAudio(cur.parse, f.MediaInfo, v)
 	cur.Download, _ = f.MediaInfo["torrent_name"].(string)
 	cur.Release = name
 	cur.Protocol, _ = f.MediaInfo["protocol"].(string)
 	cur.Edition = CopyCut(f.RelativePath, f.MediaInfo)
+	return cur
+}
+
+// CurrentOfTrackFile is CurrentOf for a music File whose name gives no
+// format; name is its name with the format read from the file.
+func CurrentOfTrackFile(f File, name string, rules PickRulesBody) Current {
+	cur := currentOfTitleFile(name, "", SourceFlags(f.MediaInfo), f.Size, f.AddedAt, nil, Title{}, rules)
+	cur.Protocol, _ = f.MediaInfo["protocol"].(string)
 	return cur
 }
 
@@ -100,16 +113,36 @@ func ScoreOwnedFile(f File, name string, v Version, t Title, rules PickRulesBody
 
 // OwnedFileReachesGoodEnough is OwnedReachesGoodEnoughFor for File f.
 func OwnedFileReachesGoodEnough(f File, name string, v Version, t Title, rules PickRulesBody) bool {
-	return ownedReachesGoodEnough(name, f.MediaInfo, f.ReleaseGroup(), v, t, rules)
+	return ownedReachesGoodEnough(name, f, v, t, rules)
+}
+
+// fileReaches says whether File f reaches good enough by its name and indexer
+// flags, or by the step and points shown for it (CurrentOfOwnedFile), which
+// also count its audio tracks and size. Those only ever add: by the shown
+// points alone, every dub a "not original" trait takes points from would be
+// searched again.
+// judge is the JudgeName of name.
+func fileReaches(judge, name string, f File, v Version, t Title, rules PickRulesBody) bool {
+	return reachesGoodEnough(judge, f.ReleaseGroup(), SourceFlags(f.MediaInfo), t, rules) ||
+		currentReaches(currentOfJudged(judge, f, name, v, t, rules), rules)
 }
 
 // ImportedFile judges a file just placed: whether it is good enough, and
-// whether it holds the audio it is wanted for. As on every later look, its own
-// tracks (facts) say the latter, not the languages its name claims, and group
-// is the one stored on the File, read when name names none.
-func ImportedFile(name, group string, facts map[string]any, v Version, t Title, rules PickRulesBody) (goodEnough, holdsAudio bool) {
-	holdsAudio = fileMeetsLanguage(name, facts, v, t, rules)
-	return holdsAudio && reachesGoodEnough(name, group, t, rules), holdsAudio
+// whether it holds the audio it is wanted for. As on every later look, f is
+// the File as it is stored, and its tracks say the latter, not the languages
+// name claims.
+func ImportedFile(f File, name string, v Version, t Title, rules PickRulesBody) (goodEnough, holdsAudio bool) {
+	judge := JudgeName(name, f.MediaInfo)
+	holdsAudio = fileMeetsLanguage(judge, f.MediaInfo, v, t, rules)
+	return holdsAudio && fileReaches(judge, name, f, v, t, rules), holdsAudio
+}
+
+// PlacedFile is ImportedFile for a movie or a file placed by hand. It is also
+// good enough by the name as recorded, which the facts read from the file don't
+// rewrite, so its tracks and size never take that away.
+func PlacedFile(f File, name string, v Version, t Title, rules PickRulesBody) (goodEnough, holdsAudio bool) {
+	goodEnough, holdsAudio = ImportedFile(f, name, v, t, rules)
+	return goodEnough || holdsAudio && reachesGoodEnough(RecordedName(name, f.MediaInfo), f.ReleaseGroup(), SourceFlags(f.MediaInfo), t, rules), holdsAudio
 }
 
 // fileMeetsLanguage is meetsLanguage for a file with this name and inspected

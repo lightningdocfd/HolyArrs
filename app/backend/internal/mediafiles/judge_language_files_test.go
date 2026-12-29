@@ -92,7 +92,7 @@ func TestFileHoldsTheAudioWanted(t *testing.T) {
 				if got := OwnedFileReachesGoodEnough(f, c.name, v, title, r); got != c.want {
 					t.Errorf("good enough %v, want %v", got, c.want)
 				}
-				if ge, holds := ImportedFile(c.name, "", c.facts, v, title, r); ge != c.want || holds != c.want {
+				if ge, holds := ImportedFile(File{MediaInfo: c.facts}, c.name, v, title, r); ge != c.want || holds != c.want {
 					t.Errorf("at import: good enough %v, holds the audio %v, want %v", ge, holds, c.want)
 				}
 				// The Version's own line says it when the Version asks.
@@ -104,9 +104,9 @@ func TestFileHoldsTheAudioWanted(t *testing.T) {
 	}
 }
 
-// Only the wanted languages are looked up in the tracks. The points stay those
-// of the name, or saving the rules would ask for a new copy of every dub that a
-// "Not Original" format takes points from.
+// The tracks never take away what the name's points give, or saving the rules
+// would ask for a new copy of every dub that a "Not Original" format takes
+// points from.
 func TestGoodEnoughPointsStayThoseOfTheName(t *testing.T) {
 	rules, zero := notOriginalRules(t), 0
 	rules.GoodEnoughPoints = &zero
@@ -114,7 +114,7 @@ func TestGoodEnoughPointsStayThoseOfTheName(t *testing.T) {
 	if !OwnedReachesGoodEnoughFor(name, facts, titleIn("ja"), rules) {
 		t.Error("in the Library: below good enough")
 	}
-	if ge, holds := ImportedFile(name, "", facts, Version{}, titleIn("ja"), rules); !ge || !holds {
+	if ge, holds := ImportedFile(File{MediaInfo: facts}, name, Version{}, titleIn("ja"), rules); !ge || !holds {
 		t.Errorf("at import: good enough %v, holds the audio %v", ge, holds)
 	}
 }

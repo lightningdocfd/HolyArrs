@@ -17,7 +17,7 @@
 
 <SettingsCard id="request-apps-how" title={t('settings.requestApps.howTitle')} icon="wish">
 	<p class="small muted">{t('settings.requestApps.how')}</p>
-	<div class="row"><a href={to('/settings/api')}>{t('settings.requestApps.keyLink')}</a></div>
+	<div class="row"><a href={to('/settings/api#seerr-card')}>{t('settings.requestApps.keyLink')}</a></div>
 </SettingsCard>
 
 <style>

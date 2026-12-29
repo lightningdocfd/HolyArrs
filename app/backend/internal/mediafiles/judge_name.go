@@ -173,18 +173,19 @@ func OwnedReachesGoodEnough(name string, mediaInfo map[string]any, rules PickRul
 // OwnedReachesGoodEnoughFor is OwnedReachesGoodEnough for a file of Title
 // t: language and year tests read t's original language and year.
 func OwnedReachesGoodEnoughFor(name string, mediaInfo map[string]any, t Title, rules PickRulesBody) bool {
-	return ownedReachesGoodEnough(name, mediaInfo, "", Version{}, t, rules)
+	return ownedReachesGoodEnough(name, File{MediaInfo: mediaInfo}, Version{}, t, rules)
 }
 
-// ownedReachesGoodEnough is OwnedReachesGoodEnoughFor with the group stored
-// on the File (withGroup) and the Version it is in. A file without the audio
-// it is wanted for never is good enough (meetsLanguage).
-func ownedReachesGoodEnough(name string, mediaInfo map[string]any, group string, v Version, t Title, rules PickRulesBody) bool {
+// ownedReachesGoodEnough is OwnedReachesGoodEnoughFor for File f in Version
+// v. A file without the audio it is wanted for never is good enough
+// (meetsLanguage).
+func ownedReachesGoodEnough(name string, f File, v Version, t Title, rules PickRulesBody) bool {
+	mediaInfo := f.MediaInfo
 	judge := JudgeName(name, mediaInfo)
 	if !fileMeetsLanguage(judge, mediaInfo, v, t, rules) {
 		return false
 	}
-	if reachesGoodEnough(judge, group, t, rules) {
+	if fileReaches(judge, name, f, v, t, rules) {
 		return true
 	}
 	p := releasename.Parse(judge, hintsFor(rules))

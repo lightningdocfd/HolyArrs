@@ -73,6 +73,10 @@ var byCode = func() map[string]language {
 	m["in"] = m["id"]
 	m["jw"] = m["jv"]
 	m["ory"], m["oriya"] = m["or"], m["or"]
+	m["mo"] = m["ro"]
+	m["mol"] = m["ro"]
+	m["moldavian"] = m["ro"]
+	m["moldovan"] = m["ro"]
 	m["english"] = m["en"]
 	return m
 }()

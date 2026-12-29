@@ -113,3 +113,11 @@ func TestLang_KurdishTakesSorani(t *testing.T) {
 		t.Error("Sorani audio and a saved Sorani file meet a Kurdish wish")
 	}
 }
+
+func TestLang_MoldavianMapsToRomanian(t *testing.T) {
+	for _, in := range []string{"mo", "MO", "mo-MD", "mol", "Moldavian", "moldovan"} {
+		if got := NormLanguage(in); got != "ro" {
+			t.Errorf("NormLanguage(%q) = %q, want ro", in, got)
+		}
+	}
+}

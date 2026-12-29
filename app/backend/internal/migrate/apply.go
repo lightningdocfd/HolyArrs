@@ -743,6 +743,9 @@ func (r *run) one(group string, it Item) (string, string) {
 				return r.keepSignIn(it, id)
 			}
 		}
+		if res, d, ok := r.takeFolder(id, it.Title, true); ok {
+			return res, d
+		}
 		// A title moved before still takes the quality the old app recorded
 		// for each file, so moving again after reading the old app updates it.
 		if it.Title != nil && it.Title.Music == nil && (!r.dry || it.Title.FourK != nil) {

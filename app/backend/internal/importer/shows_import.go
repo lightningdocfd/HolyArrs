@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -611,9 +612,8 @@ func (im *Importer) importShow(ctx context.Context, d domain.Download, dr domain
 				Quality:   mediafiles.Quality{Resolution: p.Resolution.Value, Source: p.Source.Value, Codec: p.Codec.Value, HDR: p.HDR.Value},
 				Languages: p.Languages, MediaInfo: map[string]any{"step": mediafiles.StepFor(p), "torrent_name": t.ReleaseName, "protocol": t.Protocol}, ReleaseName: &name, Origin: "imported", PlacedBy: r.PlacedBy,
 				FellBack: r.FellBack, Role: "main", State: "present"}
-			for k, value := range inspected[step.SourceFile] {
-				f.MediaInfo[k] = value
-			}
+			maps.Copy(f.MediaInfo, inspected[step.SourceFile])
+			keepGrabFlags(ctx, tx, d.ID, f.MediaInfo)
 			if !music {
 				f.Languages = InspectedLanguages(inspected[step.SourceFile])
 				mediafiles.RecordReleaseQuality(f.MediaInfo, name, p)
@@ -639,7 +639,7 @@ func (im *Importer) importShow(ctx context.Context, d domain.Download, dr domain
 					newFiles[o.ID] = id
 				}
 			}
-			ge, holdsAudio := mediafiles.ImportedFile(mediafiles.JudgeName(name, f.MediaInfo), p.Group.Value, f.MediaInfo, ver, ti, pr.Body)
+			ge, holdsAudio := mediafiles.ImportedFile(*f, name, ver, ti, pr.Body)
 			if why := lessThanAsked(lower[i], holdsAudio); why != "" {
 				short, shortWhy = append(short, f.SlotIDs...), why
 			}

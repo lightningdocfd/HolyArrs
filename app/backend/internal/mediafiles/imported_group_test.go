@@ -16,10 +16,10 @@ func TestImportedFileReadsTheStoredGroup(t *testing.T) {
 	name, group := "Copper.Valley.S01E01 WEBDL-1080p", "GOODA"
 	f := File{MediaInfo: map[string]any{}, Group: &group}
 	later := OwnedFileReachesGoodEnough(f, name, Version{}, Title{}, rules)
-	if ge, _ := ImportedFile(name, group, f.MediaInfo, Version{}, Title{}, rules); !ge || ge != later {
+	if ge, _ := ImportedFile(File{Group: &group, MediaInfo: f.MediaInfo}, name, Version{}, Title{}, rules); !ge || ge != later {
 		t.Errorf("at import %v, later %v, want true", ge, later)
 	}
-	if ge, _ := ImportedFile(name, "", f.MediaInfo, Version{}, Title{}, rules); ge {
+	if ge, _ := ImportedFile(File{MediaInfo: f.MediaInfo}, name, Version{}, Title{}, rules); ge {
 		t.Error("good enough without the group's points")
 	}
 }

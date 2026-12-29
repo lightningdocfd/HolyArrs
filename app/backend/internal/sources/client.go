@@ -533,13 +533,13 @@ type Item struct {
 	// ClaimedSeeders is the count the site gave, kept when trackers gave a different one (see realSeeders). nil: Seeders is still the site's.
 	ClaimedSeeders *int
 	Peers          *int
-	// Freeleech: the site said the download does not count against the ratio.
-	Freeleech bool
-	// DoubleUpload: the site counts what is uploaded twice.
-	DoubleUpload bool
-	Published    time.Time
-	InfoHash     string
-	Files        int
+	// Flags are the indexer flags the site gave (mediafiles.IndexerFlags).
+	// Freeleech and DoubleUpload are set with theirs; see addFlag.
+	Flags                   []string
+	Freeleech, DoubleUpload bool
+	Published               time.Time
+	InfoHash                string
+	Files                   int
 	// Fake says why the listing cannot be true, once that is known; see refuseFake.
 	Fake string
 	// MagnetName is the name in the magnet of a Source that links to a download address.

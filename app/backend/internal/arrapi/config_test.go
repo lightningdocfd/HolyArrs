@@ -62,6 +62,43 @@ func TestConfig_DelayProfile(t *testing.T) {
 	}
 }
 
+// Extra delay rules change nothing on the rules a side was sent, also when
+// no app ever sent the default one (#2873).
+func TestConfig_ExtraDelayChangesNothing(t *testing.T) {
+	for _, side := range []string{"radarr", "sonarr"} {
+		t.Run(side, func(t *testing.T) { extraDelay(t, side) })
+	}
+}
+
+func extraDelay(t *testing.T, side string) {
+	h := newHookRig(t)
+	st, out := h.do(side, "POST", "qualityprofile", radarrProfile(0, "Sent", nil, nil))
+	id := int64(decodeObj(t, st, out, 201)["id"].(float64))
+	before := h.storedRules(id)
+	extra := `{"enableUsenet":true,"enableTorrent":true,"preferredProtocol":"usenet","usenetDelay":5,"torrentDelay":5,"tags":[3]}`
+	for i, c := range [][2]string{{"POST", "delayprofile"}, {"PUT", "delayprofile/2"}, {"DELETE", "delayprofile/2"}, {"POST", "delayprofile"}} {
+		if st, out := h.do(side, c[0], c[1], extra); st >= 300 {
+			t.Fatalf("%v: %d %s", c, st, out)
+		}
+		if after := h.storedRules(id); after != before {
+			t.Fatalf("%v changed the rules:\nbefore %s\nafter  %s", c, before, after)
+		}
+		if l := h.list(side, "delayprofile"); !sameID(l[0], 1) || (i == 2) != (len(l) == 1) {
+			t.Fatalf("%v: list %v", c, l)
+		}
+	}
+	// The default an app does send still counts, and an extra one keeps it.
+	def := `{"id":1,"enableUsenet":true,"enableTorrent":true,"preferredProtocol":"torrent","usenetDelay":9,"torrentDelay":9,"tags":[]}`
+	h.do(side, "PUT", "delayprofile/1", def)
+	h.do(side, "POST", "delayprofile", extra)
+	if got := h.rules(id).Body.Protocol; got.Prefer != "torrent" || got.WaitMinutesUsenet != 9 {
+		t.Fatalf("sent default: %+v", got)
+	}
+	if l := h.list(side, "delayprofile"); len(l) != 3 || l[0]["preferredProtocol"] != "torrent" {
+		t.Fatalf("list after the default: %v", l)
+	}
+}
+
 // Size limits: the whole list comes back with sizes changed on matching
 // rows; they become per-minute limits on the matching steps.
 func TestConfig_QualityDefinitions(t *testing.T) {

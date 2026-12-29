@@ -52,6 +52,9 @@ func anotherAlbum(ctx context.Context, db *sql.DB, lie string, cands []Candidate
 		if it.Name != nil {
 			tr.Name = *it.Name
 		}
+		if it.RecordingID != nil {
+			tr.RecordingID = *it.RecordingID
+		}
 		t.Tracks = append(t.Tracks, tr)
 	}
 	files, tagged, known, off, foreign := 0, 0, 0, 0, 0

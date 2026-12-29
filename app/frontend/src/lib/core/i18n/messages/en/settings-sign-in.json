@@ -140,5 +140,6 @@
 	"settings.signIn.forgotOn": "Show Forgot password? on the sign-in page",
 	"settings.signIn.forgotNote": "The owner gets a one-time code from the server log. Turn it off if people sign in through single sign-on. The reset-owner command still works.",
 	"settings.signIn.forgotShown": "Forgot password? is on",
-	"settings.signIn.forgotHidden": "Forgot password? is off"
+	"settings.signIn.forgotHidden": "Forgot password? is off",
+	"settings.signIn.apiKeysNoteMine": "Make and revoke your own in My account"
 }

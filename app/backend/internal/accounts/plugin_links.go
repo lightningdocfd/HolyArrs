@@ -214,7 +214,8 @@ func (a *Auth) myPluginLinks(w http.ResponseWriter, r *http.Request) {
 
 func (a *Auth) addMyPluginLink(w http.ResponseWriter, r *http.Request) {
 	me, ok := webserver.From(r.Context())
-	if !ok || me.Via == "plugin" || me.Via == "local_network" || me.UserID == 0 {
+	// A link outlives the key, so a leaked key must not make one.
+	if !ok || me.Via != "session" || me.UserID == 0 {
 		fail(w, http.StatusForbidden, "sign in to link a plugin to your account")
 		return
 	}

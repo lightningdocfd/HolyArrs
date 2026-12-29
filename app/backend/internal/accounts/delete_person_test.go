@@ -13,7 +13,7 @@ func TestDeletePersonEndsTheirWayIn(t *testing.T) {
 	f := gated(t, Options{})
 	own := ownerOf(t, f)
 	pat := join(t, f, invite(t, f, own, `{}`), "pat")
-	if resp, out := pat.do(t, f, "POST", "/api/v1/auth/keys", `{"label":"k","scopes":["read"]}`); resp.StatusCode != 201 && resp.StatusCode != 403 {
+	if resp, out := pat.do(t, f, "POST", "/api/v1/auth/keys", `{"label":"k","scopes":["read"]}`); resp.StatusCode != 201 {
 		t.Fatalf("key: %d %s", resp.StatusCode, out)
 	}
 	id := userID(t, f, "pat")

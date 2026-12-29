@@ -321,7 +321,7 @@ type NameFacts struct {
 }
 
 // TitleNamer gives a title's kept TMDB name in an app language ("" when
-// none was kept); set once at start. It never asks outside.
+// none was kept); set once at start. It never waits for outside.
 var TitleNamer func(kind, tmdbID, lang string) string
 
 // inLanguage swaps f's title for its name in s's title language, when set

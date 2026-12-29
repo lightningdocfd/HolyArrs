@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/releasename"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards/readers"
 )
@@ -274,7 +275,10 @@ func parseCard(card *cards.Card, base string, raw []byte) ([]Item, error) {
 	out := make([]Item, 0, len(got))
 	for _, g := range got {
 		it := Item{Title: g.Title, Link: g.Link, InfoHash: g.InfoHash, InfoURL: webLink(g.InfoURL), Size: g.Size,
-			Published: g.Published, IMDb: g.IMDb, Freeleech: g.Free, Protocol: "torrent", Languages: addLanguages(nil, g.Language)}
+			Published: g.Published, IMDb: g.IMDb, Protocol: "torrent", Languages: addLanguages(nil, g.Language)}
+		if g.Free {
+			it.addFlag(mediafiles.FlagFreeleech)
+		}
 		it.GUID = g.ID
 		if h := strings.ToLower(g.ID); releasename.ValidInfoHash(h) {
 			it.GUID = h

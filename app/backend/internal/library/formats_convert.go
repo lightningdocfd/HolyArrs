@@ -26,16 +26,10 @@ type FormatSpec struct {
 	Except   bool
 }
 
-// ConvertOptions turn on the test kinds only an old-app import brings:
-// TRaSH sync keeps its earlier kinds, so its traits never change.
-type ConvertOptions struct {
-	MoreKinds bool
-}
-
 // ConvertFormat turns a format's tests into trait tests; skipped lists the
 // test kinds it could not take (then the whole format is skipped, since a
 // half-tested format would match the wrong Releases).
-func ConvertFormat(app string, in []FormatSpec, opt ConvertOptions) (specs []mediafiles.OwnSpec, skipped []string) {
+func ConvertFormat(app string, in []FormatSpec) (specs []mediafiles.OwnSpec, skipped []string) {
 	var out []mediafiles.OwnSpec
 	bad := map[string]bool{}
 	long := map[string]int{} // by kind, the longest pattern over its limit
@@ -53,7 +47,7 @@ func ConvertFormat(app string, in []FormatSpec, opt ConvertOptions) (specs []med
 			case "ReleaseGroupSpecification":
 				o.Kind = "group"
 			case "EditionSpecification":
-				if !opt.MoreKinds || app != "radarr" {
+				if app != "radarr" {
 					bad["edition"] = true
 					continue
 				}
@@ -93,23 +87,20 @@ func ConvertFormat(app string, in []FormatSpec, opt ConvertOptions) (specs []med
 			o.Kind, o.Value = "size", mediafiles.SizeRangeValue(s.Min, s.Max)
 		case "QualityModifierSpecification":
 			// Movies: 4 is a full disc, 5 a remux; the rest have no match here.
+			// It is a kind of its own, so it and a source test must both
+			// pass, as there.
 			switch num {
 			case 4:
-				o.Kind, o.Value = "source", "disc_image"
+				o.Kind, o.Value = "modifier", "disc_image"
 			case 5:
-				o.Kind, o.Value = "source", "remux"
+				o.Kind, o.Value = "modifier", "remux"
 			default:
 				bad["quality modifier"] = true
 				continue
 			}
-			// An import keeps it a kind of its own, so it and a source
-			// test must both pass, as there.
-			if opt.MoreKinds {
-				o.Kind = "modifier"
-			}
 		case "LanguageSpecification":
 			code := s.Language
-			if !opt.MoreKinds || code == "" || s.Except && code == "any" {
+			if code == "" || s.Except && code == "any" {
 				bad["language"] = true
 				continue
 			}
@@ -119,24 +110,31 @@ func ConvertFormat(app string, in []FormatSpec, opt ConvertOptions) (specs []med
 			o.Kind, o.Value = "language", code
 		case "ReleaseTypeSpecification":
 			v := map[int]string{1: "single", 2: "multi", 3: "season_pack"}[num]
-			if !opt.MoreKinds || app != "sonarr" || v == "" {
+			if app != "sonarr" || v == "" {
 				bad["release type"] = true
 				continue
 			}
 			o.Kind, o.Value = "release_type", v
 		case "YearSpecification":
 			lo, hi := int(s.Min), int(s.Max)
-			if !opt.MoreKinds || app != "radarr" || lo <= 0 || hi < lo {
+			if app != "radarr" || lo <= 0 || hi < lo {
 				bad["year"] = true
 				continue
 			}
 			o.Kind, o.Value = "year", strconv.Itoa(lo)+"-"+strconv.Itoa(hi)
-		default:
-			w := trashSkippedKinds[s.Implementation]
-			if w == "" {
-				w = strings.ToLower(strings.TrimSuffix(s.Implementation, "Specification"))
+		case "IndexerFlagSpecification":
+			flags := sonarrFlags
+			if app == "radarr" {
+				flags = radarrFlags
 			}
-			bad[w] = true
+			v, ok := flags[num]
+			if !ok {
+				bad["indexer flag"] = true
+				continue
+			}
+			o.Kind, o.Value = "indexer_flag", v
+		default:
+			bad[strings.ToLower(strings.TrimSuffix(s.Implementation, "Specification"))] = true
 			continue
 		}
 		out = append(out, o)

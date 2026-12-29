@@ -92,7 +92,7 @@ A pattern ignores case and spaces around it. `*` matches any text, including non
 
 Freeleech and the category lists work together: an announce must pass all three to be read. An announce that is left out is not stored, does not count as read and never reaches your pick rules. The network's status line counts them as **left out by filters**.
 
-Freeleech does not rank Releases. Use **Only freeleech** to read free ones only. Pick rules cannot yet prefer or avoid a Release because it is free.
+Use **Only freeleech** to read free ones only. A Release the announcer marks free also carries the freeleech indexer flag, so a trait with the **Indexer flag** condition can prefer it.
 
 ## Worked example
 
@@ -179,7 +179,7 @@ If you take `irc_announce` out of `HOLYARRS_FLAGS`, the reader stops and **Setti
 ## Limits
 
 - HolyArrs trusts the announcer by nick only. Anyone who holds that nick on the network could post an announce.
-- Freeleech and category only filter what a rule reads. Pick rules cannot yet prefer or avoid a Release because it is free or in a category.
+- Pick rules cannot prefer or avoid a Release because of its category. The category only filters what a rule reads.
 - An announce is one chance. Announces made while HolyArrs was disconnected are not replayed. Pair this with an Indexer if you must not miss a Release.
 - IRC does not go through a proxy.
 - A rule reads text. It does not log in to the tracker, so the torrent address must work with a passkey alone.

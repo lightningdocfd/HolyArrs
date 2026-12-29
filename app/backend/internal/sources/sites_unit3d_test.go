@@ -209,11 +209,12 @@ func TestUnit3DGrabAsksForTheLink(t *testing.T) {
 }
 
 func TestUnit3DFreeleechSpellings(t *testing.T) {
-	for raw, want := range map[string]bool{`"100%"`: true, `100`: true, `true`: true, `1`: true, `"50%"`: false, `50`: false, `0`: false, `false`: false, `null`: false, `"0%"`: false} {
+	for raw, want := range map[string]string{`"100%"`: "freeleech", `100`: "freeleech", `true`: "freeleech", `1`: "freeleech", `"75%"`: "freeleech_75", `"50%"`: "halfleech", `50`: "halfleech",
+		`"25%"`: "freeleech_25", `"30%"`: "", `"1%"`: "", `0`: "", `false`: "", `null`: "", `"0%"`: ""} {
 		var v looseValue
 		_ = v.UnmarshalJSON([]byte(raw))
-		if v.full() != want {
-			t.Errorf("%s: full %v, want %v", raw, v.full(), want)
+		if v.discount() != want {
+			t.Errorf("%s: discount %q, want %q", raw, v.discount(), want)
 		}
 	}
 	if got := bdInfoLanguages("AUDIO:\n\nCodec  Language  Bitrate\nDolby Digital Audio  French  192 kbps  2.0 / Commentary\n"); len(got) != 0 {

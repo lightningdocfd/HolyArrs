@@ -92,7 +92,7 @@ func (b *builder) importedRules(s *Snapshot, p Profile, preset string) (*RulesPl
 			rp.Skipped = append(rp.Skipped, ImportSkipped{Name: n, Reason: "its format was not read from the old app"})
 			continue
 		}
-		specs, kinds := library.ConvertFormat(app, formatSpecs(f), library.ConvertOptions{MoreKinds: true})
+		specs, kinds := library.ConvertFormat(app, formatSpecs(f))
 		if len(kinds) > 0 {
 			rp.Skipped = append(rp.Skipped, ImportSkipped{Name: n, Reason: "it tests " + strings.Join(kinds, ", ") + ", which HolyArrs cannot test"})
 			continue
@@ -174,17 +174,4 @@ func specText(v any) string {
 
 // formatLanguage maps an old app's language name to a language test's
 // value: a language code, "original" or "any"; "" when there is none.
-func formatLanguage(name string) string {
-	n := strings.ToLower(strings.TrimSpace(name))
-	switch n {
-	case "original", "any":
-		return n
-	case "", "unknown":
-		return ""
-	case "flemish":
-		return "nl"
-	case "spanish (latino)":
-		return "es-419"
-	}
-	return subtitles.NormLanguage(n)
-}
+func formatLanguage(name string) string { return subtitles.OldAppFormatLanguage(name) }

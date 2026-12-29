@@ -2,7 +2,7 @@
 	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { t, tn } from '#lib/core/i18n/i18n.svelte.ts';
 	import { titleArtOf } from '#lib/mediafiles/index.ts';
-	import { decisionName, manyWords, mergeRest, removeBody, removeFilesWords, removeDeletesFiles, removeTitle, doneLine, doneInLibrary, finishedOwn, removeStart, releaseOf, withRelease, type ReleaseChoice, rowName, rowPath, type DownloaderSettings, type DownloaderView, type RemoveChoice, applyPatch, fromAnswer, isDl, mergeClient, wentStale, type Sync, dlPush, decisions, refreshDecisions, DlSections, ConfirmMatch, byDownload, AddTorrents, SteerSheet, BULK_DONE, byClient, oneByOne, type BulkAction, showsReview, mayRemove, hidesOnly, skippedWords, expand, groupRows, spaceLine, type SpaceWait, SpaceWaits } from '#lib/downloads/index.ts';
+	import { decisionName, manyWords, mergeRest, removeBody, removeFilesWords, removeDeletesFiles, removeTitle, doneLine, doneInLibrary, hideDropsImport, finishedOwn, removeStart, releaseOf, withRelease, type ReleaseChoice, rowName, rowPath, type DownloaderSettings, type DownloaderView, type RemoveChoice, applyPatch, fromAnswer, isDl, mergeClient, wentStale, type Sync, dlPush, decisions, refreshDecisions, DlSections, ConfirmMatch, byDownload, AddTorrents, SteerSheet, BULK_DONE, byClient, oneByOne, type BulkAction, showsReview, mayRemove, hideJobs, hidesOnly, removedWords, skippedWords, expand, groupRows, spaceLine, type SpaceWait, SpaceWaits } from '#lib/downloads/index.ts';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { to } from '#lib/core/paths.ts';
@@ -439,26 +439,13 @@
 		let kept = 0, stay = 0;
 		try {
 			// Client items go in one call per qBittorrent; HolyArrs' own each through HolyArrs.
-			const outsideRows = list.filter((r) => r.client_item && !hidesOnly(r) && choice.in_client !== 'leave');
-			// Jobs left in the Downloader, or ended ones of a read-only Downloader: hidden here, 1000 to a call, and the Downloader keeps them.
-			const hideRows = new Map<number, DownloadRow[]>();
-			for (const r of list) {
-				if (!r.client_item || !(choice.in_client === 'leave' || hidesOnly(r)) || !r.downloader_id || !r.hash) continue;
-				const rows = hideRows.get(r.downloader_id);
-				if (rows) rows.push(r);
-				else hideRows.set(r.downloader_id, [r]);
-			}
-			for (const [id, rows] of hideRows) {
-				for (let i = 0; i < rows.length; i += 1000) {
-					const part = rows.slice(i, i + 1000);
-					try {
-						stay += (await api.post<{ count: number }>(`/downloaders/${id}/bulk`, { action: 'hide', hashes: part.map((r) => r.hash) })).count;
-					} catch (err) {
-						bad.push(message(err));
-						part.forEach((r) => failed.add(r));
-					}
-				}
-			}
+			const leave = choice.in_client === 'leave';
+			const toHide = (r: DownloadRow) => !!r.client_item && (leave || hidesOnly(r));
+			const outsideRows = list.filter((r) => r.client_item && !toHide(r));
+			// Jobs left in the Downloader, or ended ones of a read-only Downloader, are hidden here and the Downloader keeps them.
+			const hide = await hideJobs(list, (id, hashes) => api.post(`/downloaders/${id}/bulk`, { action: 'hide', hashes }), leave);
+			bad.push(...hide.errors.map(message));
+			hide.failed.forEach((r) => failed.add(r));
 			for (const [id, rows] of byClient(outsideRows)) {
 				try {
 					const res = await api.post<{ files_kept?: unknown[] }>(`/downloaders/${id}/bulk`, { action: 'remove', hashes: rows.map((r) => r.hash), delete_files: choice.delete_files });
@@ -494,9 +481,11 @@
 				removeOpen = false;
 				const one = list.length === 1 && !list[0].client_item;
 				const searching = one && !doneInLibrary(list[0]) && choice.turn_down && choice.search_again;
-				const hid = stay;
-				const said = hid === list.length ? (hid > 1 ? t('downloads.page.nHidden', { count: hid }) : t('downloads.page.hidden')) : list.length > 1 ? t('downloads.page.nRemoved', { count: list.length }) : t('downloads.page.removed');
-				toasts.push(said, 'ok', searching ? { body: t('downloads.page.nextRelease') } : choice.in_client === 'leave' && hid === list.length ? { body: t('downloads.hl.leftThere') } : {});
+				const leave = choice.in_client === 'leave';
+				const hid = stay + list.filter((r) => r.client_item && (leave || hidesOnly(r))).length - hide.skipped;
+				const removed = list.length - hide.skipped - hid;
+				for (const said of removedWords(removed, hid)) toasts.push(said, 'ok', searching ? { body: t('downloads.page.nextRelease') } : leave && !removed ? { body: t('downloads.hl.leftThere') } : {});
+				if (hide.running) toasts.push(t('downloads.page.removeSkipped', { count: hide.running }), 'info', { body: t('downloads.page.removeLocked', { count: hide.running }) });
 				if (notes.length) toasts.push(t('downloads.rm.clientRefused'), 'fail', { body: notes.join(' · ') });
 				if (kept || left) toasts.push(t('downloads.rm.filesKept'), 'info', { body: tn('downloads.rm.filesKeptBody', left || kept) });
 			}
@@ -701,13 +690,14 @@
 			{#if target}
 				<p class="who">{who(target)}</p>
 				<details class="raw"><summary>{t('downloads.page.details')}</summary><p>{target.name}</p></details>
-				{#if doneLine(target)}<p class="hint done-line" data-testid="dl-remove-done">{doneLine(target)}</p>{/if}
+				{#if doneLine(target) && !hidesOnly(target)}<p class="hint done-line" data-testid="dl-remove-done">{doneLine(target)}</p>{/if}
 			{:else}
 				<ul class="many" data-testid="dl-remove-list">{#each targets.slice(0, 6) as r (r.id)}<li>{who(r)}</li>{/each}{#if targets.length > 6}<li class="hint">{t('downloads.page.andMore', { count: targets.length - 6 })}</li>{/if}</ul>
 			{/if}
 			{#if targets.some(hidesOnly)}
 			{@const names = [...new Set(targets.filter(hidesOnly).map((r) => r.downloader).filter(Boolean))]}
 			<p class="hint" data-testid="dl-remove-hide-only">{t(names.length > 1 ? 'downloads.rm.hideOnlyMany' : targets.filter(hidesOnly).length === 1 ? 'downloads.rm.hideOnlyOne' : 'downloads.rm.hideOnly', { name: names[0] ?? '' })}</p>
+			{#if targets.some(hideDropsImport)}<p class="hint" data-testid="dl-remove-hide-not-imported">{t('downloads.rm.hideNotImported')}</p>{/if}
 			{/if}
 			{#if !targets.every((r) => r.downloader_gone || hidesOnly(r))}
 			{#if choice.in_client}

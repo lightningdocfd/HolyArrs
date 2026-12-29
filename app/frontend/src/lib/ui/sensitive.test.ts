@@ -34,6 +34,7 @@ describe('outsideWay', () => {
 		expect(outsideWay({ via: 'session', hasPassword: false, authMethod: 'plex' })).toBe('Plex');
 		expect(outsideWay({ via: 'session', hasPassword: false, authMethod: 'jellyfin' })).toBe('Jellyfin');
 		expect(outsideWay({ via: 'session', hasPassword: false, authMethod: 'emby' })).toBe('Emby');
+		expect(outsideWay({ via: 'session', hasPassword: false, authMethod: 'silo' })).toBe('Silo');
 		expect(outsideWay({ via: 'session', hasPassword: false, authMethod: 'oidc' })).toBe('single sign-on');
 	});
 	it('keeps the password box for everyone else', () => {

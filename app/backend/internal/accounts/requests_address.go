@@ -50,7 +50,9 @@ func hereAs(ctx context.Context, who webserver.Caller) webserver.Caller {
 	if !onRequestsAddress(ctx) {
 		return who
 	}
-	who.Perms = slices.DeleteFunc(who.Effective(), func(p webserver.Perm) bool { return !slices.Contains(ownAsks, p) })
+	all := who.Effective()
+	who.Perms = slices.DeleteFunc(slices.Clone(all), func(p webserver.Perm) bool { return !slices.Contains(ownAsks, p) })
+	who.LessHere = who.Role != webserver.RoleMember || len(who.Perms) < len(all)
 	who.OwnerHere = who.IsOwner()
 	who.Role = webserver.RoleMember
 	return who

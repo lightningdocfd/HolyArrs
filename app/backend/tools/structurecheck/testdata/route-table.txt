@@ -2,7 +2,7 @@ DELETE /api/v1/account/avatar auth=self scope=write assurance=false part=core
 DELETE /api/v1/alerts/{id} auth=settings scope=write assurance=false part=core
 DELETE /api/v1/asks/{id} auth=ask scope=write assurance=false part=wishlist
 DELETE /api/v1/auth/app-tokens/{tid} auth=self scope=admin assurance=false part=core
-DELETE /api/v1/auth/keys/{id} auth=settings scope=admin assurance=true part=core
+DELETE /api/v1/auth/keys/{id} auth=signed_in scope=admin assurance=true part=core
 DELETE /api/v1/auth/media-link/{kind} auth=self scope=admin assurance=true part=core
 DELETE /api/v1/auth/plex/link auth=owner scope=admin assurance=true part=core
 DELETE /api/v1/auth/plex/my-link auth=self scope=admin assurance=true part=core
@@ -105,7 +105,7 @@ GET /api/v1/asks/{id}/parts auth=signed_in scope=read assurance=false part=wishl
 GET /api/v1/auth/ai-connect auth=signed_in scope=read assurance=false part=core
 GET /api/v1/auth/app-tokens auth=self scope=admin assurance=false part=core
 GET /api/v1/auth/invites/{token} auth=unlisted scope=admin assurance=false part=core
-GET /api/v1/auth/keys auth=settings scope=admin assurance=false part=core
+GET /api/v1/auth/keys auth=signed_in scope=admin assurance=false part=core
 GET /api/v1/auth/me auth=self scope=read assurance=false part=core
 GET /api/v1/auth/media-link auth=self scope=read assurance=false part=core
 GET /api/v1/auth/oidc/callback auth=public scope=admin assurance=false part=core
@@ -502,7 +502,7 @@ POST /api/v1/auth/invites/{token} auth=unlisted scope=admin assurance=false part
 POST /api/v1/auth/invites/{token}/media-server/{kind} auth=unlisted scope=admin assurance=false part=core
 POST /api/v1/auth/invites/{token}/plex/finish auth=unlisted scope=admin assurance=false part=core
 POST /api/v1/auth/invites/{token}/plex/start auth=unlisted scope=admin assurance=false part=core
-POST /api/v1/auth/keys auth=settings scope=admin assurance=true part=core
+POST /api/v1/auth/keys auth=signed_in scope=admin assurance=true part=core
 POST /api/v1/auth/login auth=unlisted scope=admin assurance=false part=core
 POST /api/v1/auth/login/two-factor auth=unlisted scope=admin assurance=false part=core
 POST /api/v1/auth/logout auth=self scope=write assurance=false part=core
@@ -799,7 +799,7 @@ PUT /api/v1/albums/{id} auth=manage_library scope=write assurance=false part=mus
 PUT /api/v1/alerts/{id} auth=settings scope=write assurance=false part=core
 PUT /api/v1/app/update/mode auth=users scope=admin assurance=false part=core
 PUT /api/v1/ask-limits/{id} auth=users scope=admin assurance=false part=wishlist
-PUT /api/v1/auth/keys/{id} auth=settings scope=admin assurance=true part=core
+PUT /api/v1/auth/keys/{id} auth=signed_in scope=admin assurance=true part=core
 PUT /api/v1/auth/settings auth=owner scope=admin assurance=true part=core
 PUT /api/v1/auth/setup/account auth=owner scope=admin assurance=false part=core
 PUT /api/v1/auth/sso auth=owner scope=admin assurance=true part=core

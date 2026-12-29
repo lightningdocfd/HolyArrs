@@ -2,6 +2,7 @@
 import { t } from '#lib/core/i18n/i18n.svelte.ts';
 import type { DownloadRow, Decision } from '../core/types.ts';
 import type { Tone } from '../core/format.ts';
+import { hidesOnly } from './rowmenu.ts';
 import { reasonWords } from './decision-fix.ts';
 
 export interface DownloaderHealth {
@@ -618,6 +619,9 @@ export const finishedOwn = (r: Pick<DownloadRow, 'state' | 'client_item'>) => !r
 
 /** doneInLibrary is a finished download HolyArrs sent whose import is done: its files are in the library. */
 export const doneInLibrary = (r: DoneBits) => finishedOwn(r) && r.phase === 'done';
+
+/** Whether hiding this row also ends an import that hasn't happened: HolyArrs' own finished download, not in the Library yet. */
+export const hideDropsImport = (r: DoneBits & { hide_only?: boolean; downloader_gone?: boolean }) => hidesOnly(r) && finishedOwn(r) && !doneInLibrary(r);
 
 /** doneLine is what the Remove dialog says about a finished, imported
  * download: removing stops its seeding (or clears it from a Usenet

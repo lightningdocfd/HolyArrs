@@ -56,7 +56,7 @@ type FoundMusicFile struct {
 // track number and name agree, each track takes one file, and a track that
 // already has a file takes none. Only this artist is read.
 func MatchFoundMusic(ctx context.Context, db *sql.DB, t mediafiles.Title, versionID int64, readTags bool, files []FoundMusicFile) error {
-	a, err := loadMusicArtist(ctx, db, t, versionID)
+	a, err := loadMusicArtist(ctx, db, t, versionID, filesOnDisk(readTags))
 	if err != nil {
 		return err
 	}

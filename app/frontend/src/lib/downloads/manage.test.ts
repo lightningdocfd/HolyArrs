@@ -183,8 +183,27 @@ describe('the toolbar targets', () => {
 import { toolbarTargets as tt } from './manage.ts';
 describe('a locked Downloader', () => {
 	it('says read-only for Start and Pause but still lets Remove act', () => {
-		const r = { protocol: 'torrent', state: 'paused', can_act: true, client_locked: true };
+		const r = { protocol: 'torrent', state: 'paused', can_act: true, client_locked: true, downloader_gone: true };
 		expect(tt([r], undefined, 'paused', (x) => !x.client_locked)).toEqual({ rows: [], why: 'this Downloader is read-only' });
 		expect(tt([r], undefined, 'any').rows).toHaveLength(1);
+	});
+});
+
+describe('an ended job of a read-only Downloader (#2547)', () => {
+	const ended = { protocol: 'torrent', state: 'seeding', can_act: false, client_locked: true, hide_only: true };
+	const running = { protocol: 'torrent', state: 'downloading', can_act: false, client_locked: true };
+	it('takes Remove from the toolbar, and only Remove', () => {
+		expect(tt([ended, running], undefined, 'any').rows).toEqual([ended]);
+		expect(tt([], ended, 'any').rows).toEqual([ended]);
+		expect(tt([ended], undefined, 'running').rows).toEqual([]);
+		expect(tt([ended], undefined, 'paused').rows).toEqual([]);
+	});
+	it('counts Usenet jobs of a read-only Downloader next to torrents that can go', () => {
+		const torrent = { protocol: 'torrent', state: 'seeding', can_act: true };
+		const usenet = { protocol: 'usenet', state: 'done', can_act: false, client_locked: true, hide_only: true };
+		expect(tt([...Array(100).fill(torrent), ...Array(4000).fill(usenet), running], undefined, 'any').rows).toHaveLength(4100);
+	});
+	it('leaves a running one out', () => {
+		expect(tt([running], undefined, 'any')).toEqual({ rows: [], why: 'this Downloader is read-only' });
 	});
 });

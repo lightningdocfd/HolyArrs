@@ -37,6 +37,9 @@ func startLibraryChores(ctx context.Context, lib *library.Service, q *jobs.Queue
 		if n, err := lib.RecheckAdoptedPoints(ctx); err != nil || n > 0 {
 			log.Printf("library: rechecked adopted file points, %d slots changed, error %v", n, err)
 		}
+		if n, err := lib.RecheckTrackPoints(ctx); err != nil || n > 0 {
+			log.Printf("library: counted tracks and size for good enough, %d slots changed, error %v", n, err)
+		}
 	}()
 	// Once per install: a double file an older version adopted or imported for
 	// one episode alone gets its other one, so it is not searched for again.

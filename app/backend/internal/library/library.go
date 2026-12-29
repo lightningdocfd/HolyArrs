@@ -574,7 +574,11 @@ func adoptFile(ctx context.Context, tx *sql.Tx, a Adoption, t mediafiles.Title, 
 	if err := database.Get(ctx, tx, "pick_rules", pickRulesID, &pr); err != nil {
 		return err
 	}
-	ge := mediafiles.OwnedReachesGoodEnoughFor(release, a.MediaInfo, t, pr.Body)
+	var v mediafiles.Version
+	if err := database.Get(ctx, tx, "versions", versionID, &v); err != nil {
+		return err
+	}
+	ge := mediafiles.OwnedFileReachesGoodEnough(*f, release, v, t, pr.Body)
 	if _, err := tx.Exec("UPDATE slots SET file_id = ?, good_enough = ? WHERE id = ?", fileID, ge, slotID); err != nil {
 		return err
 	}

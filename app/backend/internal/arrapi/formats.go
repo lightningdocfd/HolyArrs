@@ -217,7 +217,7 @@ func (h *handler) saveFormat(w http.ResponseWriter, r *http.Request, id int64) {
 		refuse(w, failure{PropertyName: "Name", ErrorMessage: "Must be unique", AttemptedValue: f.Name})
 		return
 	}
-	specs, kinds := library.ConvertFormat(h.side, h.formatSpecs(in), library.ConvertOptions{MoreKinds: true})
+	specs, kinds := library.ConvertFormat(h.side, h.formatSpecs(in))
 	if len(kinds) > 0 {
 		f.Skipped = "it tests " + strings.Join(kinds, ", ") + ", which HolyArrs cannot test"
 		log.Printf("arrapi: %s format %q becomes no trait: %s", h.side, clipName(f.Name), f.Skipped)

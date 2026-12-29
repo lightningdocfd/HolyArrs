@@ -159,25 +159,47 @@ func sideFilesFor(video, target string, candidates []string, onlyVideo, show boo
 // with what may follow it when it does name a language ("ha-NG", "ht_HT").
 var titleWords = map[string]string{
 	"as": "in", "be": "by", "eo": "", "gd": "gb", "ha": "ng ne gh", "hat": "", "hau": "", "hausa": "", "haitian": "creole", "ht": "ht",
-	"ibo": "", "ig": "ng", "igbo": "", "jav": "", "kir": "", "ky": "kg", "lao": "", "lo": "la", "mg": "mg", "mt": "mt", "or": "in", "ori": "",
+	"ibo": "", "ig": "ng", "igbo": "", "jav": "", "kir": "", "ky": "kg", "lao": "", "lo": "la", "mg": "mg",
+	"mo": "md", "mol": "", "moldavian": "", "moldovan": "", "mt": "mt", "or": "in", "ori": "",
 	"sd": "pk in", "so": "so et ke dj", "som": "", "somali": "", "su": "id", "sun": "", "tg": "tj", "xhosa": "", "yo": "ng bj", "yor": "", "yoruba": "",
 }
 
 // releaseWords of them are also a quality or a group, which stand after a number too.
 var releaseWords = []string{"gd", "ht", "mg", "sd"}
 
-// withoutTitleWords drops the titleWords that don't name the subtitle's
-// language. before is the part of the name that was cut off already.
+// withoutTitleWords blanks the title and the titleWords that don't name the
+// subtitle's language. before is the part of the name that was cut off already.
 func withoutTitleWords(side, before, video string) string {
 	words, cut, title := sideWords(side), sideWords(before), sideWords(video)
+	own := titleLen(words, title)
 	var out []string
 	for i, w := range words {
 		code, _, _ := strings.Cut(w, "-")
-		if _, ok := titleWords[code]; !ok || namesLanguage(words, i, cut, title) {
-			out = append(out, w)
+		if _, ok := titleWords[code]; ok && !namesLanguage(words, i, cut, title) || !ok && i < own {
+			w = "-" // keeps its place, so its neighbours don't look like "pt_BR"
 		}
+		out = append(out, w)
 	}
 	return strings.Join(out, ".")
+}
+
+// titleLen is how many words at the start of a side file's name are the title:
+// all before the year or episode number, or the title the video's name has.
+func titleLen(words, video []string) int {
+	ends := func(in []string) int {
+		return max(0, slices.IndexFunc(in, func(w string) bool { return in[0] != w && (year.MatchString(w) || episodeNo.MatchString(w)) }))
+	}
+	if n := ends(words); n > 0 {
+		return n
+	}
+	n := ends(video)
+	if n == 0 || len(words) < n || !slices.Equal(words[:n], video[:n]) {
+		return 0
+	}
+	if n == 1 && !slices.ContainsFunc(words[1:], func(w string) bool { return languageOf(w) != "" }) {
+		return 0 // "it.srt" beside "It.2017" is Italian
+	}
+	return n
 }
 
 // namesLanguage says whether the title word at i names a language: at the end
@@ -188,11 +210,8 @@ func namesLanguage(words []string, i int, cut, title []string) bool {
 	if region != "" && !slices.Contains(regions, region) {
 		return false // "lo-fi", "yo-yo"
 	}
-	for j, w := range words[i+1:] {
-		_, err := strconv.Atoi(w) // a second copy: "so.1"
-		if !slices.Contains([]string{"forced", "foreign", "default", "full", "signs", "hi", "cc", "sdh"}, w) && (err != nil || len(w) > 2) && (j > 0 || !slices.Contains(regions, w)) {
-			return false
-		}
+	if !lastWord(words, i) && (!slices.Contains(regions, words[i+1]) || !lastWord(words, i+1)) {
+		return false
 	}
 	if i == 1 && strings.Trim(words[0], "0123456789") == "" {
 		return true // a track: "2_eo"
@@ -207,8 +226,17 @@ func namesLanguage(words []string, i int, cut, title []string) bool {
 	return times(words) > times(title)
 }
 
+// lastWord says whether only tags or a copy number ("so.1") follow the word at i.
+func lastWord(words []string, i int) bool {
+	return !slices.ContainsFunc(words[i+1:], func(w string) bool {
+		_, err := strconv.Atoi(w)
+		return !slices.Contains([]string{"forced", "foreign", "default", "full", "signs", "hi", "cc", "sdh"}, w) && (err != nil || len(w) > 2)
+	})
+}
+
 var (
 	afterTitle = regexp.MustCompile(`^((19|20)\d\d|\d{3,4}[pi]|[xh]26[45]|(blu-?ray|web(-?(dl|rip))?|(bd|br|dvd|hd)rip|hdtv)(-.+)?)$`)
+	year       = regexp.MustCompile(`^(19|20)\d\d$`)
 	episodeNo  = regexp.MustCompile(`^(s\d+)?e\d+|^\d+x\d+$`)
 )
 
@@ -256,10 +284,15 @@ func episodeKey(name string) string {
 }
 
 // sideSuffix reads a language and the forced or hearing impaired tags from
-// the words of a side file name: ".en", ".en.forced", ".en.hi" or "".
+// the words of a side file name: ".en", ".en.forced", ".en.hi" or "". The
+// language stands behind the title, so a later one counts ("No.Way.eng"), but
+// not right after another ("pt_BR", "Spanish Latin"), and two letters only at
+// the end and over two letters ("English.YTS.LT").
 func sideSuffix(tags string) string {
 	lang, forced, hi := "", false, false
-	for _, w := range sideWords(tags) {
+	at, short := -1, false // where lang was read, and whether from two letters
+	words := sideWords(tags)
+	for i, w := range words {
 		switch w {
 		case "forced", "foreign":
 			forced = true
@@ -268,9 +301,14 @@ func sideSuffix(tags string) string {
 			hi = true
 			continue
 		}
-		if lang == "" {
-			lang = languageOf(w)
+		l := languageOf(w)
+		if l == "" {
+			continue
 		}
+		if lang == "" || at < i-1 && (len(w) > 2 || short && lastWord(words, i)) {
+			lang, short = l, len(w) == 2
+		}
+		at = i
 	}
 	if lang == "" {
 		return ""

@@ -59,7 +59,7 @@ The query form is accepted only on these addresses, and HolyArrs hides it in its
 <details class="ha-more"><summary>Key rules</summary>
 
 - Each side has its own key, made only on this card. HolyArrs API keys (starting `hak_`) don't work here, and these keys work nowhere else.
-- A key acts as the person who made it, who needs permission to manage the Library. Prowlarr also needs permission to change settings.
+- A key acts as the person who made it, who needs permission to manage the Library. Apps that change settings, such as Prowlarr, Profilarr and Recyclarr, also need permission to change settings.
 - Qui and cross-seed can ask which Library title a torrent name means, with `GET /sonarr/api/v3/parse?title=` and `GET /radarr/api/v3/parse?title=`. The answer has its TVDB, TMDB and IMDb ids.
 - If that person is turned off or loses the permission, apps are refused until someone makes a new key. The card warns you.
 

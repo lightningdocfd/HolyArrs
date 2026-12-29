@@ -55,6 +55,42 @@ export const mayRemove = (r: { can_act?: boolean; client_locked?: boolean; downl
 /** Whether Remove only hides the row: its read-only Downloader keeps the job (#2547). */
 export const hidesOnly = (r: { hide_only?: boolean; downloader_gone?: boolean }) => !!r.hide_only && !r.downloader_gone;
 
+type HideRow = { client_item?: boolean; hide_only?: boolean; downloader_gone?: boolean; downloader_id?: number; hash?: string };
+
+/** Hides the ended jobs of read-only Downloaders among rows (all client jobs when leave: they stay in their Downloader), 1000 to a call. skipped counts jobs the server left alone (gone from the Downloader, or running again), running those that run again. */
+export async function hideJobs<T extends HideRow>(rows: T[], send: (downloader: number, hashes: string[]) => Promise<{ count?: number; running?: number } | undefined>, leave = false): Promise<{ skipped: number; running: number; failed: T[]; errors: unknown[] }> {
+	const out = { skipped: 0, running: 0, failed: [] as T[], errors: [] as unknown[] };
+	const by = new Map<number, T[]>();
+	for (const r of rows) {
+		if (!r.client_item || !(leave || hidesOnly(r)) || !r.downloader_id || !r.hash) continue;
+		const mine = by.get(r.downloader_id);
+		if (mine) mine.push(r);
+		else by.set(r.downloader_id, [r]);
+	}
+	for (const [id, mine] of by) {
+		for (let i = 0; i < mine.length; i += 1000) {
+			const part = mine.slice(i, i + 1000);
+			try {
+				const res = await send(id, part.map((r) => r.hash!));
+				out.skipped += part.length - (res?.count ?? part.length);
+				out.running += res?.running ?? 0;
+			} catch (err) {
+				out.errors.push(err);
+				out.failed.push(...part);
+			}
+		}
+	}
+	return out;
+}
+
+/** What a Remove did, removed and hidden each with their own number: a hidden job is still in its Downloader. Nothing when neither happened. */
+export function removedWords(removed: number, hidden: number): string[] {
+	const out: string[] = [];
+	if (removed > 0) out.push(removed > 1 ? t('downloads.page.nRemoved', { count: removed }) : t('downloads.page.removed'));
+	if (hidden > 0) out.push(hidden > 1 ? t('downloads.page.nHidden', { count: hidden }) : t('downloads.page.hidden'));
+	return out;
+}
+
 /** Why some ticked rows are left out of a Remove: '' when none are. A Downloader HolyArrs may not change is named, so a person knows to turn managing on (Select all would otherwise look like it only took some). */
 export function skippedWords(asked: { can_act?: boolean; client_locked?: boolean; downloader_gone?: boolean; state?: string; hide_only?: boolean }[], ok: unknown[]): string {
 	const kept = new Set(ok);
@@ -90,8 +126,8 @@ export function rowItems(r: RowBits): RowItem[] {
 /** Row items the pane shows as buttons, so its ⋯ menu leaves them out. */
 export const PANE_BUTTONS = new Set<RowItem>(['pause', 'resume', 'retry', 'byhand', 'library', 'remove']);
 
-/** The pane's ⋯ menu keys. A copy in the Trackers list has no Remove button of its own, so its menu keeps Remove. */
-export const paneKeys = (r: RowBits, copy = false) => rowItems(r).filter((k) => !PANE_BUTTONS.has(k) || (copy && k === 'remove'));
+/** The pane's ⋯ menu keys. A copy in the Trackers list has no Remove button of its own, so its menu keeps Remove, also when that only hides it (#2547). Any other row HolyArrs cannot act on gets none. */
+export const paneKeys = (r: RowBits, copy = false) => rowItems(r).filter((k) => (copy && k === 'remove') || (!!r.can_act && !PANE_BUTTONS.has(k)));
 
 /** Import files by hand, opened on a download's folder (as Review does). */
 export const byHandPath = (folder: string) => `/library/import-files?path=${encodeURIComponent(folder)}`;

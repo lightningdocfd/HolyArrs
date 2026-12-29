@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test, type Page } from '@playwright/test';
 import { noSidewaysScroll, owner, signIn } from '../helpers/helpers.ts';
-import { qbitPort } from '../fakes/index.mjs';
+import { qbitPort, sabPort } from '../fakes/index.mjs';
 
 // The Downloads screen and Needs a decision. Runs after
 // downloaders.spec.ts: Iron Lullaby's 720p copy is downloading at 40% in
@@ -276,6 +276,35 @@ test('Seeding rules: the sheet opens from the details, sets a ratio and saves it
 	await expect(pane()).toBeHidden();
 });
 
+// A padded torrent has two files of one name, and a torrent can have two trackers of one site in one tier (#3348).
+test('two files, trackers or peers that read the same are all shown', async () => {
+	const file = (index: number, name: string) => ({ index, name, size: 100, progress: 0.5, priority: 1 });
+	const tracker = (ref: string, message: string) => ({ url: 'https://one.example', tier: 0, status: 'not_working', message, seeds: -1, peers: -1, next_check: 60, ref });
+	const peer = { address: '192.0.2.9:51413', client: 'Test', progress: 1, speed: 0, up_speed: 0, country: '' };
+	await page.route('**/api/v1/**/files', (r) => r.fulfill({ json: { files: [file(0, 'Pack/a.mkv'), file(1, 'Pack/.pad/6384'), file(2, 'Pack/b.mkv'), file(3, 'Pack/.pad/6384')] } }));
+	await page.route('**/api/v1/**/swarm', (r) => r.fulfill({ json: { trackers: [tracker('t1', 'Not registered'), tracker('t2', 'Too many requests')], peers: [peer, peer] } }));
+	const r = iron();
+	await openRow(r);
+	await pane().getByRole('tab', { name: 'Files' }).click();
+	await expect(pane().getByTestId('dl-filerow').filter({ hasText: '6384' })).toHaveCount(2);
+	await pane().getByRole('tab', { name: 'Peers' }).click();
+	await expect(pane().getByTestId('dl-peerrow')).toHaveCount(2);
+	await pane().getByRole('tab', { name: 'Trackers' }).click();
+	const trackers = pane().getByTestId('dl-trackerrow');
+	await expect(trackers).toHaveCount(2);
+	await trackers.first().click();
+	await expect(pane().locator('[data-testid="dl-trackerrow"].sel')).toHaveCount(1);
+	// A phone scrolls the table sideways, and the name is still readable.
+	await page.setViewportSize({ width: 375, height: 812 });
+	await expect.poll(() => trackers.first().locator('.c-name .fn').evaluate((el) => el.clientWidth)).toBeGreaterThan(120);
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.unroute('**/api/v1/**/files');
+	await page.unroute('**/api/v1/**/swarm');
+	await r.getByTestId('dl-line').focus();
+	await page.keyboard.press('Escape');
+	await expect(pane()).toBeHidden();
+});
+
 test('Remove asks first, starts from the settings and can block the release and search again', async () => {
 	const r = iron();
 	await removeFromMenu(r);
@@ -410,6 +439,8 @@ test('a read-only Downloader: Select all + Remove hides its finished jobs and le
 		await page.goto('/downloads');
 		const old = page.locator('[data-testid="dl-table-row"]').filter({ hasText: 'Old.Outside.Job' });
 		await expect(old).toHaveCount(3, { timeout: 30_000 });
+		await openRow(old.first());
+		await expect(pane().getByTestId('dl-panel-remove')).toBeEnabled();
 		for (const box of await old.getByTestId('dl-pick').all()) await box.click();
 		await page.getByTestId('tb-remove-btn').click();
 		const dialog = page.getByRole('dialog');
@@ -426,6 +457,44 @@ test('a read-only Downloader: Select all + Remove hides its finished jobs and le
 		// The Downloader keeps them: nothing was deleted there.
 		expect((await (await fetch(`${qbit}/state`)).json()).deleted.length).toBe(before);
 	} finally {
+		await put(true);
+	}
+});
+
+test('torrents that can go and jobs of a read-only SABnzbd leave in one Remove, each counted right (#2547)', async () => {
+	const { downloaders } = (await (await page.request.get('/api/v1/downloaders')).json()) as { downloaders: Record<string, unknown>[] };
+	const dl = downloaders.find((d) => d.name === 'Lab SABnzbd')!;
+	const { csrf } = (await (await page.request.get('/api/v1/auth/me')).json()) as { csrf: string };
+	const put = (writable: boolean) => page.request.put(`/api/v1/downloaders/${dl.id}`, { headers: { 'X-CSRF-Token': csrf }, data: { name: dl.name, kind: dl.kind, url: dl.url, category: dl.category, priority: dl.priority, allow_local_network: dl.allow_local_network, writable } });
+	const sab = `http://127.0.0.1:${sabPort}`;
+	const qbitDeleted = async () => (await (await fetch(`${qbit}/state`)).json()).deleted.length;
+	// Jobs 1 to 3 were hidden above; 4 and 5 are new.
+	await fetch(`${qbit}/set?outside=5`);
+	await fetch(`${sab}/set?history=3`);
+	const saved = await put(false);
+	expect(saved.ok(), await saved.text()).toBe(true);
+	try {
+		await page.goto('/downloads');
+		const torrents = page.locator('[data-testid="dl-table-row"]').filter({ hasText: /Old\.Outside\.Job\.[45]/ });
+		const usenet = page.locator('[data-testid="dl-table-row"]').filter({ hasText: 'Old.Usenet.Job' });
+		await expect(torrents).toHaveCount(2, { timeout: 30_000 });
+		await expect(usenet).toHaveCount(3, { timeout: 60_000 });
+		for (const box of [...(await torrents.getByTestId('dl-pick').all()), ...(await usenet.getByTestId('dl-pick').all())]) await box.click();
+		await expect(page.getByTestId('tb-remove-btn')).toContainText('5');
+		await page.getByTestId('tb-remove-btn').click();
+		const dialog = page.getByRole('dialog');
+		await expect(dialog.getByTestId('dl-remove-hide-only')).toContainText('Lab SABnzbd');
+		const before = await qbitDeleted();
+		await dialog.getByTestId('dl-remove-confirm').click();
+		await expect(page.getByText('2 downloads removed')).toBeVisible();
+		await expect(page.getByText('3 downloads hidden')).toBeVisible();
+		await expect(torrents).toHaveCount(0);
+		await expect(usenet).toHaveCount(0);
+		// The torrents left qBittorrent; SABnzbd was never asked to delete anything.
+		expect(await qbitDeleted()).toBe(before + 2);
+		expect((await (await fetch(`${sab}/state`)).json()).deletes).toBe(0);
+	} finally {
+		await fetch(`${sab}/set?history=0`);
 		await put(true);
 	}
 });

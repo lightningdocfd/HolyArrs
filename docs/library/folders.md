@@ -241,7 +241,7 @@ Files are placed like automatic imports: a link when the file and the Library fo
 
 Type one full path per line, such as `/imports` or `D:\Imports`. Up to 32. A whole disk such as `/` or `C:\` is refused.
 
-Only the owner, or an admin signed in with a password, can change the list. An API key also needs the admin scope. Others see **Owner and admins only**.
+Only the owner, or an admin signed in with a password, can change the list. An API key also needs the admin scope (**Everything you may do** when you make it). Others see **Owner and admins only**.
 
 </details>
 

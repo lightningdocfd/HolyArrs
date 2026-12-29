@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: các trang indexer nay được lấy từ một danh sách trực tuyến.** Một trang có thể được sửa hoặc thêm mà không cần phiên bản mới, và các mục torrent giả không còn bị tự động chọn nữa. [Xem có gì mới](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: giờ ai cũng có thể có khóa API riêng.** Quy tắc chất lượng có thể chấm điểm freeleech và các cờ indexer khác, các thẻ chi tiết Transmission hoạt động trở lại, và phim Pháp giữ nguyên tên tiếng Pháp. [Xem có gì mới](https://holyarrs.com/whats-new/)
 
 > Mọi poster, trailer và điểm đánh giá trong HolyArrs của bạn đều đến từ một máy chủ do chính tôi vận hành và trả tiền, để nó luôn miễn phí cho mọi người. Nếu HolyArrs làm buổi xem phim của bạn vui hơn một chút, một lượt tài trợ sẽ giúp giữ đèn sáng cho tất cả chúng ta 💛
 >

@@ -611,11 +611,11 @@ var RoutePerms = map[string]webserver.Perm{
 	"PUT /api/v1/backups/settings":             webserver.PermSettings,
 	"GET /api/v1/backups/{name}":               webserver.NeedOwner, // the whole database, password hashes included
 	"DELETE /api/v1/backups/{name}":            webserver.NeedOwner,
-	"POST /api/v1/system/key-kit":              webserver.NeedOwner, // the master key itself
-	"GET /api/v1/auth/keys":                    webserver.PermSettings,
-	"POST /api/v1/auth/keys":                   webserver.PermSettings,
-	"DELETE /api/v1/auth/keys/{id}":            webserver.PermSettings,
-	"PUT /api/v1/auth/keys/{id}":               webserver.PermSettings,
+	"POST /api/v1/system/key-kit":              webserver.NeedOwner,    // the master key itself
+	"GET /api/v1/auth/keys":                    webserver.NeedSignedIn, // each person their own keys; a key does no more than its person
+	"POST /api/v1/auth/keys":                   webserver.NeedSignedIn,
+	"DELETE /api/v1/auth/keys/{id}":            webserver.NeedSignedIn,
+	"PUT /api/v1/auth/keys/{id}":               webserver.NeedSignedIn,
 	"GET /api/v1/auth/settings":                webserver.PermSettings,
 
 	// People.

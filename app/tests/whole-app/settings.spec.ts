@@ -354,7 +354,9 @@ test('URL base: a saved path is cleaned, asks for a restart, and can be cleared'
 });
 
 test('Requests from Seerr and Overseerr: switch on, make a key shown once, remove it (#85)', async () => {
-	await page.goto('/settings/api');
+	await page.goto('/settings/request-apps');
+	await page.locator('#request-apps-how a').click();
+	await expect(page).toHaveURL(/\/settings\/api#seerr-card$/);
 	const card = page.locator('#seerr-card');
 	await expect(card).toBeVisible();
 	const on = card.getByTestId('seerr-on');

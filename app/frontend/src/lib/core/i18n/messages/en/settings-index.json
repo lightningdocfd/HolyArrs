@@ -374,5 +374,7 @@
 	"settings.index.requests.wetrakr-watchlists.wetrakr-watchlists.label": "WeTrakr watchlists",
 	"settings.index.requests.wetrakr-watchlists.wetrakr-watchlists.words": "wetrakr watchlist requests client id app key",
 	"settings.index.account.wetrakr-me.my-wetrakr-watchlist.label": "My WeTrakr watchlist",
-	"settings.index.account.wetrakr-me.my-wetrakr-watchlist.words": "wetrakr watchlist requests sign in my account"
+	"settings.index.account.wetrakr-me.my-wetrakr-watchlist.words": "wetrakr watchlist requests sign in my account",
+	"settings.index.account.keys-me.my-api-keys.label": "My API keys",
+	"settings.index.account.keys-me.my-api-keys.words": "api key token make revoke reset my account"
 }

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Abaxhasi"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.21: amasayithi e-indexer manje avela ohlwini oluku-inthanethi.** Isayithi lingalungiswa noma lengezwe ngaphandle kwenguqulo entsha, futhi ama-torrent mbumbulu awasakhethwa ngokwawo. [Bona okusha](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.22: wonke umuntu angaba nokhiye bakhe be-API.** Imithetho Yekhwalithi ingakwazi ukunika i-freeleech nezinye izimpawu ze-indexer amaphuzu, amathebhu emininingwane e-Transmission ayasebenza futhi, futhi ama-movie esiFulentshi agcina izihloko zawo zesiFulentshi. [Bona okusha](https://holyarrs.com/whats-new/)
 
 > Wonke ama-poster, ama-trailer nezikolo ku-HolyArrs yakho kuvela kuseva engiyiqhuba futhi ngiyikhokhele ngokwami, ngakho ihlala imahhala kuwo wonke umuntu. Uma i-HolyArrs yenze ubusuku bakho be-movie baba ngcono kancane, umxhasi ugcina izibani zikhanya kithi sonke 💛
 >

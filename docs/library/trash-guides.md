@@ -28,7 +28,7 @@ Points you gave built-in traits or your own traits stay as they are. Your qualit
 
 ## Sync again
 
-Select **Sync again** on the set. HolyArrs reads the profile again, updates the traits it made earlier in place and replaces the points from the last sync. Nothing is made twice. A trait synced from TRaSH Guides can't be changed by hand; remove it if you don't want it.
+Select **Sync again** on the set. HolyArrs reads the profile again, updates the traits it made earlier in place and replaces the points from the last sync. Nothing is made twice. Entries left out before are added once HolyArrs can test them, so sync again after an update. A trait synced from TRaSH Guides can't be changed by hand; remove it if you don't want it.
 
 ## Check the scores
 
@@ -44,12 +44,25 @@ After applying, **left out** lists every TRaSH entry HolyArrs didn't take, and w
 | Release group pattern | Yes |
 | Source (TV, WEB-DL, WEBRip, DVD, Blu-ray, remux) | Yes, read from the name |
 | Resolution | Yes, read from the name |
-| Remux or full disc (movies) | Yes, as a source |
-| Language | Not yet |
-| Indexer flags | Not yet |
-| Release type (single episode or season pack) | Not yet |
+| Remux or full disc (movies) | Yes, beside the source test: both must fit |
+| Language | Yes, Original and "any other language" too. A Release that names no language counts as the title's original language |
+| Indexer flags (freeleech, internal, scene and others) | Yes, see [Indexer flags](#indexer-flags) |
+| Release type (one episode, several episodes or a season pack) | Yes, for shows |
 | Size (min and max in GB) | Yes, on the whole Release's size from the search result; a Release with no size given doesn't fit |
-| Year and other kinds | Not yet |
+| Edition and year | Yes, for movies |
+| Any other kind | Not yet |
+
+### Indexer flags
+
+HolyArrs reads the flags an Indexer sends with a Release:
+
+- Torznab, Prowlarr and Jackett: how much of the download is free, double upload, and the **freeleech**, **internal**, **scene**, **golden** and **approved** tags.
+- Newznab: pre-release listing (scene), nuked and subtitles.
+- [UNIT3D](../downloads/built-in-sites.md) trackers: freeleech, double upload and internal.
+
+A File keeps the flags of the Release it was imported from, so both get the same points. A File moved over from Sonarr or Radarr keeps the flags recorded there. A Release or File with no known flags counts as having none: a test for a flag doesn't fit, and a test with **Not** does. That covers Files imported by older versions or added from disk, so a Release that has the flag can replace one of those once if your Quality Rules allow the upgrade.
+
+An entry that tests a flag Radarr no longer sets is left out.
 
 TRaSH entries with no score in the profile are skipped quietly, since they change nothing. Optional TRaSH groups (the ones a profile doesn't include by default) aren't added; give those traits points yourself after a sync if you want them.
 
