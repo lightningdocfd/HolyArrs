@@ -3352,6 +3352,13 @@
             "description": "Maps a release field (title, size, category, indexer, uploader, tags, infohash, freeleech, freeleech_percent) to the group that feeds it.",
             "type": "object"
           },
+          "free_words": {
+            "description": "Further values of the freeleech group that mean free, beside freeleech, free, yes and true. At most 20, each 1 to 40 characters.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "lines": {
             "description": "One pattern per line of an announce.",
             "items": {

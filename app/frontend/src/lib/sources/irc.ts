@@ -91,7 +91,7 @@ export function channelBody(f: IrcChannelForm): Record<string, unknown> {
 
 export function emptyRuleForm(): IrcRuleForm {
 	return {
-		name: '', enabled: true, channels: [], announcers: '', lines: [{ pattern: '', optional: false }], url: '', accept_notice: false,
+		name: '', enabled: true, channels: [], announcers: '', free_words: '', lines: [{ pattern: '', optional: false }], url: '', accept_notice: false,
 		multiline_seconds: '', passkey: '', clear_passkey: false, kinds: ['movie', 'tv', 'music'], priority: 25, tags: [], downloader_id: 0,
 		allow_local_network: false, freeleech: 'any', categories: '', exclude_categories: ''
 	};
@@ -100,7 +100,7 @@ export function emptyRuleForm(): IrcRuleForm {
 export function ruleFormFrom(r: IrcRule): IrcRuleForm {
 	const d = r.definition;
 	return {
-		name: r.name, enabled: r.enabled, channels: [...(d.channels ?? [])], announcers: (d.announcers ?? []).join('\n'),
+		name: r.name, enabled: r.enabled, channels: [...(d.channels ?? [])], announcers: (d.announcers ?? []).join('\n'), free_words: (d.free_words ?? []).join('\n'),
 		lines: (d.lines ?? []).map((l) => ({ pattern: l.pattern, optional: !!l.optional })), url: d.url, accept_notice: !!d.accept_notice,
 		multiline_seconds: d.multiline_timeout_ms ? d.multiline_timeout_ms / 1000 : '', passkey: '', clear_passkey: false,
 		kinds: [...(r.kinds ?? [])], priority: r.priority, tags: [...(r.tags ?? [])], downloader_id: r.downloader_id ?? 0,
@@ -130,6 +130,8 @@ export function ruleBody(f: IrcRuleForm, kept?: IrcRule): Record<string, unknown
 		accept_notice: f.accept_notice,
 		multiline_timeout_ms: Math.max(0, Math.round(seconds * 1000))
 	};
+	const freeWords = splitPatterns(f.free_words);
+	if (freeWords.length) definition.free_words = freeWords;
 	if (kept?.definition.fields) definition.fields = kept.definition.fields;
 	if (kept?.definition.secret_fields) definition.secret_fields = kept.definition.secret_fields;
 	const body: Record<string, unknown> = {

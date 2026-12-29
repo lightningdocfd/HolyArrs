@@ -49,8 +49,8 @@ type SASL struct {
 // Timing holds the delays the client uses. Zero fields take the defaults;
 // tests shrink them.
 type Timing struct {
-	IdleTimeout  time.Duration // silence before we send our own PING (4m)
-	PingTimeout  time.Duration // further silence before we drop (2m)
+	IdleTimeout  time.Duration // silence before we send our own PING (5m)
+	PingTimeout  time.Duration // further silence before we drop (1m)
 	BackoffMin   time.Duration // first reconnect delay (5s)
 	BackoffMax   time.Duration // reconnect delay cap (5m)
 	StableAfter  time.Duration // uptime that resets the backoff (2m)
@@ -61,10 +61,10 @@ type Timing struct {
 	SendInterval time.Duration // spacing of lines after a burst (500ms)
 	SendBurst    int           // lines sent without spacing (4)
 	InviteWait   time.Duration // wait for an INVITE before joining anyway (3s)
-	JoinConfirm  time.Duration // wait for our JOIN to be echoed (45s)
-	SlowRetry    time.Duration // retry delay for bans and similar refusals (15m)
+	JoinConfirm  time.Duration // wait for our JOIN to be echoed (1m)
+	SlowRetry    time.Duration // retry delay for bans and similar refusals (30m)
 	RegisterWait time.Duration // deadline for the welcome (120s)
-	LongRetry    time.Duration // reconnect delay after a ban, a refused login or a bad certificate (15m)
+	LongRetry    time.Duration // reconnect delay after a ban, a refused login or a bad certificate (30m)
 }
 
 func (t Timing) withDefaults() Timing {
@@ -73,8 +73,11 @@ func (t Timing) withDefaults() Timing {
 			*v = def
 		}
 	}
-	d(&t.IdleTimeout, 4*time.Minute)
-	d(&t.PingTimeout, 2*time.Minute)
+	// Servers commonly ping every one to three minutes, so five minutes of
+	// silence means the pings have stopped; a live server then answers ours
+	// within seconds.
+	d(&t.IdleTimeout, 5*time.Minute)
+	d(&t.PingTimeout, time.Minute)
 	d(&t.BackoffMin, 5*time.Second)
 	d(&t.BackoffMax, 5*time.Minute)
 	d(&t.StableAfter, 2*time.Minute)
@@ -84,10 +87,16 @@ func (t Timing) withDefaults() Timing {
 	d(&t.CapWait, 10*time.Second)
 	d(&t.SendInterval, 500*time.Millisecond)
 	d(&t.InviteWait, 3*time.Second)
-	d(&t.JoinConfirm, 45*time.Second)
-	d(&t.SlowRetry, 15*time.Minute)
+	// A busy server may hold a JOIN for a while; a minute allows for that and
+	// still soon tells the person why a channel is quiet.
+	d(&t.JoinConfirm, time.Minute)
+	// What the two slow retries wait out, such as a ban, services that are
+	// away or a certificate to renew, is put right by a person and seldom in
+	// minutes. Twice an hour finds it soon without pressing the server, and
+	// Restart tries at once.
+	d(&t.SlowRetry, 30*time.Minute)
 	d(&t.RegisterWait, 120*time.Second)
-	d(&t.LongRetry, 15*time.Minute)
+	d(&t.LongRetry, 30*time.Minute)
 	if t.SendBurst <= 0 {
 		t.SendBurst = 4
 	}

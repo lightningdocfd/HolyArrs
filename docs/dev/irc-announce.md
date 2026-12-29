@@ -30,7 +30,7 @@ With the switch off, the Indexer routes let a rule's Indexer be paused, resumed 
 
 A rule that cannot be read for a moment (the store or the vault fails) stays as it was being read. When the reader starts, it marks every network and channel as not connected, so nothing left by a crash shows as joined.
 
-A refused server password, account or nick stops a network until **Restart**. A ban, a SASL service that is away or missing, and a certificate that fails its check are tried again after 15 minutes.
+A refused server password, account or nick stops a network until **Restart**. A ban, a SASL service that is away or missing, and a certificate that fails its check are tried again after 30 minutes, as are channels that refuse a join for a reason only a person can clear. A ban or an outage is rarely over in minutes, and twice an hour does not press the server. The other delays have their reasons beside them in `irc/client.go`.
 
 Outside connections go through `core/outbound`, so the local-network rules apply.
 

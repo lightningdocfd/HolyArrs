@@ -112,6 +112,9 @@
 					<option value="only">{t('irc.rule.freeleechOnly')}</option>
 				</select>
 			</Field>
+			<Field id="{uid}-free-words" label={t('irc.rule.freeWords')} hint={t('irc.rule.freeWordsHint')}>
+				<textarea id="{uid}-free-words" class="input mono" rows="2" bind:value={form.free_words} spellcheck="false" autocomplete="off" aria-describedby="{uid}-free-words-hint"></textarea>
+			</Field>
 			<Field id="{uid}-cats" label={t('irc.rule.categories')} hint={t('irc.rule.categoriesHint')}>
 				<textarea id="{uid}-cats" class="input mono" rows="2" bind:value={form.categories} spellcheck="false" autocomplete="off" aria-describedby="{uid}-cats-hint"></textarea>
 			</Field>

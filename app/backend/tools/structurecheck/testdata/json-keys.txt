@@ -930,6 +930,7 @@ free
 free_bytes
 free_space
 free_space_on_disk
+free_words
 freeleech
 freeleech_only
 french_versions

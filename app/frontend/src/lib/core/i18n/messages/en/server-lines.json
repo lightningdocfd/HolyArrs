@@ -3162,7 +3162,7 @@
 	"server.sources.this-site-needs-your-key-paste": "this site needs your key: paste it from your account on the site",
 	"server.sources.irc": "IRC {name}",
 	"server.sources.irc-announces": "IRC announces",
-	"server.sources.join-not-confirmed": "join not confirmed",
+	"server.sources.the-server-did-not-answer-the-join": "the server did not answer the join request",
 	"server.sources.no-such-channel": "no such channel",
 	"server.sources.no-such-rule": "no such rule",
 	"server.sources.same-channel-as-an-earlier-one": "same channel as an earlier one under the server's case mapping",

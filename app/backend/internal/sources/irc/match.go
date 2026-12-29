@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -251,7 +252,7 @@ func (m *Matcher) finish(msg Message, vars map[string]string) (*Release, error) 
 	rel := &Release{
 		Rule: m.rule.Name, Channel: msg.Channel, Announcer: msg.Nick, Title: title,
 		Category: get("category"), Indexer: get("indexer"), Uploader: get("uploader"), Tags: get("tags"),
-		Freeleech: isFreeleech(get("freeleech"), get("freeleech_percent")),
+		Freeleech: isFreeleech(get("freeleech"), get("freeleech_percent"), m.rule.FreeWords),
 		InfoHash:  normalizeInfoHash(get("infohash")),
 		Vars:      m.publicVars(vars),
 	}
@@ -289,21 +290,26 @@ func (m *Matcher) publicVars(vars map[string]string) map[string]string {
 	return out
 }
 
-func isFreeleech(flag, percent string) bool {
-	if p := strings.TrimSuffix(strings.TrimSpace(percent), "%"); p == "100" {
+// isFreeleech says whether an announce marked its Release free: a percentage
+// of 100 is the whole size, and a flag is free when it is one of the default
+// words or one the rule names. Anything else, such as a part discount, is not,
+// because a wrong yes costs upload ratio.
+func isFreeleech(flag, percent string, more []string) bool {
+	if strings.TrimSuffix(strings.TrimSpace(percent), "%") == "100" {
 		return true
 	}
-	return freeleechWords[strings.ToLower(strings.TrimSpace(flag))]
+	flag = strings.TrimSpace(flag)
+	if flag == "" {
+		return false
+	}
+	same := func(word string) bool { return strings.EqualFold(flag, strings.TrimSpace(word)) }
+	return slices.ContainsFunc(freeWords, same) || slices.ContainsFunc(more, same)
 }
 
-// freeleechWords is the allowlist of values that mean "free". Anything else,
-// such as a partial discount or "neutral", must not count, because a wrong
-// yes costs upload ratio.
-var freeleechWords = map[string]bool{
-	"fl": true, "free": true, "freeleech": true, "freeleech!": true, "yes": true, "y": true, "on": true,
-	"1": true, "true": true, "vip": true, "100": true, "100%": true,
-	"\u2605": true, "\u2b50": true, "\u2713": true, "\u2714": true, "\u2705": true, "\u2611": true,
-}
+// freeWords are the values that say free in plain English: the two names for
+// it, and the two ways of answering yes to "is it free?". A tracker's own
+// words and marks vary, so a rule names those itself.
+var freeWords = []string{"freeleech", "free", "yes", "true"}
 
 // normalizeInfoHash returns the hash as 40 lower case hex digits, or ""
 // when the text is neither 40 hex digits nor 32 base32 characters.

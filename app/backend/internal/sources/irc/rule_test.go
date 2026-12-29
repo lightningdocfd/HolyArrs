@@ -95,3 +95,14 @@ func TestRuleJSONRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestFreeWordLimits(t *testing.T) {
+	long := strings.Repeat("w", maxFreeWordBytes+1)
+	for name, words := range map[string][]string{"blank": {" "}, "long": {long}, "many": make([]string, maxFreeWords+1)} {
+		r := multiRule()
+		r.FreeWords = words
+		if _, err := NewMatcher(r); !errors.Is(err, ErrInvalidRule) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
