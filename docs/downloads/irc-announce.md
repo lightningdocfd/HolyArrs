@@ -84,6 +84,7 @@ A rule tells HolyArrs which lines are announces and how to read them. Press **Ad
 | **Torrent address** | Starts with `http://` or `https://` and a fixed host. `{name}` fills in a named group, `{passkey}` the passkey. Never type your key into the address: an address with a value after `passkey=`, `authkey=`, `torrent_pass=`, `key=`, `token=` or a similar key name, or with a long key-like run of letters and digits in its path, is refused. Put `{passkey}` there instead |
 | **Passkey** | Fills `{passkey}` in the address. Kept encrypted and never put in a Release |
 | **Freeleech** | **Any announce** (the default) or **Only freeleech**. See [Filter by freeleech and category](#filter-by-freeleech-and-category) |
+| **Other words for free** | Words this tracker uses to mark a Release free, one per line. See [Filter by freeleech and category](#filter-by-freeleech-and-category) |
 | **Only these categories** | Category patterns to read, one per line. Empty reads every category |
 | **Never these categories** | Category patterns to leave out, one per line |
 | **Use it for** | Movies, TV shows, Music |
@@ -101,7 +102,7 @@ Press **Save**. The rule is saved with its own Indexer, so it also shows under *
 
 A rule can leave out announces before they become Releases. Both filters are on the rule, under **Filters**.
 
-- **Freeleech.** **Any announce** reads every announce. **Only freeleech** reads an announce only when the announcer marks it free. The marker is the rule's `freeleech` group. The words `freeleech`, `fl`, `free`, `yes`, `y`, `on`, `1`, `true`, `vip`, `100`, `100%`, `freeleech!` and a star or check mark count as free, in any case, and so does a `freeleech_percent` of 100. Anything else, or no group, counts as not free.
+- **Freeleech.** **Any announce** reads every announce. **Only freeleech** reads an announce only when the announcer marks it free. The marker is the rule's `freeleech` group. The words `freeleech`, `free`, `yes` and `true` count as free, in any case, and so does a `freeleech_percent` of 100. A tracker may write something else: list its words under **Other words for free**, one per line. Anything else, or no group, counts as not free.
 - **Only these categories.** One pattern per line. An announce is read only when its category matches one of them. Leave it empty to read every category. An announce with no category is left out when this list is filled in.
 - **Never these categories.** One pattern per line. An announce whose category matches one of them is left out, even when it also matches the list above.
 
@@ -159,7 +160,7 @@ Press **Restart** to disconnect and connect again. It works while the network is
 
 **Symptom.** The network says **Failed** with `the server's certificate could not be checked`.
 **Cause.** The server's certificate is not trusted, for example a self-signed one. HolyArrs always checks it.
-**Fix.** Use a server with a valid certificate. There is no way to skip the check. HolyArrs tries again every 15 minutes, so a renewed certificate is picked up.
+**Fix.** Use a server with a valid certificate. There is no way to skip the check. HolyArrs tries again every 30 minutes, so a renewed certificate is picked up.
 
 **Symptom.** **Failed** with `SASL login failed`, `server password refused`, `server refused the nick` or a NickServ failure.
 **Cause.** The account, password or nick is wrong. HolyArrs stops and does not try again by itself.
@@ -167,7 +168,7 @@ Press **Restart** to disconnect and connect again. It works while the network is
 
 **Symptom.** **Failed** with `banned from the server`, or with a SASL message that the login services are away or not offered.
 **Cause.** The server banned you, or its login services are down or do not offer SASL PLAIN.
-**Fix.** HolyArrs tries again every 15 minutes by itself, and **Restart** tries now. For a ban that stays, ask the network's staff.
+**Fix.** HolyArrs tries again every 30 minutes by itself, and **Restart** tries now. For a ban that stays, ask the network's staff.
 
 **Symptom.** **Failed** with `the connection settings cannot be used`.
 **Cause.** The server address or a name has a form the client refuses.

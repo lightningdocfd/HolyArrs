@@ -145,6 +145,8 @@
 	"irc.rule.freeleech": "Freeleech",
 	"irc.rule.freeleechAny": "Any announce",
 	"irc.rule.freeleechOnly": "Only freeleech",
+	"irc.rule.freeWords": "Other words for free",
+	"irc.rule.freeWordsHint": "One per line. freeleech, free, yes and true already count. Add what this tracker writes instead.",
 	"irc.rule.freeleechHint": "Only freeleech reads an announce only when the announcer marks it free. The rule's fields must name which part of the line says so.",
 	"irc.rule.categories": "Only these categories",
 	"irc.rule.categoriesHint": "One pattern per line, for example Movies* or TV/HD. * matches any text and ? one character; case does not matter. Empty reads every category. An announce with no category is left out when this is filled in.",

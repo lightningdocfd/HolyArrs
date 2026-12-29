@@ -210,3 +210,11 @@ describe('saving a stored rule', () => {
 		expect(presetReady(p, { ...emptyPresetForm(), channel_key: 'k' })).toBe(true);
 	});
 });
+
+describe('other words for free', () => {
+	it('sends one word per line, and nothing when empty', () => {
+		const f = { ...emptyRuleForm(), free_words: 'gratis\n gratis \n0$ today\n' };
+		expect((ruleBody(f).definition as Record<string, unknown>).free_words).toEqual(['gratis', '0$ today']);
+		expect(ruleBody(emptyRuleForm()).definition).not.toHaveProperty('free_words');
+	});
+});

@@ -69,6 +69,7 @@ export interface IrcDefinition {
 	url: string;
 	fields?: Record<string, string>;
 	secret_fields?: string[];
+	free_words?: string[];
 	accept_notice?: boolean;
 	multiline_timeout_ms?: number;
 }
@@ -137,6 +138,7 @@ export interface IrcRuleForm {
 	lines: { pattern: string; optional: boolean }[];
 	url: string;
 	accept_notice: boolean;
+	free_words: string;
 	multiline_seconds: number | '';
 	passkey: string;
 	clear_passkey: boolean;

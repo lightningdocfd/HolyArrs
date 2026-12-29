@@ -151,7 +151,7 @@ func (s *session) sendJoin(cs *chanState) error {
 		if cs.joined || cs.pending || cs.blocked || cs.inviteWait {
 			return nil
 		}
-		s.c.emit(Event{Kind: EventJoinFailed, Channel: cs.cfg.Name, Reason: "join not confirmed"})
+		s.c.emit(Event{Kind: EventJoinFailed, Channel: cs.cfg.Name, Reason: "the server did not answer the join request"})
 		s.slowRetry(cs)
 		return nil
 	})

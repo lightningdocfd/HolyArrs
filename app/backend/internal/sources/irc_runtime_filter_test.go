@@ -48,7 +48,7 @@ func TestIRCFreeleechOnlyDropsPaidAnnounces(t *testing.T) {
 	if x.releaseCount(ircOther) != 0 || x.rt.Handled() != 0 || len(x.chosenCalls()) != 0 {
 		t.Fatalf("a paid announce got through: stored %d handled %d", x.releaseCount(ircOther), x.rt.Handled())
 	}
-	x.srv.announce("#announce", "Bot", ircCatLine(ircWanted, 2, "Movies/HD", " Freeleech!"))
+	x.srv.announce("#announce", "Bot", ircCatLine(ircWanted, 2, "Movies/HD", " Freeleech"))
 	x.settle(1)
 	rel := relByName(t, x.f, ircWanted)
 	if len(x.chosenCalls()) != 1 || x.rt.Filtered() != 1 {

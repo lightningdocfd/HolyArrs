@@ -347,13 +347,14 @@ func (w *lineWriter) paced(line string) bool {
 // quitAndClose says goodbye on a best effort basis, so the server frees our
 // nick at once instead of holding a ghost until it notices the reset. The
 // deadline is set first so a write stuck on a silent peer lets go of the
-// write lock, and nothing is written after QUIT.
+// write lock, and nothing is written after QUIT. No reason is sent: none is
+// needed, and channels would be shown it.
 func (w *lineWriter) quitAndClose() {
 	_ = w.conn.SetWriteDeadline(w.now().Add(quitWait))
 	w.wmu.Lock()
 	w.quitting = true
 	_ = w.conn.SetWriteDeadline(w.now().Add(quitWait))
-	_, _ = w.conn.Write([]byte("QUIT :bye\r\n"))
+	_, _ = w.conn.Write([]byte("QUIT\r\n"))
 	w.wmu.Unlock()
 	_ = w.conn.Close()
 }

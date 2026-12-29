@@ -11,6 +11,8 @@ import (
 // Limits on a rule, so a stored rule cannot cost much to run.
 const (
 	maxRuleLines     = 12
+	maxFreeWords     = 20
+	maxFreeWordBytes = 40
 	maxPatternBytes  = 2000
 	maxMessageBytes  = 2000
 	defaultMultiline = 3000   // milliseconds
@@ -59,6 +61,9 @@ type Rule struct {
 	// whose names look like secrets (passkey, token, secret, key, pass...)
 	// are left out as well.
 	SecretFields []string `json:"secret_fields,omitempty"`
+	// FreeWords are further values of the freeleech group that mean free,
+	// beside the default words. Letter case is ignored.
+	FreeWords []string `json:"free_words,omitempty"`
 }
 
 // releaseFields are the names Rule.Fields may map.
@@ -74,6 +79,7 @@ func (r Rule) clone() Rule {
 	r.Announcers = append([]string(nil), r.Announcers...)
 	r.Lines = append([]LinePattern(nil), r.Lines...)
 	r.SecretFields = append([]string(nil), r.SecretFields...)
+	r.FreeWords = append([]string(nil), r.FreeWords...)
 	if r.Fields != nil {
 		f := make(map[string]string, len(r.Fields))
 		for k, v := range r.Fields {
@@ -113,6 +119,14 @@ func (r Rule) compile() ([]*regexp.Regexp, template, error) {
 			if strings.TrimSpace(e) == "" {
 				return nil, nil, r.invalid("empty channel or announcer entry")
 			}
+		}
+	}
+	if len(r.FreeWords) > maxFreeWords {
+		return nil, nil, r.invalid("more than %d freeleech words", maxFreeWords)
+	}
+	for _, w := range r.FreeWords {
+		if strings.TrimSpace(w) == "" || len(w) > maxFreeWordBytes {
+			return nil, nil, r.invalid("a freeleech word is 1 to %d characters", maxFreeWordBytes)
 		}
 	}
 	res := make([]*regexp.Regexp, len(r.Lines))

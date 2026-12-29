@@ -82,7 +82,7 @@ func TestIRCFilterFreeleechSpellings(t *testing.T) {
 		t.Fatal(err)
 	}
 	only := IRCFilter{FreeleechOnly: true}
-	for spelling, want := range map[string]bool{"FL": true, "free": true, "Freeleech": true, "freeleech!": true, "yes": true, "On": true, "no": false, "-": false, "paid": false} {
+	for spelling, want := range map[string]bool{"free": true, "Freeleech": true, "YES": true, "true": true, "no": false, "-": false, "paid": false} {
 		rel, err := m.Match(irc.Message{Channel: "#a", Kind: irc.KindPrivmsg, Nick: "Bot", Text: "Some.Title 1GiB 5 " + spelling})
 		if err != nil || rel == nil {
 			t.Fatalf("%q: %v %v", spelling, rel, err)
