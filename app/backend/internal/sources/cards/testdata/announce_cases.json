@@ -18,7 +18,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -53,7 +53,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -88,7 +88,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "/msg ExampleBot enter {nick} {invite_key}"
+     "invite_command": "/msg ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -298,7 +298,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot,NickServ enter {invite_key}"
+     "invite_command": "ExampleBot,NickServ letmein {invite_key}"
     },
     "announcers": [
      "ExampleBot"
@@ -403,7 +403,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -438,7 +438,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -473,7 +473,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -508,7 +508,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -543,7 +543,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -578,7 +578,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      ""
@@ -613,7 +613,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -651,7 +651,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -687,7 +687,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -722,7 +722,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -757,7 +757,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -792,7 +792,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -827,7 +827,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -862,7 +862,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -897,7 +897,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -968,7 +968,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1003,7 +1003,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1041,7 +1041,7 @@
     },
     "channel": {
      "name": "#two words",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1076,7 +1076,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1111,7 +1111,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1146,7 +1146,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1181,7 +1181,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1216,7 +1216,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1251,7 +1251,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1286,7 +1286,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"
@@ -1321,7 +1321,7 @@
     },
     "channel": {
      "name": "#announce",
-     "invite_command": "ExampleBot enter {nick} {invite_key}"
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
     },
     "announcers": [
      "ExampleBot"

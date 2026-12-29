@@ -173,7 +173,7 @@ describe('a site from the list', () => {
 	const preset: IrcPreset = {
 		id: 'example', name: 'Example Tracker', about: '', kinds: ['movie'], network: 'ExampleNet', server: 'irc.example.org:6697', channel: '#announce',
 		sign_in: 'sasl', passkey: true, invite_key: true, channel_key: false, network_added: false, channel_added: false,
-		network_off: false, download_host: 'tracker.example.org', invite_bot: 'ExampleBot', invite_text: 'enter {nick} {invite_key}'
+		network_off: false, download_host: 'tracker.example.org', invite_bot: 'ExampleBot', invite_text: 'letmein {invite_key} {nick}'
 	};
 	const typed = { ...emptyPresetForm(), nick: ' holy ', password: 'pw', passkey: 'key1', invite_key: 'inv', channel_key: 'left over' };
 

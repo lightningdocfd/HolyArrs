@@ -17,7 +17,7 @@ func examplePreset(t *testing.T) *cards.Announce {
 	t.Helper()
 	p, err := cards.ParseAnnounce([]byte(`{"format":1,"id":"example","name":"Example Tracker","about":"A made-up tracker.","kinds":["movie"],
 "network":{"name":"ExampleNet","server":"irc.example.org:6697","sign_in":"sasl"},
-"channel":{"name":"#announce","invite_command":"ExampleBot enter {nick} {invite_key}"},
+"channel":{"name":"#announce","invite_command":"ExampleBot letmein {invite_key} {nick}"},
 "announcers":["ExampleBot"],"lines":[{"pattern":"^New: (?P<title>.+) id=(?P<id>[0-9]+)$"}],
 "url":"https://tracker.example.org/get/{id}?passkey={passkey}","source":"Made up for tests.","maintainers":["someone"]}`))
 	if err != nil {
@@ -54,7 +54,7 @@ func TestIRCPresetSetsUpNetworkChannelAndRule(t *testing.T) {
 		t.Fatal(err)
 	}
 	if cfg.Server != "irc.example.org:6697" || !cfg.TLS || cfg.SASL.Account != "holy" || cfg.SASL.Password != "a-password" ||
-		len(cfg.Channels) != 1 || cfg.Channels[0].InviteCommand != "ExampleBot enter {nick} an-invite-key" {
+		len(cfg.Channels) != 1 || cfg.Channels[0].InviteCommand != "ExampleBot letmein an-invite-key {nick}" {
 		t.Fatalf("config %v", cfg.Channels)
 	}
 	n, err := svc.GetNetwork(ctx, rule.NetworkID)
@@ -161,7 +161,7 @@ func TestIRCApplyListKeepsSecretsWhereTheyWereTyped(t *testing.T) {
 		"server":        func(p *cards.Announce) { p.Network.Server = "irc.example.net:6697" },
 		"channel":       func(p *cards.Announce) { p.Channel.Name = "#new" },
 		"announcer":     func(p *cards.Announce) { p.Announcers = []string{"Someone"} },
-		"invite":        func(p *cards.Announce) { p.Channel.InviteCommand = "OtherBot enter {nick} {invite_key}" },
+		"invite":        func(p *cards.Announce) { p.Channel.InviteCommand = "OtherBot letmein {invite_key} {nick}" },
 		"sign-in":       func(p *cards.Announce) { p.Network.SignIn = "nickserv" },
 	} {
 		got := apply(func(p *cards.Announce) { fix(p); move(p); p.Lines[0].Pattern = "^(?P<title>.+) (?P<id>[0-9]+)$" })
@@ -274,7 +274,7 @@ func TestIRCPresetSaysAndRefusesWhatItCannotUse(t *testing.T) {
 	listPreset(t, p)
 	list, err := svc.Presets(ctx)
 	if err != nil || list[0].DownloadHost != "tracker.example.org" || list[0].InviteBot != "ExampleBot" ||
-		list[0].InviteText != "enter {nick} {invite_key}" || list[0].NetworkOff {
+		list[0].InviteText != "letmein {invite_key} {nick}" || list[0].NetworkOff {
 		t.Fatalf("presets %+v %v", list, err)
 	}
 	if _, err := svc.SetupPreset(ctx, "example", examplePresetInput, domain.System); !errors.Is(err, ErrIRCChannelKey) {

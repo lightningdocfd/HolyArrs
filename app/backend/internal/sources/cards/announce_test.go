@@ -11,7 +11,7 @@ import (
 // A made-up tracker; no real site announces like this.
 const testAnnounce = `{"format":1,"id":"example","name":"Example Tracker","about":"A made-up tracker.","kinds":["movie"],
 "network":{"name":"ExampleNet","server":"irc.example.org:6697","sign_in":"sasl"},
-"channel":{"name":"#announce","invite_command":"ExampleBot enter {nick} {invite_key}"},
+"channel":{"name":"#announce","invite_command":"ExampleBot letmein {invite_key} {nick}"},
 "announcers":["ExampleBot"],"lines":[{"pattern":"^New: (?P<title>.+) id=(?P<id>[0-9]+)$"}],
 "url":"https://tracker.example.org/get/{id}?passkey={passkey}","source":"Made up for tests.","maintainers":["someone"]}`
 

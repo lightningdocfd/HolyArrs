@@ -269,7 +269,7 @@ test('a site from the list asks only for what is the person\'s own', async () =>
 	const preset = {
 		id: 'example', name: 'Example Tracker', about: 'A made-up tracker.', kinds: ['movie'], network: 'ExampleNet', server: 'irc.example.org:6697',
 		channel: '#announce', sign_in: 'sasl', passkey: true, invite_key: true, channel_key: false, network_added: false, channel_added: false,
-		network_off: false, download_host: 'tracker.example.org', invite_bot: 'ExampleBot', invite_text: 'enter {nick} {invite_key}'
+		network_off: false, download_host: 'tracker.example.org', invite_bot: 'ExampleBot', invite_text: 'letmein {invite_key} {nick}'
 	};
 	let sent: unknown;
 	await page.route('**/api/v1/irc/presets', (route) => route.fulfill({ json: { presets: [preset] } }));
@@ -284,7 +284,7 @@ test('a site from the list asks only for what is the person\'s own', async () =>
 	await expect(form.getByLabel('Server', { exact: true })).toHaveCount(0);
 	await expect(form.getByRole('button', { name: 'Save' })).toBeDisabled();
 	await expect(form.getByTestId('irc-preset-host')).toHaveText('Your passkey is sent to tracker.example.org.');
-	await expect(form.getByTestId('irc-preset-command')).toHaveText('To join, a private message is sent to ExampleBot: enter {nick} {invite_key}');
+	await expect(form.getByTestId('irc-preset-command')).toHaveText('To join, a private message is sent to ExampleBot: letmein {invite_key} {nick}');
 	await form.getByLabel('Nick', { exact: true }).fill('holylab');
 	await form.getByLabel('IRC password', { exact: true }).fill(passwordWord);
 	await form.getByLabel('Passkey', { exact: true }).fill(passkeyWord);
