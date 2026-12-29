@@ -1,7 +1,7 @@
 // IRC announce: the form to request mapping and the words for a network's state.
 import type { Tone } from '#lib/core/format.ts';
 import { t } from '#lib/core/i18n/i18n.svelte.ts';
-import type { IrcChannel, IrcChannelForm, IrcNetwork, IrcNetworkForm, IrcRule, IrcRuleForm, IrcState, IrcStatus } from './irc-types.ts';
+import type { IrcChannel, IrcChannelForm, IrcNetwork, IrcNetworkForm, IrcPreset, IrcPresetForm, IrcRule, IrcRuleForm, IrcState, IrcStatus } from './irc-types.ts';
 
 /** The longest invite command the server takes (the bot name and its text together). */
 export const inviteLimit = 501;
@@ -177,4 +177,26 @@ export function channelTone(c: { enabled: boolean; joined: boolean }, reason: st
 export function countsLine(s: IrcStatus['counts']): string {
 	const line = t('irc.counts', { joined: s.channels_joined, channels: s.channels, rules: s.rules_enabled, handled: s.announces_handled, dropped: s.announces_dropped });
 	return s.announces_filtered ? `${line} · ${t('irc.countsFiltered', { filtered: s.announces_filtered })}` : line;
+}
+
+export function emptyPresetForm(): IrcPresetForm {
+	return { nick: '', password: '', account: '', passkey: '', invite_key: '', channel_key: '' };
+}
+
+// Only what the site asks for goes, so a value left from a hidden field is never sent.
+export function presetBody(p: IrcPreset, f: IrcPresetForm): Record<string, unknown> {
+	const body: Record<string, unknown> = {};
+	if (!p.network_added) {
+		body.nick = f.nick.trim();
+		if (p.sign_in !== 'none' && f.password) body.password = f.password;
+		if (p.sign_in === 'sasl' && f.account.trim()) body.account = f.account.trim();
+	}
+	if (p.passkey) body.passkey = f.passkey;
+	if (p.invite_key && !p.channel_added) body.invite_key = f.invite_key;
+	if (p.channel_key && !p.channel_added && f.channel_key) body.channel_key = f.channel_key;
+	return body;
+}
+
+export function presetReady(p: IrcPreset | null, f: IrcPresetForm): boolean {
+	return !!p && (p.network_added || !!f.nick.trim()) && (!p.passkey || !!f.passkey) && (!p.invite_key || p.channel_added || !!f.invite_key);
 }
