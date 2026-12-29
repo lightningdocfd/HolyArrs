@@ -56,11 +56,13 @@ type Announce struct {
 	Announcers []string       `json:"announcers"`
 	Lines      []AnnounceLine `json:"lines"`
 	// URL is the download address; {passkey} is the person's own key.
-	URL                string            `json:"url"`
-	Fields             map[string]string `json:"fields,omitempty"`
-	SecretFields       []string          `json:"secret_fields,omitempty"`
-	AcceptNotice       bool              `json:"accept_notice,omitempty"`
-	MultilineTimeoutMS int               `json:"multiline_timeout_ms,omitempty"`
+	URL          string            `json:"url"`
+	Fields       map[string]string `json:"fields,omitempty"`
+	SecretFields []string          `json:"secret_fields,omitempty"`
+	// FreeWords are the tracker's own words for free, beside the default ones.
+	FreeWords          []string `json:"free_words,omitempty"`
+	AcceptNotice       bool     `json:"accept_notice,omitempty"`
+	MultilineTimeoutMS int      `json:"multiline_timeout_ms,omitempty"`
 	// Source says where the server, channel and line format came from.
 	Source      string   `json:"source"`
 	Maintainers []string `json:"maintainers"`

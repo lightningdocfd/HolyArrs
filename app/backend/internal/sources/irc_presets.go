@@ -79,7 +79,7 @@ func (in IRCPresetInput) GoString() string { return in.String() }
 func presetDefinition(p *cards.Announce) irc.Rule {
 	def := irc.Rule{
 		Channels: []string{p.Channel.Name}, Announcers: slices.Clone(p.Announcers), URL: p.URL,
-		SecretFields: slices.Clone(p.SecretFields), AcceptNotice: p.AcceptNotice, MultilineTimeoutMS: p.MultilineTimeoutMS,
+		SecretFields: slices.Clone(p.SecretFields), FreeWords: slices.Clone(p.FreeWords), AcceptNotice: p.AcceptNotice, MultilineTimeoutMS: p.MultilineTimeoutMS,
 	}
 	for _, l := range p.Lines {
 		def.Lines = append(def.Lines, irc.LinePattern{Pattern: l.Pattern, Optional: l.Optional})
@@ -132,7 +132,7 @@ func presetTerms(p *cards.Announce) string {
 // presetUpdate takes from an entry only how its lines are read.
 func presetUpdate(def irc.Rule, p *cards.Announce) irc.Rule {
 	next := presetDefinition(p)
-	def.Lines, def.Fields, def.SecretFields = next.Lines, next.Fields, next.SecretFields
+	def.Lines, def.Fields, def.SecretFields, def.FreeWords = next.Lines, next.Fields, next.SecretFields, next.FreeWords
 	def.AcceptNotice, def.MultilineTimeoutMS = next.AcceptNotice, next.MultilineTimeoutMS
 	return def
 }

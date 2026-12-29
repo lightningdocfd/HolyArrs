@@ -147,8 +147,8 @@ func TestIRCApplyListKeepsSecretsWhereTheyWereTyped(t *testing.T) {
 	}
 
 	const better = "^Added: (?P<title>.+) id=(?P<id>[0-9]+)$"
-	fix := func(p *cards.Announce) { p.Lines[0].Pattern = better }
-	if got := apply(fix); got.Definition.Lines[0].Pattern != better || got.Preset != "example" || got.ListChanged || told != 1 {
+	fix := func(p *cards.Announce) { p.Lines[0].Pattern, p.FreeWords = better, []string{"gratis"} }
+	if got := apply(fix); got.Definition.Lines[0].Pattern != better || !slices.Equal(got.Definition.FreeWords, []string{"gratis"}) || got.Preset != "example" || got.ListChanged || told != 1 {
 		t.Fatalf("a corrected line: %+v told %d", got, told)
 	}
 	if apply(fix); told != 1 {

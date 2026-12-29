@@ -1337,6 +1337,179 @@
      "someone"
     ]
    }
+  },
+  {
+   "name": "the tracker's words for free",
+   "ok": true,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ],
+    "free_words": [
+     "gratis",
+     "0$"
+    ]
+   }
+  },
+  {
+   "name": "too many free words",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ],
+    "free_words": [
+     "w0",
+     "w1",
+     "w2",
+     "w3",
+     "w4",
+     "w5",
+     "w6",
+     "w7",
+     "w8",
+     "w9",
+     "w10",
+     "w11",
+     "w12",
+     "w13",
+     "w14",
+     "w15",
+     "w16",
+     "w17",
+     "w18",
+     "w19",
+     "w20"
+    ]
+   }
+  },
+  {
+   "name": "an empty free word",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ],
+    "free_words": [
+     " "
+    ]
+   }
+  },
+  {
+   "name": "a free word too long",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot letmein {invite_key} {nick}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ],
+    "free_words": [
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   }
   }
  ],
  "escapes": [
