@@ -1,0 +1,60 @@
+{
+ "format": 1,
+ "id": "internetarchive",
+ "name": "Internet Archive",
+ "about": "Public domain and freely shared films, shows and music from archive.org.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": false,
+ "addresses": [
+  "https://archive.org"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 3000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/advancedsearch.php?q={text}+AND+format%3A%22Archive+BitTorrent%22&rows=50&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=btih&fl%5B%5D=item_size&fl%5B%5D=publicdate&output=json"
+ },
+ "search_text": "title",
+ "reader": {
+  "type": "json",
+  "items": "response.docs",
+  "fields": {
+   "date": {
+    "from": "publicdate"
+   },
+   "hash": {
+    "from": "btih"
+   },
+   "id": {
+    "from": "identifier"
+   },
+   "info": {
+    "template": "https://archive.org/details/{identifier}"
+   },
+   "link": {
+    "template": "https://archive.org/download/{identifier}/{identifier}_archive.torrent"
+   },
+   "size": {
+    "from": "item_size"
+   },
+   "title": {
+    "from": "title"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

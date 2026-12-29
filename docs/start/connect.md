@@ -12,7 +12,7 @@ HolyArrs does not download by itself. A **downloader** (qBittorrent, SABnzbd and
 ## Before you start
 
 - A downloader running and reachable from HolyArrs, with its address and password or API key.
-- A built-in site, or Prowlarr or Jackett with at least one site set up and its API key. Built-in sites need no Prowlarr or Jackett: see [Built-in sites](../../downloads/built-in-sites/).
+- A built-in site, or Prowlarr or Jackett with at least one site set up and its API key. Built-in sites need no Prowlarr or Jackett; HolyArrs fetches their list from the internet once (**Refresh list** when **Add-on updates** is off): see [Built-in sites](../../downloads/built-in-sites/).
 
 ## Connect a downloader
 

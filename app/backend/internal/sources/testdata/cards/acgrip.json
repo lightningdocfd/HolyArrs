@@ -1,0 +1,60 @@
+{
+ "format": 1,
+ "id": "acgrip",
+ "name": "ACG.RIP",
+ "about": "Anime, music and games from Chinese and Japanese groups.",
+ "languages": [
+  "zh",
+  "ja"
+ ],
+ "kinds": [
+  "tv",
+  "movie"
+ ],
+ "private": false,
+ "addresses": [
+  "https://acg.rip"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 3000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/.xml?term={text}"
+ },
+ "search_text": "title",
+ "latest": {
+  "path": "/.xml"
+ },
+ "reader": {
+  "type": "rss",
+  "items": "",
+  "fields": {
+   "date": {
+    "from": "pubDate"
+   },
+   "id": {
+    "from": "guid"
+   },
+   "info": {
+    "from": "link"
+   },
+   "link": {
+    "from": "enclosure@url"
+   },
+   "size": {
+    "from": "contentLength"
+   },
+   "title": {
+    "from": "title"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Patrocinadores"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: as series co mesmo nome xa se distinguen.** Unha película que vén en dous ficheiros agarda en Revisar en vez de entrar a medias, as descargas dos complementos quítanse despois de importalas, e todas as páxinas de Axustes teñen o mesmo aspecto. [Mira as novidades](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: os sitios dos indexadores veñen agora dunha lista en liña.** Pódese arranxar ou engadir un sitio sen unha versión nova, e os anuncios de torrents falsos xa non se escollen sós. [Mira as novidades](https://holyarrs.com/whats-new/)
 
 > Cada póster, tráiler e puntuación do teu HolyArrs vén dun servidor que manteño e pago eu mesmo, así segue sendo de balde para todo o mundo. Se HolyArrs fixo a túa noite de cine un pouco mellor, un patrocinio mantén as luces acesas para todos nós 💛
 >

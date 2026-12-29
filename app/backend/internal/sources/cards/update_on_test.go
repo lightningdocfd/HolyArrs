@@ -10,8 +10,9 @@ import (
 	"time"
 )
 
-// With "Add-on updates" off, Run never asks the list address.
+// With "Add-on updates" off and a list in use, Run never asks the list address.
 func TestRunFetchesNothingWhileOff(t *testing.T) {
+	defer UseForTest(shipped(t))()
 	for _, on := range []bool{false, true} {
 		var hits atomic.Int32
 		srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits.Add(1); http.NotFound(w, r) }))

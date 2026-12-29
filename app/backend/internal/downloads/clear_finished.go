@@ -83,7 +83,11 @@ func (m *Manager) ClearFinished(ctx context.Context, downloadID int64) {
 		m.clearOwnType(ctx, d, dr)
 		return
 	}
-	e, err := m.engine(ctx, dr)
+	e, left, err := m.engineToRemove(ctx, dr, &d)
+	if left != "" {
+		m.clearDone(ctx, downloadID)
+		return
+	}
 	var folder string
 	var seen bool // the files were on disk here before the clear
 	look := func() error {

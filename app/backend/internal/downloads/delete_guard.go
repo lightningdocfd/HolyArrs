@@ -34,8 +34,9 @@ func (m *Manager) sharedKeep(ctx context.Context, e Engine, dr domain.Downloader
 	out := map[string]string{}
 	linked := m.linkedCheck(ctx, dr)
 	if dr.Protocol == "usenet" {
-		// Its jobs share no files, but a Library file may be a link to them.
-		if domain.HasLinkPair(dr.PathMap) {
+		// Its jobs share no files, but a Library file may be a link to them,
+		// also one placed before the path pair for it was taken away.
+		if domain.HasLinkPair(dr.PathMap) || m.linksPlaced(ctx) {
 			for _, id := range ids {
 				if j, err := e.Get(ctx, id); err == nil {
 					if why := linked(j); why != "" {
@@ -122,6 +123,16 @@ func sharedWhy(dr domain.Downloader, jobs []Job, target Job, skip func(Job) bool
 		}
 	}
 	return ""
+}
+
+// linksPlaced says whether any import placed a link. Without one no Usenet
+// Downloader is asked where a job's files are.
+func (m *Manager) linksPlaced(ctx context.Context) bool {
+	if m.Store == nil {
+		return false
+	}
+	placed, err := mediafiles.LinksPlaced(ctx, m.Store.Read())
+	return placed || err != nil
 }
 
 // linkedWhy says why j's files must stay because a Library file is a link to

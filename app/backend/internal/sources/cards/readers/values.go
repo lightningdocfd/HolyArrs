@@ -2,6 +2,7 @@ package readers
 
 import (
 	"encoding/hex"
+	htmlesc "html"
 	"math"
 	"net/url"
 	"regexp"
@@ -14,12 +15,15 @@ var units = map[string]float64{
 	"b": 1, "bytes": 1, "byte": 1,
 	"kb": 1e3, "mb": 1e6, "gb": 1e9, "tb": 1e12,
 	"kib": 1 << 10, "mib": 1 << 20, "gib": 1 << 30, "tib": 1 << 40,
+	// French and Russian sites write their own.
+	"ko": 1 << 10, "mo": 1 << 20, "go": 1 << 30, "to": 1 << 40,
+	"кб": 1 << 10, "мб": 1 << 20, "гб": 1 << 30, "тб": 1 << 40,
 }
 
 // Size reads "1234", "1.4 GiB", "700MB" or "1,2 GB" into bytes. Sites that
 // write GB mostly mean GiB, so GB, MB and KB count as powers of 1024 too.
 func Size(s string) int64 {
-	s = strings.TrimSpace(strings.ReplaceAll(s, " ", " "))
+	s = strings.Join(strings.Fields(htmlesc.UnescapeString(s)), " ") // also no-break spaces
 	if s == "" {
 		return 0
 	}
@@ -68,9 +72,16 @@ func plainNumber(num string) string {
 	return strings.ReplaceAll(num, ",", "")
 }
 
+// dotted is a whole number with dots between its thousands, such as "1.234".
+var dotted = regexp.MustCompile(`^\d{1,3}(\.\d{3})+$`)
+
 // Count reads a whole number such as "1,204" or "12"; nil when there is none.
 func Count(s string) *int {
-	s = strings.ReplaceAll(strings.TrimSpace(s), ",", "")
+	// "1,234" and "1 234" are both a thousand and more.
+	s = strings.Join(strings.Fields(strings.ReplaceAll(htmlesc.UnescapeString(s), ",", "")), "")
+	if dotted.MatchString(s) {
+		s = strings.ReplaceAll(s, ".", "")
+	}
 	if s == "" {
 		return nil
 	}
@@ -109,7 +120,31 @@ func Date(s, order string) time.Time {
 			return t.UTC()
 		}
 	}
+	if m := agoRe.FindStringSubmatch(s); m != nil {
+		return ago(m[1], strings.ToLower(m[2]))
+	}
 	return slashedDate(s, order)
+}
+
+var agoRe = regexp.MustCompile(`(?i)^(\d{1,4})\s+(minute|hour|day|week|month|year)s?\s+ago$`)
+
+// ago is the time of an age such as "3 days ago".
+func ago(count, unit string) time.Time {
+	n, _ := strconv.Atoi(count)
+	now := time.Now().UTC()
+	switch unit {
+	case "minute":
+		return now.Add(-time.Duration(n) * time.Minute)
+	case "hour":
+		return now.Add(-time.Duration(n) * time.Hour)
+	case "day":
+		return now.AddDate(0, 0, -n)
+	case "week":
+		return now.AddDate(0, 0, -7*n)
+	case "month":
+		return now.AddDate(0, -n, 0)
+	}
+	return now.AddDate(-n, 0, 0)
 }
 
 var slashed = regexp.MustCompile(`^(\d{1,2})/(\d{1,2})/(\d{4})(?:,? (\d{1,2}):(\d{2})(?::(\d{2}))?)?$`)
@@ -139,7 +174,7 @@ func slashedDate(s, order string) time.Time {
 func siteDate(s, order string, offset int) time.Time {
 	t := Date(s, order)
 	s = strings.TrimSpace(s)
-	if offset == 0 || t.IsZero() {
+	if offset == 0 || t.IsZero() || agoRe.MatchString(s) {
 		return t
 	}
 	if _, err := strconv.ParseInt(s, 10, 64); err == nil {
@@ -168,6 +203,9 @@ func InfoHash(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	if strings.HasPrefix(s, "magnet:") {
 		return magnetHash(s)
+	}
+	if strings.Trim(s, "0") == "" {
+		return "" // sites write all zeros for "no hash"
 	}
 	if len(s) == 40 {
 		if _, err := hex.DecodeString(s); err == nil {

@@ -182,7 +182,7 @@ func TestDownloaderAttemptRoutesRedactAndAbandon(t *testing.T) {
 	if len(answer.Attempts) != 1 {
 		t.Fatalf("attempts %#v", answer.Attempts)
 	}
-	allowed := map[string]bool{"id": true, "downloader_id": true, "release_id": true, "slot_id": true, "state": true, "created_at": true, "updated_at": true}
+	allowed := map[string]bool{"id": true, "downloader_id": true, "release_id": true, "slot_id": true, "state": true, "created_at": true, "updated_at": true, "release_name": true}
 	for key := range answer.Attempts[0] {
 		if !allowed[key] {
 			t.Fatalf("unexpected public field %q", key)

@@ -8,13 +8,13 @@ import (
 	"testing"
 )
 
-// 0287 widens the Source format check for IRC rules without touching a Source
+// 0306 widens the Source format check for IRC rules without touching a Source
 // or Release that is already stored, and adds the network, channel and rule
 // tables with their checks and cascades.
 func TestIRCAnnounceMigration(t *testing.T) {
 	dir := t.TempDir()
 	ctx := context.Background()
-	old, err := Open(dir, Options{MainMigrations: upTo(t, 286)})
+	old, err := Open(dir, Options{MainMigrations: upTo(t, 305)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,11 +132,11 @@ func TestIRCAnnounceMigration(t *testing.T) {
 	}
 }
 
-// A Source table with no rows left still keeps its id counter through 0287.
+// A Source table with no rows left still keeps its id counter through 0306.
 func TestIRCAnnounceMigrationKeepsCounterWithNoSources(t *testing.T) {
 	dir := t.TempDir()
 	ctx := context.Background()
-	old, err := Open(dir, Options{MainMigrations: upTo(t, 286)})
+	old, err := Open(dir, Options{MainMigrations: upTo(t, 305)})
 	if err != nil {
 		t.Fatal(err)
 	}

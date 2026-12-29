@@ -41,7 +41,7 @@ The [HolyArrs Indexers list](https://github.com/HolyArrs/HolyArrs-Indexers) can 
 
 HolyArrs adds the network, the channel and the rule for you. It always uses TLS. If you already added the site's server, it is used as it is, with its nick and passwords. If that network is switched off, it stays off and the form says so.
 
-The list is the same one that brings the built-in sites, so it arrives with **Add-on updates** on. When the list corrects a site's line patterns, rules you added from it take the correction. A rule whose lines you change yourself is yours from then on.
+The list is the same one that brings the sites HolyArrs searches. It is fetched when HolyArrs has none yet, and kept up to date while **Add-on updates** is on. When the list corrects a site's line patterns, rules you added from it take the correction. A rule whose lines you change yourself is yours from then on.
 
 Nothing else is taken by itself. If the list names another server, sign-in, channel, invite command, announcer or download address, or lines this version cannot read, the rule says so and keeps working as it was. Check with the site, then add it again. If the list drops the site, the rule is switched off and says **No longer on the list**. Switch it on to keep using it as your own.
 
@@ -58,7 +58,7 @@ If your site is not on the list, or the button is not there, add it by hand as b
 
 Passwords are kept encrypted and never shown again. When you change a network, leave a password empty to keep it, or tick the box to remove it.
 
-If you move a network to another host, or turn **Use TLS** off, type its passwords again. Saving also removes the channel keys and invite commands of its channels; type them again on each channel. This way a saved password or key is never sent to a new server, or without TLS, by itself. With **Use TLS** off, passwords and keys are sent as plain text, and the form says so.
+If you move a network to another host or port, or turn **Use TLS** off, type its passwords again. Saving also removes the channel keys and invite commands of its channels; type them again on each channel. This way a saved password or key is never sent to a new server, or without TLS, by itself. With **Use TLS** off, passwords and keys are sent as plain text, and the form says so.
 
 Leave **Reach the local network** off for servers on the internet.
 
@@ -81,7 +81,7 @@ A rule tells HolyArrs which lines are announces and how to read them. Press **Ad
 | **Read these channels** | The channels of this network the announcer posts in |
 | **Announcer nicks** | One per line. Lines from anyone else are ignored |
 | **Line patterns** | One regular expression per line of the announce, in order |
-| **Torrent address** | Starts with `http://` or `https://` and a fixed host. `{name}` fills in a named group, `{passkey}` the passkey. Never type your key into the address: an address with a value after `passkey=`, `authkey=`, `torrent_pass=`, `key=`, `token=` or a similar key name is refused. Put `{passkey}` there instead |
+| **Torrent address** | Starts with `http://` or `https://` and a fixed host. `{name}` fills in a named group, `{passkey}` the passkey. Never type your key into the address: an address with a value after `passkey=`, `authkey=`, `torrent_pass=`, `key=`, `token=` or a similar key name, or with a long key-like run of letters and digits in its path, is refused. Put `{passkey}` there instead |
 | **Passkey** | Fills `{passkey}` in the address. Kept encrypted and never put in a Release |
 | **Freeleech** | **Any announce** (the default) or **Only freeleech**. See [Filter by freeleech and category](#filter-by-freeleech-and-category) |
 | **Only these categories** | Category patterns to read, one per line. Empty reads every category |
@@ -91,7 +91,7 @@ A rule tells HolyArrs which lines are announces and how to read them. Press **Ad
 
 Name the parts of a line with named groups, as in `(?P<title>.+)`. The groups HolyArrs reads are `title`, `size`, `url`, `freeleech` and `category`. The title, size and address make the Release. A size in `KB`, `MB`, `GB` or `TB` counts in thousands, so `4.20 GB` is 4.2 GB, and `KiB`, `MiB`, `GiB` or `TiB` counts in 1024s. A single comma with one or two digits after it is a decimal point, as in `1,5 GB`; in `1,234 MB` it separates thousands. Colour and style codes in the line, and spaces at its ends, are ignored before the patterns are tried. Channel names and nicks match in any letter case. The freeleech and category groups are used by the filters below, and a Release keeps them so you can see them in the Releases list.
 
-For an announce of several lines, add a pattern for each line. Press **Optional** on a line the tracker sometimes leaves out. **Wait for the next line (seconds)** is how long the whole announce may take. Empty uses 3.
+For an announce of several lines, add a pattern for each line. Press **Optional** on a line the tracker sometimes leaves out. **Wait for the next line (seconds)** is how long HolyArrs waits for each following line, counted from the line before it. Empty uses 3.
 
 Tick **Also read notices** only if the announcer posts in NOTICE lines. By default only normal messages count.
 
@@ -159,15 +159,15 @@ Press **Restart** to disconnect and connect again. It works while the network is
 
 **Symptom.** The network says **Failed** with `the server's certificate could not be checked`.
 **Cause.** The server's certificate is not trusted, for example a self-signed one. HolyArrs always checks it.
-**Fix.** Use a server with a valid certificate. There is no way to skip the check.
+**Fix.** Use a server with a valid certificate. There is no way to skip the check. HolyArrs tries again every 15 minutes, so a renewed certificate is picked up.
 
-**Symptom.** **Failed** with `SASL login failed`, `server password refused` or a NickServ failure.
-**Cause.** The account or password is wrong, or the server does not offer SASL PLAIN.
+**Symptom.** **Failed** with `SASL login failed`, `server password refused`, `server refused the nick` or a NickServ failure.
+**Cause.** The account, password or nick is wrong. HolyArrs stops and does not try again by itself.
 **Fix.** Check the SASL account and password, or use the NickServ password instead. Then press **Restart**.
 
-**Symptom.** **Failed** with `banned from the server` or `server refused the nick`.
-**Cause.** The server banned you, or the nick is taken or not allowed.
-**Fix.** Pick another nick, or ask the network's staff. HolyArrs retries a ban slowly by itself.
+**Symptom.** **Failed** with `banned from the server`, or with a SASL message that the login services are away or not offered.
+**Cause.** The server banned you, or its login services are down or do not offer SASL PLAIN.
+**Fix.** HolyArrs tries again every 15 minutes by itself, and **Restart** tries now. For a ban that stays, ask the network's staff.
 
 **Symptom.** **Failed** with `the connection settings cannot be used`.
 **Cause.** The server address or a name has a form the client refuses.
@@ -204,9 +204,9 @@ If you take `irc_announce` out of `HOLYARRS_FLAGS`, the reader stops and **Setti
 ## Security
 
 - Passwords, channel keys, invite commands and passkeys are stored encrypted and are never shown or logged. The API gives only whether one is set.
-- A saved password or key is not sent to a new host, or without TLS, until you type it again.
+- A saved password or key is not sent to a new host or port, or without TLS, until you type it again.
 - The server's certificate is always checked.
-- The torrent address cannot leave the host it starts with.
+- An announce cannot change the fixed host at the start of the torrent address. If that site redirects the download, HolyArrs follows, as it does for any Indexer, and does not pass the address on as a referrer.
 - The IRC server uses the port you type, such as `6697`. See [Outside addresses](../run/outside-hosts.md#irc-servers-you-add).
 
 ## Related

@@ -420,6 +420,11 @@ func (a *Web) removeItem(w http.ResponseWriter, r *http.Request) {
 	kept := []FilesKept{}
 	err := a.onItem(r, true, func(e Engine, id string) error {
 		did, perr := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		if perr == nil {
+			if err := a.Manager().linkedJobByID(r.Context(), e, did, id); err != nil {
+				return err
+			}
+		}
 		files, why := in.DeleteFiles, ""
 		if files && perr == nil {
 			if why = a.Manager().sharedKeepByID(r.Context(), e, did, []string{id})[id]; why != "" {

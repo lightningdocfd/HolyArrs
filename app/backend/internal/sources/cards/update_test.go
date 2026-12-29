@@ -63,7 +63,7 @@ func TestUpdaterSwapsSavesAndRefuses(t *testing.T) {
 	if err := u.Check(ctx); err == nil || !strings.Contains(err.Error(), "signature") {
 		t.Fatalf("other key: %v", err)
 	}
-	if Current()[id].Name == "Wrong key" {
+	if Current()[id] != nil {
 		t.Fatal("unsigned list used")
 	}
 
@@ -87,9 +87,9 @@ func TestUpdaterSwapsSavesAndRefuses(t *testing.T) {
 	}
 }
 
-// A card the list names but this version cannot use must not take its site
-// away: the built-in card stays.
-func TestBuiltinCardStaysWhenTheListHasNoUsableOne(t *testing.T) {
+// A card the list names but this version cannot use gives no site, and takes
+// no other one away.
+func TestUnusableCardOnlyLosesItsOwnSite(t *testing.T) {
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
 	u := &Updater{Keys: []ed25519.PublicKey{pub}}
 	id := firstID(t)
@@ -111,8 +111,8 @@ func TestBuiltinCardStaysWhenTheListHasNoUsableOne(t *testing.T) {
 			if err := u.apply(sign(t, priv, payload)); err != nil {
 				t.Fatal(err)
 			}
-			if got := Current()[id]; got == nil || got != Builtin()[id] {
-				t.Fatalf("%s: want the built-in card, got %+v", id, got)
+			if got := Current()[id]; got != nil {
+				t.Fatalf("%s: want no card, got %+v", id, got)
 			}
 			if got := Current()[other["id"].(string)]; got == nil || got.Name != "Fixed" {
 				t.Fatalf("the list's good cards must still be used, got %+v", got)
@@ -121,7 +121,7 @@ func TestBuiltinCardStaysWhenTheListHasNoUsableOne(t *testing.T) {
 	}
 }
 
-// A site the signed list leaves out is turned off: no built-in card comes back.
+// A site the signed list leaves out is turned off.
 func TestSiteLeftOutOfTheListIsTurnedOff(t *testing.T) {
 	t.Cleanup(func() { current.Store(nil); currentCounter.Store(0) })
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
@@ -154,7 +154,7 @@ func TestUpdaterRefusesRedirectAndHTTP(t *testing.T) {
 	}
 }
 
-func TestNoKeysMeansBuiltin(t *testing.T) {
+func TestNoKeysMeansNoSites(t *testing.T) {
 	u := &Updater{URL: "https://example.invalid/"}
 	if len(u.keys()) != 0 {
 		t.Skip("pinned keys are set")

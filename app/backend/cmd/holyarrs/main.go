@@ -742,7 +742,7 @@ func serve(ctx context.Context, c config, o runOpts) error {
 	pluginEvents.Store(pe)
 	uc.MetadataOn, uc.AddonUpdatesOn = hosted.Modes.Server, pe.AutoUpdatesOn
 	defer pe.StopAll()
-	runSiteCards(ctx, siteList, pe, hub, announceRules(ircs, ircRun))
+	runSiteCards(ctx, siteList, pe, s.Read(), hub, announceRules(ircs, ircRun))
 	au.SetPluginThemes(pe.Themes)
 	packs := newThemePacks(c, pe, au)
 	langs := newLanguages(c, pe, func() bool { return accounts.HasOwner(ctx, s.Read()) })

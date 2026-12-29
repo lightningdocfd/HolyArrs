@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -12,7 +13,7 @@ import (
 
 // The html reader takes a small part of CSS selectors, enough for result
 // tables: tag, #id, .class, [attr], [attr=v], [attr*=v], [attr^=v],
-// [attr$=v], :nth-child(n), :first-child, :last-child, a space between
+// [attr$=v], :nth-child(n), :nth-last-child(n), :first-child, :last-child, a space between
 // parts (anywhere inside) and > (directly inside). A field's "from" is
 // a selector inside the row; "&" or "" is the row itself. "attr" picks
 // an attribute instead of the text.
@@ -22,7 +23,7 @@ type compound struct {
 	id      string
 	classes []string
 	attrs   []attrTest
-	nth     int // 0 = any; -1 = last child
+	nth     int // 0 = any; below 0 counts from the end, -1 = last child
 }
 
 type attrTest struct{ name, op, val string }
@@ -159,18 +160,22 @@ func parseCompound(s string) (compound, error) {
 				c.nth, i = 1, i+1+len("first-child")
 			case strings.HasPrefix(rest, "last-child"):
 				c.nth, i = -1, i+1+len("last-child")
-			case strings.HasPrefix(rest, "nth-child("):
-				j := strings.IndexByte(rest, ')')
-				if j < 0 {
-					return c, fmt.Errorf("%q: nth-child( has no )", s)
+			case strings.HasPrefix(rest, "nth-child("), strings.HasPrefix(rest, "nth-last-child("):
+				name, in, _ := strings.Cut(rest, "(")
+				in, _, closed := strings.Cut(in, ")")
+				if !closed {
+					return c, fmt.Errorf("%q: %s( has no )", s, name)
 				}
-				n, err := strconv.Atoi(rest[len("nth-child("):j])
+				n, err := strconv.Atoi(in)
 				if err != nil || n < 1 {
-					return c, fmt.Errorf("%q: nth-child needs a number from 1", s)
+					return c, fmt.Errorf("%q: %s needs a number from 1", s, name)
 				}
-				c.nth, i = n, i+1+j+1
+				c.nth, i = n, i+1+len(name)+1+len(in)+1
+				if name == "nth-last-child" {
+					c.nth = -n
+				}
 			default:
-				return c, fmt.Errorf("%q: unknown :%s (known: first-child, last-child, nth-child(n))", s, rest)
+				return c, fmt.Errorf("%q: unknown :%s (known: first-child, last-child, nth-child(n), nth-last-child(n))", s, rest)
 			}
 		default:
 			return c, fmt.Errorf("%q: cannot read", s)
@@ -217,19 +222,16 @@ func (c *compound) match(n *html.Node) bool {
 		}
 	}
 	if c.nth != 0 {
-		pos, last := 0, true
-		for s := n.PrevSibling; s != nil; s = s.PrevSibling {
+		pos, next := 1, func(s *html.Node) *html.Node { return s.PrevSibling }
+		if c.nth < 0 {
+			next = func(s *html.Node) *html.Node { return s.NextSibling }
+		}
+		for s := next(n); s != nil; s = next(s) {
 			if s.Type == html.ElementNode {
 				pos++
 			}
 		}
-		for s := n.NextSibling; s != nil; s = s.NextSibling {
-			if s.Type == html.ElementNode {
-				last = false
-				break
-			}
-		}
-		if (c.nth == -1 && !last) || (c.nth > 0 && pos+1 != c.nth) {
+		if pos != max(c.nth, -c.nth) {
 			return false
 		}
 	}
@@ -389,6 +391,14 @@ type htmlRow struct {
 }
 
 func (p *htmlPlan) rows(raw []byte) ([]row, error) {
+	low := bytes.ToLower(raw)
+	if !bytes.Contains(low, []byte("<html")) && !bytes.Contains(low, []byte("<table")) && !bytes.Contains(low, []byte("<tr")) {
+		return nil, ErrNotList // not a page: an error in json, or nothing
+	}
+	if bytes.HasPrefix(bytes.TrimSpace(low), []byte("<tr")) {
+		// Rows sent on their own: with no table around them they are dropped.
+		raw = slices.Concat([]byte("<table>"), raw, []byte("</table>"))
+	}
 	if !safeToParse(raw) {
 		return nil, ErrNotList
 	}
@@ -429,16 +439,26 @@ func (r htmlRow) get(path, at string) (string, bool) {
 	return strings.Join(strings.Fields(textOf(n)), " "), true
 }
 
+// inline tags only style part of a word, so their text joins what is around it.
+var inline = map[string]bool{"b": true, "i": true, "em": true, "strong": true, "u": true, "mark": true, "font": true, "wbr": true}
+
 func textOf(n *html.Node) string {
 	var b strings.Builder
 	var visit func(*html.Node)
 	visit = func(n *html.Node) {
 		if n.Type == html.TextNode {
 			b.WriteString(n.Data)
+			return
+		}
+		apart := !inline[n.Data]
+		if apart {
 			b.WriteByte(' ')
 		}
 		for c := n.FirstChild; c != nil; c = c.NextSibling {
 			visit(c)
+		}
+		if apart {
+			b.WriteByte(' ')
 		}
 	}
 	visit(n)

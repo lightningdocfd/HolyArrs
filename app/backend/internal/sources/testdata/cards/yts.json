@@ -1,0 +1,73 @@
+{
+ "format": 1,
+ "id": "yts",
+ "name": "YTS",
+ "about": "Small, good-quality movie encodes, searchable by name or IMDb id.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie"
+ ],
+ "private": false,
+ "addresses": [
+  "https://movies-api.accel.li"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2500,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/api/v2/list_movies.json?query_term={text}&limit=50&sort_by=date_added&order_by=desc"
+ },
+ "search_text": "imdb",
+ "latest": {
+  "path": "/api/v2/list_movies.json?limit=50&sort_by=date_added&order_by=desc"
+ },
+ "reader": {
+  "type": "json",
+  "items": "data.movies.*.torrents",
+  "fields": {
+   "date": {
+    "from": "date_uploaded_unix"
+   },
+   "hash": {
+    "from": "hash"
+   },
+   "id": {
+    "from": "hash"
+   },
+   "imdb": {
+    "from": "^imdb_code"
+   },
+   "info": {
+    "from": "^url"
+   },
+   "language": {
+    "from": "^language"
+   },
+   "leechers": {
+    "from": "peers"
+   },
+   "link": {
+    "from": "url"
+   },
+   "seeders": {
+    "from": "seeds"
+   },
+   "size": {
+    "from": "size_bytes"
+   },
+   "title": {
+    "template": "{^title} ({^year}) {quality} {type|web=WEBRip,bluray=BluRay,dvd=DVDRip} {audio_channels} {bit_depth|10=10bit,12=12bit} {video_codec} -YTS"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

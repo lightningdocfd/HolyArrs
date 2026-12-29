@@ -20,7 +20,11 @@ import (
 )
 
 // ConfigResult counts what applying a setup file did.
-type ConfigResult struct{ Added, Changed, Unchanged, Failed int }
+type ConfigResult struct {
+	Added, Changed, Unchanged, Failed int
+	// FailedSources are the places in the file of the Sources in Failed.
+	FailedSources []int
+}
 
 // applier sends the file to the app's own API, so each value passes the same
 // checks as one typed on a page.
@@ -64,6 +68,36 @@ func (c *ConfigFile) Apply(ctx context.Context, api http.Handler, mem Memory) Co
 	for _, s := range sections {
 		if s.name == "outside_lists" {
 			a.section(ctx, s)
+		}
+	}
+	return a.res
+}
+
+// SourceSite is the id of the site the file's nth Source is on, or "".
+func (c *ConfigFile) SourceSite(n int) string {
+	id, _ := c.lists["sources"][n]["site"].(string)
+	return id
+}
+
+// SourceCount is how many Sources the file has.
+func (c *ConfigFile) SourceCount() int { return len(c.lists["sources"]) }
+
+// AddSources adds the file's Sources at these places. HolyArrs already runs,
+// so one of that name somebody made meanwhile is left as it is.
+func (c *ConfigFile) AddSources(ctx context.Context, api http.Handler, mem Memory, places []int) ConfigResult {
+	a := &applier{file: c, api: api, mem: mem}
+	for _, s := range sections {
+		if s.name != "sources" {
+			continue
+		}
+		for _, n := range places {
+			item := c.lists[s.name][n]
+			name, _ := item[s.match].(string)
+			if cur, err := a.find(ctx, s.path, s.list, s.match, name); err == nil && cur != nil {
+				a.res.Unchanged++
+				continue
+			}
+			a.entry(ctx, s, n)
 		}
 	}
 	return a.res
@@ -115,10 +149,18 @@ func (a *applier) setting(ctx context.Context, s setting) {
 }
 
 func (a *applier) section(ctx context.Context, s section) {
-	for n, item := range a.file.lists[s.name] {
-		what := fmt.Sprintf("%s %q", s.name, item[s.match])
-		if err := a.item(ctx, s, what, item, a.file.secretItems[itemKey(s.name, n)]); err != nil {
-			a.fail(what, err)
+	for n := range a.file.lists[s.name] {
+		a.entry(ctx, s, n)
+	}
+}
+
+func (a *applier) entry(ctx context.Context, s section, n int) {
+	item := a.file.lists[s.name][n]
+	what := fmt.Sprintf("%s %q", s.name, item[s.match])
+	if err := a.item(ctx, s, what, item, a.file.secretItems[itemKey(s.name, n)]); err != nil {
+		a.fail(what, err)
+		if s.name == "sources" {
+			a.res.FailedSources = append(a.res.FailedSources, n)
 		}
 	}
 }

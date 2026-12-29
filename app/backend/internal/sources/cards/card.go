@@ -51,8 +51,15 @@ type Card struct {
 	Search    Request  `json:"search"`
 	// SearchText says what {text} holds: "" (title with the episode or
 	// year), "title", "episode_number" (Show 05) or "imdb" (the IMDb id,
-	// else the title).
-	SearchText  string              `json:"search_text,omitempty"`
+	// else the title), "imdb_then_title" (a movie by IMDb id, and by title
+	// when that finds nothing) or "episode_plain" (as episode_number, but 05
+	// where that asks for either of 05 and 5).
+	SearchText string `json:"search_text,omitempty"`
+	// CategoryJoin goes between the ids of {categories}; a comma without it.
+	CategoryJoin string `json:"category_join,omitempty"`
+	// MovedFrom are addresses the site left: a Source saved with one is called
+	// at the first of Addresses.
+	MovedFrom   []string            `json:"moved_from,omitempty"`
 	Latest      *Request            `json:"latest,omitempty"`
 	Categories  map[string][]string `json:"categories,omitempty"`
 	Reader      readers.Spec        `json:"reader"`
@@ -68,6 +75,11 @@ type SignIn struct {
 	// need format 2.
 	Name  string `json:"name,omitempty"`
 	Where string `json:"where,omitempty"`
+	// User is what the site calls a user id asked beside the key, which is not
+	// a secret; it fills {user}.
+	User string `json:"user,omitempty"`
+	// Refused404 says the site answers a key it doesn't know with "404 Not Found".
+	Refused404 bool `json:"refused_404,omitempty"`
 	// Login is the site's sign-in page, for type "password" (see login.go).
 	Login *Login `json:"login,omitempty"`
 }
@@ -89,7 +101,7 @@ type Request struct {
 }
 
 // Slots are the names a request may use.
-var Slots = []string{"text", "imdb", "imdb_number", "tmdb", "tvdb", "season", "episode", "category", "categories", "key", "cookie", "page", "limit"}
+var Slots = []string{"user", "text", "imdb", "imdb_number", "tmdb", "tvdb", "season", "episode", "category", "categories", "key", "cookie", "page", "limit"}
 
 // Kinds are the kinds of media a site can hold.
 var Kinds = []string{"movie", "tv", "music", "book"}
@@ -238,8 +250,8 @@ func (c *Card) Check() error {
 			}
 		}
 	}
-	if !has([]string{"", "title", "episode_number", "imdb"}, c.SearchText) {
-		bad(`search_text: "title", "episode_number" or "imdb"`)
+	if !has([]string{"", "title", "episode_number", "episode_plain", "imdb", "imdb_then_title"}, c.SearchText) {
+		bad(`search_text: "title", "episode_number", "episode_plain", "imdb" or "imdb_then_title"`)
 	}
 	checkReq("search", &c.Search)
 	if !strings.Contains(c.Search.Path+string(c.Search.Body), "{text}") && !strings.Contains(c.Search.Path+string(c.Search.Body), "{imdb") {
@@ -247,6 +259,9 @@ func (c *Card) Check() error {
 	}
 	if c.Latest != nil {
 		checkReq("latest", c.Latest)
+	}
+	if need["user"] != (c.SignIn.User != "") || c.SignIn.User != "" && (c.SignIn.Type != "key" || len(c.SignIn.User) > 40) {
+		bad(`{user} and sign_in.user (up to 40 characters) go together, with sign_in.type "key"`)
 	}
 	if need["key"] && c.SignIn.Type != "key" {
 		bad(`{key} needs sign_in.type "key"`)
@@ -325,6 +340,7 @@ type Query struct {
 	// Kinds asks for several at once, as a newest list does.
 	Kinds       []string
 	Key, Cookie string // from the secret store
+	User        string // the person's user id on the site
 	Page, Limit int
 }
 
@@ -347,7 +363,7 @@ func (c *Card) Build(r *Request, address string, q Query) (Built, error) {
 			for i, v := range parts {
 				out[i] = esc(v)
 			}
-			return strings.Join(out, ",")
+			return strings.Join(out, c.join(m))
 		})
 	}
 	path, query, hasQ := strings.Cut(r.Path, "?")
@@ -377,8 +393,16 @@ func (c *Card) Build(r *Request, address string, q Query) (Built, error) {
 	return out, nil
 }
 
+// join is what goes between the values of one slot.
+func (c *Card) join(slot string) string {
+	if slot == "{categories}" && c.CategoryJoin != "" {
+		return c.CategoryJoin
+	}
+	return ","
+}
+
 func (c *Card) values(q Query) map[string][]string {
-	v := map[string][]string{"text": {q.Text}, "key": {q.Key}, "cookie": {q.Cookie}, "tmdb": {q.TMDB}, "tvdb": {q.TVDB}}
+	v := map[string][]string{"user": {q.User}, "text": {q.Text}, "key": {q.Key}, "cookie": {q.Cookie}, "tmdb": {q.TMDB}, "tvdb": {q.TVDB}}
 	if n := readers.IMDb(q.IMDb); n != "" {
 		v["imdb_number"] = []string{fmt.Sprintf("%07s", n)}
 		v["imdb"] = []string{fmt.Sprintf("tt%07s", n)}

@@ -1,0 +1,118 @@
+{
+ "format": 1,
+ "id": "immortalseed",
+ "name": "ImmortalSeed",
+ "about": "Experimental. Private tracker for movies, shows and music.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": true,
+ "addresses": [
+  "https://immortalseed.me"
+ ],
+ "sign_in": {
+  "type": "cookie"
+ },
+ "pacing": {
+  "gap_ms": 5000,
+  "per_hour": 60,
+  "timeout_ms": 30000
+ },
+ "search": {
+  "path": "/browse.php?do=search&keywords={text}&search_type=t_name&category=0&include_dead_torrents=yes&sort=added&order=desc&selectedcats2={categories}",
+  "headers": {
+   "Cookie": "{cookie}"
+  }
+ },
+ "latest": {
+  "path": "/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc&selectedcats2={categories}",
+  "headers": {
+   "Cookie": "{cookie}"
+  }
+ },
+ "categories": {
+  "movie": [
+   "14",
+   "16",
+   "18",
+   "33",
+   "34",
+   "59",
+   "60",
+   "62",
+   "31",
+   "32",
+   "53",
+   "54"
+  ],
+  "music": [
+   "30",
+   "36",
+   "37",
+   "39"
+  ],
+  "tv": [
+   "4",
+   "6",
+   "8",
+   "9",
+   "47",
+   "48",
+   "63",
+   "64",
+   "7",
+   "58",
+   "67",
+   "31",
+   "32",
+   "53",
+   "54"
+  ]
+ },
+ "reader": {
+  "type": "html",
+  "items": "#sortabletable > tbody > tr",
+  "fields": {
+   "grabs": {
+    "from": "td:nth-child(6)"
+   },
+   "info": {
+    "from": "div > a[href*=details.php?id=]",
+    "attr": "href"
+   },
+   "leechers": {
+    "from": "td:nth-child(8)"
+   },
+   "link": {
+    "from": "a[href*=download.php?id=]",
+    "attr": "href"
+   },
+   "seeders": {
+    "from": "td:nth-child(7)"
+   },
+   "size": {
+    "from": "td:nth-child(5)"
+   },
+   "title": {
+    "from": ".tooltip-content > div",
+    "else": "div > a[href*=details.php?id=]"
+   }
+  },
+  "signed_out_if": [
+   "takelogin.php",
+   "You do not have permission to access this page"
+  ],
+  "blocked_if": [
+   "<title>Just a moment",
+   "Login Locked!"
+  ]
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

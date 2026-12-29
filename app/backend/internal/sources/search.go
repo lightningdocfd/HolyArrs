@@ -184,12 +184,6 @@ func secretValues(cfg Config) []string {
 		if cfg.APIKey != "" {
 			out = append(out, cfg.APIKey)
 		}
-	} else if cfg.Site == "iptorrents" && strings.Contains(cfg.APIKey, "://") {
-		// A pasted IPTorrents link: only its passkey is secret, not its
-		// path words, categories or search text.
-		if v := iptKeys(cfg.APIKey, cfg.SiteUser).passkey; len(v) >= 4 {
-			out = append(out, v)
-		}
 	} else {
 		for _, part := range strings.FieldsFunc(cfg.APIKey, func(r rune) bool { return r == '&' || r == ';' }) {
 			_, v, named := strings.Cut(part, "=")
@@ -709,6 +703,9 @@ func (s *Searcher) pauseQuietly(ctx context.Context, src domain.Source, cause er
 	var se *Error
 	if errors.As(cause, &se) {
 		kind, wait, detail = se.Kind, se.RetryAfter, se.Detail
+	}
+	if NoCard(cause) {
+		return kind, detail, 0, time.Time{}, false
 	}
 	_ = s.Store.Write(ctx, func(tx *sql.Tx) error {
 		var err error

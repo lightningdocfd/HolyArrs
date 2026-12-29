@@ -66,6 +66,11 @@ const handLines = { 'Because you have {name}': 'suggest',
 		'{name} needs you to finish signing in: press Test',
 		'{name} needs your user name and password',
 		'{name} needs your PID',
+		'paste only the key itself, not a whole link or cookie',
+		'{name} needs your browser cookie',
+		'{name} needs your user id and your passkey',
+		'{name} takes no browser cookie: remove this Source and add {name2} instead',
+		'{name} needs only your passkey, not a whole link or cookie; paste just that',
 		'{name} asks to sign in again',
 		'{name} signed HolyArrs in but still asks to sign in',
 		'{name} shows a check that only works in a browser; sign in with the browser cookie instead',
@@ -690,8 +695,10 @@ for (const [t, mod] of Object.entries(handLines)) if (!found.has(t)) found.set(t
 		if (!new RegExp(`"${kind}":\\s+\\{Label`).test(schedules)) say(kind.replace(/_/g, ' '), 'health');
 	}
 	// The Indexers tab: each built-in site's line, as sites_facts.go cardAbout sends it.
-	for (const m of read('sources/sites_facts.go').matchAll(/^\t"\w+":\s+\{About: "([^"]+)", Languages/gm)) say(m[1], 'sources');
-	for (const c of JSON.parse(read('sources/cards/cards.json')).cards) say(c.about.replace(/^Experimental\. | Needs your browser cookie\.$/g, ''), 'sources');
+	say(read('sources/sites_facts.go').match(/SiteFacts\{About: "([^"]+)"/)[1], 'sources');
+	// The words of the sites' cards (the list itself is the indexers site's), from the tests' copies.
+	for (const f of readdirSync(join(root, 'sources/testdata/cards')))
+		say(JSON.parse(read(`sources/testdata/cards/${f}`)).about.replace(/^Experimental\. | Needs your browser cookie\.$/g, ''), 'sources');
 	for (const m of read('sources/health.go').matchAll(/Text: "([^"]+)"[,}]/g)) say(m[1], 'sources');
 	for (const m of read('sources/bot_check.go').matchAll(/^\tBlock\w+:\s+"([^"]+)",/gm)) say(m[1], 'sources');
 	// Why a Source or a subtitle site rests (reasonText and siteReason).

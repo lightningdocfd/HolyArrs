@@ -288,6 +288,8 @@ func pauseWords(why string) string {
 		return "login refused"
 	case KindBroken, BlockSiteGone:
 		return "setup broken"
+	case BlockNoList:
+		return "waiting for the site list"
 	case KindBlocked:
 		return "blocked"
 	case BlockBotCheck:

@@ -232,7 +232,7 @@ func (h *EpisodeHandlers) listEpisodes(w http.ResponseWriter, r *http.Request) {
 			es.Reason = *s.LastReason
 		}
 		if sources.StuckChoice(s, now) {
-			es.Reason = sources.StuckChoiceReason
+			es.Reason = sources.StuckReason(r.Context(), db, s)
 		}
 		byItem[s.ItemID] = append(byItem[s.ItemID], es)
 	}

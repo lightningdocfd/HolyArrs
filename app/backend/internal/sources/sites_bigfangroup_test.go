@@ -34,7 +34,7 @@ func TestBigFANGroupSearchAndFeed(t *testing.T) {
 	}
 	it := items[0]
 	if !strings.Contains(it.Title, "Матрица") || it.Link != srv.URL+"/download.php?id=9876" ||
-		it.InfoURL != srv.URL+"/details.php?id=9876" || it.Size != 2000000000 || *it.Seeders != 34 || *it.Peers != 40 {
+		it.InfoURL != srv.URL+"/details.php?id=9876" || it.Size != 2<<30 || *it.Seeders != 34 || *it.Peers != 40 {
 		t.Fatalf("unexpected item: %+v", it)
 	}
 	if !strings.Contains(seen[0], "browse.php?") || !strings.Contains(seen[0], "search=The+Matrix") {
@@ -58,17 +58,21 @@ func TestBigFANGroupParseEdges(t *testing.T) {
 		row("https://evil.example/details.php?id=2", "1 GB", "1", "1") +
 		row("details.php?id=3", "unknown", "1", "1") + `</table>`
 	enc, _ := charmap.Windows1251.NewEncoder().Bytes([]byte(html))
-	items, err := parseBigFanGroup(enc, "https://bigfangroup.org")
+	items, err := readPage(t, "bigfangroup", "https://bigfangroup.org", string(enc))
 	if err != nil || len(items) != 1 {
 		t.Fatalf("err=%v items=%+v", err, items)
 	}
 	it := items[0]
-	if it.Title != "Фильм" || it.Size != 1500000000 || *it.Seeders != 1234 || *it.Peers != 2239 ||
+	if it.Title != "Фильм" || it.Size != 3<<29 || *it.Seeders != 1234 || *it.Peers != 2239 ||
 		it.Link != "https://bigfangroup.org/download.php?id=1&hit=1" {
 		t.Fatalf("item %+v seeders %d peers %d", it, *it.Seeders, *it.Peers)
 	}
-	if _, err := parseBigFanGroup([]byte(`{"error":"x"}`), "https://bigfangroup.org"); err == nil {
+	if _, err := readPage(t, "bigfangroup", "https://bigfangroup.org", `{"error":"x"}`); err == nil {
 		t.Fatal("a non-list answer gave no error")
+	}
+	// The ajax answer may be rows alone.
+	if items, err := readPage(t, "bigfangroup", "https://bigfangroup.org", row("details.php?id=4", "1 GB", "1.234", "0")); err != nil || len(items) != 1 || *items[0].Seeders != 1234 {
+		t.Fatalf("bare rows: %+v %v", items, err)
 	}
 }
 
@@ -94,8 +98,8 @@ func TestBigFANGroupMusicAndEmpty(t *testing.T) {
 // A page already in UTF-8 keeps its Cyrillic title as it is.
 func TestBigFANGroupUTF8Page(t *testing.T) {
 	html := `<table><tr><td><a href="browse.php?cat=1">c</a></td><td><a href="details.php?id=7">Матрица</a></td><td></td><td></td><td></td><td>700 МБ</td><td>3</td><td>1</td></tr></table>`
-	items, err := parseBigFanGroup([]byte(html), "https://bigfangroup.org")
-	if err != nil || len(items) != 1 || items[0].Title != "Матрица" || items[0].Size != 700000000 {
+	items, err := readPage(t, "bigfangroup", "https://bigfangroup.org", html)
+	if err != nil || len(items) != 1 || items[0].Title != "Матрица" || items[0].Size != 700<<20 {
 		t.Fatalf("err=%v items=%+v", err, items)
 	}
 }

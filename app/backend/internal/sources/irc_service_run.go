@@ -2,6 +2,7 @@ package sources
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -80,6 +81,22 @@ func (r IRCRuntimeRule) Keys() []string {
 	return []string{r.passkey}
 }
 
+// ircRuleError is one enabled rule that could not be made ready. kept says
+// the failure may pass, such as a read of the store or the vault failing, so
+// a rule already being read stays as it was.
+type ircRuleError struct {
+	id   int64
+	kept bool
+	err  error
+}
+
+func (e *ircRuleError) Error() string { return e.err.Error() }
+func (e *ircRuleError) Unwrap() error { return e.err }
+
+func ircRuleFailed(r IRCRule, kept bool, err error) error {
+	return &ircRuleError{r.ID, kept, fmt.Errorf("rule %s: %w", r.Name, err)}
+}
+
 // RuntimeRules returns the enabled rules of a network with their matchers built.
 // A rule that cannot be built is left out and named in the errors.
 func (s *IRCService) RuntimeRules(ctx context.Context, networkID int64) ([]IRCRuntimeRule, []error) {
@@ -96,17 +113,17 @@ func (s *IRCService) RuntimeRules(ctx context.Context, networkID int64) ([]IRCRu
 		}
 		var src domain.Source
 		if err := database.Get(ctx, db, "sources", r.SourceID, &src); err != nil {
-			errs = append(errs, fmt.Errorf("rule %s: %w", r.Name, err))
+			errs = append(errs, ircRuleFailed(r, !errors.Is(err, database.ErrNotFound), err))
 			continue
 		}
 		key, err := openRef(ctx, s.Vault, src.SecretRef, "passkey")
 		if err != nil {
-			errs = append(errs, fmt.Errorf("rule %s: %w", r.Name, err))
+			errs = append(errs, ircRuleFailed(r, true, err))
 			continue
 		}
 		m, err := irc.NewMatcher(ircEngineRule(r.Definition))
 		if err != nil {
-			errs = append(errs, fmt.Errorf("rule %s: %w", r.Name, err))
+			errs = append(errs, ircRuleFailed(r, false, err))
 			continue
 		}
 		out = append(out, IRCRuntimeRule{Rule: r, Source: src, Matcher: m, passkey: key})

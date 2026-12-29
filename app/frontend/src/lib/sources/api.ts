@@ -11,7 +11,7 @@ export interface SourceForm {
 	// site_user is the person's user id on a built-in site that asks for one beside the key.
 	named_site: string;
 	site_user: string;
-	// site_login is how an IPTorrents Source signs in: user id + passkey, or a browser cookie.
+	// site_login is how a password site signs in: the password ("passkey" here), or a browser cookie.
 	// 'passkey' also stands for the password of a site that signs in with one.
 	site_login: 'passkey' | 'cookie';
 	// site_secret is the second secret some sites ask beside the password.
@@ -189,8 +189,17 @@ export const passwordSite = (id: string) => siteByID(id)?.sign_in === 'password'
 // tokenSite says whether a password site trades the password for a token, so a browser cookie is no use there.
 export const tokenSite = (id: string) => siteByID(id)?.uses === 'avistaz';
 
-// asksUser says whether a site takes a user id beside the key (IPTorrents).
-export const asksUser = (id: string) => siteByID(id)?.sign_in === 'user_key';
+// asksUser says whether a site takes a user id beside the key.
+export const asksUser = (id: string) => !!siteByID(id)?.user;
+
+// userLabel is the field's name in the site's own words; the usual one is translated.
+export function userLabel(id: string): string {
+	const own = siteByID(id)?.user ?? '';
+	return !own || own.toLowerCase() === 'user id' ? t('settings.sources.siteUserLabel') : own[0].toUpperCase() + own.slice(1);
+}
+
+// noSiteList says the list of sites hasn't arrived: only the type a person adds by address is there.
+export const noSiteList = () => !!siteList.sites && siteList.sites.every((s) => s.id === 'unit3d');
 
 // cookieSite says whether a built-in site signs in only with the browser cookie.
 export const cookieSite = (id: string) => siteByID(id)?.sign_in === 'cookie';
@@ -289,7 +298,8 @@ export function formBody(f: SourceForm): Record<string, unknown> {
 		name: f.name.trim(),
 		format: f.format,
 		...(f.format === 'site' ? { site: f.site } : {}),
-		...(f.format === 'site' && (asksUser(f.site) || passwordSite(f.site))
+		...(f.format === 'site' && asksUser(f.site) ? { site_user: f.site_user.trim() } : {}),
+		...(f.format === 'site' && passwordSite(f.site)
 			? f.site_login === 'cookie'
 				? { site_login: 'cookie', site_agent: f.site_agent.trim() }
 				: { site_login: 'passkey', site_user: f.site_user.trim(), ...(passwordSite(f.site) && f.site_secret ? { site_secret: f.site_secret } : {}) }

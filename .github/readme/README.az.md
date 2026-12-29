@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsorlar"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: eyni adlı seriallar artıq bir-birindən ayrılır.** İki faylla gələn film yarımçıq əlavə olunmaq əvəzinə Baxış səhifəsində gözləyir, plaqinlərin yükləmələri idxaldan sonra silinir və bütün Ayarlar səhifələri eyni görünüşdədir. [Yeniliklərə baxın](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: indeksator saytları artıq onlayn siyahıdan gəlir.** Sayt yeni versiya olmadan düzəldilə və ya əlavə edilə bilər, saxta torrent elanları isə artıq öz-özünə seçilmir. [Yeniliklərə baxın](https://holyarrs.com/whats-new/)
 
 > HolyArrs-dakı hər poster, treyler və reytinq mənim özüm işlətdiyim və pulunu özüm ödədiyim serverdən gəlir, ona görə də hamı üçün pulsuz qalır. HolyArrs kino gecənizi bir az daha yaxşı etdisə, bir sponsor hamımız üçün işıqları yanılı saxlayır 💛
 >

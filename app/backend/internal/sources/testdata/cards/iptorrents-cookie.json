@@ -1,0 +1,76 @@
+{
+ "format": 2,
+ "id": "iptorrents-cookie",
+ "name": "IPTorrents (cookie)",
+ "about": "IPTorrents, signed in with your browser cookie.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": true,
+ "addresses": [
+  "https://iptorrents.com"
+ ],
+ "sign_in": {
+  "type": "cookie"
+ },
+ "pacing": {
+  "gap_ms": 3000,
+  "per_hour": 60,
+  "timeout_ms": 30000
+ },
+ "search": {
+  "path": "/t?o=seeders&q={text}",
+  "headers": {
+   "Cookie": "{cookie}"
+  }
+ },
+ "latest": {
+  "path": "/t?o=time",
+  "headers": {
+   "Cookie": "{cookie}"
+  }
+ },
+ "reader": {
+  "type": "html",
+  "items": "table#torrents tr",
+  "signed_out_if": [
+   "name=\"password\""
+  ],
+  "fields": {
+   "title": {
+    "from": "td.al a.hv",
+    "else": "td.al a",
+    "re": "^(.+?)(?:\\s*Loading\\.\\.\\.)?$"
+   },
+   "link": {
+    "from": "a[href^='/download.php/']",
+    "attr": "href"
+   },
+   "info": {
+    "from": "td.al a.hv",
+    "else": "td.al a",
+    "attr": "href"
+   },
+   "size": {
+    "from": "&",
+    "re": "(?i)^.*\\s([\\d.,]+\\s*[KMGT]i?B)\\b"
+   },
+   "seeders": {
+    "from": "td.t_seeders",
+    "else": "td:nth-last-child(2)"
+   },
+   "leechers": {
+    "from": "td.t_leechers",
+    "else": "td:nth-last-child(1)"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

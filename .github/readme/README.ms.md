@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: siri yang sama nama kini dibezakan.** Filem yang datang dalam dua fail menunggu di Semak dan tidak lagi masuk separuh sahaja, muat turun daripada pemalam dialih keluar selepas diimport, dan setiap halaman Tetapan kini sama rupanya. [Lihat perkara baharu](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: laman pengindeks kini datang daripada senarai dalam talian.** Sesebuah laman boleh dibaiki atau ditambah tanpa versi baharu, dan penyenaraian torrent palsu tidak lagi dipilih dengan sendirinya. [Lihat perkara baharu](https://holyarrs.com/whats-new/)
 
 > Setiap poster, treler dan skor dalam HolyArrs anda datang daripada pelayan yang saya jalankan dan bayar sendiri, supaya ia kekal percuma untuk semua orang. Jika HolyArrs menjadikan malam menonton filem anda sedikit lebih baik, seorang penaja membantu menghidupkan lampu untuk kita semua 💛
 >

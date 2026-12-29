@@ -1,0 +1,59 @@
+{
+ "format": 1,
+ "id": "torrentscsv",
+ "name": "TorrentsCSV",
+ "about": "An open database of torrents that anyone can search or download.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": false,
+ "addresses": [
+  "https://torrents-csv.com"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/service/search?q={text}&size=100"
+ },
+ "reader": {
+  "type": "json",
+  "items": "torrents",
+  "fields": {
+   "date": {
+    "from": "created_unix"
+   },
+   "hash": {
+    "from": "infohash"
+   },
+   "id": {
+    "from": "infohash"
+   },
+   "leechers": {
+    "from": "leechers"
+   },
+   "seeders": {
+    "from": "seeders"
+   },
+   "size": {
+    "from": "size_bytes"
+   },
+   "title": {
+    "from": "name"
+   }
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

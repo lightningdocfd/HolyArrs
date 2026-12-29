@@ -23,23 +23,27 @@ The engine does not import the database or the rest of the app. A rule is plain 
 
 A rule also carries what it keeps: `freeleech` (`any` or `only`), `categories` and `exclude_categories` on `irc_rules`. `irc_filter.go` holds the matching and the checks. The reader applies the filter before the queue, so a left-out announce is neither stored nor counted as read; `IRCRuntime.Filtered` counts it. A kept announce stores `freeleech` and `category` in the Release's `parsed` JSON, and the Release view shows them. Pick rules do not read them yet.
 
-Secrets follow two rules. A stored password or key is never sent to a new host or without TLS because of an edit alone: `changeNetwork` refuses a new host or TLS turned off with `ErrIRCSecretAgain` until each password is typed again and, when a channel keeps a key or an invite command, `clear_channel_secrets` is sent. The invite command is a secret too (kind `irc_invite_command`, `irc_channels.invite_secret_ref`); views give only `has_invite_command`. The old `invite_command` column stays and is read when no vault ref is set. A rule's torrent address may not carry a literal value under a known key parameter (`ircURLSecret`); the key goes through `{passkey}`.
+Secrets follow two rules. A stored password or key is never sent to a new server or without TLS because of an edit alone: `changeNetwork` refuses a new host or port, or TLS turned off, with `ErrIRCSecretAgain` until each password is typed again and, when a channel keeps a key or an invite command, `clear_channel_secrets` is sent. The invite command is a secret too (kind `irc_invite_command`, `irc_channels.invite_secret_ref`); views give only `has_invite_command`. The old `invite_command` column stays and is read when no vault ref is set. A rule's torrent address may not carry a literal value under a known key parameter (`ircURLSecret`); the key goes through `{passkey}`.
 
 The reader keeps the per-announce cost low. An announce reads the wanted Titles at most once every few seconds (`announceTitleRefs`) and skips the unmatched-name report the feed check makes. Each rule's last announce time and reason are kept in memory and written every few seconds and when the reader stops (`flushNotes`); the status route shows a note not written yet. A restart keeps the network out of every pass until its old loop has ended. The health entries of a removed or renamed network are dropped or renamed on the next pass.
 
 With the switch off, the Indexer routes let a rule's Indexer be paused, resumed and removed (`Handlers.IRCOn`), so turning the feature off strands nothing.
 
+A rule that cannot be read for a moment (the store or the vault fails) stays as it was being read. When the reader starts, it marks every network and channel as not connected, so nothing left by a crash shows as joined.
+
+A refused server password, account or nick stops a network until **Restart**. A ban, a SASL service that is away or missing, and a certificate that fails its check are tried again after 15 minutes.
+
 Outside connections go through `core/outbound`, so the local-network rules apply.
 
 ## Sites from the list
 
-The signed list the built-in sites come from can hold an `announce` section beside `cards`. Each entry names a network, a channel, the announcer, line patterns and the download address. The format is `cards.Announce`; its source of truth is the `announce/` folder of the [HolyArrs-Indexers](https://github.com/HolyArrs/HolyArrs-Indexers) repo.
+The signed list the sites come from can hold an `announce` section beside `cards`. Each entry names a network, a channel, the announcer, line patterns and the download address. The format is `cards.Announce`; its source of truth is the `announce/` folder of the [HolyArrs-Indexers](https://github.com/HolyArrs/HolyArrs-Indexers) repo.
 
 It is a section of its own so that older versions cope: they read `cards` and ignore other keys, while an unknown key on a card makes them skip that card. An entry with a higher `format` than `cards.AnnounceVersion` is skipped. An unknown key skips the entry, since it could change what the others mean.
 
 `SetupPreset` adds the network (switched off), channel and rule, then switches the network on, and takes its own steps back if one fails. The rule stores the entry's id in `irc_rules.preset`, and in `preset_terms` what the person agreed to: server, sign-in, channel, invite command, announcers and download address.
 
-`ApplyList` runs at start and after a newer list arrives. While an entry's terms are unchanged it takes the line patterns, field map, secret fields, notice setting and multi-line wait. A change to any of the terms, or an entry this version cannot run, is taken in no part; the rule view gives `list_changed`. A rule whose id a downloaded list no longer names is switched off (`list_removed`). Only a downloaded list can say that, since the built-in one may be older than the entry. Changing a rule's definition by hand clears `preset`; the page leaves the definition out of a save that did not change it. The list cannot turn on **Reach the local network** or turn TLS off.
+`ApplyList` runs at start and after a newer list arrives. While an entry's terms are unchanged it takes the line patterns, field map, secret fields, notice setting and multi-line wait. A change to any of the terms, or an entry this version cannot run, is taken in no part; the rule view gives `list_changed`. A rule whose id a downloaded list no longer names is switched off (`list_removed`). With no list in use nothing counts as removed. Changing a rule's definition by hand clears `preset`; the page leaves the definition out of a save that did not change it. The list cannot turn on **Reach the local network** or turn TLS off.
 
 An invite command from the list may not address a services account, a channel or a list of targets, because it is sent with the person's sign-in. `cards/testdata/announce_cases.json` holds cases that this app and the list repo's check both run.
 

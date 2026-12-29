@@ -55,6 +55,12 @@ type PlacedLink struct {
 	VersionID      int64
 }
 
+// LinksPlaced says whether any import placed a link.
+func LinksPlaced(ctx context.Context, db database.Querier) (placed bool, err error) {
+	err = db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM imports WHERE instr(result, '"linked":true') > 0)`).Scan(&placed)
+	return placed, err
+}
+
 // PlacedLinks lists the files of every import that placed links. Only those are
 // read, so without any this costs next to nothing.
 func PlacedLinks(ctx context.Context, db database.Lister) ([]PlacedLink, error) {

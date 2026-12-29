@@ -8,6 +8,7 @@ import (
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/outbound"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards"
 )
 
 // TopicSites is the live event for open pages: the sites, or how they
@@ -39,6 +40,8 @@ func (h *Handlers) refreshSites(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	case errors.Is(err, outbound.ErrOffline):
 		webserver.Fail(w, http.StatusConflict, "Offline mode is on")
+	case len(cards.Current()) == 0:
+		webserver.Fail(w, http.StatusBadGateway, "couldn't get the list of sites; check that HolyArrs can reach the internet")
 	default:
 		webserver.Fail(w, http.StatusBadGateway, "couldn't get the newest list of sites; the sites you see still work")
 	}

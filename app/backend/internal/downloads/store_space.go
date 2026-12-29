@@ -4,10 +4,13 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/jobs"
+	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources"
 )
@@ -83,6 +86,19 @@ func (m *Manager) spaceWaits(ctx context.Context) []spaceNotice {
 			out = append(out, *result.Wait)
 		}
 	}
+	return append(out, m.siteWaits(ctx)...)
+}
+
+// siteWaits are the Releases whose grab waits for their site's card.
+func (m *Manager) siteWaits(ctx context.Context) []spaceNotice {
+	var out []spaceNotice
+	for id, why := range jobs.LiveNotes(ctx, m.Store.Read(), KindGrab, "release_id", "site_wait") {
+		var rel domain.Release
+		if database.Get(ctx, m.Store.Read(), "releases", id, &rel) == nil {
+			out = append(out, spaceNotice{Name: rel.Name, Why: why})
+		}
+	}
+	slices.SortFunc(out, func(a, b spaceNotice) int { return strings.Compare(a.Name, b.Name) })
 	return out
 }
 

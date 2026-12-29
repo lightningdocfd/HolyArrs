@@ -71,7 +71,8 @@ func TestAnnounceSectionLeavesCardsAlone(t *testing.T) {
 }
 
 func TestDownloadedListBringsAnnounceEntries(t *testing.T) {
-	t.Cleanup(func() { current.Store(nil); currentCounter.Store(0); currentAnnounces.Store(nil) })
+	t.Cleanup(EmptyForTest())
+	t.Cleanup(NoAnnouncesForTest())
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
 	u := &Updater{Keys: []ed25519.PublicKey{pub}}
 	raw := withAnnounce(t, list(t, inUse()+1, "Renamed"), testAnnounce)

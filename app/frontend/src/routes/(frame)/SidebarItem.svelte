@@ -111,11 +111,11 @@
 	:global(.ui-sidebar.collapsed) .ui-sbi .flag { position: absolute; top: 6px; inset-inline-end: 8px; }
 	:global(.ui-sidebar.collapsed) .ui-sbi .label { opacity: 0; text-overflow: clip; }
 	:global(.ui-sidebar.collapsed) .ui-sbi .count { position: absolute; top: 1px; inset-inline: auto 1px; }
-	/* The dot as a button: a 44px target over the end of the row, outside the link. */
+	/* The dot as a button over the end of the row, outside the link: as tall as the row, so it never covers the heading above. */
 	.flag-pop { position: absolute; z-index: 2; inset-inline-end: -4px; top: 50%; translate: 0 -50%; }
-	.flag-pop :global(.trigger) { width: 35px; height: 44px; justify-content: center; border-radius: calc(9px * var(--radius-scale, 1)); }
+	.flag-pop :global(.trigger) { width: 35px; height: 36px; justify-content: center; border-radius: calc(9px * var(--radius-scale, 1)); }
 	.flag-pop :global(.trigger:hover) { background: color-mix(in srgb, var(--surface-3) 70%, transparent); }
 	
 	.tip { position: fixed; z-index: 80; translate: 0 -50%; padding: 5px 9px; border-radius: calc(7px * var(--radius-scale, 1)); background: var(--inverse); color: var(--inverse-text); font: var(--t-footnote); white-space: nowrap; pointer-events: none; box-shadow: var(--shadow-lift); }
-	@media (pointer: coarse) { .ui-sbi { min-height: 44px; } }
+	@media (pointer: coarse) { .ui-sbi { min-height: 44px; } .flag-pop :global(.trigger) { height: 44px; } }
 </style>

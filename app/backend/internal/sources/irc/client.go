@@ -64,7 +64,7 @@ type Timing struct {
 	JoinConfirm  time.Duration // wait for our JOIN to be echoed (45s)
 	SlowRetry    time.Duration // retry delay for bans and similar refusals (15m)
 	RegisterWait time.Duration // deadline for the welcome (120s)
-	LongRetry    time.Duration // reconnect delay after a ban notice or nick clash (15m)
+	LongRetry    time.Duration // reconnect delay after a ban, a refused login or a bad certificate (15m)
 }
 
 func (t Timing) withDefaults() Timing {
@@ -386,6 +386,15 @@ func (c *Client) dial(ctx context.Context) (net.Conn, error) {
 	return nil, abandon
 }
 
+// badCertificate says the error is a failed check of the server's certificate.
+func badCertificate(err error) bool {
+	var cv *tls.CertificateVerificationError
+	var ua x509.UnknownAuthorityError
+	var he x509.HostnameError
+	var ci x509.CertificateInvalidError
+	return errors.As(err, &cv) || errors.As(err, &ua) || errors.As(err, &he) || errors.As(err, &ci)
+}
+
 // runOnce is RunOnce that also reports when registration finished, or the
 // zero time if it never did.
 func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) {
@@ -406,7 +415,12 @@ func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) 
 		cancel()
 		if herr != nil {
 			_ = conn.Close()
-			return time.Time{}, fmt.Errorf("irc: tls: %w", herr)
+			err := fmt.Errorf("irc: tls: %w", herr)
+			if badCertificate(herr) {
+				// A certificate can be renewed or fixed, so ask again, but slowly.
+				err = &retryError{fmt.Errorf("%w: %w", ErrCertificate, err), c.tim.LongRetry}
+			}
+			return time.Time{}, err
 		}
 		conn = tc
 	}
@@ -426,7 +440,7 @@ func (c *Client) runOnce(ctx context.Context) (registered time.Time, err error) 
 		// cancels the pending farewell, so say it here instead.
 		if !stop() {
 			<-quitDone
-		} else if ctx.Err() != nil || errors.Is(err, ErrFatal) {
+		} else if ctx.Err() != nil || errors.Is(err, ErrFatal) || retryAfter(err) > 0 {
 			// Fatal failures such as a refused login also say goodbye,
 			// so the server does not log a dropped link.
 			s.w.quitAndClose()

@@ -40,7 +40,7 @@ func TestTorrent9SearchFeedAndGrabResolve(t *testing.T) {
 	if seen[0] != "/search_torrent/The%20Matrix%201999" {
 		t.Fatalf("search uri = %q", seen[0])
 	}
-	if items[0].Size != 2000000000 || *items[0].Seeders != 45 || *items[0].Peers != 50 {
+	if items[0].Size != 2<<30 || *items[0].Seeders != 45 || *items[0].Peers != 50 {
 		t.Fatalf("unexpected item: %+v", items[0])
 	}
 
@@ -78,7 +78,7 @@ func TestTorrent9CountsWithThousandsSeparators(t *testing.T) {
   <td><span>1,234</span></td>
   <td>2 345</td>
 </tr></tbody></table>`)
-	items, err := parseTorrent9(raw, "https://t9.example")
+	items, err := readPage(t, "torrent9", "https://t9.example", string(raw))
 	if err != nil || len(items) != 1 {
 		t.Fatalf("parse err=%v len=%d", err, len(items))
 	}

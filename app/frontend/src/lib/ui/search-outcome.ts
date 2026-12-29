@@ -5,7 +5,7 @@ import { listItem, serverWords } from '#lib/core/i18n/server-words.ts';
 export interface SkippedSource {
 	id: number;
 	name: string;
-	why: string; // Pause reason: rate_limited, down, blocked, login_refused, broken_definition, paused; or bot_check, site_ban, site_gone.
+	why: string; // Pause reason: rate_limited, down, blocked, login_refused, broken_definition, paused; or bot_check, site_ban, site_gone, site_list_missing.
 }
 
 export interface SearchOutcome {
@@ -19,7 +19,7 @@ export interface SearchOutcome {
 export const MEMBER_LINE = 'No results yet';
 
 // Pause reasons from the server, with the line each one gets.
-const reasonKey: Record<string, string> = { rate_limited: 'slowed', down: 'down', blocked: 'blocked', login_refused: 'keyRefused', broken_definition: 'broken', site_gone: 'broken', bot_check: 'botCheck', site_ban: 'siteBan' };
+const reasonKey: Record<string, string> = { rate_limited: 'slowed', down: 'down', blocked: 'blocked', login_refused: 'keyRefused', broken_definition: 'broken', site_gone: 'broken', site_list_missing: 'siteList', bot_check: 'botCheck', site_ban: 'siteBan' };
 
 /** Why one Source gave nothing, in lower case. */
 export function whyWords(why: string): string {

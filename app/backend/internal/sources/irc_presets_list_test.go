@@ -19,8 +19,8 @@ import (
 // The whole way of a site: a signed list is fetched, its entry is set up with
 // only what is the person's own, and an announce becomes a release.
 func TestIRCPresetFromASignedListToARelease(t *testing.T) {
-	cards.ForgetDownloadedForTest()
-	t.Cleanup(cards.ForgetDownloadedForTest)
+	t.Cleanup(cards.EmptyForTest())
+	t.Cleanup(cards.NoAnnouncesForTest())
 	shared, err := os.ReadFile("cards/testdata/announce_cases.json")
 	if err != nil {
 		t.Fatal(err)
@@ -33,7 +33,7 @@ func TestIRCPresetFromASignedListToARelease(t *testing.T) {
 	if err := json.Unmarshal(shared, &x); err != nil {
 		t.Fatal(err)
 	}
-	built, err := os.ReadFile("cards/cards.json")
+	built, err := os.ReadFile("cards/testdata/list.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,6 @@ func TestIRCPresetFromASignedListToARelease(t *testing.T) {
 	if err := json.Unmarshal(built, &list); err != nil {
 		t.Fatal(err)
 	}
-	list["counter"] = list["counter"].(float64) + 1
 	list["announce"] = []json.RawMessage{x.Cases[0].Entry}
 	payload, err := json.Marshal(list)
 	if err != nil {

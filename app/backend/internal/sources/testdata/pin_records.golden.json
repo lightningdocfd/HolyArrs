@@ -84,6 +84,7 @@
     "ProxySecretRef": null,
     "ProxyAllowLocal": false,
     "PathSecretRef": null,
+    "SiteSecretRef": null,
     "Tags": null,
     "MultiLanguages": null,
     "NoLanguageLanguages": null,

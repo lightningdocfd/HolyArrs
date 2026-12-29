@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: seriale o tej samej nazwie są teraz rozróżniane.** Film w dwóch plikach czeka w Do przejrzenia, zamiast wejść w połowie, pobrania z wtyczek są usuwane po imporcie, a każda strona w Ustawieniach wygląda tak samo. [Co nowego](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: strony indekserów pochodzą teraz z listy w internecie.** Stronę można naprawić lub dodać bez nowej wersji, a fałszywe torrenty nie są już wybierane same. [Co nowego](https://holyarrs.com/whats-new/)
 
 > Każdy plakat, zwiastun i ocena w twoim HolyArrs pochodzą z serwera, który sam utrzymuję i opłacam, żeby był darmowy dla wszystkich. Jeśli HolyArrs choć trochę umilił ci wieczór z filmem, sponsoring pozwala utrzymać to światło dla nas wszystkich 💛
 >

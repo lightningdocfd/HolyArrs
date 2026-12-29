@@ -131,50 +131,52 @@ func (s *IRCService) addNetwork(ctx context.Context, in IRCNetworkInput, by doma
 }
 
 // changeNetwork saves a network. A stored password or key is never sent to a
-// new host, or without TLS, because of an edit alone: a changed host or TLS
-// turned off needs each password typed again and the channel secrets removed.
+// new server, or without TLS, because of an edit alone: a changed host or port,
+// or TLS turned off, needs each password typed again and the channel secrets removed.
 func (s *IRCService) changeNetwork(ctx context.Context, id int64, in IRCNetworkInput, by domain.Actor) (IRCNetworkView, error) {
-	db := s.Store.Read()
-	n, err := getIRCNetwork(ctx, db, id)
-	if err != nil {
-		return IRCNetworkView{}, err
-	}
-	old := n
-	if err := fillNetwork(in, &n, false); err != nil {
-		return IRCNetworkView{}, err
-	}
-	if in.ClearSASL {
-		n.SASLAccount = ""
-	}
-	chans, err := listIRCChannels(ctx, db, id)
-	if err != nil {
-		return IRCNetworkView{}, err
-	}
-	exposed := ircHost(n.Server) != ircHost(old.Server) || old.TLS && !n.TLS
-	again := func(ref *int64, typed string, clear bool) bool { return exposed && ref != nil && typed == "" && !clear }
-	if again(n.ServerPasswordRef, in.ServerPassword, in.ClearServerPassword) || again(n.SASLPasswordRef, in.SASLPassword, in.ClearSASL) ||
-		again(n.NickServPasswordRef, in.NickServPassword, in.ClearNickServPassword) ||
-		exposed && !in.ClearChannelSecrets && channelSecretsStored(chans) {
-		return IRCNetworkView{}, ErrIRCSecretAgain
-	}
-	hasSASLPassword := n.SASLPasswordRef != nil && !in.ClearSASL || in.SASLPassword != ""
-	if (n.SASLAccount != "") != hasSASLPassword {
-		return IRCNetworkView{}, ErrIRCSASL
-	}
-	var names []irc.Channel
-	for _, c := range chans {
-		ch := irc.Channel{Name: c.Name}
-		if !in.ClearChannelSecrets {
-			if ch.InviteCommand, err = channelInvite(ctx, s.Vault, c); err != nil {
-				return IRCNetworkView{}, err
-			}
+	var n IRCNetwork
+	var chans []IRCChannel
+	// Read and written in one transaction, so an edit made meanwhile, or a
+	// state the connection records, is not written over with an older copy.
+	err := s.Store.Write(ctx, func(tx *sql.Tx) (err error) {
+		if n, err = getIRCNetwork(ctx, tx, id); err != nil {
+			return err
 		}
-		names = append(names, ch)
-	}
-	if err := checkIRCClient(n, names, ircClientSecrets{in.ServerPassword, in.SASLPassword, in.NickServPassword}); err != nil {
-		return IRCNetworkView{}, err
-	}
-	err = s.Store.Write(ctx, func(tx *sql.Tx) error {
+		old := n
+		if err := fillNetwork(in, &n, false); err != nil {
+			return err
+		}
+		if in.ClearSASL {
+			n.SASLAccount = ""
+		}
+		if chans, err = listIRCChannels(ctx, tx, id); err != nil {
+			return err
+		}
+		// Another port can be another service, so it counts as a new server.
+		exposed := !strings.EqualFold(n.Server, old.Server) || old.TLS && !n.TLS
+		again := func(ref *int64, typed string, clear bool) bool { return exposed && ref != nil && typed == "" && !clear }
+		if again(n.ServerPasswordRef, in.ServerPassword, in.ClearServerPassword) || again(n.SASLPasswordRef, in.SASLPassword, in.ClearSASL) ||
+			again(n.NickServPasswordRef, in.NickServPassword, in.ClearNickServPassword) ||
+			exposed && !in.ClearChannelSecrets && channelSecretsStored(chans) {
+			return ErrIRCSecretAgain
+		}
+		hasSASLPassword := n.SASLPasswordRef != nil && !in.ClearSASL || in.SASLPassword != ""
+		if (n.SASLAccount != "") != hasSASLPassword {
+			return ErrIRCSASL
+		}
+		var names []irc.Channel
+		for _, c := range chans {
+			ch := irc.Channel{Name: c.Name}
+			if !in.ClearChannelSecrets {
+				if ch.InviteCommand, err = channelInvite(ctx, s.Vault, c); err != nil {
+					return err
+				}
+			}
+			names = append(names, ch)
+		}
+		if err := checkIRCClient(n, names, ircClientSecrets{in.ServerPassword, in.SASLPassword, in.NickServPassword}); err != nil {
+			return err
+		}
 		if used, err := ircNetworksNamed(ctx, tx, n.Name, n.ID); err != nil {
 			return err
 		} else if used > 0 {
@@ -272,7 +274,7 @@ func (s *IRCService) addChannel(ctx context.Context, networkID int64, in IRCChan
 		c.Enabled = *in.Enabled
 	}
 	invite := typedInvite(in)
-	if err := s.checkChannels(ctx, n, c, in.Key, invite); err != nil {
+	if err := checkChannels(ctx, s.Store.Read(), n, c, in.Key, invite); err != nil {
 		return IRCChannelView{}, err
 	}
 	err = s.Store.Write(ctx, func(tx *sql.Tx) error {
@@ -300,8 +302,8 @@ func (s *IRCService) addChannel(ctx context.Context, networkID int64, in IRCChan
 // changed. Only the typed key and invite command are checked: the stored ones
 // were checked when they were saved, and opening them here would not change
 // the answer.
-func (s *IRCService) checkChannels(ctx context.Context, n IRCNetwork, c IRCChannel, key, invite string) error {
-	others, err := listIRCChannels(ctx, s.Store.Read(), n.ID)
+func checkChannels(ctx context.Context, q database.Lister, n IRCNetwork, c IRCChannel, key, invite string) error {
+	others, err := listIRCChannels(ctx, q, n.ID)
 	if err != nil {
 		return err
 	}
@@ -323,25 +325,25 @@ func (s *IRCService) checkChannels(ctx context.Context, n IRCNetwork, c IRCChann
 
 // changeChannel saves a channel. Its name is fixed.
 func (s *IRCService) changeChannel(ctx context.Context, id int64, in IRCChannelInput, by domain.Actor) (IRCChannelView, error) {
-	c, err := getIRCChannel(ctx, s.Store.Read(), id)
-	if err != nil {
-		return IRCChannelView{}, err
-	}
-	if name := strings.TrimSpace(in.Name); name != "" && name != c.Name {
-		return IRCChannelView{}, ErrIRCChannelName
-	}
-	n, err := getIRCNetwork(ctx, s.Store.Read(), c.NetworkID)
-	if err != nil {
-		return IRCChannelView{}, err
-	}
-	if in.Enabled != nil {
-		c.Enabled = *in.Enabled
-	}
+	var c IRCChannel
 	invite := typedInvite(in)
-	if err := s.checkChannels(ctx, n, c, in.Key, invite); err != nil {
-		return IRCChannelView{}, err
-	}
-	err = s.Store.Write(ctx, func(tx *sql.Tx) error {
+	err := s.Store.Write(ctx, func(tx *sql.Tx) (err error) {
+		if c, err = getIRCChannel(ctx, tx, id); err != nil {
+			return err
+		}
+		if name := strings.TrimSpace(in.Name); name != "" && name != c.Name {
+			return ErrIRCChannelName
+		}
+		n, err := getIRCNetwork(ctx, tx, c.NetworkID)
+		if err != nil {
+			return err
+		}
+		if in.Enabled != nil {
+			c.Enabled = *in.Enabled
+		}
+		if err := checkChannels(ctx, tx, n, c, in.Key, invite); err != nil {
+			return err
+		}
 		if in.ClearKey && in.Key == "" {
 			if err := dropSecret(tx, &c.KeyRef); err != nil {
 				return err
@@ -398,6 +400,12 @@ func (s *IRCService) SetNetworkState(ctx context.Context, id int64, state, reaso
 	return s.Store.Write(ctx, func(tx *sql.Tx) error {
 		return setIRCNetworkState(ctx, tx, id, state, reason, time.Now().UTC())
 	})
+}
+
+// ResetConnectionState clears what an earlier run recorded about connections
+// that no longer exist.
+func (s *IRCService) ResetConnectionState(ctx context.Context) error {
+	return s.Store.Write(ctx, func(tx *sql.Tx) error { return resetIRCConnectionStates(ctx, tx) })
 }
 
 // SetChannelState records whether a channel is joined, for the runtime.

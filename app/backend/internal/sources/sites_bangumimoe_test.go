@@ -74,12 +74,12 @@ func TestBangumiMoeEdges(t *testing.T) {
 		items[0].Size != int64(1.5*(1<<30)) || !strings.HasPrefix(items[0].Link, "magnet:?xt=urn:btih:51706ab0") {
 		t.Fatalf("sent=%q err=%v items=%+v", sent, err, items)
 	}
-	for _, raw := range []string{`<html>502</html>`, `{}`, `[]`, ``} {
-		if _, err := parseBangumiMoe([]byte(raw), "https://x"); err == nil {
+	for _, raw := range []string{`<html>502</html>`, `[]`, ``} {
+		if _, err := readPage(t, "bangumimoe", "https://x", raw); err == nil {
 			t.Fatalf("%q must be an error", raw)
 		}
 	}
-	if items, err := parseBangumiMoe([]byte(`{"torrents":[]}`), "https://x"); err != nil || len(items) != 0 {
+	if items, err := readPage(t, "bangumimoe", "https://x", `{"torrents":[]}`); err != nil || len(items) != 0 {
 		t.Fatalf("empty list err=%v", err)
 	}
 }

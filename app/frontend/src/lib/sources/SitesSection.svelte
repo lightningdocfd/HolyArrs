@@ -6,6 +6,7 @@
 	let { Hub, Sheet, flagSvg }: { Hub: Component<any, any, any>; Sheet: Component<any, any, any>; flagSvg: (code: string) => string } = $props();
 	let addOpen = $state(false);
 	import Icon from '../ui/Icon.svelte';
+	import Button from '../ui/Button.svelte';
 	import ExperimentalBadge from './ExperimentalBadge.svelte';
 	import LoadError from '../ui/LoadError.svelte';
 	import { SkSettings } from '../ui/sk/index.ts';
@@ -16,7 +17,7 @@
 	import { plainMessage } from '../core/settings.ts';
 	import { toasts } from '../core/toasts.svelte.ts';
 	import { addSite, siteFacts } from './add-site.ts';
-	import { allSites, siteProtocol, siteTaken, type SiteChoice } from './api.ts';
+	import { allSites, noSiteList, siteProtocol, siteTaken, type SiteChoice } from './api.ts';
 	import { followSites, loadSites, siteList, type SiteCheck } from './site-list.svelte.ts';
 	import type { SourceView } from './types.ts';
 
@@ -97,9 +98,12 @@
 		return url ? new URL(url).hostname.replace(/^www\d*\./, '') : '';
 	}
 	const seen = () => JSON.stringify([have, siteList]);
+	let refreshing = $state(false);
 	async function refresh() {
 		const before = seen();
+		refreshing = true;
 		await load(true);
+		refreshing = false;
 		if (error) return void toasts.push(error, 'fail');
 		const changed = seen() !== before;
 		toasts.push(t(changed ? 'plugins.listUpdated' : 'plugins.listSame'), changed ? 'ok' : 'info');
@@ -160,6 +164,7 @@
 {/snippet}
 
 {#if have}
+	{#if noSiteList()}<p class="notice warn no-list" role="status" data-testid="indexers-no-list">{t('sources.sites.noList')} <Button size="sm" variant="secondary" type="button" busy={refreshing} onclick={refresh}>{t('sources.sites.noListRefresh')}</Button></p>{/if}
 	<Hub
 		{items}
 		{action}
@@ -188,6 +193,7 @@
 {/if}
 
 <style>
+	.no-list { margin-bottom: var(--s-3); }
 	.sites { border: 1px solid var(--line); border-radius: var(--r-card, 12px); background: var(--surface-1); overflow: hidden; }
 	ul { margin: 0; padding: 0; list-style: none; }
 	.cols { display: grid; grid-template-columns: minmax(0, 1fr) 128px 128px 72px 60px 56px 96px; align-items: center; gap: var(--s-3); padding: 10px 16px; }

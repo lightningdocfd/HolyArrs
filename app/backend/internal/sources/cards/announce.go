@@ -11,7 +11,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"sync"
 	"sync/atomic"
 )
 
@@ -240,47 +239,34 @@ func openAnnounces(list []byte) (got map[string]*Announce, listed []string) {
 
 var (
 	currentAnnounces atomic.Pointer[map[string]*Announce]
-	// currentListed is every id a downloaded list names; nil until one is in use.
+	// currentListed is every id the list in use names; nil until one is in use.
 	currentListed atomic.Pointer[map[string]bool]
 )
 
-// AnnounceRemoved says a downloaded list is in use and no longer names id.
-// The built-in list alone proves nothing: an entry set up from a later list is
-// missing from it.
+// AnnounceRemoved says a list is in use and no longer names id. With no list
+// nothing is known, so nothing counts as removed.
 func AnnounceRemoved(id string) bool {
 	l := currentListed.Load()
 	return l != nil && !(*l)[id]
 }
 
-// AnnounceListed says a downloaded list names id, usable here or not.
+// AnnounceListed says the list in use names id, usable here or not.
 func AnnounceListed(id string) bool {
 	l := currentListed.Load()
 	return l != nil && (*l)[id]
 }
 
-var builtinAnnounces = sync.OnceValue(func() map[string]*Announce {
-	got, _ := openAnnounces(bundle)
-	return got
-})
-
-// Announces gives the announce entries in use, by id: those of the newest
-// verified downloaded list, else the built-in ones.
+// Announces gives the announce entries of the list in use, by id.
 func Announces() map[string]*Announce {
 	if m := currentAnnounces.Load(); m != nil {
 		return *m
 	}
-	return builtinAnnounces()
+	return nil
 }
 
-// useAnnounces puts a downloaded list's entries in use. As with cards, one the
-// list names but this version cannot use keeps its built-in entry.
+// useAnnounces puts a newer list's entries in use.
 func useAnnounces(list []byte) {
 	got, listed := openAnnounces(list)
-	for _, id := range listed {
-		if b := builtinAnnounces()[id]; got[id] == nil && b != nil {
-			got[id] = b
-		}
-	}
 	currentAnnounces.Store(&got)
 	all := map[string]bool{}
 	for _, id := range listed {
@@ -289,8 +275,8 @@ func useAnnounces(list []byte) {
 	currentListed.Store(&all)
 }
 
-// UseAnnouncesForTest acts as a downloaded list naming the keys of m, until
-// the returned func is called. A nil value is listed but unusable here.
+// UseAnnouncesForTest acts as a list naming the keys of m, until the returned
+// func is called. A nil value is listed but unusable here.
 func UseAnnouncesForTest(m map[string]*Announce) (restore func()) {
 	old, oldListed := currentAnnounces.Load(), currentListed.Load()
 	use, listed := map[string]*Announce{}, map[string]bool{}
@@ -308,10 +294,12 @@ func UseAnnouncesForTest(m map[string]*Announce) (restore func()) {
 	}
 }
 
-// ForgetDownloadedForTest goes back to the built-in list.
-func ForgetDownloadedForTest() {
-	current.Store(nil)
-	currentCounter.Store(0)
-	currentAnnounces.Store(nil)
-	currentListed.Store(nil)
+// NoAnnouncesForTest is an install with no list, until the returned func is
+// called.
+func NoAnnouncesForTest() (restore func()) {
+	old, oldListed := currentAnnounces.Swap(nil), currentListed.Swap(nil)
+	return func() {
+		currentAnnounces.Store(old)
+		currentListed.Store(oldListed)
+	}
 }

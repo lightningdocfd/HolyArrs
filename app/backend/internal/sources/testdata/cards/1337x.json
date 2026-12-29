@@ -1,0 +1,69 @@
+{
+ "format": 2,
+ "id": "1337x",
+ "name": "1337x",
+ "about": "A large public torrent index for films, shows and music.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": false,
+ "addresses": [
+  "https://1337x.to"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "path": "/category-search/{text}/{category}/1/"
+ },
+ "latest": {
+  "path": "/cat/{category}/1/"
+ },
+ "categories": {
+  "movie": [
+   "Movies"
+  ],
+  "tv": [
+   "TV"
+  ],
+  "music": [
+   "Music"
+  ]
+ },
+ "reader": {
+  "type": "html",
+  "items": "table tr",
+  "need_size": true,
+  "page_link": true,
+  "fields": {
+   "title": "td.coll-1 a[href^='/torrent/']",
+   "link": {
+    "from": "td.coll-1 a[href^='/torrent/']",
+    "attr": "href"
+   },
+   "info": {
+    "from": "td.coll-1 a[href^='/torrent/']",
+    "attr": "href"
+   },
+   "size": {
+    "from": "td.coll-4",
+    "re": "(?i)^\\s*([\\d.,]+\\s*[KMGT]?i?B)"
+   },
+   "seeders": "td.coll-2",
+   "leechers": "td.coll-3"
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

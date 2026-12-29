@@ -200,7 +200,15 @@ test('Restart reconnects the network', async () => {
 });
 
 test('the page fits a phone and passes the accessibility check', async () => {
+	// With Indexers needing attention, the menu puts a button on its row, just under the section's own.
+	await page.route('**/api/v1/settings/status', async (route) => {
+		const res = await route.fetch();
+		const status = await res.json();
+		const item = { group: 'copies', page: '/settings/sources', text: 'An Indexer is not answering', severity: 'error' };
+		await route.fulfill({ response: res, json: { ...status, items: [...(status.items ?? []), item] } });
+	});
 	await page.goto('/settings/irc');
+	await expect(page.getByRole('button', { name: 'Show what needs attention' })).toBeVisible();
 	const net = page.getByTestId('irc-network').filter({ hasText: 'Lab IRC' });
 	await net.getByRole('button', { name: 'Add an announce rule' }).click();
 	await expect(page.getByTestId('irc-rule-form')).toBeVisible();
@@ -215,6 +223,7 @@ test('the page fits a phone and passes the accessibility check', async () => {
 	await expect(net.getByTestId('irc-restart')).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.unroute('**/api/v1/settings/status');
 });
 
 test('with the feature held back the page and its link are not there', async () => {

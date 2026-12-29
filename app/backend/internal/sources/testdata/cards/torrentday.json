@@ -1,0 +1,90 @@
+{
+ "format": 1,
+ "id": "torrentday",
+ "name": "TorrentDay",
+ "about": "Private tracker for movies, shows and music. Needs your browser cookie.",
+ "languages": [
+  "en"
+ ],
+ "kinds": [
+  "movie",
+  "tv",
+  "music"
+ ],
+ "private": true,
+ "addresses": [
+  "https://www.torrentday.com"
+ ],
+ "sign_in": {
+  "type": "cookie"
+ },
+ "pacing": {
+  "gap_ms": 3000,
+  "per_hour": 60,
+  "timeout_ms": 30000
+ },
+ "search": {
+  "path": "/t.json?25;96;11;5;103;3;21;22;13;44;48;1;24;104;32;31;33;46;82;14;26;7;34;2;17;27;23;41;16;q={text}",
+  "headers": {
+   "Accept": "application/json, text/javascript, */*; q=0.01",
+   "Cookie": "{cookie}"
+  }
+ },
+ "latest": {
+  "path": "/t.json?25;96;11;5;103;3;21;22;13;44;48;1;24;104;32;31;33;46;82;14;26;7;34;2;17;27;23;41;16",
+  "headers": {
+   "Accept": "application/json, text/javascript, */*; q=0.01",
+   "Cookie": "{cookie}"
+  }
+ },
+ "reader": {
+  "type": "json",
+  "items": "*",
+  "fields": {
+   "category": {
+    "from": "category"
+   },
+   "date": {
+    "from": "ctime"
+   },
+   "grabs": {
+    "from": "completed"
+   },
+   "id": {
+    "from": "t"
+   },
+   "imdb": {
+    "from": "imdb-id"
+   },
+   "info": {
+    "template": "/details.php?id={t}"
+   },
+   "leechers": {
+    "from": "leechers"
+   },
+   "link": {
+    "template": "/download.php/{t}/{t}.torrent"
+   },
+   "seeders": {
+    "from": "seeders"
+   },
+   "size": {
+    "from": "size"
+   },
+   "title": {
+    "from": "name"
+   }
+  },
+  "signed_out_if": [
+   "<!doctype html",
+   "<html"
+  ],
+  "blocked_if": [
+   "Just a moment",
+   "Checking your browser"
+  ]
+ },
+ "maintainers": [
+  "lightningdocfd"
+ ]
+}

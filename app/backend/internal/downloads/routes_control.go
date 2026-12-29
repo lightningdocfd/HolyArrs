@@ -71,7 +71,7 @@ func clientControlError(w http.ResponseWriter, err error) {
 		webserver.Fail(w, http.StatusNotFound, "no such download")
 	case errors.Is(err, ErrNotOurs):
 		webserver.Fail(w, http.StatusForbidden, err.Error())
-	case errors.Is(err, ErrNotActive), errors.Is(err, ErrNotSupported), errors.Is(err, ErrReadOnly):
+	case errors.Is(err, ErrNotActive), errors.Is(err, ErrNotSupported), errors.Is(err, ErrReadOnly), errors.Is(err, ErrLinkedJob):
 		webserver.Fail(w, http.StatusConflict, err.Error())
 	case errors.Is(err, ErrNotFound):
 		webserver.Fail(w, http.StatusNotFound, err.Error())

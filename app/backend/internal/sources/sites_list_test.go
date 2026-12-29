@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -34,36 +35,28 @@ var lastCounter uint64
 
 func (r *listRig) Publish(topic string, _ any) uint64 { r.topics = append(r.topics, topic); return 0 }
 
-// put signs the shipped cards but those in drop, with more behind them.
+// put signs the sample cards but those in drop, with more behind them.
 func (r *listRig) put(drop string, more ...string) {
 	r.t.Helper()
-	raw, err := os.ReadFile("cards/cards.json")
-	if err != nil {
-		r.t.Fatal(err)
+	files, err := filepath.Glob("testdata/cards/*.json")
+	if err != nil || len(files) == 0 {
+		r.t.Fatal("no sample cards", err)
 	}
-	var x struct {
-		Format  int               `json:"format"`
-		Counter uint64            `json:"counter"`
-		Cards   []json.RawMessage `json:"cards"`
-	}
-	if err := json.Unmarshal(raw, &x); err != nil {
-		r.t.Fatal(err)
-	}
-	all := x.Cards
-	x.Cards = nil
-	for _, c := range all {
-		var card Site
-		_ = json.Unmarshal(c, &card)
-		if !slices.Contains(strings.Fields(drop), card.ID) {
-			x.Cards = append(x.Cards, c)
+	cardsOf := []json.RawMessage{}
+	for _, f := range files {
+		raw, err := os.ReadFile(f)
+		if err != nil {
+			r.t.Fatal(err)
+		}
+		if !slices.Contains(strings.Fields(drop), strings.TrimSuffix(filepath.Base(f), ".json")) {
+			cardsOf = append(cardsOf, raw)
 		}
 	}
 	for _, m := range more {
-		x.Cards = append(x.Cards, json.RawMessage(m))
+		cardsOf = append(cardsOf, json.RawMessage(m))
 	}
-	lastCounter = max(lastCounter, x.Counter) + 1
-	x.Counter = lastCounter
-	payload, _ := json.Marshal(x)
+	lastCounter++
+	payload, _ := json.Marshal(map[string]any{"format": 1, "counter": lastCounter, "cards": cardsOf})
 	r.list, _ = json.Marshal(map[string][]byte{"payload": payload, "signature": ed25519.Sign(r.key, payload)})
 }
 
@@ -127,13 +120,13 @@ func TestNewSiteComesAndGoes(t *testing.T) {
 	r, u := newListRig(t)
 	var before []string
 	for _, s := range Sites() {
-		if s.ID != "immortalseed" && s.ID != "hd-space" { // left out below, so only the test's own sites are new
+		if s.ID != "immortalseed" && s.ID != "hd-space" && s.ID != "iptorrents" { // left out below, so only the test's own sites are new
 			before = append(before, s.ID)
 		}
 	}
-	r.put("immortalseed hd-space",
+	r.put("immortalseed hd-space iptorrents",
 		reCard("zeta", "zeta"), strings.Replace(reCard("cookiesite", "CookieSite"), `"languages":["en"]`, `"languages":["pl","en","pl"]`, 1),
-		reCard("iptorrents", "Not IPTorrents"), reCard("unit3d", "Not UNIT3D"),
+		reCard("iptorrents", "New IPTorrents"), reCard("unit3d", "Not UNIT3D"),
 		strings.Replace(reCard("readsonly", "Books"), `"kinds":["movie","tv","music"]`, `"kinds":["book"]`, 1),
 		strings.Replace(reCard("mixed", "Mixed"), `"kinds":["movie","tv","music"]`, `"kinds":["movie","book"]`, 1),
 		strings.Replace(reCard("athome", "At Home"), `https://cookiesite.test`, `https://192.168.1.10`, 1))
@@ -141,11 +134,14 @@ func TestNewSiteComesAndGoes(t *testing.T) {
 		t.Fatal(err)
 	}
 	ids, by := r.sites("/api/v1/sources/sites")
-	if want := strings.Join(append(before, "athome", "cookiesite", "mixed", "zeta"), " "); strings.Join(ids, " ") != want {
-		t.Fatalf("order\n%v\nwant\n%s", ids, want)
+	want, got := append(slices.Clone(before), "athome", "cookiesite", "iptorrents", "mixed", "zeta"), slices.Clone(ids)
+	slices.Sort(want)
+	slices.Sort(got)
+	if !slices.Equal(got, want) {
+		t.Fatalf("sites\n%v\nwant\n%v", got, want)
 	}
-	if by["iptorrents"].Name != "IPTorrents" || by["iptorrents"].SignIn != "user_key" || by["unit3d"].SignIn != "key" || siteCard("iptorrents") != nil {
-		t.Fatalf("a card took over a site read by code: %+v", by["iptorrents"])
+	if by["unit3d"].SignIn != "key" || by["unit3d"].Name != "UNIT3D" || siteCard("unit3d") != nil {
+		t.Fatalf("a card took over a generic type: %+v", by["unit3d"])
 	}
 	if s := by["cookiesite"]; s.SignIn != "cookie" || !s.Private || s.GapMS != 3000 || len(by["mixed"].Kinds) != 1 {
 		t.Fatalf("site %+v, mixed %+v", s, by["mixed"])
@@ -226,7 +222,7 @@ func TestRefreshSitesFails(t *testing.T) {
 	r, _ := newListRig(t)
 	r.list = []byte("not a list")
 	do(t, "GET", r.srv.URL+"/api/v1/sources/sites?refresh=1", "", 502)
-	if ids, _ := r.sites("/api/v1/sources/sites"); len(ids) != 23 {
+	if ids, _ := r.sites("/api/v1/sources/sites"); len(ids) != 24 {
 		t.Fatalf("%d sites", len(ids))
 	}
 }

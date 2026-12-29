@@ -106,7 +106,7 @@ func (m *Manager) HandleGrab(ctx context.Context, r *jobs.Run) error {
 		r.SetResult(map[string]any{"not_sent": rr.msg})
 		return nil
 	}
-	if m.endNotNZB(ctx, r, int64(relID), err) {
+	if waitsForSite(r, err) || m.endNotNZB(ctx, r, int64(relID), err) {
 		return nil
 	}
 	if m.handleTaken(ctx, r, int64(relID), err) {
@@ -334,7 +334,7 @@ func (m *Manager) Grab(ctx context.Context, slotID, releaseID int64, by domain.A
 				if release != nil {
 					release()
 				}
-				if errors.Is(err, ErrUncertain) || errors.Is(err, ErrAttemptStopped) || errors.Is(err, ErrOutsideTorrent) || errors.Is(err, errPausedRetry) || errors.Is(err, errSending) || errors.As(err, new(staleGrab)) {
+				if errors.Is(err, ErrUncertain) || errors.Is(err, ErrAttemptStopped) || errors.Is(err, ErrOutsideTorrent) || errors.Is(err, errPausedRetry) || errors.Is(err, errSending) || sources.NoCard(err) || errors.As(err, new(staleGrab)) {
 					return 0, err
 				}
 				fails = append(fails, err)

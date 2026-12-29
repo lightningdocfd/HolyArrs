@@ -1,0 +1,56 @@
+{
+ "format": 2,
+ "id": "bangumimoe",
+ "name": "Bangumi Moe",
+ "about": "Anime releases from Chinese and Japanese groups, tagged by show.",
+ "languages": [
+  "zh",
+  "ja"
+ ],
+ "kinds": [
+  "movie",
+  "tv"
+ ],
+ "private": false,
+ "addresses": [
+  "https://bangumi.moe"
+ ],
+ "sign_in": {
+  "type": "none"
+ },
+ "pacing": {
+  "gap_ms": 2000,
+  "per_hour": 100,
+  "timeout_ms": 20000
+ },
+ "search": {
+  "method": "POST",
+  "path": "/api/v2/torrent/search",
+  "body": {
+   "query": "{text}"
+  }
+ },
+ "latest": {
+  "path": "/api/torrent/page/1"
+ },
+ "search_text": "episode_plain",
+ "reader": {
+  "type": "json",
+  "items": "torrents",
+  "need_size": true,
+  "fields": {
+   "title": "title",
+   "hash": "infoHash",
+   "id": "infoHash",
+   "link": "magnet",
+   "size": "size",
+   "date": "publish_time",
+   "seeders": "seeders",
+   "leechers": "leechers",
+   "info": "/torrent/{_id}"
+  }
+ },
+ "maintainers": [
+  "CoderLuii"
+ ]
+}

@@ -117,6 +117,8 @@ func HealthOf(src domain.Source) Health {
 		return Health{State: StateAuthFailed, Text: "The site needs you to sign in again. Press Test.", Until: src.PausedUntil, Reason: "key", Cause: string(doctor.Auth)}
 	case src.State == "disabled":
 		return Health{State: StateDisabled, Text: "Paused by you. HolyArrs does not use it until you resume it."}
+	case siteMissing(src):
+		return Health{State: StateUnreachable, Text: blockText[noCard()], Reason: reasonWord[KindDown], Block: noCard()}
 	case src.State == "paused" && src.PauseReason != nil && *src.PauseReason == KindLoginRefused:
 		return Health{State: StateAuthFailed, Text: doctor.Line(doctor.Auth), Until: src.PausedUntil, Reason: "key", Cause: string(doctor.Auth)}
 	case src.State == "paused":
@@ -143,6 +145,9 @@ func HealthOf(src domain.Source) Health {
 // Record keeps one call to a Source for its stats.
 // It drops calls older than the keep time and the oldest ones past maxCallsPerSource.
 func Record(ctx context.Context, s *database.Store, sourceID int64, op string, took time.Duration, err error) {
+	if NoCard(err) {
+		return
+	}
 	kind := ""
 	if err == nil {
 		lastLogged.Delete(sourceID)

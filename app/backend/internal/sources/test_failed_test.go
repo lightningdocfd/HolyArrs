@@ -66,8 +66,8 @@ func TestFailedTestKeepsShowingAfterReload(t *testing.T) {
 	cases := []struct {
 		name, body, state string
 	}{
-		{"no cookie", `{"name":"IPT","format":"site","site":"iptorrents","url":"` + site.URL + `","allow_local_network":true}`, StateAuthFailed},
-		{"junk cookie", `{"name":"IPT2","format":"site","site":"iptorrents","url":"` + site.URL + `","api_key":"uid=1; pass=x","allow_local_network":true}`, StateAuthFailed},
+		{"no cookie", `{"name":"IPT","format":"site","site":"iptorrents-cookie","url":"` + site.URL + `","allow_local_network":true}`, StateAuthFailed},
+		{"junk cookie", `{"name":"IPT2","format":"site","site":"iptorrents-cookie","url":"` + site.URL + `","api_key":"uid=1; pass=x","allow_local_network":true}`, StateAuthFailed},
 		{"ordinary", `{"name":"Lab","format":"torznab","url":"` + idx.URL + `/api","api_key":"k","allow_local_network":true}`, StateUnreachable},
 	}
 	ids := map[string]int64{}

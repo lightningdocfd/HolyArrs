@@ -218,6 +218,7 @@
 	"requests.outcome.why.keyRefused": "was key refused",
 	"requests.outcome.why.broken": "is broken",
 	"requests.outcome.why.botCheck": "was blocked by the site's bot check",
+	"requests.outcome.why.siteList": "waiting for the site list",
 	"requests.outcome.why.siteBan": "refuses HolyArrs's address",
 	"requests.outcome.why.paused": "was paused",
 	"requests.kidMark.title": "This person has an age limit",

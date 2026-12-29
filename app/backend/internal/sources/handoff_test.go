@@ -37,7 +37,7 @@ func handoffMake(t *testing.T, srvURL, id string) string {
 func TestHandoffSavesCookieOnce(t *testing.T) {
 	t.Parallel()
 	srv, v := sourceServer(t)
-	id := handoffSource(t, srv.URL, `{"name":"IPT","format":"site","site":"iptorrents","site_user":"5","api_key":"x"}`)
+	id := handoffSource(t, srv.URL, `{"name":"IPT","format":"site","site":"iptorrents-cookie","api_key":"x"}`)
 	code := handoffMake(t, srv.URL, id)
 	raw := string(do(t, "POST", srv.URL+"/api/v1/sources/handoff", `{"code":"`+strings.ToLower(code)+`","cookie":"Cookie: uid=1; pass=fresh","agent":"Mozilla/5.0 Test"}`, 200))
 	if !strings.Contains(raw, `"IPT"`) || strings.Contains(raw, "fresh") {
@@ -47,7 +47,7 @@ func TestHandoffSavesCookieOnce(t *testing.T) {
 	var all struct{ Sources []SourceView }
 	_ = json.Unmarshal(do(t, "GET", srv.URL+"/api/v1/sources", "", 200), &all)
 	list := all.Sources
-	if len(list) != 1 || list[0].ID != n || list[0].SiteLogin != "cookie" || list[0].SiteAgent != "Mozilla/5.0 Test" {
+	if len(list) != 1 || list[0].ID != n || list[0].SiteLogin != "" || list[0].SiteAgent != "Mozilla/5.0 Test" {
 		t.Fatalf("list %+v", list)
 	}
 	secretsSeen := false
@@ -67,7 +67,7 @@ func TestHandoffSavesCookieOnce(t *testing.T) {
 func TestHandoffRefusals(t *testing.T) {
 	t.Parallel()
 	srv, _ := sourceServer(t)
-	id := handoffSource(t, srv.URL, `{"name":"IPT","format":"site","site":"iptorrents","site_user":"5","api_key":"pk"}`)
+	id := handoffSource(t, srv.URL, `{"name":"IPT","format":"site","site":"iptorrents-cookie","api_key":"pk"}`)
 	knaben := handoffSource(t, srv.URL, `{"name":"K","format":"site","site":"knaben"}`)
 	do(t, "POST", srv.URL+"/api/v1/sources/"+knaben+"/handoff", "", 400)
 	do(t, "POST", srv.URL+"/api/v1/sources/9999/handoff", "", 404)
@@ -161,7 +161,7 @@ func TestHandoffSiteMatch(t *testing.T) {
 func TestHandoffForgetAndPutBack(t *testing.T) {
 	t.Parallel()
 	srv, _ := sourceServer(t)
-	id := handoffSource(t, srv.URL, `{"name":"IPT","format":"site","site":"iptorrents","site_user":"5","api_key":"x"}`)
+	id := handoffSource(t, srv.URL, `{"name":"IPT","format":"site","site":"iptorrents-cookie","api_key":"x"}`)
 	code := handoffMake(t, srv.URL, id)
 	do(t, "DELETE", srv.URL+"/api/v1/sources/"+id, "", 204)
 	do(t, "POST", srv.URL+"/api/v1/sources/handoff", `{"code":"`+code+`","cookie":"a=b"}`, 403)

@@ -180,6 +180,8 @@ A Torznab Indexer can pass along private torrents before qBittorrent knows they 
 
 Decypharr works as a qBittorrent or SABnzbd Downloader. By default it makes links into a mounted drive instead of files. For those, add a path pair under [Paths](#paths), even if both sides are the same, and tick **Place a link instead of copying**. The drive must be at the same path in Decypharr, HolyArrs and your media server. Your media server also needs the download folder, at the same path as in HolyArrs.
 
+A finished Usenet download stays in its Downloader for as long as a Library file is a link to its files, also when you remove it in HolyArrs without its files: Decypharr as a SABnzbd Downloader deletes the files with every removal. History says **Left in** the Downloader. About ten minutes after you removed it, it shows on **Downloads** again as one from outside HolyArrs. You can remove it there once the Library file is gone or replaced, or in the Downloader itself, which breaks the link.
+
 ## Follow a download
 
 A title's page shows each download: waiting its turn, downloading with speed and time left, stalled, or failed with the reason.

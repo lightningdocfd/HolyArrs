@@ -124,7 +124,15 @@ func (w *ircWriter) event(ev irc.Event, stopping bool) {
 		if stopping || errors.Is(ev.Err, context.Canceled) {
 			return
 		}
-		w.state("connecting", "disconnected: "+w.redact(ev.Reason))
+		switch {
+		case errors.Is(ev.Err, irc.ErrCertificate):
+			w.state("failed", "the server's certificate could not be checked")
+		case irc.RetriesSlowly(ev.Err):
+			// Shown as failed, though the connection is tried again later.
+			w.state("failed", w.redact(ev.Reason))
+		default:
+			w.state("connecting", "disconnected: "+w.redact(ev.Reason))
+		}
 	case irc.EventFatal:
 		w.put(ircOp{kind: 'x'})
 		w.state("failed", w.redact(ev.Reason))

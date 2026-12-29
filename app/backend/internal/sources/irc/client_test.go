@@ -60,15 +60,21 @@ func TestSilentServerFallsBackAfterWait(t *testing.T) {
 	fc.expect("NICK grab")
 }
 
-func TestSilentServerWithSASLIsFatal(t *testing.T) {
+func TestSilentServerWithSASLIsRetriedSlowly(t *testing.T) {
 	h := newHarness(t, func(c *Config) { c.SASL = SASL{"acct", "pw"} }).start()
 	fc := h.srv.accept()
 	fc.expect("CAP LS 302")
-	e := h.event(EventFatal)
-	if !IsFatal(e.Err) {
-		t.Fatalf("got %v", e.Err)
+	h.retriedSlowly()
+}
+
+// retriedSlowly waits for the drop and checks it is tried again after the long delay.
+func (h *harness) retriedSlowly() {
+	h.t.Helper()
+	e := h.event(EventDisconnected)
+	if IsFatal(e.Err) || !RetriesSlowly(e.Err) {
+		h.t.Fatalf("want a slow retry, got %v", e.Err)
 	}
-	fc.expectClosed()
+	h.srv.accept().expect("CAP LS 302")
 }
 
 func saslServer(t *testing.T, fc *fakeConn, caps string) {
@@ -150,7 +156,7 @@ func TestSASLChunking(t *testing.T) {
 }
 
 func TestSASLFailureIsFatal(t *testing.T) {
-	for _, code := range []string{"904", "905", "906", "907"} {
+	for _, code := range []string{"904"} {
 		t.Run(code, func(t *testing.T) {
 			h := newHarness(t, func(c *Config) { c.SASL = SASL{"acct", "bad"} }).start()
 			fc := h.srv.accept()
@@ -173,6 +179,27 @@ func TestSASLFailureIsFatal(t *testing.T) {
 	}
 }
 
+func TestSASLTroubleThatMayPassIsRetriedSlowly(t *testing.T) {
+	for name, line := range map[string]string{
+		"services away": ":srv 904 grab :SASL is temporarily unavailable",
+		"too long":      ":srv 905 grab :SASL message too long",
+		"aborted":       ":srv 906 grab :SASL authentication aborted",
+		"already":       ":srv 907 grab :You have already authenticated",
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, func(c *Config) { c.SASL = SASL{"acct", "pw"} }).start()
+			fc := h.srv.accept()
+			saslServer(t, fc, "sasl")
+			fc.expectExact("AUTHENTICATE ")
+			fc.send(line)
+			h.retriedSlowly()
+			if fc.sawLine("NICK") || fc.sawLine("JOIN") {
+				t.Fatal("must not fall back to a plain login")
+			}
+		})
+	}
+}
+
 func TestSASLNotOfferedOrWrongMechanism(t *testing.T) {
 	for name, caps := range map[string]string{"absent": "multi-prefix", "no plain": "sasl=EXTERNAL,SCRAM-SHA-256"} {
 		t.Run(name, func(t *testing.T) {
@@ -180,7 +207,7 @@ func TestSASLNotOfferedOrWrongMechanism(t *testing.T) {
 			fc := h.srv.accept()
 			fc.expect("CAP LS 302")
 			fc.send(":srv CAP * LS :" + caps)
-			h.event(EventFatal)
+			h.retriedSlowly()
 			if fc.sawLine("NICK") {
 				t.Fatal("must not fall back to a plain login")
 			}
@@ -195,7 +222,7 @@ func TestSASLCapNak(t *testing.T) {
 	fc.send(":srv CAP * LS :sasl")
 	fc.expect("CAP REQ")
 	fc.send(":srv CAP * NAK :sasl")
-	h.event(EventFatal)
+	h.retriedSlowly()
 }
 
 func TestNickServIdentifyThenJoin(t *testing.T) {
@@ -302,7 +329,6 @@ func TestBanNoticeRetriesSlowly(t *testing.T) {
 func TestFatalServerReplies(t *testing.T) {
 	tests := []struct{ name, line string }{
 		{"bad server password", ":srv 464 * :Password incorrect"},
-		{"banned 465", ":srv 465 * :You are banned from this server"},
 		{"erroneous nick", ":srv 432 * bad :Erroneous nickname"},
 	}
 	for _, tc := range tests {
@@ -321,6 +347,14 @@ func TestFatalServerReplies(t *testing.T) {
 			h.done <- nil
 		})
 	}
+}
+
+func TestBanNumericRetriesSlowly(t *testing.T) {
+	h := newHarness(t, nil).start()
+	fc := h.srv.accept()
+	fc.expect("CAP LS 302")
+	fc.send(":srv 465 * :You are banned from this server")
+	h.retriedSlowly()
 }
 
 func TestPlainErrorReconnects(t *testing.T) {

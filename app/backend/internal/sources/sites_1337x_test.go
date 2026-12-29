@@ -40,7 +40,7 @@ func Test1337xSearchFeedAndGrabResolve(t *testing.T) {
 	if seen[0] != "/category-search/The%20Matrix%201999/Movies/1/" {
 		t.Fatalf("search uri = %q", seen[0])
 	}
-	if items[0].Link != srv.URL+"/torrent/12345/The-Matrix-1999/" || items[0].Size != 2000000000 || *items[0].Seeders != 88 {
+	if items[0].Link != srv.URL+"/torrent/12345/The-Matrix-1999/" || items[0].Size != 2<<30 || *items[0].Seeders != 88 {
 		t.Fatalf("unexpected item: %+v", items[0])
 	}
 

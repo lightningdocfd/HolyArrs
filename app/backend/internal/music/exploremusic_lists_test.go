@@ -183,6 +183,8 @@ func TestListReasonsAreTemplates(t *testing.T) {
 // strings, log lines or settings (plan 24 October 2026 §8).
 func TestNoListBrandWord(t *testing.T) {
 	brand := regexp.MustCompile(`(?i)` + "spot" + "ify")
+	// A plugin's own description may name it: that text is the plugin maker's.
+	about := regexp.MustCompile(`"plugins\.about\.[^"]+": ".*"`)
 	roots := []string{"../../../frontend/src", ".", "../../cmd", "../music", "../metadata"}
 	for _, root := range roots {
 		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
@@ -206,7 +208,7 @@ func TestNoListBrandWord(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			if loc := brand.FindIndex(b); loc != nil {
+			if loc := brand.FindIndex(about.ReplaceAll(b, nil)); loc != nil {
 				t.Errorf("brand word in %s", p)
 			}
 			return nil

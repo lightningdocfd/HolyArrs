@@ -24,7 +24,7 @@ var (
 	ErrIRCServer        = errors.New("the server must look like irc.example.org or irc.example.org:6697, with no scheme or path")
 	ErrIRCConfig        = errors.New("the connection settings cannot be used")
 	ErrIRCSASL          = errors.New("a SASL login needs both an account and a password")
-	ErrIRCSecretAgain   = errors.New("the address changed to another host, or TLS was turned off; type the stored passwords again, and remove the channel keys and invite commands to type them again on each channel, so none is sent to a new host or without TLS by itself")
+	ErrIRCSecretAgain   = errors.New("the address changed to another host or port, or TLS was turned off; type the stored passwords again, and remove the channel keys and invite commands to type them again on each channel, so none is sent to a new host or without TLS by itself")
 	ErrIRCChannelName   = errors.New("a channel name starts with # & + or !, and an added channel cannot be renamed")
 	ErrIRCChannelUsed   = errors.New("that channel is already on this network")
 	ErrIRCChannelInUse  = errors.New("a rule reads that channel; change the rule first")
@@ -35,7 +35,7 @@ var (
 	ErrIRCPasskeyNeeded = errors.New("the address uses {passkey}, so give the passkey")
 	ErrIRCPasskeyGroup  = errors.New("a line pattern cannot define a group called passkey; {passkey} is the stored passkey")
 	ErrIRCNetwork       = errors.New("the rule needs a network")
-	ErrIRCURLSecret     = errors.New("the torrent address holds a key in its query; put {passkey} where the key goes and type the key in the passkey field, where it stays secret")
+	ErrIRCURLSecret     = errors.New("the torrent address holds a key; put {passkey} where the key goes and type the key in the passkey field, where it stays secret")
 )
 
 const (
@@ -53,18 +53,59 @@ var (
 	rePasskey        = regexp.MustCompile(`^[A-Za-z0-9._~\-]{4,200}$`)
 	// reIRCHoles is a query value made only of template holes.
 	reIRCHoles = regexp.MustCompile(`^(\{[A-Za-z0-9_]+(\|raw)?\})+$`)
+	reIRCHole  = regexp.MustCompile(`\{[A-Za-z0-9_]+(\|raw)?\}`)
+	reIRCWords = regexp.MustCompile(`[A-Za-z0-9]+`)
+	reIRCHex   = regexp.MustCompile(`^[0-9A-Fa-f]+$`)
 )
 
 // ircSecretParams are query parameters trackers use for a personal key. A
 // literal value under one of them would be stored and shown in the rule, so
 // the key must come through the {passkey} hole instead.
 var ircSecretParams = map[string]bool{"authkey": true, "torrent_pass": true, "passkey": true, "pass": true, "key": true, "apikey": true,
-	"api_key": true, "rss_key": true, "token": true, "secret": true, "auth": true, "sid": true}
+	"api_key": true, "rss_key": true, "token": true, "secret": true, "auth": true, "sid": true,
+	"torrentpass": true, "pk": true, "rsskey": true}
 
-// ircURLSecret says an address template's query gives a known key parameter
-// a literal value rather than a template hole.
+// ircPathSecret says a fixed part of the path reads like a personal key: the
+// segment after one named as a key, or a long run of letters and digits.
+func ircPathSecret(path string) bool {
+	named := false
+	for i, segment := range strings.Split(path, "/") {
+		literal := reIRCHole.ReplaceAllString(segment, " ")
+		// The first parts are the scheme and the host.
+		if i > 2 {
+			if named && strings.TrimSpace(literal) != "" {
+				return true
+			}
+			for _, word := range reIRCWords.FindAllString(literal, -1) {
+				if len(word) >= 16 && reIRCHex.MatchString(word) && mixedKey(word, 2) || len(word) >= 24 && mixedKey(word, 4) {
+					return true
+				}
+			}
+		}
+		named = ircSecretParams[strings.ToLower(segment)] && segment != "auth" && segment != "sid"
+	}
+	return false
+}
+
+// mixedKey says a word has at least n digits and n letters.
+func mixedKey(word string, n int) bool {
+	digits := 0
+	for _, r := range word {
+		if r >= '0' && r <= '9' {
+			digits++
+		}
+	}
+	return digits >= n && len(word)-digits >= n
+}
+
+// ircURLSecret says an address template gives a key literally, in the path or
+// as the value of a known key parameter, rather than through a template hole.
 func ircURLSecret(tpl string) bool {
-	_, query, ok := strings.Cut(tpl, "?")
+	path, query, ok := strings.Cut(tpl, "?")
+	path, _, _ = strings.Cut(path, "#")
+	if ircPathSecret(path) {
+		return true
+	}
 	if !ok {
 		return false
 	}
@@ -121,11 +162,6 @@ func normalizeIRCServer(server string, tls bool) (string, error) {
 		return "", ErrIRCServer
 	}
 	return net.JoinHostPort(strings.ToLower(host), strconv.Itoa(n)), nil
-}
-
-func ircHost(server string) string {
-	h, _, _ := net.SplitHostPort(server)
-	return h
 }
 
 // ircClientSecrets are the plain passwords the engine checks for control characters.

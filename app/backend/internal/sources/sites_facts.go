@@ -14,12 +14,10 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards"
 )
 
-// The Indexers tab shows each built-in site as the indexers website does:
-// a one-line description, its languages and whether it answered the site's
-// last check. Carded sites carry their own words; the sites written into the
-// app use the website's lines.
+// The Indexers tab shows each site as the indexers website does: a one-line
+// description, its languages and whether it answered the site's last check.
 
-// SiteFacts is what the Indexers tab shows beside a built-in site.
+// SiteFacts is what the Indexers tab shows beside a site.
 type SiteFacts struct {
 	About     string   `json:"about"`
 	Languages []string `json:"languages"`
@@ -27,29 +25,18 @@ type SiteFacts struct {
 	Experimental bool `json:"experimental,omitempty"`
 }
 
-var builtinFacts = map[string]SiteFacts{
-	"unit3d":          {About: "Any tracker that runs UNIT3D, read with your own API token there.", Languages: []string{}},
-	"iptorrents":      {About: "A large private tracker. You sign in with your own account.", Languages: []string{"en"}},
-	"thepiratebay":    {About: "The oldest big public torrent index, searched through its own API.", Languages: []string{"en"}},
-	"limetorrents":    {About: "A public torrent index with verified uploads and health scores.", Languages: []string{"en"}},
-	"tokyotoshokan":   {About: "A long-running public index of Japanese releases and fansubs.", Languages: []string{"ja", "en"}},
-	"bangumimoe":      {About: "Anime releases from Chinese and Japanese groups, tagged by show.", Languages: []string{"zh", "ja"}},
-	"torrentdownload": {About: "A public torrent search that gathers results from many sites.", Languages: []string{"en"}},
-	"1337x":           {About: "A large public torrent index for films, shows and music.", Languages: []string{"en"}},
-	"torrent9":        {About: "A French public torrent site for films and shows.", Languages: []string{"fr"}},
-	"bigfangroup":     {About: "A Russian public tracker for films, shows and music.", Languages: []string{"ru"}},
-}
+var unit3dFacts = SiteFacts{About: "Any tracker that runs UNIT3D, read with your own API token there.", Languages: []string{}}
 
-// siteFacts gives every built-in site's facts, a carded site's from its card.
+// siteFacts gives every site's facts, a carded site's from its card.
 func siteFacts() map[string]SiteFacts {
 	sites := Sites()
 	out := make(map[string]SiteFacts, len(sites))
 	for _, s := range sites {
-		if c := cards.Current()[s.ID]; c != nil && !isCoded(s.ID) {
+		if isGeneric(s.ID) {
+			out[s.ID] = unit3dFacts
+		} else if c := cards.Current()[s.ID]; c != nil {
 			about, experimental := cardAbout(c.About)
 			out[s.ID] = SiteFacts{about, once(c.Languages), experimental}
-		} else if f, ok := builtinFacts[s.ID]; ok {
-			out[s.ID] = f
 		}
 	}
 	return out

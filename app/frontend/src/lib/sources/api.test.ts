@@ -129,11 +129,20 @@ describe('a built-in site that asks for a user id', async () => {
 		expect(formBody(f)).toMatchObject({ site: 'iptorrents', site_user: '2134', api_key: 'passkey', protocol: 'torrent' });
 		pickSite(f, 'knaben');
 		expect(formBody(f)).not.toHaveProperty('site_user');
-		expect(siteList.sites!.filter((s) => s.sign_in === 'user_key').map((s) => s.id)).toEqual(['iptorrents']);
+		expect(siteList.sites!.filter((s) => s.user).map((s) => s.id)).toEqual(['iptorrents']);
+	});
+	it('names the user id field as the site does', async () => {
+		const { userLabel } = await import('./api.ts');
+		expect(userLabel('iptorrents')).toBe('User ID');
+		const site = siteList.sites!.find((s) => s.id === 'iptorrents')!;
+		const was = site.user;
+		site.user = 'member number';
+		expect(userLabel('iptorrents')).toBe('Member number');
+		site.user = was;
 	});
 	it('signs in to TorrentDay with the browser cookie and its user agent only', async () => {
 		const { cookieSite } = await import('./api.ts');
-		expect(siteList.sites!.filter((s) => cookieSite(s.id)).map((s) => s.id)).toEqual(['hd-space', 'immortalseed', 'torrentday', 'torrentleech']);
+		expect(siteList.sites!.filter((s) => cookieSite(s.id)).map((s) => s.id)).toEqual(['hd-space', 'immortalseed', 'iptorrents-cookie', 'torrentday', 'torrentleech']);
 		expect(cookieSite('nope')).toBe(false);
 		const f = emptyForm();
 		f.format = 'site';
@@ -162,22 +171,16 @@ describe('a built-in site that asks for a user id', async () => {
 		expect(formFrom({ ...view, site_user: undefined }).site_user).toBe('');
 		expect(formFrom(view).site_login).toBe('passkey');
 	});
-	it('sends the browser cookie way with its user agent and no user id', () => {
+	it('sends the browser cookie of the cookie site with its user agent and no user id', () => {
 		const f = emptyForm();
 		f.format = 'site';
-		pickSite(f, 'iptorrents');
-		f.site_login = 'cookie';
-		f.site_user = '2134';
+		pickSite(f, 'iptorrents-cookie');
 		f.site_agent = ' Mozilla/5.0 ';
 		f.api_key = 'uid=1; pass=x';
 		const body = formBody(f);
-		expect(body).toMatchObject({ site_login: 'cookie', site_agent: 'Mozilla/5.0', api_key: 'uid=1; pass=x' });
+		expect(body).toMatchObject({ site_agent: 'Mozilla/5.0', api_key: 'uid=1; pass=x' });
 		expect(body).not.toHaveProperty('site_user');
-		f.site_login = 'passkey';
-		expect(formBody(f)).toMatchObject({ site_login: 'passkey', site_user: '2134' });
-		expect(formBody(f)).not.toHaveProperty('site_agent');
-		const view = { name: 'IPT', format: 'site', site: 'iptorrents', site_login: 'cookie', site_agent: 'UA', protocol: 'torrent', url: 'https://iptorrents.com', api_key: 'kept', priority: 25 } as unknown as SourceView;
-		expect(formFrom(view)).toMatchObject({ site_login: 'cookie', site_agent: 'UA' });
+		expect(body).not.toHaveProperty('site_login');
 	});
 });
 

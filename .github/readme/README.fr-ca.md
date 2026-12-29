@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Commanditaires"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.20: les séries qui portent le même nom sont maintenant distinguées.** Un film en deux fichiers attend dans « À revoir » au lieu d'être importé à moitié, les téléchargements des plugiciels sont retirés après l'importation, et toutes les pages des Paramètres ont la même apparence. [Voir les nouveautés](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.21: les sites d'indexeurs proviennent maintenant d'une liste en ligne.** Un site peut être corrigé ou ajouté sans nouvelle version, et les fausses fiches de torrents ne sont plus choisies automatiquement. [Voir les nouveautés](https://holyarrs.com/whats-new/)
 
 > Chaque affiche, bande-annonce et note dans ton HolyArrs vient d'un serveur que je fais rouler et que je paie moi-même, pour que ça reste gratuit pour tout le monde. Si HolyArrs a rendu ta soirée cinéma un peu plus agréable, un commanditaire garde les lumières allumées pour nous tous 💛
 >

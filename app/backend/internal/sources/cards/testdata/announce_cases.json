@@ -1092,6 +1092,251 @@
      "someone"
     ]
    }
+  },
+  {
+   "name": "a file name after the id",
+   "ok": true,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}/file.torrent?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "a key under pk",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?pk=0123456789",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "a key under rsskey",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/get/{id}?rsskey=0123456789",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "a key after torrentpass in the path",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/torrentpass/abc/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "a long hex key in the path",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/dl/0123456789abcdef0123/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "a long mixed key in the path",
+   "ok": false,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/dl/abcd1234efgh5678ijkl9012mnop/{id}?passkey={passkey}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
+  },
+  {
+   "name": "the passkey in the path",
+   "ok": true,
+   "entry": {
+    "format": 1,
+    "id": "example",
+    "name": "Example Tracker",
+    "about": "A made-up tracker.",
+    "kinds": [
+     "movie"
+    ],
+    "network": {
+     "name": "ExampleNet",
+     "server": "irc.example.org:6697",
+     "sign_in": "sasl"
+    },
+    "channel": {
+     "name": "#announce",
+     "invite_command": "ExampleBot enter {nick} {invite_key}"
+    },
+    "announcers": [
+     "ExampleBot"
+    ],
+    "lines": [
+     {
+      "pattern": "^New: (?P<title>.+) id=(?P<id>[0-9]+)$"
+     }
+    ],
+    "url": "https://tracker.example.org/passkey/{passkey}/{id}",
+    "source": "Made up for tests.",
+    "maintainers": [
+     "someone"
+    ]
+   }
   }
  ],
  "escapes": [

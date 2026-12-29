@@ -70,17 +70,17 @@ func TestTokyoToshokanParseEdges(t *testing.T) {
 <item><title>No size</title><description>magnet:?xt=urn:btih:abcdef0123456789abcdef0123456789abcdef01</description></item>
 <item><title>Good</title><pubDate>not a date</pubDate><description>magnet:?xt=urn:btih:abcdef0123456789abcdef0123456789abcdef02 Size: 1,024.5&#160;MiB</description></item>
 </channel></rss>`
-	items, err := parseTokyoToshokan([]byte(feed))
+	items, err := readPage(t, "tokyotoshokan", "https://x", feed)
 	if err != nil || len(items) != 1 || items[0].Size != int64(1024.5*(1<<20)) || !items[0].Published.IsZero() || items[0].Seeders != nil {
 		t.Fatalf("err=%v items=%+v", err, items)
 	}
-	if _, err := parseTokyoToshokan([]byte(`<html><body>502 Bad Gateway</body></html>`)); err == nil {
+	if _, err := readPage(t, "tokyotoshokan", "https://x", (`<html><body>502 Bad Gateway</body></html>`)); err == nil {
 		t.Fatal("an HTML page must be an error")
 	}
 }
 
 func TestTokyoToshokanSeedersWithCommas(t *testing.T) {
-	items, err := parseTokyoToshokan([]byte(`<rss><channel><item><title>A</title><description>magnet:?xt=urn:btih:abcdef0123456789abcdef0123456789abcdef02 Size: 1 GB Seeders: 1,234 | Leechers: 1,000</description></item></channel></rss>`))
+	items, err := readPage(t, "tokyotoshokan", "https://x", (`<rss><channel><item><title>A</title><description>magnet:?xt=urn:btih:abcdef0123456789abcdef0123456789abcdef02 Size: 1 GB Seeders: 1,234 | Leechers: 1,000</description></item></channel></rss>`))
 	if err != nil || len(items) != 1 || *items[0].Seeders != 1234 || *items[0].Peers != 2234 {
 		t.Fatalf("err=%v items=%+v", err, items)
 	}

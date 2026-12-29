@@ -14,6 +14,7 @@ import (
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/doctor"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/sources/cards"
 )
 
 // A built-in site that moved is called, and shown, at its new address when a
@@ -49,19 +50,15 @@ func TestMovedSiteAddress(t *testing.T) {
 	}
 }
 
-// An old address left in the list must never be a site's address of today.
+// An old address must never be a site's address of today, and a stored key or
+// cookie must never follow a site to a new host by itself.
 func TestOldAddressesAreNotCurrent(t *testing.T) {
-	for id, all := range oldAddresses {
-		s, ok := SiteByID(id)
-		if !ok {
-			t.Errorf("%s is not a site", id)
-		}
-		// A stored key or cookie must never follow a site to a new host by itself.
-		if s.SignIn != "none" {
+	for id, c := range cards.Current() {
+		if len(c.MovedFrom) > 0 && c.SignIn.Type != "none" {
 			t.Errorf("%s signs in, so its new address needs the person", id)
 		}
-		for _, old := range all {
-			if sameSiteURL(old, s.URL) {
+		for _, old := range c.MovedFrom {
+			if sameSiteURL(old, c.Addresses[0]) {
 				t.Errorf("%s: %s is both old and current", id, old)
 			}
 		}
@@ -88,10 +85,11 @@ func TestMovedSiteIsTestedAtItsNewAddress(t *testing.T) {
 		return srv.URL
 	}
 	before, now := hang("old"), hang("new")
-	i := slices.IndexFunc(codedSites, func(s Site) bool { return s.ID == "limetorrents" })
-	oldURL, oldList, oldDial := codedSites[i].URL, oldAddresses["limetorrents"], probeDialOf
-	t.Cleanup(func() { codedSites[i].URL, oldAddresses["limetorrents"], probeDialOf = oldURL, oldList, oldDial })
-	codedSites[i].URL, oldAddresses["limetorrents"] = now, []string{before}
+	card := *testCard(t, "limetorrents")
+	card.Addresses, card.MovedFrom = []string{now}, []string{before}
+	oldDial := probeDialOf
+	t.Cleanup(func() { probeDialOf = oldDial })
+	t.Cleanup(cards.UseForTest(map[string]*cards.Card{card.ID: &card}))
 	var looked []string
 	probeDialOf = func(domain.Source) doctor.Dial {
 		return func(ctx context.Context, network, addr string) (net.Conn, error) {
