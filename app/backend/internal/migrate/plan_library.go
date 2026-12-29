@@ -644,7 +644,8 @@ func (b *builder) titleList(s *Snapshot) {
 			}
 		}
 		tp.Releases = fileReleases(t.Files)
-		tp.hasFiles = len(t.Files) > 0 || num(t.Extra["track_files"]) > 0
+		// A Lidarr backup does not say which artists have files, so any may.
+		tp.hasFiles = len(t.Files) > 0 || num(t.Extra["track_files"]) > 0 || s.Kind == Lidarr && s.Via == ViaBackup
 		tp.History, tp.App = t.History, string(s.Kind)
 		for _, se := range t.Seasons {
 			if se.Number < 0 || se.Number >= 10000 {

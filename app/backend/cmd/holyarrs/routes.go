@@ -240,7 +240,7 @@ func buildHandlers(s services) *handlers {
 		},
 		KindDefaultsFor: a.kindDefaultsFor, TitleID: a.titleID, StateLabels: StateLabels, Trim: func(ctx context.Context, sl map[int64][]EpisodeSlot) {
 			discover.TrimEpisodeSlots(ctx, sl)
-			discover.AddPluginFiles(ctx, a.s.Store.Read(), sl, a.pluginFolderOf())
+			discover.AddPluginFiles(ctx, a.s.Store.Read(), sl, a.pluginFoldersOf())
 		}, LibraryError: library.WriteError})
 	// newTrailers built the music handlers before the trailers and shows existed.
 	mh := a.mh()

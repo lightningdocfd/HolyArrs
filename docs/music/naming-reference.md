@@ -13,7 +13,7 @@ For the everyday steps, see [Organise music](organise.md).
 
 | Setting | Default | Must hold | Notes |
 |---|---|---|---|
-| **Artist folder pattern** | `{artist}` | | Used when an artist is added. Existing artist folders keep their names. |
+| **Artist folder pattern** | `{artist}` | | Used when an artist is added. Existing artist folders keep their names. An artist whose folder is already there under a slightly different name, such as `Lab.Lanterns`, uses that folder, unless the tags of its files name another artist. |
 | **Album folder pattern** | `{album} ({year})` | `{album}` | |
 | **Track file name pattern** | `{track} - {track_title}` | `{track}` | |
 | **Track file name on an album with more than one disc** | `{disc}-{track} - {track_title}` | `{disc}`, `{track}` | |

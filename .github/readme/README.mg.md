@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Mpanohana"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: afaka manana ny fanalahidy API-ny manokana ny tsirairay.** Afaka manome isa ny freeleech sy ny marika hafan'ny mpanondro ny fitsipiky ny kalitao, miasa indray ny takelaka antsipirian'ny Transmission, ary mitazona ny lohateniny frantsay ny sarimihetsika frantsay. [Jereo ny vaovao](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: mamaky tsara kokoa ny kalandrienao ny rindranasa AI.** Avelan'ny fampidirana ivelany ny lohateny raha mbola tsy mifandray ny kapilany, mampiasa ny lahatahiry efa ananany ny mpanakanto ampiana, ary tsy manafina ny valin'ny mpanondro intsony ny anarana hafahafa iray. [Jereo ny vaovao](https://holyarrs.com/whats-new/)
 
 > Avy amin'ny lohamilina ampandehaniko sy aloako ny afisy, santionany ary naoty rehetra ao amin'ny HolyArrs-nao, ka maimaim-poana ho an'ny rehetra foana izany. Raha nataon'ny HolyArrs nahafinaritra kokoa ny fotoana fijerenao sarimihetsika, dia ny mpanohana no mitazona azy handeha ho an'ny rehetra 💛
 >

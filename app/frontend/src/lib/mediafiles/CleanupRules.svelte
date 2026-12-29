@@ -24,6 +24,8 @@
 	let preview = $state<CleanupPreview | null>(null);
 	let previewOf = $state('');
 	let previewOpen = $state(false);
+	// Counts previews so a slow older one cannot show its titles under another rule's name.
+	let previews = 0;
 	const kindFolders = $derived(folders.filter((f) => f.kind === draft.kind));
 
 	onMount(() => {
@@ -88,13 +90,20 @@
 	}
 
 	async function showPreview(r: CleanupRule | null) {
+		const n = ++previews;
 		preview = null;
 		previewOf = r?.name ?? draft.name;
 		previewOpen = true;
 		try {
-			preview = r ? await api.get<CleanupPreview>(`/library/cleanup-rules/${r.id}/preview`) : await api.post<CleanupPreview>('/library/cleanup-rules/preview', ruleBody(draft));
-			if (r) await load();
+			const got = r ? await api.get<CleanupPreview>(`/library/cleanup-rules/${r.id}/preview`) : await api.post<CleanupPreview>('/library/cleanup-rules/preview', ruleBody(draft));
+			if (n === previews) preview = got;
+			if (r) {
+				// A preview is a read that changes the rule, so the list read just before it is out of date.
+				api.forget();
+				await load();
+			}
 		} catch (e) {
+			if (n !== previews) return;
 			previewOpen = false;
 			toasts.push(t('mediafiles.cleanup.previewFailed'), 'fail', { body: message(e) });
 		}

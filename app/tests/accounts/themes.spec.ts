@@ -87,6 +87,37 @@ test('saving custom CSS in Settings restyles the page at once, and the sign-in p
 	}
 });
 
+test('custom CSS wins over the styles of a page opened from the menu', async ({ browser }) => {
+	const page = await fresh(browser);
+	await signIn(page, owner());
+	const { csrf } = (await (await own.request.get('/api/v1/auth/me')).json()) as { csrf: string };
+	const put = (css: string) => own.request.put('/api/v1/settings/theme/css', { headers: { 'X-CSRF-Token': csrf }, data: { css } });
+	const library = page.locator('.library').first();
+	const display = () => library.evaluate((el) => getComputedStyle(el).display);
+	try {
+		await page.goto('/library');
+		await expect(library).toBeVisible();
+		expect(await display()).not.toBe('table');
+		// As specific as the app's own rule, so only the order decides.
+		const scope = await library.evaluate((el) => [...el.classList].find((c) => c.startsWith('svelte-')));
+		expect(scope).toBeTruthy();
+		expect((await put(`.library.${scope} { display: table; }`)).ok()).toBe(true);
+		await page.goto('/library');
+		await expect.poll(display).toBe('table');
+		// The Library's own styles now arrive after the custom CSS.
+		const styles = page.waitForResponse((r) => new URL(r.url()).pathname.endsWith('/api/v1/public/custom.css'));
+		await page.goto('/');
+		await styles;
+		await page.getByRole('link', { name: 'Movies', exact: true }).click();
+		await expect(page).toHaveURL(/\/library\?kind=movie$/);
+		await expect(library).toBeVisible();
+		await expect.poll(display).toBe('table');
+	} finally {
+		expect((await put('')).ok()).toBe(true);
+		await page.context().close();
+	}
+});
+
 test('the owner picks Matrix: the page changes at once, Undo is offered, and the account keeps it', async () => {
 	await own.goto('/settings/appearance');
 	await expect(own.getByRole('radiogroup', { name: 'Built in' }).getByRole('radio', { name: /HolyArrs/ })).toHaveAttribute('aria-checked', 'true');

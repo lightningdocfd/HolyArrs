@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: cada persona puede tener sus propias claves de API.** Las Reglas de calidad pueden puntuar el freeleech y otras marcas del indexador, las pestañas de detalles de Transmission vuelven a funcionar y las películas francesas conservan sus títulos en francés. [Novedades](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: las apps de AI leen mejor tu calendario.** Las importaciones dejan fuera los títulos mientras su unidad no está montada, un artista agregado usa la carpeta que ya tiene y un nombre raro ya no oculta los resultados de un indexador. [Novedades](https://holyarrs.com/whats-new/)
 
 > Cada póster, tráiler y puntuación de tu HolyArrs viene de un servidor que mantengo y pago yo mismo, para que siga siendo gratis para todos. Si HolyArrs hizo tu noche de películas un poco mejor, patrocinarlo mantiene las luces encendidas para todos 💛
 >

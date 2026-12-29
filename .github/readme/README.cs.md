@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: každý teď může mít vlastní klíče API.** Pravidla kvality umí bodovat freeleech a další příznaky indexeru, karty s podrobnostmi Transmission zase fungují a francouzské filmy si nechávají francouzské názvy. [Co je nového](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: aplikace s AI čtou váš kalendář lépe.** Import vynechá tituly, dokud jejich disk není připojený, přidaný interpret použije složku, kterou už má, a jeden neobvyklý název už neskryje výsledky indexeru. [Co je nového](https://holyarrs.com/whats-new/)
 
 > Každý plakát, trailer i hodnocení ve tvém HolyArrs pochází ze serveru, který sám provozuji a platím, aby zůstal zdarma pro všechny. Pokud ti HolyArrs udělal filmový večer o něco lepší, sponzorství nám všem udrží světla zapnutá 💛
 >

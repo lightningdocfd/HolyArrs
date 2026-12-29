@@ -25,12 +25,16 @@ const HandsOffFilesText = "Hands-off mode is on, so HolyArrs leaves the download
 
 // HandsOffKinds are the Job kinds that read or change files in a Library
 // folder. While hands-off mode is on they are not queued, and ones already
-// queued wait until it is turned off. scan_title is not one of them: the
+// queued wait until it is turned off. Two kinds are not held. scan_title: the
 // search after an add or an approved request waits for it, so in hands-off
-// mode it runs, leaves the folders alone and starts that search.
+// mode it runs, leaves the folders alone and starts that search. migrate_move:
+// an import can only be started with the mode off, and one that runs goes on
+// when the mode is turned on, so it also goes on after a restart. Held, it kept
+// every search and list sync waiting (ImportPauseKinds) for as long as the mode
+// was on (#3265).
 var HandsOffKinds = map[string]bool{
 	"check_library_folders": true, "rescan_title": true, "write_id_files": true, "move_title": true, "rename_files": true,
-	"clean_holding": true, "scan_library_folder": true, "adopt_library": true, "rescan_library": true, "migrate_move": true,
+	"clean_holding": true, "scan_library_folder": true, "adopt_library": true, "rescan_library": true,
 	"cleanup_rules": true,
 }
 

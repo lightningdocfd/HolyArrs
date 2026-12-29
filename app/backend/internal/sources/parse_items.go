@@ -1,6 +1,7 @@
 package sources
 
 import (
+	"encoding/xml"
 	"strconv"
 	"strings"
 	"time"
@@ -10,9 +11,15 @@ import (
 )
 
 func parseItems(body []byte, protocol string) ([]Item, error) {
-	var x rssXML
+	var x struct {
+		XMLName xml.Name
+		rssXML
+	}
 	if err := outbound.UnmarshalNamesXML(body, &x); err != nil {
 		return nil, &Error{Kind: KindBroken, Msg: "results are not valid XML: " + err.Error()}
+	}
+	if strings.EqualFold(x.XMLName.Local, "html") {
+		return nil, &Error{Kind: KindBroken, Msg: "results are not valid XML: a web page answered"}
 	}
 	out := make([]Item, 0, len(x.Items))
 	for _, it := range x.Items {

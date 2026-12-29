@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"golang.org/x/text/encoding/charmap"
+
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/jobs"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
@@ -150,6 +152,102 @@ func TestService_CleanFound(t *testing.T) {
 	}
 	if es := eventsOf(t, f.st, EventCleaned); !strings.Contains(es[0].Summary+es[len(es)-1].Summary, "0 of 1 changed") {
 		t.Fatalf("%+v", es)
+	}
+}
+
+// A file name that ends in capitals, as some older subtitles do, is cleaned
+// like any other: by Clean on the subtitle and by the Library job.
+func TestService_CleanCapitalSRT(t *testing.T) {
+	f := newFix(t)
+	site := &fakesite.Site{Subs: []fakesite.Sub{
+		{ID: "ok", Kind: "movie", Language: "en", Title: "The Lantern", Year: 2010, Release: "The.Lantern.2010.1080p.BluRay.x264-GRP", Format: "srt", Text: adSub},
+	}}
+	s, _ := svc(t, f, site)
+	ctx := context.Background()
+	wishAll(t, f, Want{Language: "en"})
+	res, _ := s.Search(ctx, f.movieFile, SearchOptions{}, domain.System)
+	rel := strings.TrimSuffix(res.Outcomes[0].Path, ".srt") + ".SRT"
+	if err := os.Rename(f.abs(res.Outcomes[0].Path), f.abs(rel)); err != nil {
+		t.Fatal(err)
+	}
+	rows, _ := database.Select[Subtitle](ctx, f.st.Read(), "subtitles", "place = 'beside' AND state = 'present'")
+	if err := f.st.Write(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, "UPDATE subtitles SET origin = 'found', relative_path = ? WHERE id = ?", rel, rows[0].ID)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	put := func() {
+		t.Helper()
+		if err := os.WriteFile(f.abs(rel), []byte(adSub), 0o666); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cleaned := func(how string) {
+		t.Helper()
+		if b, err := os.ReadFile(f.abs(rel)); err != nil || strings.Contains(string(b), "Subtitles by") || !strings.Contains(string(b), "Hello there") {
+			t.Fatalf("%s: not cleaned: %q %v", how, b, err)
+		}
+	}
+	put()
+	if ok, err := s.CleanOne(ctx, rows[0].ID, true, domain.System); !ok || err != nil {
+		t.Fatalf("Clean: %v %v", ok, err)
+	}
+	cleaned("Clean")
+	put()
+	if err := s.handleClean(ctx, &jobs.Run{Job: jobs.Job{Params: map[string]any{"found": true}}}); err != nil {
+		t.Fatal(err)
+	}
+	cleaned("the Library job")
+	if heldWith(t, f, "Subtitles by Someone") == 0 {
+		t.Fatal("original not held")
+	}
+	rows, _ = database.Select[Subtitle](ctx, f.st.Read(), "subtitles", "place = 'beside' AND state = 'present'")
+	if len(rows) != 1 || rows[0].RelativePath == nil || *rows[0].RelativePath != rel {
+		t.Fatalf("the file's name changed: %+v", rows)
+	}
+}
+
+// An older subtitle that is not Unicode is read in the encoding of its
+// language, so Clean keeps its letters.
+func TestService_CleanOldEncoding(t *testing.T) {
+	f := newFix(t)
+	site := &fakesite.Site{Subs: []fakesite.Sub{
+		{ID: "ok", Kind: "movie", Language: "en", Title: "The Lantern", Year: 2010, Release: "The.Lantern.2010.1080p.BluRay.x264-GRP", Format: "srt", Text: adSub},
+	}}
+	s, _ := svc(t, f, site)
+	ctx := context.Background()
+	wishAll(t, f, Want{Language: "en"})
+	res, _ := s.Search(ctx, f.movieFile, SearchOptions{}, domain.System)
+	rel := res.Outcomes[0].Path
+	for _, c := range []struct {
+		lang, line string
+		enc        *charmap.Charmap
+	}{
+		{"pl", "Już się ściemnia", charmap.Windows1250},
+		{"ru", "Привет, мой друг", charmap.Windows1251},
+		{"fr", "Ça va très bien", charmap.Windows1252},
+	} {
+		if err := f.st.Write(ctx, func(tx *sql.Tx) error {
+			_, err := tx.ExecContext(ctx, "UPDATE subtitles SET origin = 'found', language = ? WHERE place = 'beside' AND state = 'present'", c.lang)
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+		old, err := c.enc.NewEncoder().String(strings.ReplaceAll(adSub, "Hello there", c.line))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f.abs(rel), []byte(old), 0o666); err != nil {
+			t.Fatal(err)
+		}
+		rows, _ := database.Select[Subtitle](ctx, f.st.Read(), "subtitles", "place = 'beside' AND state = 'present'")
+		if ok, err := s.CleanOne(ctx, rows[0].ID, true, domain.System); !ok || err != nil {
+			t.Fatalf("%s: %v %v", c.lang, ok, err)
+		}
+		if b, err := os.ReadFile(f.abs(rel)); err != nil || !strings.Contains(string(b), c.line) || strings.Contains(string(b), "Subtitles by") {
+			t.Fatalf("%s: %q %v", c.lang, b, err)
+		}
 	}
 }
 

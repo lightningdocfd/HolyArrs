@@ -81,6 +81,8 @@ export default defineConfig({
 		// Watched by anyone: the owner's Library filter.
 		{ name: 'librarysort', testMatch: '**/mediafiles/library-sort.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
 		{ name: 'watchedanyone', testMatch: '**/mediafiles/watched-anyone.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
+		// Clean-up rules: a rule previewed right after saving can be turned on.
+		{ name: 'cleanuppreview', testMatch: '**/mediafiles/cleanup-preview.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
 		{ name: 'organise', testMatch: '**/mediafiles/organise.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
 		// Change match: a wrong movie, show and artist become the right one with their files.
 		{ name: 'changematch', testMatch: '**/mediafiles/change-match.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },

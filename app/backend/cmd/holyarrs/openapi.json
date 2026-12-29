@@ -8938,7 +8938,7 @@
     },
     "/api/v1/albums/{id}/tracks": {
       "get": {
-        "description": "Tracks of the chosen Pressing in disc and track order, each with its length, recording id and each Version's Slot state and reason. For a plugin, a Slot whose file sits inside a folder the owner gave it also has plugin_file (folder name and path inside it, as under HOLYARRS_PLUGIN_FOLDER_<NAME>) and file without its Library path.",
+        "description": "Tracks of the chosen Pressing in disc and track order, each with its length, recording id and each Version's Slot state and reason. For a plugin, a Slot whose file sits inside a folder the owner gave it also has plugin_file (folder name and path inside it, as under HOLYARRS_PLUGIN_FOLDER_<NAME>) and file without its Library path. plugin_file_unknown is true when the file could not be found on its disk (in time), for example because a network share is away: ask again later.",
         "operationId": "listTracks",
         "parameters": [
           {
@@ -41946,7 +41946,7 @@
     },
     "/api/v1/titles/{id}/episodes": {
       "get": {
-        "description": "Episodes in aired order with air time, air day, absolute number and each Version's Slot state and reason; ?season= for one season. For a plugin, a Slot whose file sits inside a folder the owner gave it also has plugin_file (folder name and path inside it, as under HOLYARRS_PLUGIN_FOLDER_<NAME>) and file without its Library path.",
+        "description": "Episodes in aired order with air time, air day, absolute number and each Version's Slot state and reason; ?season= for one season. For a plugin, a Slot whose file sits inside a folder the owner gave it also has plugin_file (folder name and path inside it, as under HOLYARRS_PLUGIN_FOLDER_<NAME>) and file without its Library path. plugin_file_unknown is true when the file could not be found on its disk (in time), for example because a network share is away: ask again later.",
         "operationId": "listEpisodes",
         "parameters": [
           {

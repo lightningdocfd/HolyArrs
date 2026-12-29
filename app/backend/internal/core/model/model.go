@@ -225,6 +225,9 @@ type Downloader struct {
 	// VersionCategories are the categories Versions have used; the database
 	// fills them in.
 	VersionCategories []string `db:"version_categories,json"`
+	// Plugin is the id of the plugin that serves this Downloader in place of
+	// the built-in code for its kind; empty uses the built-in.
+	Plugin string `db:"plugin"`
 }
 
 // CategoryFor returns the category for a title kind (movie, show, artist).

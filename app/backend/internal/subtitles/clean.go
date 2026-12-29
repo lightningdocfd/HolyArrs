@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/jobs"
 	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
@@ -109,7 +110,7 @@ func (s *Service) CleanOne(ctx context.Context, id int64, found bool, by domain.
 		return false, ErrNotOurs
 	}
 	rel := *row.RelativePath
-	if path.Ext(rel) != "."+subtext.SRT {
+	if !strings.EqualFold(path.Ext(rel), "."+subtext.SRT) { // another app's file may end in .SRT
 		return false, nil
 	}
 	full := filepath.Join(fc.lib, filepath.FromSlash(rel))
@@ -127,7 +128,7 @@ func (s *Service) CleanOne(ctx context.Context, id int64, found bool, by domain.
 	if err != nil {
 		return false, err
 	}
-	text, err := subtext.Clean(b, subtext.SRT)
+	text, err := subtext.CleanFor(b, subtext.SRT, row.Language)
 	if err != nil {
 		return false, err
 	}

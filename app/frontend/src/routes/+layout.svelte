@@ -599,8 +599,8 @@
 
 <svelte:window onkeydown={keys} />
 
-<!-- An admin's custom CSS: its own stylesheet, loaded last and only when one is set. -->
-<svelte:head>{#if session.s.customCss}<link rel="stylesheet" data-custom-css href={to('/api/v1/public/custom.css')} />{/if}</svelte:head>
+<!-- An admin's custom CSS: its own stylesheet, only when one is set. It sits in the body because the styles of pages opened later are added at the end of the head, and would win over it there. -->
+{#if session.s.customCss}<link rel="stylesheet" data-custom-css href={to('/api/v1/public/custom.css')} />{/if}
 
 {#snippet dotPanel(close: () => void)}<DotList reasons={settingsReasons} {link} lead onpick={() => { close(); void closeOverlay(false); }} />{/snippet}
 

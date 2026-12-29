@@ -84,6 +84,25 @@ func ArtistOnNeverAdd(ctx context.Context, db database.Querier, mbid string) (bo
 	return n > 0, err
 }
 
+// refuseArtist is the error for an artist that is already in the Library, by
+// the id MusicBrainz answers or the one asked for, or on the Never-add list. An
+// add asks it before listing the folder, and again inside the write.
+func refuseArtist(ctx context.Context, db database.Querier, mbid, asked string) error {
+	for _, id := range []string{mbid, asked} {
+		if existing, err := ArtistByMBID(ctx, db, id); err != nil {
+			return err
+		} else if existing != 0 {
+			return &ArtistAlreadyAddedError{TitleID: existing}
+		}
+	}
+	if on, err := ArtistOnNeverAdd(ctx, db, mbid); err != nil {
+		return err
+	} else if on {
+		return ErrArtistNeverAdd
+	}
+	return nil
+}
+
 func (s *Service) artists() (metadata.ArtistProvider, error) {
 	if s.Artists == nil {
 		return nil, ErrNoMusicSource
@@ -316,21 +335,22 @@ func (s *Service) AddArtist(ctx context.Context, id string, opt ArtistAddOptions
 	if err != nil {
 		return 0, 0, err
 	}
+	// Listing the Library folder can be slow, so it is done before taking
+	// the writer; which folders are taken is still checked inside the write.
+	adopts := opt.Adopt != nil && opt.Adopt.FolderName != ""
+	var onDisk ArtistFolderList
+	if !adopts {
+		if err := refuseArtist(ctx, db, a.MBID, mbid); err != nil {
+			return 0, 0, err
+		}
+		onDisk = listForArtist(ctx, lf.Path, mediafiles.ArtistFolder(ns, mediafiles.TrackFacts{Artist: a.Name}), a.Name, [2]string{a.MBID, mbid}, ns.MusicReadTags)
+	}
 	now := s.now()
 	var t mediafiles.Title
 	var sync ArtistSync
 	err = s.Store.Write(ctx, func(tx *sql.Tx) error {
-		for _, id := range []string{a.MBID, mbid} {
-			if existing, err := ArtistByMBID(ctx, tx, id); err != nil {
-				return err
-			} else if existing != 0 {
-				return &ArtistAlreadyAddedError{TitleID: existing}
-			}
-		}
-		if on, err := ArtistOnNeverAdd(ctx, tx, a.MBID); err != nil {
+		if err := refuseArtist(ctx, tx, a.MBID, mbid); err != nil {
 			return err
-		} else if on {
-			return ErrArtistNeverAdd
 		}
 		prID := opt.PickRulesID
 		if prID != 0 {
@@ -371,9 +391,16 @@ func (s *Service) AddArtist(ctx context.Context, id string, opt ArtistAddOptions
 				return err
 			}
 		}
-		v := &mediafiles.Version{TitleID: t.ID, Label: "Main", PickRulesID: prID, LibraryFolderID: lf.ID, FolderName: mediafiles.ArtistFolder(ns, mediafiles.TrackFacts{Artist: t.Name}), KeepUpToDate: keep, IsMain: true}
-		if opt.Adopt != nil && opt.Adopt.FolderName != "" {
+		v := &mediafiles.Version{TitleID: t.ID, Label: "Main", PickRulesID: prID, LibraryFolderID: lf.ID, KeepUpToDate: keep, IsMain: true}
+		if adopts {
 			v.FolderName = opt.Adopt.FolderName
+		} else {
+			// A folder for this artist already on disk under a slightly different
+			// name is used as is, so the scan after the add finds its files.
+			var err error
+			if v.FolderName, err = onDisk.FindForArtist(ctx, tx, lf.ID, &t); err != nil {
+				return err
+			}
 		}
 		if old != 0 {
 			if err := reviveArtistTx(ctx, tx, old, &t, v, now, by); err != nil {

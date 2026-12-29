@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: ara cadascú pot tenir les seves pròpies claus d'API.** Les Regles de qualitat poden puntuar el freeleech i altres marques de l'indexador, les pestanyes de detalls de Transmission tornen a funcionar i les pel·lícules franceses conserven els títols en francès. [Mira què hi ha de nou](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: les aplicacions d'AI llegeixen millor el calendari.** Les importacions deixen fora els títols mentre la seva unitat no està muntada, un artista afegit fa servir la carpeta que ja té i un nom estrany ja no amaga els resultats d'un indexador. [Mira què hi ha de nou](https://holyarrs.com/whats-new/)
 
 > Cada pòster, tràiler i puntuació del teu HolyArrs ve d'un servidor que porto i pago jo mateix, perquè segueixi sent gratuït per a tothom. Si HolyArrs t'ha fet la nit de pel·lícula una mica millor, un patrocini ens manté els llums encesos a tots 💛
 >

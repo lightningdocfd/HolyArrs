@@ -586,3 +586,34 @@ func TestProxyOfflineRefusesHolyArrs(t *testing.T) {
 		t.Fatalf("other name while offline = %d, want 200", got)
 	}
 }
+
+// A host that is allowed but down is not a refusal: 403 would read as a
+// sign-in the far side turned down. A refusal says it came from HolyArrs.
+func TestProxyTellsDownFromRefused(t *testing.T) {
+	r := newProxyRig(t, nil, []string{"down.home.arpa:9091", "gone.home.arpa:9091"})
+	r.answer["down.home.arpa"] = []netip.Addr{netip.MustParseAddr("10.0.0.1")}
+	r.p.Dial = func(context.Context, string, string) (net.Conn, error) { return nil, errors.New("refused") }
+	pu := "http://p:" + r.h.token + "@" + r.h.Addr().String()
+	c := &http.Client{Timeout: 10 * time.Second, Transport: &http.Transport{Proxy: func(*http.Request) (*url.URL, error) { return url.Parse(pu) }}}
+	for _, tc := range []struct {
+		host, why string
+		want      int
+	}{
+		{"down.home.arpa:9091", "could not connect", 502},
+		{"gone.home.arpa:9091", "name not found", 502},
+		{"other.home.arpa:9091", "not on its list", 403},
+		{"down.home.arpa:22", "port not allowed", 403},
+	} {
+		if got := r.connect(t, tc.host, r.h.token); got != tc.want {
+			t.Errorf("CONNECT %s = %d, want %d", tc.host, got, tc.want)
+		}
+		resp, err := c.Get("http://" + tc.host + "/")
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if why := resp.Header.Get("X-HolyArrs-Refused"); resp.StatusCode != tc.want || why != tc.why {
+			t.Errorf("GET %s = %d %q, want %d %q", tc.host, resp.StatusCode, why, tc.want, tc.why)
+		}
+	}
+}

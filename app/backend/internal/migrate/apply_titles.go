@@ -108,6 +108,9 @@ func (r *run) title(it Item) (string, string) {
 	// not added somewhere else, so nothing is downloaded twice. The dry run
 	// says the same.
 	lfID, folderKind := r.id("SELECT id FROM library_folders WHERE path = ?", filepath.Clean(lib)), library.FolderKind(t.Kind)
+	if lfID == 0 && r.away[filepath.Clean(lib)] {
+		return r.leaveOut(t.Library)
+	}
 	if lfID == 0 && isDir(lib) {
 		if r.dry && !r.foldersOff && slices.Contains(r.coming[folderKind], filepath.Clean(lib)) {
 			lfID = -1 // the folder itself comes over in this same run
@@ -167,6 +170,9 @@ func (r *run) title(it Item) (string, string) {
 			r.attn, r.attnFolder = AttnUnreachable, filepath.ToSlash(filepath.Clean(lib))
 			fallback = filepath.ToSlash(here)
 		}
+	}
+	if at := r.otherDrive(lfID); at != "" && noFiles {
+		return r.leaveOut(at)
 	}
 	// Brought into a folder here that holds none of the titles of an old
 	// folder this server cannot see: wanted, and it needs attention too.
@@ -409,6 +415,9 @@ func (r *run) title(it Item) (string, string) {
 // addNoFiles adds a title whose folder is not on disk the way a request
 // adds one: its ids, its folder name from the old app, and no files.
 func (r *run) addNoFiles(lfID int64, t *TitlePlan, seasonsDiffer bool) (int64, error) {
+	if err := r.folderThere(lfID); err != nil {
+		return 0, err
+	}
 	// The move brings its own 4K copy; no default one beside it.
 	var more []library.VersionInput
 	if t.FourK != nil {
@@ -470,11 +479,6 @@ func (r *run) movieFolderHere(lfID int64, here, folder string) bool {
 	// A movie video directly in the folder, never an extra, as the fallback
 	// adopts it.
 	return len(library.MovieFeatures(lib, folder, 1)) > 0 || r.m.Library.HoldsLookOnlyImage(r.ctx, lfID, folder)
-}
-
-// folderAt is the id of the Library folder at path here (0: none).
-func (r *run) folderAt(lib string) int64 {
-	return r.id("SELECT id FROM library_folders WHERE path = ?", lib)
 }
 
 // versionOf is the id of a title's main Version, or with fourK of its 4K

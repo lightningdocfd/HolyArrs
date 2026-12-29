@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: 現在每個人都能擁有自己的 API 金鑰。** 品質規則可以為免費下載及其他索引器標記評分，Transmission 詳細資訊分頁恢復正常，法國電影保留法文片名。 [查看新功能](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: AI 應用程式現在能更準確地讀取你的行事曆。** 磁碟未掛載時，匯入會略過相應的影片和影集；新增的藝人會使用現有的資料夾；一個異常的名稱也不再讓索引器的結果被隱藏。 [查看新功能](https://holyarrs.com/whats-new/)
 
 > 你的 HolyArrs 裡每一張海報、每一支預告片和每一個評分，都來自我自己架設、自己付費的伺服器，所以它能對所有人保持免費。如果 HolyArrs 讓你的電影夜好過了一點，贊助能讓我們大家的燈一直亮著 💛
 >

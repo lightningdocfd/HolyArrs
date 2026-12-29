@@ -53,6 +53,41 @@ test('home on a touch phone: every control is a 44px tap', async ({ browser }) =
 	await ctx.close();
 });
 
+test('Home carousel shows each slide’s own badge', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	const at = new Date().toISOString();
+	await page.route('**/api/v1/artwork/tmdb/**/home-badge-*.jpg', (route) => route.fulfill({
+		contentType: 'image/png',
+		body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
+	}));
+	await page.route('**/api/v1/home', (route) => route.fulfill({ json: {
+		rows: ['arrived', 'new_season'],
+		owner: true,
+		kid: false,
+		arrived: [{
+			key: 'a901', title_id: 901, kind: 'movie', name: 'Fresh Movie', line: 'New movie',
+			href: '/library/901', backdrop: '/api/v1/artwork/tmdb/original/home-badge-movie.jpg', at
+		}],
+		new_seasons: [{
+			key: 's902', title_id: 902, kind: 'show', name: 'Returning Show', line: 'Season 2 · out now',
+			href: '/library/902?season=2', backdrop: '/api/v1/artwork/tmdb/original/home-badge-show.jpg', season: 2, at
+		}],
+		following: [],
+		soon: [],
+		ask_progress: {}
+	} }));
+	await signIn(page, owner());
+
+	const carousel = page.getByTestId('home-overview').locator('.slides');
+	const slide = carousel.getByRole('link');
+	await expect(slide.locator('.pill')).toHaveText('New season');
+	await expect(slide.getByText('Season 2 · out now', { exact: true })).toBeVisible();
+
+	await carousel.getByRole('button', { name: 'Fresh Movie' }).click();
+	await expect(slide.locator('.pill')).toHaveText('New today');
+	await expect(slide.getByText('New movie', { exact: true })).toBeVisible();
+});
+
 // Keep the server's other live events out of this test so each reload has a known cause.
 async function controlHomeEvents(page: Page) {
 	await page.addInitScript(() => {

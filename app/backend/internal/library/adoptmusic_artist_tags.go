@@ -1,10 +1,17 @@
 package library
 
 import (
+	"cmp"
 	"context"
+	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 
+	"golang.org/x/text/unicode/norm"
+
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/releasename"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/importer"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
 )
@@ -90,18 +97,7 @@ func musicArtistCandidates(ctx context.Context, artists metadata.ArtistProvider,
 // with more than half the votes is returned alone; otherwise the ids sharing
 // the top count (several for a duet album), or none.
 func taggedArtistIDs(ctx context.Context, root string, dirs []albumDir, loose []AdoptVideo) []string {
-	var sample []AdoptVideo
-	for _, d := range dirs {
-		if len(d.files) > 0 {
-			sample = append(sample, d.files[0])
-		}
-	}
-	if len(loose) > 0 {
-		sample = append(sample, loose[0])
-	}
-	if len(sample) > maxTagSamples {
-		sample = sample[:maxTagSamples]
-	}
+	sample := tagSamples(dirs, loose)
 	votes := map[string]int{}
 	voters := 0
 	for _, f := range sample {
@@ -141,3 +137,73 @@ func taggedArtistIDs(ctx context.Context, root string, dirs []albumDir, loose []
 	}
 	return top
 }
+
+// tagSamples picks the files whose tags speak for an artist folder.
+func tagSamples(dirs []albumDir, loose []AdoptVideo) []AdoptVideo {
+	var sample []AdoptVideo
+	for _, d := range dirs {
+		if len(d.files) > 0 {
+			sample = append(sample, d.files[0])
+		}
+	}
+	if len(loose) > 0 {
+		sample = append(sample, loose[0])
+	}
+	return sample[:min(len(sample), maxTagSamples)]
+}
+
+// otherArtistsFolder says the files of a folder are another artist's than the
+// one called name and known by mbids: at least as many files read name another
+// artist as name this one. The ids in the tags decide, else the names. Files
+// without tags say nothing; a folder that can't be read counts as another's.
+func otherArtistsFolder(ctx context.Context, root, folder, name string, mbids [2]string, readTags bool) bool {
+	if _, err := os.ReadDir(filepath.Join(root, folder)); err != nil {
+		return true
+	}
+	if !readTags {
+		return false
+	}
+	dirs, loose := albumDirs(folder, listAudio(root, folder, maxArtistFiles))
+	ours, others := 0, 0
+	for _, f := range tagSamples(dirs, loose) {
+		if ctx.Err() != nil {
+			return true
+		}
+		tg, err := importer.ReadFileTags(filepath.Join(root, filepath.FromSlash(f.Path)))
+		if err != nil {
+			continue
+		}
+		ids := strings.Fields(cmp.Or(tg.AlbumArtistID, tg.ArtistID))
+		by := cmp.Or(tg.AlbumArtist, tg.Artist)
+		var mine bool
+		switch {
+		case slices.Contains(ids, variousArtistsID) || len(ids) == 0 && (by == "" || strings.EqualFold(by, "Various Artists")):
+			continue
+		case len(ids) > 0:
+			mine = slices.ContainsFunc(ids, func(id string) bool { return strings.EqualFold(id, mbids[0]) || strings.EqualFold(id, mbids[1]) })
+		default:
+			mine = sameTaggedArtist(by, name) || sameTaggedArtist(reGuest.ReplaceAllString(by, ""), name)
+		}
+		if mine {
+			ours++
+		} else {
+			others++
+		}
+	}
+	return others > 0 && others >= ours
+}
+
+// reGuest is what follows the artist in a track's own artist tag.
+var reGuest = regexp.MustCompile(`(?i)\s*(;|/|[(\[]?\b(feat|ft|featuring)\b).*$`)
+
+// sameTaggedArtist compares an artist tag with an artist's name. A tag may be
+// written plainer (no accents, straight quotes, "and"), but a sign or an accent
+// the name doesn't have makes it another artist ("Live!" and "Live").
+func sameTaggedArtist(tag, name string) bool {
+	plain := func(s string) string { return tagSigns.Replace(norm.NFC.String(LeadingArticle(s))) }
+	tag, name = plain(tag), plain(name)
+	return strings.EqualFold(tag, name) || strings.EqualFold(tag, releasename.FoldAccents(name))
+}
+
+// tagSigns writes the signs MusicBrainz uses the way most taggers do.
+var tagSigns = strings.NewReplacer("’", "'", "‘", "'", "\u2010", "-", "\u2011", "-", "…", "...", "&", "and")

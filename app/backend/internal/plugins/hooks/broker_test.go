@@ -144,3 +144,26 @@ func TestBrokerNextRefusedWithoutScope(t *testing.T) {
 		t.Fatalf("unknown hook: %v", err)
 	}
 }
+
+// A job HolyArrs gave up on is never handed out later: a removal with its files
+// would then run on a check for shared files that is long out of date.
+func TestBrokerSkipsAJobNobodyWaitsFor(t *testing.T) {
+	b := newTestBroker(map[string][]string{"p": {"sources.downloader", "events"}})
+	b.mu.Lock()
+	b.laneLocked("p", Downloader).seen = b.now()
+	b.mu.Unlock()
+	ctx := context.Background()
+	if _, err := b.Call(ctx, "p", Downloader, "remove", nil, 20*time.Millisecond); !errors.Is(err, ErrTimeout) {
+		t.Fatal(err)
+	}
+	if !b.Send("p", Downloader, "event", nil) { // nobody waits for an event either, and it still goes out
+		t.Fatal("event not sent")
+	}
+	j, ok, err := b.Next(ctx, "p", Downloader, 50*time.Millisecond)
+	if err != nil || !ok || j.Op != "event" {
+		t.Fatalf("got %q %v %v, want only the event", j.Op, ok, err)
+	}
+	if j, ok, _ := b.Next(ctx, "p", Downloader, 20*time.Millisecond); ok {
+		t.Fatalf("still handed out %q", j.Op)
+	}
+}

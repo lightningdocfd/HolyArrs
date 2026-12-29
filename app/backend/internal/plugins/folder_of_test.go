@@ -49,6 +49,15 @@ func TestFolderOf(t *testing.T) {
 			t.Errorf("FolderOf(%q) = %q %q %v, want %q %q %v", c.file, name, rel, ok, c.name, c.rel, c.ok)
 		}
 	}
+	if e.FoldersOf("tailscale") == nil || e.FoldersOf("other-plugin") != nil {
+		t.Fatal("FoldersOf: want one for the plugin with a folder only")
+	}
+	if name, rel, ok := e.FoldersOf("tailscale")(filepath.Join(movies, "a.mkv")); name != "movies" || rel != "a.mkv" || !ok {
+		t.Fatalf("FoldersOf: %q %q %v", name, rel, ok)
+	}
+	if _, _, ok := e.WritableFolderOf("tailscale", filepath.Join(movies, "a.mkv")); ok {
+		t.Fatal("a folder given for reading counted as writable")
+	}
 	if _, _, ok := e.FolderOf("other-plugin", filepath.Join(movies, "Arrival (2016)", "Arrival.mkv")); ok {
 		t.Fatal("another plugin's folder")
 	}

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: puwede nang magkaroon ang bawat isa ng sariling mga API key.** Kayang bigyan ng score ng Mga Rule sa Kalidad ang freeleech at iba pang flag ng indexer, gumagana ulit ang mga detail tab ng Transmission, at nananatili ang French na pamagat ng mga French na pelikula. [Tingnan ang mga bago](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: mas maayos nang nababasa ng mga AI app ang kalendaryo mo.** Iniiwan ng mga import ang mga pamagat habang hindi naka-mount ang drive nila, ang idinagdag na artist ay gumagamit ng folder na mayroon na ito, at hindi na itinatago ng isang kakaibang pangalan ang mga resulta ng indexer. [Tingnan ang mga bago](https://holyarrs.com/whats-new/)
 
 > Ang bawat poster, trailer at score sa HolyArrs mo ay galing sa server na ako mismo ang nagpapatakbo at nagbabayad, kaya nananatili itong libre para sa lahat. Kung napaganda nang kaunti ng HolyArrs ang movie night mo, ang sponsor ang nagpapanatiling bukas ang ilaw para sa ating lahat 💛
 >

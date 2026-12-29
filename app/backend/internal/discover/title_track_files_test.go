@@ -87,12 +87,15 @@ func TestAddPluginFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// folderOf stands in for plugins.Engine.FolderOf (tested in its package).
-	folderOf := func(granted []string) FolderOf {
-		return func(_, file string) (string, string, bool) {
+	// foldersOf stands in for plugins.Engine.FoldersOf (tested in its package).
+	foldersOf := func(granted []string) FoldersOf {
+		if granted == nil {
+			return func(string) FolderOf { return nil }
+		}
+		folderOf := func(file string) (string, string, bool) {
 			for _, g := range granted {
 				if real, err := filepath.EvalSymlinks(g); err == nil {
-					g = real // links followed on both sides, like the real FolderOf
+					g = real // links followed on both sides, as a saved grant is
 				}
 				if r, err := filepath.Rel(g, file); err == nil && filepath.IsLocal(r) {
 					return "MUSIC", filepath.ToSlash(r), true
@@ -100,6 +103,7 @@ func TestAddPluginFiles(t *testing.T) {
 			}
 			return "", "", false
 		}
+		return func(string) FolderOf { return folderOf }
 	}
 	plugin := webserver.Caller{Via: "plugin", PluginID: "checks"}
 	cases := []struct {
@@ -122,7 +126,7 @@ func TestAddPluginFiles(t *testing.T) {
 			ctx = webserver.ContextWith(ctx, *c.who)
 		}
 		sl := map[int64][]shows.EpisodeSlot{1: {{FileID: &fid}, {}, {FileID: &linkID}, {FileID: &goneID}}}
-		AddPluginFiles(ctx, s.Read(), sl, folderOf(c.granted))
+		AddPluginFiles(ctx, s.Read(), sl, foldersOf(c.granted))
 		got := sl[1][0]
 		switch {
 		case c.want == "" && (got.PluginFile != nil || got.File != nil):
@@ -131,6 +135,12 @@ func TestAddPluginFiles(t *testing.T) {
 			t.Errorf("%s: plugin file %+v; want MUSIC %s", c.name, got.PluginFile, c.want)
 		case c.want != "" && (got.File == nil || got.File.Size != 1234 || got.File.RelativePath != "" || got.File.ID != fid):
 			t.Errorf("%s: file %+v; want id %d, size 1234, no Library path", c.name, got.File, fid)
+		}
+		for i := range sl[1] {
+			gone := i == 3 || i == 2 && !linked
+			if want := gone && c.who == &plugin && c.granted != nil; sl[1][i].PluginFileUnknown != want {
+				t.Errorf("%s: slot %d unknown %v, want %v", c.name, i, !want, want)
+			}
 		}
 		if sl[1][1].File != nil || sl[1][1].PluginFile != nil {
 			t.Errorf("%s: an empty slot got a file", c.name)

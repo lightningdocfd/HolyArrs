@@ -312,7 +312,7 @@ func serve(ctx context.Context, c config, o runOpts) error {
 			return sources.Transport(cfg), nil
 		},
 		SourceHeader: sources.FileHeaders(vault),
-		FromVault:    vault.Get, PluginEngine: pluginDownloader(phooks)}
+		FromVault:    vault.Get, PluginEngine: pluginDownloader(phooks), PluginServe: pluginServed(phooks)}
 	// Background download reader: one reader per Downloader inside the
 	// "downloads" loop; the Manager and the Downloads view read its snapshots.
 	dls := &downloads.Sync{Store: &downloads.Store{}, DB: s, Manager: dm, Lines: downloads.TorrentLines}
@@ -739,6 +739,7 @@ func serve(ctx context.Context, c config, o runOpts) error {
 	hosted.Service.SetLocalMusic(pkgs)
 	// Plugins stop before run returns, so none outlives HolyArrs (also in safe mode, where one can still be started by hand).
 	pe := startPlugins(ctx, c, key, version, phooks, sender)
+	pe.Removed = pluginRemoved(ctx, dm)
 	pluginEvents.Store(pe)
 	uc.MetadataOn, uc.AddonUpdatesOn = hosted.Modes.Server, pe.AutoUpdatesOn
 	defer pe.StopAll()

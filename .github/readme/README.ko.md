@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.22: 이제 누구나 자신의 API 키를 가질 수 있습니다.** 품질 규칙에서 프리리치와 기타 인덱서 플래그에 점수를 줄 수 있고, Transmission 상세 탭이 다시 작동하며, 프랑스 영화는 프랑스어 제목을 유지합니다. [새로운 기능](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.23: AI 앱이 캘린더를 더 잘 읽습니다.** 드라이브가 마운트되지 않은 동안에는 가져오기에서 해당 작품을 제외하고, 추가한 아티스트는 이미 있는 폴더를 사용하며, 이상한 이름 하나가 더 이상 인덱서의 결과를 숨기지 않습니다. [새로운 기능](https://holyarrs.com/whats-new/)
 
 > HolyArrs의 모든 포스터, 예고편, 평점은 제가 직접 운영하고 비용을 내는 서버에서 와요. 그래서 모두에게 무료로 유지돼요. HolyArrs 덕분에 영화 보는 밤이 조금 더 즐거워졌다면, 후원으로 우리 모두의 불을 계속 밝혀 주세요 💛
 >

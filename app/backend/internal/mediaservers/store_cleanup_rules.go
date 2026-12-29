@@ -122,9 +122,18 @@ func deleteCleanupRule(ctx context.Context, s *database.Store, id int64) error {
 	})
 }
 
-func stampCleanupPreview(ctx context.Context, s *database.Store, id int64, at time.Time) error {
+// stampCleanupPreview notes that a rule was previewed. A preview can take a
+// while: it does not count when the rule picks other titles by now.
+func stampCleanupPreview(ctx context.Context, s *database.Store, seen CleanupRule, at time.Time) error {
 	return s.Write(ctx, func(tx *sql.Tx) error {
-		_, err := tx.Exec("UPDATE cleanup_rules SET previewed_at = ? WHERE id = ?", database.FormatTime(at), id)
+		now, err := getCleanupRule(ctx, tx, seen.ID)
+		if errors.Is(err, database.ErrNotFound) || (err == nil && !sameScope(seen, now)) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec("UPDATE cleanup_rules SET previewed_at = ? WHERE id = ?", database.FormatTime(at), seen.ID)
 		return err
 	})
 }

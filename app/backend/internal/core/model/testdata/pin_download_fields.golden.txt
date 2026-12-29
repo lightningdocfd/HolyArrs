@@ -56,6 +56,7 @@ CategoryAfterReplace string db="category_after_replace" json=""
 OwnOnly bool db="own_only" json=""
 CategoriesImported []string db="categories_imported,json" json=""
 VersionCategories []string db="version_categories,json" json=""
+Plugin string db="plugin" json=""
 --
 Name string db="" json="name"
 Size int64 db="" json="size"

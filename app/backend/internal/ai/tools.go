@@ -125,8 +125,8 @@ func (h *Handlers) tools() []toolSpec {
 					"tmdb_id": strProp("The TMDB id, like 693134."),
 				}, "kind", "tmdb_id"),
 			}}, "titles"), off: trailersOff, run: toolTrailers, keep: []string{"trailers", "url", "mp4_url", "proxy_url"}},
-		{name: "calendar", title: "Calendar", about: "What comes out in the next days: movies and episodes of shows in the Library.",
-			schema: object(map[string]any{"days": intProp("How many days ahead, 1 to 60 (default 14).")}), off: mediaOff, run: toolCalendar},
+		{name: "calendar", title: "Calendar", about: "What comes out from today through the last day asked for: movies, episodes and albums of the Library, and shows people follow. day is the day it comes out where HolyArrs runs; date is in UTC.",
+			schema: object(map[string]any{"days": intProp("How many days ahead, 1 to 60 (default 14). 1 is today and tomorrow."), "page": pageProp}), off: mediaOff, run: toolCalendar, long: true},
 		{name: "downloads", title: "Downloads", about: "What is downloading now and how far along it is. Read only.",
 			schema: object(map[string]any{}), off: always, run: toolDownloads, outside: downloadsOutside},
 		{name: "download_detail", title: "Download detail", about: "Why one download is where it is: its state, last error, the Downloader's numbers and its log lines. The id comes from downloads. Read only.",
@@ -463,16 +463,6 @@ func toolLibrary(h *Handlers, r *http.Request, who webserver.Caller, args map[st
 		kind = "all"
 	}
 	return h.read(r, who, "/api/v1/library/search?q="+url.QueryEscape(clean(n, 200))+"&kind="+url.QueryEscape(kind))
-}
-
-func toolCalendar(h *Handlers, r *http.Request, who webserver.Caller, args map[string]any) (any, error) {
-	days := num(args, "days")
-	if days < 1 || days > 60 {
-		days = 14
-	}
-	from := h.clock().UTC()
-	to := from.AddDate(0, 0, int(days))
-	return h.read(r, who, "/api/v1/calendar?from="+from.Format("2006-01-02")+"&to="+to.Format("2006-01-02"))
 }
 
 func toolNeedsDecision(h *Handlers, r *http.Request, who webserver.Caller, _ map[string]any) (any, error) {
