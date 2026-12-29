@@ -125,8 +125,9 @@ func (s *session) join(cs *chanState) error {
 	return nil
 }
 
-// sendJoin writes JOIN and starts the confirmation timer: a server that
-// never answers leaves the channel unjoined without any numeric to react to.
+// sendJoin writes JOIN. A server may drop or hold it without any numeric to
+// react to, so if our own JOIN has not come back within a minute the channel
+// is reported as unanswered and tried again later.
 func (s *session) sendJoin(cs *chanState) error {
 	if cs.joined {
 		return nil

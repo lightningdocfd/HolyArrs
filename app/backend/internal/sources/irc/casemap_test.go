@@ -1,6 +1,9 @@
 package irc
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestCaseMapping(t *testing.T) {
 	tests := []struct {
@@ -29,21 +32,27 @@ func TestCaseMapping(t *testing.T) {
 }
 
 func TestParseCaseMapping(t *testing.T) {
-	for in, want := range map[string]CaseMapping{"rfc1459": CaseRFC1459, "ascii": CaseASCII, "strict-rfc1459": CaseStrictRFC1459} {
-		got, ok := ParseCaseMapping(in)
-		if !ok || got != want || got.String() != in {
-			t.Errorf("%s: got %v %v", in, got, ok)
+	for _, tc := range []struct {
+		in    string
+		want  CaseMapping
+		known bool
+	}{
+		{"rfc1459", CaseRFC1459, true},
+		{"Rfc1459", CaseRFC1459, true},
+		{"strict-rfc1459", CaseStrictRFC1459, true},
+		{"Strict-RFC1459", CaseStrictRFC1459, true},
+		{"ascii", CaseASCII, true},
+		{"AsCiI", CaseASCII, true},
+		{"", CaseASCII, false},
+		{"latin-sharp", CaseASCII, false},
+	} {
+		got, known := ParseCaseMapping(tc.in)
+		if got != tc.want || known != tc.known {
+			t.Errorf("%q: got %v %v", tc.in, got, known)
 		}
-	}
-	for _, in := range []string{"", "klingon"} {
-		if got, ok := ParseCaseMapping(in); ok || got != CaseASCII {
-			t.Errorf("%q: %v %v", in, got, ok)
+		// A known value is written back in the protocol's own spelling.
+		if known && got.String() != strings.ToLower(tc.in) {
+			t.Errorf("%q: spelled %q", tc.in, got.String())
 		}
-	}
-	if got, ok := ParseCaseMapping("ASCII"); !ok || got != CaseASCII {
-		t.Errorf("upper case ASCII: %v %v", got, ok)
-	}
-	if got, ok := ParseCaseMapping("unicode"); ok || got != CaseASCII {
-		t.Errorf("unknown value: %v %v", got, ok)
 	}
 }

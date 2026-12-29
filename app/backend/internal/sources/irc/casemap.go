@@ -3,8 +3,9 @@ package irc
 import "strings"
 
 // CaseMapping says which characters count as the same letter in nicks and
-// channel names. Servers announce it in ISUPPORT, and getting it wrong lets
-// two different names compare equal or one name compare unequal to itself.
+// channel names. It matters because an announcer is trusted by nick alone:
+// folding too much would let another user's nick pass for the announcer's,
+// and folding too little would ignore the real one.
 type CaseMapping int
 
 const (
@@ -17,10 +18,10 @@ const (
 	CaseASCII
 )
 
-// ParseCaseMapping reads a CASEMAPPING value, ignoring case. An empty or
-// unknown value reports false and means plain ascii, the safest reading for
-// a server that announces something we do not know: fewer names compare
-// equal. A server that announces nothing at all keeps the rfc1459 default.
+// ParseCaseMapping reads a CASEMAPPING value in any letter case. An empty or
+// unknown value reports false and gives ascii, which folds the fewest
+// characters, so fewer nicks can pass for an announcer's. A server that
+// announces no mapping keeps the rfc1459 one from the protocol.
 func ParseCaseMapping(v string) (CaseMapping, bool) {
 	switch strings.ToLower(v) {
 	case "rfc1459":
