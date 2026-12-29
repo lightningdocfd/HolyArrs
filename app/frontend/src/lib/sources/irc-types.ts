@@ -182,3 +182,18 @@ export interface IrcPresetForm {
 	invite_key: string;
 	channel_key: string;
 }
+
+export interface IrcLogLine {
+	at: string;
+	channel: string;
+	nick: string;
+	text: string;
+	outcome: 'read' | 'waiting' | 'no_rule' | 'nick' | 'notice' | 'no_match' | 'filtered' | 'dropped' | 'unreadable';
+	rule?: string;
+	filter?: 'freeleech' | 'category';
+	title?: string;
+	category?: string;
+	size?: number;
+	freeleech?: boolean;
+	result?: 'chosen' | 'held' | 'not_picked' | 'failed';
+}

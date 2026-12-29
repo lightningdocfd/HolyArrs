@@ -117,3 +117,21 @@ func (h *Handlers) restartIRCNetwork(w http.ResponseWriter, r *http.Request) {
 	h.IRCRun.Restart(n.ID)
 	webserver.WriteJSON(w, http.StatusAccepted, map[string]any{"restarting": true})
 }
+
+// ircNetworkLog answers the last channel lines and what was made of them.
+// Channel text is other people's, so it asks as much as changing the network.
+func (h *Handlers) ircNetworkLog(w http.ResponseWriter, r *http.Request) {
+	if !webserver.RequireStrong(w, r) {
+		return
+	}
+	n, ok := h.ircNetworkOf(w, r)
+	if !ok {
+		return
+	}
+	lines := []IRCLogEntry{}
+	if h.IRCRun != nil {
+		lines = h.IRCRun.Log(n.ID)
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	webserver.WriteJSON(w, http.StatusOK, map[string]any{"lines": lines})
+}

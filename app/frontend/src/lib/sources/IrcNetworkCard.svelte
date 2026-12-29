@@ -12,6 +12,7 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import { serverWords } from '#lib/core/i18n/server-words.ts';
 	import IrcChannelForm from './IrcChannelForm.svelte';
+	import IrcLog from './IrcLog.svelte';
 	import IrcRuleForm from './IrcRuleForm.svelte';
 	import { channelTone, channelWord, countsLine, stateTone, stateWord } from './irc.ts';
 	import type { IrcChannel, IrcNetwork, IrcRule, IrcStatus } from './irc-types.ts';
@@ -22,6 +23,7 @@
 	let rules = $state<IrcRule[]>([]);
 	let rulesError = $state('');
 	let restarting = $state(false);
+	let showLog = $state(false);
 	let channelForm = $state<IrcChannel | 'new' | null>(null);
 	let ruleForm = $state<IrcRule | 'new' | null>(null);
 
@@ -126,9 +128,12 @@
 	{/if}
 	<div class="acts">
 		<Button variant="secondary" size="sm" disabled={restarting || !network.enabled} aria-busy={restarting} onclick={restart} data-testid="irc-restart" aria-label={t('irc.network.restartName', { name: network.name })}>{t('irc.network.restart')}</Button>
+		<Button variant="secondary" size="sm" onclick={() => (showLog = !showLog)} aria-expanded={showLog} aria-controls="irc-log-{network.id}" aria-label={t('irc.log.openName', { name: network.name })}>{t('irc.log.button')}</Button>
 		<Button variant="secondary" size="sm" onclick={onedit} aria-label={t('irc.network.changeName', { name: network.name })}>{t('irc.change')}</Button>
 		<Button variant="secondary" size="sm" onclick={removeNetwork} aria-label={t('irc.network.removeName', { name: network.name })}>{t('irc.remove')}</Button>
 	</div>
+
+	{#if showLog}<IrcLog networkId={network.id} id="irc-log-{network.id}" />{/if}
 
 	<h3 class="sec">{t('irc.channel.title')}</h3>
 	{#if channelForm}

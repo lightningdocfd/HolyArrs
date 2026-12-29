@@ -49,6 +49,10 @@ An invite command from the list may not address a services account, a channel or
 
 A rule has one stored passkey, so an entry can use one `{passkey}` key in its download address.
 
+## The announce log
+
+`irc_log.go` keeps the last 200 lines of each network in memory, at most 400 characters each. The reader adds one entry per listening rule, or one saying why no rule listens, and the worker adds the result. `ircRedact` runs before anything is stored: it strips control codes, then hides the connection's secrets, the rules' passkeys, what a pattern captures under a secret name, and any part of an address that reads like a key. A long run outside an address stays, so info hashes can be checked. `GET /api/v1/irc/networks/{id}/log` needs the settings permission and a strong sign-in, and is left out of the read-only routes.
+
 ## Routes
 
 All routes sit under `/api/v1/irc/networks` and `/api/v1/irc/presets` and exist only with the switch on. See [API routes](api-routes.md#irc). After a route change, update `openapi.json` and the route snapshot, then run `go run ./app/backend/tools/apidoc`.

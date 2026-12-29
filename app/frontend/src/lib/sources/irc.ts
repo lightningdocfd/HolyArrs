@@ -1,7 +1,7 @@
 // IRC announce: the form to request mapping and the words for a network's state.
 import type { Tone } from '#lib/core/format.ts';
 import { t } from '#lib/core/i18n/i18n.svelte.ts';
-import type { IrcChannel, IrcChannelForm, IrcNetwork, IrcNetworkForm, IrcPreset, IrcPresetForm, IrcRule, IrcRuleForm, IrcState, IrcStatus } from './irc-types.ts';
+import type { IrcChannel, IrcChannelForm, IrcLogLine, IrcNetwork, IrcNetworkForm, IrcPreset, IrcPresetForm, IrcRule, IrcRuleForm, IrcState, IrcStatus } from './irc-types.ts';
 
 /** The longest invite command the server takes (the bot name and its text together). */
 export const inviteLimit = 501;
@@ -222,4 +222,25 @@ export function presetBody(p: IrcPreset, f: IrcPresetForm): Record<string, unkno
 export function presetReady(p: IrcPreset | null, f: IrcPresetForm): boolean {
 	return !!p && (p.network_added || !!f.nick.trim()) && (!p.passkey || !!f.passkey) && (!p.invite_key || p.channel_added || !!f.invite_key) &&
 		(!p.channel_key || p.channel_added || !!f.channel_key);
+}
+
+/** What happened to a logged channel line, in a few words. */
+export function logWord(l: IrcLogLine): string {
+	switch (l.outcome) {
+		case 'read': return t('irc.log.read');
+		case 'waiting': return t('irc.log.waiting');
+		case 'nick': return t('irc.log.nick');
+		case 'notice': return t('irc.log.notice');
+		case 'no_rule': return t('irc.log.noRule');
+		case 'no_match': return t('irc.log.noMatch');
+		case 'filtered': return l.filter === 'freeleech' ? t('irc.log.filteredFreeleech') : t('irc.log.filteredCategory');
+		case 'dropped': return t('irc.log.dropped');
+		default: return t('irc.log.unreadable');
+	}
+}
+
+/** What was read from the line and what became of it; empty when nothing was. */
+export function logDetail(l: IrcLogLine): string {
+	const result = l.result === 'chosen' ? t('irc.log.chosen') : l.result === 'held' ? t('irc.log.held') : l.result === 'not_picked' ? t('irc.log.notPicked') : l.result === 'failed' ? t('irc.log.failed') : '';
+	return [l.title, l.category, l.freeleech ? t('irc.rule.freeleech') : '', result].filter(Boolean).join(' · ');
 }

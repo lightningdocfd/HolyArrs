@@ -23,6 +23,9 @@ type IRCControl interface {
 	// PendingNote is a rule's last announce note not written to the store
 	// yet, so the status shows it before the next write.
 	PendingNote(ruleID int64) (at time.Time, reason string, ok bool)
+	// Log is a network's last channel lines, newest first; ForgetLog drops them.
+	Log(network int64) []IRCLogEntry
+	ForgetLog(network int64)
 }
 
 const (
@@ -43,6 +46,7 @@ func (h *Handlers) IRCRoutes(m *webserver.Router) {
 	m.Handle("PUT /api/v1/irc/networks/{id}", webserver.PermSettings, http.HandlerFunc(h.editIRCNetwork))
 	m.Handle("DELETE /api/v1/irc/networks/{id}", webserver.PermSettings, http.HandlerFunc(h.deleteIRCNetwork))
 	m.Handle("GET /api/v1/irc/networks/{id}/status", webserver.PermManageLibrary, http.HandlerFunc(h.ircNetworkStatus))
+	m.Handle("GET /api/v1/irc/networks/{id}/log", webserver.PermSettings, http.HandlerFunc(h.ircNetworkLog))
 	m.Handle("POST /api/v1/irc/networks/{id}/restart", webserver.PermSettings, http.HandlerFunc(h.restartIRCNetwork))
 	m.Handle("POST /api/v1/irc/networks/{id}/channels", webserver.PermSettings, http.HandlerFunc(h.addIRCChannel))
 	m.Handle("PUT /api/v1/irc/networks/{id}/channels/{channel_id}", webserver.PermSettings, http.HandlerFunc(h.editIRCChannel))
@@ -168,6 +172,9 @@ func (h *Handlers) deleteIRCNetwork(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, rule := range rules {
 		h.forgetSource(rule.SourceID)
+	}
+	if h.IRCRun != nil {
+		h.IRCRun.ForgetLog(id)
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

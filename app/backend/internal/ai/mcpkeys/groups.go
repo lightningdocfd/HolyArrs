@@ -89,6 +89,7 @@ var overrides = map[string]Group{
 	"POST /api/v1/plugin-pages/{plugin}/{page}/open": Plugins,
 	"POST /api/v1/plugin-pages/{plugin}/call":        Plugins,
 	"POST /api/v1/plugin-pages/{plugin}/play":        Plugins,
+	"GET /api/v1/irc/networks/{id}/log":              Settings, // other people's channel text
 	"POST /api/v1/asks/{id}/approve":                 Approve,
 	"POST /api/v1/asks/{id}/turn-down":               Approve,
 	"POST /api/v1/downloaders":                       Settings, // adding a download app is setup

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -41,6 +42,11 @@ type ircConn struct {
 	mu    sync.Mutex
 	rules []ircLiveRule
 	cm    irc.CaseMapping
+
+	// The channels joined and the connection's secrets, set before the
+	// client starts and read only by its reader.
+	channels []string
+	secrets  []string
 }
 
 // stop ends the connection and waits for its loop.
@@ -161,6 +167,11 @@ func (c *ircConn) run(ctx context.Context) error {
 		return fmt.Errorf("reading the stored settings: %w", err)
 	}
 	secrets := ircSecretTexts(cfg)
+	c.secrets = secrets
+	c.channels = nil
+	for _, ch := range cfg.Channels {
+		c.channels = append(c.channels, ch.Name)
+	}
 	w := c.newWriter(ctx, secrets)
 	defer w.close()
 	cfg.Dial = c.dial
@@ -194,7 +205,7 @@ func (c *ircConn) run(ctx context.Context) error {
 }
 
 // onMessage reads one channel message with every rule of the network. It
-// runs on the connection's reader, so it only matches and queues.
+// runs on the connection's reader, so it only matches, logs and queues.
 func (c *ircConn) onMessage(w *ircWriter) func(irc.Message) {
 	return func(msg irc.Message) {
 		defer func() {
@@ -202,22 +213,94 @@ func (c *ircConn) onMessage(w *ircWriter) func(irc.Message) {
 				slog.Error("irc: reading a message crashed", "network", c.name, "type", fmt.Sprintf("%T", p))
 			}
 		}()
-		for _, l := range c.snapshot() {
-			rel, err := l.Matcher.Match(msg)
-			if err != nil {
-				w.note(l.Rule.ID, "an announce could not be read: "+ircClip(err.Error(), 200))
+		rules := c.snapshot()
+		entry, logged := c.logLine(msg, rules)
+		heard, deaf := false, irc.OtherChannel
+		for _, l := range rules {
+			if h := l.Matcher.Hears(msg); h != irc.Heard {
+				deaf = max(deaf, h)
 				continue
 			}
-			if rel == nil {
-				continue
-			}
-			// Filtered before the queue, so a dropped announce is neither stored nor counted as handled.
-			if !ircFilterOf(l.Rule).Allows(rel) {
-				c.rt.filtered.Add(1)
-				continue
-			}
-			c.rt.enqueue(announceJob{ruleID: l.Rule.ID, srcID: l.Source.ID, item: ircItem(l.IRCRuntimeRule, rel), keys: l.Keys()}, c.name)
+			heard = true
+			e := entry
+			e.Rule = l.Rule.Name
+			c.readWith(w, l, msg, e, logged)
 		}
+		// A services bot answering in the channel is not an announce, so it is not logged.
+		if heard || !logged || msg.Kind == irc.KindNotice && strings.HasSuffix(strings.ToLower(msg.Nick), "serv") {
+			return
+		}
+		switch deaf {
+		case irc.OtherNick:
+			entry.Outcome = ircLogNick
+		case irc.UnreadNotice:
+			entry.Outcome = ircLogNotice
+		default:
+			entry.Outcome = ircLogNoRule
+		}
+		c.rt.addLog(c.id, entry)
+	}
+}
+
+// logLine is the redacted start of a log entry. It is false for a message
+// outside the joined channels, which is never kept.
+func (c *ircConn) logLine(msg irc.Message, rules []ircLiveRule) (IRCLogEntry, bool) {
+	c.mu.Lock()
+	cm := c.cm
+	c.mu.Unlock()
+	if !slices.ContainsFunc(c.channels, func(name string) bool { return cm.Equal(name, msg.Channel) }) {
+		return IRCLogEntry{}, false
+	}
+	secrets := c.hidden(msg.Text, rules)
+	return IRCLogEntry{At: time.Now().UTC(), Channel: ircRedact(msg.Channel, secrets), Nick: ircRedact(msg.Nick, secrets), Text: ircRedact(msg.Text, secrets)}, true
+}
+
+// hidden lists what must not be kept from a line: the connection's secrets,
+// every rule's passkey and the key values the patterns capture from it.
+func (c *ircConn) hidden(text string, rules []ircLiveRule) []string {
+	out := slices.Clone(c.secrets)
+	for _, l := range rules {
+		out = append(out, l.passkey)
+		out = append(out, l.Matcher.SecretValues(text)...)
+	}
+	return out
+}
+
+// readWith reads a message with a rule that listens to it.
+func (c *ircConn) readWith(w *ircWriter, l ircLiveRule, msg irc.Message, e IRCLogEntry, logged bool) {
+	log := func(outcome string) uint64 {
+		if !logged {
+			return 0
+		}
+		e.Outcome = outcome
+		return c.rt.addLog(c.id, e)
+	}
+	rel, err := l.Matcher.Match(msg)
+	switch {
+	case err != nil:
+		w.note(l.Rule.ID, "an announce could not be read: "+ircClip(err.Error(), 200))
+		log(ircLogBad)
+		return
+	case rel == nil && l.Matcher.Waiting(msg):
+		log(ircLogWaiting)
+		return
+	case rel == nil:
+		log(ircLogNoMatch)
+		return
+	}
+	secrets := c.hidden(msg.Text, c.snapshot())
+	e.Title, e.Category = ircRedact(rel.Title, secrets), ircRedact(rel.Category, secrets)
+	e.Size, e.Freeleech = rel.Size, rel.Freeleech
+	// Filtered before the queue, so a dropped announce is neither stored nor counted as handled.
+	if why := ircFilterOf(l.Rule).LeftOutBy(rel); why != "" {
+		c.rt.filtered.Add(1)
+		e.Filter = why
+		log(ircLogFiltered)
+		return
+	}
+	line := log(ircLogRead)
+	if !c.rt.enqueue(announceJob{ruleID: l.Rule.ID, srcID: l.Source.ID, item: ircItem(l.IRCRuntimeRule, rel), keys: l.Keys(), net: c.id, line: line}, c.name) {
+		c.rt.setLog(c.id, line, func(e *IRCLogEntry) { e.Outcome = ircLogDropped })
 	}
 }
 
@@ -235,13 +318,15 @@ func ircItem(r IRCRuntimeRule, rel *irc.Release) Item {
 
 // enqueue hands a job to the worker, or drops it when the queue is full so a
 // slow Grab never holds up the reader.
-func (r *IRCRuntime) enqueue(j announceJob, network string) {
+func (r *IRCRuntime) enqueue(j announceJob, network string) bool {
 	select {
 	case r.queue <- j:
+		return true
 	default:
 		if n := r.dropped.Add(1); n == 1 || n%100 == 0 {
 			slog.Warn("irc: the announce queue is full, announces are dropped", "network", network, "dropped", n)
 		}
+		return false
 	}
 }
 
@@ -271,7 +356,18 @@ func (r *IRCRuntime) handle(ctx context.Context, j announceJob) {
 	jctx, cancel := context.WithTimeout(ctx, announceJobTimeout)
 	defer cancel()
 	var err error
-	jobs.Guard("irc_announce", func() { _, _, err = r.Search.OnAnnounce(jctx, j.srcID, j.item, j.keys) })
+	chosen, held := 0, 0
+	jobs.Guard("irc_announce", func() { chosen, held, err = r.Search.OnAnnounce(jctx, j.srcID, j.item, j.keys) })
+	result := ircResultPassed
+	switch {
+	case err != nil:
+		result = ircResultFailed
+	case chosen > 0:
+		result = ircResultChosen
+	case held > 0:
+		result = ircResultHeld
+	}
+	r.setLog(j.net, j.line, func(e *IRCLogEntry) { e.Result = result })
 	reason := ""
 	if err != nil {
 		text := err.Error()

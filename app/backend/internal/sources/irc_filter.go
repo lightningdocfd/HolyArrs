@@ -46,18 +46,22 @@ func ircFilterOf(r IRCRule) IRCFilter {
 // Allows says whether an announced Release passes. An excluded category
 // always loses. With patterns set, an announce that names no category is not
 // kept, because nothing says it is one the person asked for.
-func (f IRCFilter) Allows(rel *irc.Release) bool {
+func (f IRCFilter) Allows(rel *irc.Release) bool { return f.LeftOutBy(rel) == "" }
+
+// LeftOutBy names the setting that leaves a Release out, freeleech or
+// category, and is empty for one that passes.
+func (f IRCFilter) LeftOutBy(rel *irc.Release) string {
 	if f.FreeleechOnly && !rel.Freeleech {
-		return false
+		return "freeleech"
 	}
 	cat := strings.TrimSpace(rel.Category)
 	if cat != "" && matchesAnyPattern(f.Exclude, cat) {
-		return false
+		return "category"
 	}
-	if len(f.Categories) == 0 {
-		return true
+	if len(f.Categories) == 0 || cat != "" && matchesAnyPattern(f.Categories, cat) {
+		return ""
 	}
-	return cat != "" && matchesAnyPattern(f.Categories, cat)
+	return "category"
 }
 
 func matchesAnyPattern(patterns []string, s string) bool {

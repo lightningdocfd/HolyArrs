@@ -150,6 +150,18 @@ The rule's **Priority**, **Tags** and **Send to** work as they do for an Indexer
 
 An announce that a rule's filters leave out, or for a title you do not want, is dropped and not stored. A Release already seen from the rule is not handled twice.
 
+## See what is being announced
+
+Press **Log** on a network to see the last lines from its joined channels, newest first. Each shows the time, channel, nick and text, and what happened to it:
+
+- **Read**, with the title, category, size and freeleech mark that were read, and whether it was picked, held or not picked.
+- **Ignored: not an announcer**, **Ignored: no pattern matched**, **Ignored: notices are not read** or **Ignored: no rule reads this channel**.
+- **Part of a longer announce**, for a line of a several line announce that is not complete yet.
+- **Left out by filters**, saying whether freeleech or the category did it.
+- **Dropped: the queue was full**.
+
+Use it to check that the right lines are read while you write a rule. Only channel lines are shown, never private messages. Passwords, keys and anything in an address that looks like a key are hidden before a line is kept. The list holds 200 lines per network, is kept in memory only, and is empty after HolyArrs restarts. It needs the same sign-in as changing the network.
+
 ## Status and Restart
 
 Each network shows its state: **Waiting**, **Connecting**, **Connected**, **Failed**, **Stopped** or **Off**. It also shows the time of the last announce and a line such as `2 of 2 channels joined · 1 rules on · 40 announces read, 3 dropped · 12 left out by filters`. **Dropped** means the queue was full. **Left out by filters** means a rule's freeleech or category settings did not keep it.

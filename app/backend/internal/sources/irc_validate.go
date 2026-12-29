@@ -77,7 +77,7 @@ func ircPathSecret(path string) bool {
 				return true
 			}
 			for _, word := range reIRCWords.FindAllString(literal, -1) {
-				if len(word) >= 16 && reIRCHex.MatchString(word) && mixedKey(word, 2) || len(word) >= 24 && mixedKey(word, 4) {
+				if ircKeyWord(word) {
 					return true
 				}
 			}
@@ -85,6 +85,11 @@ func ircPathSecret(path string) bool {
 		named = ircSecretParams[strings.ToLower(segment)] && segment != "auth" && segment != "sid"
 	}
 	return false
+}
+
+// ircKeyWord says a run of letters and digits reads like a personal key.
+func ircKeyWord(word string) bool {
+	return len(word) >= 16 && reIRCHex.MatchString(word) && mixedKey(word, 2) || len(word) >= 24 && mixedKey(word, 4)
 }
 
 // mixedKey says a word has at least n digits and n letters.
