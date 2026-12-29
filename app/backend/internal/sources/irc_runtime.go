@@ -75,9 +75,9 @@ type IRCRuntime struct {
 	notesMu sync.Mutex
 	notes   map[int64]announceNote
 
-	// logs are each network's last channel lines, oldest first.
+	// logs are the last lines of each network's channels, oldest first.
 	logMu  sync.Mutex
-	logs   map[int64][]IRCLogEntry
+	logs   map[int64]map[string][]IRCLogEntry
 	logSeq uint64
 }
 

@@ -42,8 +42,10 @@ type IRCLogEntry struct {
 	Channel string    `json:"channel"`
 	Nick    string    `json:"nick"`
 	Text    string    `json:"text"`
-	Outcome string    `json:"outcome"`
-	Rule    string    `json:"rule,omitempty"`
+	// Parts is Text cut into the pieces the rule picked out and the rest.
+	Parts   []IRCLogPart `json:"parts,omitempty"`
+	Outcome string       `json:"outcome"`
+	Rule    string       `json:"rule,omitempty"`
 	// Filter is which setting left the line out: freeleech or category.
 	Filter    string `json:"filter,omitempty"`
 	Title     string `json:"title,omitempty"`
@@ -56,20 +58,55 @@ type IRCLogEntry struct {
 	seq uint64
 }
 
-// addLog keeps an entry for a network and returns the number to find it by.
-func (r *IRCRuntime) addLog(network int64, e IRCLogEntry) uint64 {
+// IRCLogPart is a piece of a logged line. Part is empty for the rest of the
+// line, else what the rule read there.
+type IRCLogPart struct {
+	Text string `json:"text"`
+	Part string `json:"part,omitempty"`
+}
+
+// ircLogParts cuts an already redacted line where the marks' own redacted
+// values stand, in order. A mark that redaction changed past finding is left
+// unmarked.
+func ircLogParts(line string, marks []irc.Mark, secrets []string) []IRCLogPart {
+	var out []IRCLogPart
+	rest := line
+	for _, m := range marks {
+		value := ircRedact(m.Value, secrets)
+		at := strings.Index(rest, value)
+		if value == "" || at < 0 {
+			continue
+		}
+		if at > 0 {
+			out = append(out, IRCLogPart{Text: rest[:at]})
+		}
+		out = append(out, IRCLogPart{Text: value, Part: m.Part})
+		rest = rest[at+len(value):]
+	}
+	if len(out) > 0 && rest != "" {
+		out = append(out, IRCLogPart{Text: rest})
+	}
+	return out
+}
+
+// addLog keeps an entry for a channel and returns the number to find it by.
+func (r *IRCRuntime) addLog(network int64, channel string, e IRCLogEntry) uint64 {
 	r.logMu.Lock()
 	defer r.logMu.Unlock()
 	if r.logs == nil {
-		r.logs = map[int64][]IRCLogEntry{}
+		r.logs = map[int64]map[string][]IRCLogEntry{}
+	}
+	if r.logs[network] == nil {
+		r.logs[network] = map[string][]IRCLogEntry{}
 	}
 	r.logSeq++
 	e.seq = r.logSeq
-	l := append(r.logs[network], e)
+	key := foldIRC(channel)
+	l := append(r.logs[network][key], e)
 	if len(l) > ircLogLines {
 		l = slices.Delete(l, 0, len(l)-ircLogLines)
 	}
-	r.logs[network] = l
+	r.logs[network][key] = l
 	return e.seq
 }
 
@@ -77,20 +114,21 @@ func (r *IRCRuntime) addLog(network int64, e IRCLogEntry) uint64 {
 func (r *IRCRuntime) setLog(network int64, seq uint64, change func(*IRCLogEntry)) {
 	r.logMu.Lock()
 	defer r.logMu.Unlock()
-	l := r.logs[network]
-	for i := len(l) - 1; i >= 0; i-- {
-		if l[i].seq == seq {
-			change(&l[i])
-			return
+	for _, l := range r.logs[network] {
+		for i := len(l) - 1; i >= 0; i-- {
+			if l[i].seq == seq {
+				change(&l[i])
+				return
+			}
 		}
 	}
 }
 
-// Log is a network's kept lines, newest first.
-func (r *IRCRuntime) Log(network int64) []IRCLogEntry {
+// Log is a channel's kept lines, newest first.
+func (r *IRCRuntime) Log(network int64, channel string) []IRCLogEntry {
 	r.logMu.Lock()
 	defer r.logMu.Unlock()
-	out := slices.Clone(r.logs[network])
+	out := slices.Clone(r.logs[network][foldIRC(channel)])
 	slices.Reverse(out)
 	if out == nil {
 		out = []IRCLogEntry{}
@@ -103,6 +141,13 @@ func (r *IRCRuntime) ForgetLog(network int64) {
 	r.logMu.Lock()
 	defer r.logMu.Unlock()
 	delete(r.logs, network)
+}
+
+// ForgetChannelLog drops the lines of a removed channel.
+func (r *IRCRuntime) ForgetChannelLog(network int64, channel string) {
+	r.logMu.Lock()
+	defer r.logMu.Unlock()
+	delete(r.logs[network], foldIRC(channel))
 }
 
 // keepLogs drops the lines of networks that are no longer stored.

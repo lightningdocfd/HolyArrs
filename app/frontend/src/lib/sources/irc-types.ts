@@ -183,7 +183,10 @@ export interface IrcPresetForm {
 	channel_key: string;
 }
 
+export type IrcLogPartName = 'title' | 'category' | 'size' | 'freeleech' | 'address';
+
 export interface IrcLogLine {
+	parts?: { text: string; part?: IrcLogPartName }[];
 	at: string;
 	channel: string;
 	nick: string;

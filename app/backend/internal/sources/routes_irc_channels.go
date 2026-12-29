@@ -2,6 +2,7 @@ package sources
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 )
@@ -73,9 +74,21 @@ func (h *Handlers) deleteIRCChannel(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// The name is read before it goes, to drop the channel's log lines too.
+	nid, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	n, err := h.IRC.GetNetwork(r.Context(), nid)
+	if err != nil {
+		ircError(w, err, "network")
+		return
+	}
 	if err := h.IRC.RemoveChannel(r.Context(), cid); err != nil {
 		ircError(w, err, "channel")
 		return
+	}
+	for _, c := range n.Channels {
+		if c.ID == cid && h.IRCRun != nil {
+			h.IRCRun.ForgetChannelLog(n.ID, c.Name)
+		}
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

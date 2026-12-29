@@ -14,7 +14,7 @@ func init() {
 		"GET /api/v1/irc/networks/{id}/status":                   webserver.PermManageLibrary,
 		"GET /api/v1/irc/networks/{id}/rules":                    webserver.PermManageLibrary,
 		"GET /api/v1/irc/networks/{id}/rules/{rule_id}":          webserver.PermManageLibrary,
-		"GET /api/v1/irc/networks/{id}/log":                      webserver.PermSettings,
+		"GET /api/v1/irc/networks/{id}/channels/{channel_id}/log":                      webserver.PermSettings,
 		"POST /api/v1/irc/networks":                              webserver.PermSettings,
 		"PUT /api/v1/irc/networks/{id}":                          webserver.PermSettings,
 		"DELETE /api/v1/irc/networks/{id}":                       webserver.PermSettings,

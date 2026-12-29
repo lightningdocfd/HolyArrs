@@ -179,7 +179,7 @@ GET /api/v1/home auth=signed_in scope=read assurance=false part=media
 GET /api/v1/imports auth=manage_library scope=read assurance=false part=core
 GET /api/v1/irc/networks auth=manage_library scope=read assurance=false part=core
 GET /api/v1/irc/networks/{id} auth=manage_library scope=read assurance=false part=core
-GET /api/v1/irc/networks/{id}/log auth=settings scope=admin assurance=false part=core
+GET /api/v1/irc/networks/{id}/channels/{channel_id}/log auth=settings scope=admin assurance=false part=core
 GET /api/v1/irc/networks/{id}/rules auth=manage_library scope=read assurance=false part=core
 GET /api/v1/irc/networks/{id}/rules/{rule_id} auth=manage_library scope=read assurance=false part=core
 GET /api/v1/irc/networks/{id}/status auth=manage_library scope=read assurance=false part=core

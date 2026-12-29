@@ -179,14 +179,31 @@ test('the filters leave out announces, show how many, and can be turned off agai
 	await announce('Lab.Movie.2024.720p.WEB.H264-KEPT');
 	await expect.poll(handled, { timeout: 30_000 }).toBeGreaterThan(again);
 
-	// The log shows what became of each line, newest first.
-	await net.getByRole('button', { name: 'Log of Lab IRC' }).click();
+	// The channel's log shows what became of each line, newest first, with the parts the rule read marked.
+	await net.getByRole('button', { name: 'Log of #announce' }).click();
 	const lines = net.getByTestId('irc-log-line');
 	await expect(lines.first()).toContainText('Lab.Movie.2024.720p.WEB.H264-KEPT');
 	await expect(lines.first()).toContainText('Read');
 	await expect(lines.filter({ hasText: 'FILTERED' }).first()).toContainText('Left out by filters');
-	await net.getByRole('button', { name: 'Log of Lab IRC' }).click();
+	await expect(lines.first().locator('mark.title')).toContainText('Lab.Movie.2024.720p.WEB.H264-KEPT');
+	await expect(lines.first().locator('mark.size')).toContainText('1.4 GB');
+	const seen = await new AxeBuilder({ page }).include('[data-testid="irc-log"]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+	expect(seen.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+	await net.getByRole('button', { name: 'Log of #announce' }).click();
 	await expect(net.getByTestId('irc-log')).toHaveCount(0);
+});
+
+test('a channel is switched off and on again without being removed', async () => {
+	await page.goto('/settings/irc');
+	const row = page.getByTestId('irc-channel').filter({ hasText: '#announce' });
+	const join = row.getByRole('switch', { name: 'Join #announce' });
+	await expect(join).toBeChecked();
+	await join.click();
+	await expect(join).not.toBeChecked();
+	await expect(row.getByTestId('irc-channel-state')).toHaveText('Off', { timeout: 30_000 });
+	await join.click();
+	await expect(join).toBeChecked();
+	await expect(row.getByTestId('irc-channel-state')).toHaveText('Joined', { timeout: 30_000 });
 });
 
 test('the Indexers page sends the rule\'s Indexer back to IRC announce', async () => {

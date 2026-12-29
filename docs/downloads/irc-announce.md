@@ -72,6 +72,8 @@ Press **Add a channel** on the network.
 
 Each channel shows **Joined**, or **Not joined** with the reason.
 
+The switch beside a channel turns it off without removing it. HolyArrs stops joining it, and keeps its key, invite command and the rules that read it. The network reconnects when you switch a channel.
+
 ## Add an announce rule
 
 A rule tells HolyArrs which lines are announces and how to read them. Press **Add an announce rule** on the network. It needs at least one channel.
@@ -152,7 +154,7 @@ An announce that a rule's filters leave out, or for a title you do not want, is 
 
 ## See what is being announced
 
-Press **Log** on a network to see the last lines from its joined channels, newest first. Each shows the time, channel, nick and text, and what happened to it:
+Press **Log** on a channel to see its last lines, newest first. Each shows the time, nick and text, and what happened to it. The parts a rule picked out are marked in the text: title, category, size, freeleech and address, each with its own color and underline, named in the line above the list. What happened is one of:
 
 - **Read**, with the title, category, size and freeleech mark that were read, and whether it was picked, held or not picked.
 - **Ignored: not an announcer**, **Ignored: no pattern matched**, **Ignored: notices are not read** or **Ignored: no rule reads this channel**.
@@ -160,7 +162,7 @@ Press **Log** on a network to see the last lines from its joined channels, newes
 - **Left out by filters**, saying whether freeleech or the category did it.
 - **Dropped: the queue was full**.
 
-Use it to check that the right lines are read while you write a rule. Only channel lines are shown, never private messages. Passwords, keys and anything in an address that looks like a key are hidden before a line is kept. The list holds 200 lines per network, is kept in memory only, and is empty after HolyArrs restarts. It needs the same sign-in as changing the network.
+Use it to check that the right lines are read while you write a rule. Only channel lines are shown, never private messages. Passwords, keys and anything in an address that looks like a key are hidden before a line is kept. The list holds 200 lines per channel, is kept in memory only, and is empty after HolyArrs restarts. It needs the same sign-in as changing the network.
 
 ## Status and Restart
 

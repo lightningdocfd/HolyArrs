@@ -442,7 +442,7 @@ The Auth column is the permission a caller needs, as pinned in the snapshot. The
 | POST | `/api/v1/irc/networks/{id}/channels` | settings |  |
 | PUT | `/api/v1/irc/networks/{id}/channels/{channel_id}` | settings |  |
 | DELETE | `/api/v1/irc/networks/{id}/channels/{channel_id}` | settings |  |
-| GET | `/api/v1/irc/networks/{id}/log` | settings |  |
+| GET | `/api/v1/irc/networks/{id}/channels/{channel_id}/log` | settings |  |
 | POST | `/api/v1/irc/networks/{id}/restart` | settings |  |
 | GET | `/api/v1/irc/networks/{id}/rules` | manage_library |  |
 | POST | `/api/v1/irc/networks/{id}/rules` | settings |  |

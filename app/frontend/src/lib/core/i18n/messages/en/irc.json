@@ -156,8 +156,7 @@
 	"irc.network.channelSecretsGo": "Saving removes the channel keys and invite commands, so they are never sent to a new server or without TLS on their own. Type them again on each channel.",
 	"irc.log.button": "Log",
 	"irc.log.openName": "Log of {name}",
-	"irc.log.title": "Recent channel lines",
-	"irc.log.about": "The last 200 lines seen in the joined channels, newest first. Keys and passwords are hidden. Restarting HolyArrs clears the list.",
+	"irc.log.about": "The last 200 lines of this channel, newest first. Keys and passwords are hidden. Restarting HolyArrs clears the list.",
 	"irc.log.none": "No lines yet",
 	"irc.log.read": "Read",
 	"irc.log.waiting": "Part of a longer announce",
@@ -172,5 +171,12 @@
 	"irc.log.chosen": "picked",
 	"irc.log.held": "held",
 	"irc.log.notPicked": "not picked: not wanted, already seen or turned down",
-	"irc.log.failed": "could not be judged"
+	"irc.log.failed": "could not be judged",
+	"irc.log.titleOf": "Recent lines in {name}",
+	"irc.log.part.title": "Title",
+	"irc.log.part.category": "Category",
+	"irc.log.part.size": "Size",
+	"irc.log.part.address": "Address",
+	"irc.channel.switchName": "Join {name}",
+	"irc.channel.couldntSwitch": "Couldn't switch {name}"
 }
