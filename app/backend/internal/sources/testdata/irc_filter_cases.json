@@ -1,0 +1,240 @@
+[
+ {
+  "name": "no filters keep every announce",
+  "freeleech": "",
+  "categories": [],
+  "exclude_categories": [],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "any keeps a paid announce",
+  "freeleech": "any",
+  "categories": [],
+  "exclude_categories": [],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "only freeleech leaves out a paid announce",
+  "freeleech": "only",
+  "categories": [],
+  "exclude_categories": [],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "only freeleech keeps a free announce",
+  "freeleech": "only",
+  "categories": [],
+  "exclude_categories": [],
+  "line": "[Movies/HD] FREE Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "a trailing star matches a sub-category",
+  "freeleech": "",
+  "categories": [
+   "Movies*"
+  ],
+  "exclude_categories": [],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "a trailing star matches the bare name in another case",
+  "freeleech": "",
+  "categories": [
+   "Movies*"
+  ],
+  "exclude_categories": [],
+  "line": "[movies] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "a leading star matches any parent",
+  "freeleech": "",
+  "categories": [
+   "*/HD"
+  ],
+  "exclude_categories": [],
+  "line": "[TV/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "without a wildcard the whole name must match",
+  "freeleech": "",
+  "categories": [
+   "Movies"
+  ],
+  "exclude_categories": [],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "a whole name matches in another case",
+  "freeleech": "",
+  "categories": [
+   "movies/hd"
+  ],
+  "exclude_categories": [],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "spaces around a pattern are ignored",
+  "freeleech": "",
+  "categories": [
+   "  Movies/HD  "
+  ],
+  "exclude_categories": [],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "spaces around a category are ignored",
+  "freeleech": "",
+  "categories": [
+   "Movies"
+  ],
+  "exclude_categories": [],
+  "line": "[ Movies ] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "a question mark is one character",
+  "freeleech": "",
+  "categories": [
+   "Disc?"
+  ],
+  "exclude_categories": [],
+  "line": "[Disc4] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "a question mark is not two characters",
+  "freeleech": "",
+  "categories": [
+   "Disc?"
+  ],
+  "exclude_categories": [],
+  "line": "[Disc42] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "a question mark is not zero characters",
+  "freeleech": "",
+  "categories": [
+   "Disc?"
+  ],
+  "exclude_categories": [],
+  "line": "[Disc] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "any pattern of the list is enough",
+  "freeleech": "",
+  "categories": [
+   "Music*",
+   "TV*"
+  ],
+  "exclude_categories": [],
+  "line": "[TV/SD] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "a category outside the list is left out",
+  "freeleech": "",
+  "categories": [
+   "Movies*",
+   "TV*"
+  ],
+  "exclude_categories": [],
+  "line": "[Games] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "an excluded category is left out",
+  "freeleech": "",
+  "categories": [],
+  "exclude_categories": [
+   "*XXX*"
+  ],
+  "line": "[XXX/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "exclusion beats inclusion",
+  "freeleech": "",
+  "categories": [
+   "Movies*"
+  ],
+  "exclude_categories": [
+   "*/3D"
+  ],
+  "line": "[Movies/3D] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "a category not excluded is kept",
+  "freeleech": "",
+  "categories": [],
+  "exclude_categories": [
+   "*XXX*"
+  ],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "no category is left out when a list is set",
+  "freeleech": "",
+  "categories": [
+   "*"
+  ],
+  "exclude_categories": [],
+  "line": "[] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "no category is kept when only exclusions are set",
+  "freeleech": "",
+  "categories": [],
+  "exclude_categories": [
+   "*"
+  ],
+  "line": "[] PAID Copper.Orchard.2030-LK 5",
+  "kept": true
+ },
+ {
+  "name": "freeleech and category must both pass: paid",
+  "freeleech": "only",
+  "categories": [
+   "Movies*"
+  ],
+  "exclude_categories": [],
+  "line": "[Movies/HD] PAID Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "freeleech and category must both pass: wrong category",
+  "freeleech": "only",
+  "categories": [
+   "TV*"
+  ],
+  "exclude_categories": [],
+  "line": "[Movies/HD] FREE Copper.Orchard.2030-LK 5",
+  "kept": false
+ },
+ {
+  "name": "all three filters pass",
+  "freeleech": "only",
+  "categories": [
+   "Movies*"
+  ],
+  "exclude_categories": [
+   "*XXX*"
+  ],
+  "line": "[Movies/HD] FREE Copper.Orchard.2030-LK 5",
+  "kept": true
+ }
+]

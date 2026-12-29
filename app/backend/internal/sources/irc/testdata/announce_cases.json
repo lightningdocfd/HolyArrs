@@ -1,0 +1,1085 @@
+{
+ "rules": {
+  "single": {
+   "name": "Northwind",
+   "channels": [
+    "#northwind-new"
+   ],
+   "announcers": [
+    "Herald"
+   ],
+   "lines": [
+    {
+     "pattern": "^NEW \\[(?P<category>[^\\]]*)\\] (?P<title>.+?) \\| (?P<size>[^|]+?) \\| (?P<freeleech>[^|]*?) \\| id=(?P<id>\\d+)$"
+    }
+   ],
+   "url": "https://northwind.example/get/{id}"
+  },
+  "lines": {
+   "name": "Northwind",
+   "channels": [
+    "#northwind-new"
+   ],
+   "announcers": [
+    "Herald"
+   ],
+   "lines": [
+    {
+     "pattern": "^Name: (?P<title>.+)$"
+    },
+    {
+     "pattern": "^Uploader: (?P<uploader>.+)$",
+     "optional": true
+    },
+    {
+     "pattern": "^Size: (?P<size>.+?) Ref: (?P<id>\\d+)$"
+    }
+   ],
+   "url": "https://northwind.example/get/{id}"
+  },
+  "named": {
+   "name": "Northwind",
+   "channels": [
+    "#northwind-new"
+   ],
+   "announcers": [
+    "Herald"
+   ],
+   "lines": [
+    {
+     "pattern": "^ADD (?P<title>\\S+) in ?(?P<folder>.*)$"
+    }
+   ],
+   "url": "https://northwind.example/{folder}/{title}.torrent"
+  },
+  "raw": {
+   "name": "Northwind",
+   "channels": [
+    "#northwind-new"
+   ],
+   "announcers": [
+    "Herald"
+   ],
+   "lines": [
+    {
+     "pattern": "^GET (?P<title>\\S+) (?P<link>\\S+)$"
+    }
+   ],
+   "url": "{link|raw}"
+  },
+  "percent": {
+   "name": "Northwind",
+   "channels": [
+    "#northwind-new"
+   ],
+   "announcers": [
+    "Herald"
+   ],
+   "lines": [
+    {
+     "pattern": "^(?P<title>\\S+) off=(?P<freeleech_percent>\\S+) id=(?P<id>\\d+)$"
+    }
+   ],
+   "url": "https://northwind.example/get/{id}"
+  },
+  "notice": {
+   "name": "Northwind",
+   "channels": [
+    "#northwind-new"
+   ],
+   "announcers": [
+    "Herald"
+   ],
+   "lines": [
+    {
+     "pattern": "^NEW \\[(?P<category>[^\\]]*)\\] (?P<title>.+?) \\| (?P<size>[^|]+?) \\| (?P<freeleech>[^|]*?) \\| id=(?P<id>\\d+)$"
+    }
+   ],
+   "url": "https://northwind.example/get/{id}",
+   "accept_notice": true
+  },
+  "slow": {
+   "name": "Northwind",
+   "channels": [
+    "#northwind-new"
+   ],
+   "announcers": [
+    "Herald"
+   ],
+   "lines": [
+    {
+     "pattern": "^Name: (?P<title>.+)$"
+    },
+    {
+     "pattern": "^Uploader: (?P<uploader>.+)$",
+     "optional": true
+    },
+    {
+     "pattern": "^Size: (?P<size>.+?) Ref: (?P<id>\\d+)$"
+    }
+   ],
+   "url": "https://northwind.example/get/{id}",
+   "multiline_timeout_ms": 10000
+  }
+ },
+ "cases": [
+  {
+   "name": "every named group reaches the release",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "colour and bold codes are ignored",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "\u0002NEW\u0002 [\u000304,01Film\u0003] Paper.Lantern.2031.1080p-NW | \u001d3 GB\u001d | no | id=71\u000f"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "spaces around a line are ignored",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "   NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | no | id=71   "
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "another nick is ignored",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald_",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | no | id=71"
+    }
+   ],
+   "releases": [],
+   "rejected": 0
+  },
+  {
+   "name": "another channel is ignored",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-chat",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | no | id=71"
+    }
+   ],
+   "releases": [],
+   "rejected": 0
+  },
+  {
+   "name": "nick and channel ignore case",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#Northwind-New",
+     "nick": "HERALD",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "a notice is ignored by default",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | no | id=71",
+     "kind": "NOTICE"
+    }
+   ],
+   "releases": [],
+   "rejected": 0
+  },
+  {
+   "name": "a notice counts when the rule reads notices",
+   "rule": "notice",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | no | id=71",
+     "kind": "NOTICE"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "a line that matches no pattern is ignored",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Herald is back online"
+    }
+   ],
+   "releases": [],
+   "rejected": 0
+  },
+  {
+   "name": "three lines make one release",
+   "rule": "lines",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Name: Tin.Compass.S02E04-NW"
+    },
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Uploader: quill"
+    },
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Size: 750 MB Ref: 8"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Tin.Compass.S02E04-NW",
+     "url": "https://northwind.example/get/8",
+     "uploader": "quill",
+     "size": 750000000
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "an optional line may be left out",
+   "rule": "lines",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Name: Tin.Compass.S02E05-NW"
+    },
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Size: 750 MB Ref: 9"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Tin.Compass.S02E05-NW",
+     "url": "https://northwind.example/get/9",
+     "size": 750000000
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "the next line must arrive within three seconds",
+   "rule": "lines",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Name: Late.Title-NW"
+    },
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Size: 750 MB Ref: 10",
+     "after_ms": 4000
+    }
+   ],
+   "releases": [],
+   "rejected": 0
+  },
+  {
+   "name": "a rule can wait longer for the next line",
+   "rule": "slow",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Name: Slow.Title-NW"
+    },
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Size: 750 MB Ref: 11",
+     "after_ms": 8000
+    }
+   ],
+   "releases": [
+    {
+     "title": "Slow.Title-NW",
+     "url": "https://northwind.example/get/11",
+     "size": 750000000
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "another nick cannot finish an announce",
+   "rule": "lines",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Name: Half.Title-NW"
+    },
+    {
+     "channel": "#northwind-new",
+     "nick": "passerby",
+     "text": "Size: 750 MB Ref: 12"
+    }
+   ],
+   "releases": [],
+   "rejected": 0
+  },
+  {
+   "name": "size 4.20 GB",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 4.20 GB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 4200000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "size 4.20 GiB",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 4.20 GiB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 4509715661,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "size 700 MB",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 700 MB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 700000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "size 512 KiB",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 512 KiB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 524288,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "size 2 TB",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 2 TB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 2000000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "size 1,5 GB",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 1,5 GB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 1500000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "size 1,234 MB",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 1,234 MB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 1234000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "size 2048",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 2048 | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 2048,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "an unreadable size is flagged and left at zero",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | huge | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size_bad": true,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'freeleech'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | freeleech | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'FL'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | FL | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'Free'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | Free | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'yes'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | yes | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'Y'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | Y | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'on'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | on | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word '1'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | 1 | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'TRUE'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | TRUE | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'vip'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | vip | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word '100'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | 100 | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'freeleech!'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | freeleech! | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word '100%'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | 100% | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word ''",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB |  | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'no'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | no | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word '0'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | 0 | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word '50%'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | 50% | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'half'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | half | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech word 'neutral'",
+   "rule": "single",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "NEW [Film] Paper.Lantern.2031.1080p-NW | 3 GB | neutral | id=71"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Paper.Lantern.2031.1080p-NW",
+     "url": "https://northwind.example/get/71",
+     "size": 3000000000,
+     "category": "Film"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech percent 100",
+   "rule": "percent",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Kite.Season.1-NW off=100 id=5"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Kite.Season.1-NW",
+     "url": "https://northwind.example/get/5",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech percent 100%",
+   "rule": "percent",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Kite.Season.1-NW off=100% id=5"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Kite.Season.1-NW",
+     "url": "https://northwind.example/get/5",
+     "freeleech": true
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech percent 75",
+   "rule": "percent",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Kite.Season.1-NW off=75 id=5"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Kite.Season.1-NW",
+     "url": "https://northwind.example/get/5"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "freeleech percent 0",
+   "rule": "percent",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "Kite.Season.1-NW off=0 id=5"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Kite.Season.1-NW",
+     "url": "https://northwind.example/get/5"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "a value cannot add to the address path",
+   "rule": "named",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "ADD Salt&Iron?x=1 in a/../b"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Salt&Iron?x=1",
+     "url": "https://northwind.example/a%2F..%2Fb/Salt%26Iron%3Fx%3D1.torrent"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "an empty value rejects the announce",
+   "rule": "named",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "ADD Lone.Title in "
+    }
+   ],
+   "releases": [],
+   "rejected": 1
+  },
+  {
+   "name": "a raw value may be a whole web address",
+   "rule": "raw",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "GET Fern.2029-NW https://files.example/t/3"
+    }
+   ],
+   "releases": [
+    {
+     "title": "Fern.2029-NW",
+     "url": "https://files.example/t/3"
+    }
+   ],
+   "rejected": 0
+  },
+  {
+   "name": "an address that is not http or https is rejected",
+   "rule": "raw",
+   "messages": [
+    {
+     "channel": "#northwind-new",
+     "nick": "Herald",
+     "text": "GET Fern.2029-NW ftp://files.example/t/3"
+    }
+   ],
+   "releases": [],
+   "rejected": 1
+  }
+ ]
+}
