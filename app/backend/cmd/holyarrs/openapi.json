@@ -21720,15 +21720,20 @@
     },
     "/api/v1/irc/presets": {
       "get": {
-        "responses": {},
-        "summary": "",
-        "x-holyarrs-part": "",
-        "x-holyarrs-permission": "owner",
-        "x-holyarrs-scope": "admin"
+        "responses": {
+          "200": {
+            "description": "presets: id, name, about, kinds, network, server, channel, sign_in, passkey, invite_key, channel_key, network_added, channel_added"
+          }
+        },
+        "summary": "List the sites the announce list can set up",
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "manage_library",
+        "x-holyarrs-scope": "read"
       }
     },
     "/api/v1/irc/presets/{id}/setup": {
       "post": {
+        "description": "Send only what the entry asks for: nick and password (both left out when the server is already added), account, passkey, invite_key, channel_key.",
         "parameters": [
           {
             "in": "path",
@@ -21739,11 +21744,62 @@
             }
           }
         ],
-        "responses": {},
-        "summary": "",
-        "x-holyarrs-part": "",
-        "x-holyarrs-permission": "owner",
-        "x-holyarrs-scope": "admin"
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRCRule"
+                }
+              }
+            },
+            "description": "Added."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad input, in plain words."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No such network."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Name in use."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The secrets vault is not open."
+          }
+        },
+        "summary": "Add a listed site's network, channel and announce rule",
+        "x-holyarrs-part": "core",
+        "x-holyarrs-permission": "settings",
+        "x-holyarrs-scope": "write"
       }
     },
     "/api/v1/jobs": {

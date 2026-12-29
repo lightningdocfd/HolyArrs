@@ -7,6 +7,8 @@ import "github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 // them is Settings.
 func init() {
 	for r, p := range map[string]webserver.Perm{
+		"GET /api/v1/irc/presets":                                webserver.PermManageLibrary,
+		"POST /api/v1/irc/presets/{id}/setup":                    webserver.PermSettings,
 		"GET /api/v1/irc/networks":                               webserver.PermManageLibrary,
 		"GET /api/v1/irc/networks/{id}":                          webserver.PermManageLibrary,
 		"GET /api/v1/irc/networks/{id}/status":                   webserver.PermManageLibrary,

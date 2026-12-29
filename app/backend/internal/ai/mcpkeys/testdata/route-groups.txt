@@ -182,6 +182,7 @@ GET /api/v1/irc/networks/{id} see
 GET /api/v1/irc/networks/{id}/rules see
 GET /api/v1/irc/networks/{id}/rules/{rule_id} see
 GET /api/v1/irc/networks/{id}/status see
+GET /api/v1/irc/presets see
 GET /api/v1/jobs see
 GET /api/v1/jobs/active see
 GET /api/v1/jobs/{id} see
@@ -604,6 +605,7 @@ POST /api/v1/irc/networks settings
 POST /api/v1/irc/networks/{id}/channels settings
 POST /api/v1/irc/networks/{id}/restart settings
 POST /api/v1/irc/networks/{id}/rules settings
+POST /api/v1/irc/presets/{id}/setup settings
 POST /api/v1/languages/{code} add
 POST /api/v1/library-folders settings
 POST /api/v1/library-folders/{id}/adopt settings
