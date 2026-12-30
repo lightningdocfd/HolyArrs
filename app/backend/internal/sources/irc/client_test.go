@@ -246,6 +246,55 @@ func TestNickServIdentifyTimeout(t *testing.T) {
 	fc.expectExact("JOIN #announce")
 }
 
+// After a dropped connection the server may hold our nick for some minutes.
+// We are then nick_, and what services say about that nick is not a verdict on
+// the settings, so the network must come back for its own nick.
+func TestNickServRefusalOfAFallbackNickIsRetried(t *testing.T) {
+	for _, reply := range []string{"grab_ is not a registered nickname.", "Invalid password for grab_."} {
+		t.Run(reply, func(t *testing.T) {
+			h := newHarness(t, func(c *Config) {
+				c.NickServPassword = "nspw"
+				c.Timing.NickServWait = time.Hour
+			}).start()
+			fc := h.srv.accept()
+			fc.expect("NICK grab")
+			fc.send(":srv 433 * grab :Nickname is already in use")
+			fc.expect("NICK grab_")
+			fc.welcome("grab_")
+			fc.expect("PRIVMSG NickServ :IDENTIFY nspw")
+			fc.send(":NickServ!s@services NOTICE grab_ :" + reply)
+			e := h.event(EventDisconnected)
+			if IsFatal(e.Err) || retryAfter(e.Err) != 0 {
+				t.Fatalf("want an ordinary retry, got %v", e.Err)
+			}
+			if fc.sawLine("JOIN") {
+				t.Fatal("joined without the login")
+			}
+			// The held nick is free again.
+			fc = h.srv.accept()
+			fc.register("grab")
+			fc.expect("PRIVMSG NickServ :IDENTIFY nspw")
+			fc.send(":NickServ!s@services NOTICE grab :You are now identified")
+			fc.expect("JOIN #announce")
+		})
+	}
+}
+
+// On our own nick the same words do say the settings are wrong.
+func TestNickServRefusalOfOurOwnNickStops(t *testing.T) {
+	h := newHarness(t, func(c *Config) {
+		c.NickServPassword = "nspw"
+		c.Timing.NickServWait = time.Hour
+	}).start()
+	fc := h.srv.accept()
+	fc.register("grab")
+	fc.expect("PRIVMSG NickServ :IDENTIFY nspw")
+	fc.send(":NickServ!s@services NOTICE grab :grab is not a registered nickname.")
+	if e := h.event(EventFatal); !IsFatal(e.Err) {
+		t.Fatalf("want a stop, got %v", e.Err)
+	}
+}
+
 func TestNickServNoticeFromOthersIgnored(t *testing.T) {
 	h := newHarness(t, func(c *Config) {
 		c.NickServPassword = "nspw"

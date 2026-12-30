@@ -180,6 +180,10 @@ Press **Restart** to disconnect and connect again. It works while the network is
 **Cause.** The account, password or nick is wrong. HolyArrs stops and does not try again by itself.
 **Fix.** Check the SASL account and password, or use the NickServ password instead. Then press **Restart**.
 
+**Symptom.** **Failed** with `our nick is in use`.
+**Cause.** Another connection holds your nick, often the one that just dropped, which the server keeps for a few minutes. HolyArrs joined under a different nick, and NickServ did not accept it.
+**Fix.** Wait. HolyArrs connects again by itself, at most 5 minutes apart, until it has your nick back. If it never does, someone else is using the nick.
+
 **Symptom.** **Failed** with `banned from the server`, or with a SASL message that the login services are away or not offered.
 **Cause.** The server banned you, or its login services are down or do not offer SASL PLAIN.
 **Fix.** HolyArrs tries again every 30 minutes by itself, and **Restart** tries now. For a ban that stays, ask the network's staff.

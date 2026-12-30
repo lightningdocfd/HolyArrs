@@ -299,6 +299,13 @@ func (s *session) handleText(l Line) error {
 			}
 		} else if why := identifyFailure(text); why != "" {
 			s.identing = false
+			// While someone holds our nick, such as our own dropped
+			// connection, we identify under another one, and services
+			// refusing that says nothing about the settings. Coming back
+			// later asks for our own nick again.
+			if s.nickTries > 0 {
+				return fmt.Errorf("irc: our nick is in use, and %s is not accepted for %s; trying again", s.nick, s.c.cfg.Nick)
+			}
 			return fatalf("%s: %s", why, text)
 		}
 	}
