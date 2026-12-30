@@ -80,11 +80,11 @@
 	}
 </script>
 
-<section class="ui-settings" class:danger={tone === 'danger'} {id} aria-labelledby="{uid}-t" tabindex="-1">
+<section class="ui-settings" class:danger={tone === 'danger'} {id} aria-labelledby={title ? `${uid}-t` : undefined} tabindex="-1">
 	<header class:fold={folds}>
 		{#if icon}<span class="ic"><Icon name={icon} size={18} /></span>{/if}
 		<div>
-			<h2 id="{uid}-t">{#if folds}<button type="button" class="fold-btn" aria-expanded={shown} aria-controls="{uid}-b" onclick={flip} data-testid="card-fold">{title}</button>{:else}{title}{/if}</h2>
+			{#if title}<h2 id="{uid}-t">{#if folds}<button type="button" class="fold-btn" aria-expanded={shown} aria-controls="{uid}-b" onclick={flip} data-testid="card-fold">{title}</button>{:else}{title}{/if}</h2>{/if}
 			{#if description}<p>{description}</p>{/if}
 		</div>
 		{#if actions}<div class="act">{@render actions()}</div>{/if}

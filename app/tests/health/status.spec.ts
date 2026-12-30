@@ -56,6 +56,22 @@ for (const width of [1280, 390]) {
 	});
 }
 
+for (const width of [420, 390]) {
+	test(`status: the Log level label stays on one line at ${width}`, async ({ browser }) => {
+		const page = await (await browser.newContext({ viewport: { width, height: 844 } })).newPage();
+		await signIn(page, owner());
+		await page.goto('/health?tab=logs');
+		const label = page.locator('#lg-write-l');
+		const levels = page.getByTestId('log-level');
+		await expect(levels).toBeVisible();
+		expect(await label.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((c) => c.top)).size; }), 'lines the label takes').toBe(1);
+		const [l, b] = [(await label.boundingBox())!, (await levels.boundingBox())!];
+		expect(b.y, 'the buttons sit under the label').toBeGreaterThanOrEqual(l.y + l.height);
+		await noSidewaysScroll(page);
+		await page.context().close();
+	});
+}
+
 for (const width of [1280, 390]) {
 	test(`status: About downloads the support bundle at ${width}`, async ({ browser }) => {
 		const page = await (await browser.newContext({ viewport: { width, height: 844 }, acceptDownloads: true })).newPage();
@@ -491,5 +507,76 @@ test('status: a page that shows a failed update follows the next one', async ({ 
 	tell = true;
 	await expect(page.getByTestId('update-screen').getByRole('heading', { name: 'Updating to 1.3.1' })).toBeVisible({ timeout: 15_000 });
 	await expect(page.getByTestId('update-end')).toHaveCount(0);
+	await page.context().close();
+});
+
+for (const width of [1280, 390]) {
+	test(`status: storage that fails to load says so, and Try again asks every time at ${width}`, async ({ browser }) => {
+		const page = await (await browser.newContext({ viewport: { width, height: 844 } })).newPage();
+		await signIn(page, owner());
+		let asked = 0;
+		let answer: (() => void) | undefined;
+		await page.route('**/api/v1/health/disks', async (r) => {
+			asked++;
+			if (asked > 1) await new Promise<void>((done) => (answer = done));
+			if (asked < 3) return r.fulfill({ status: 500, json: { error: 'down' } });
+			return r.fulfill({ json: { disks: [{ path: '/movies', kind: 'movie', label: 'Films', free_bytes: 5e9, total_bytes: 0 }] } });
+		});
+		await page.goto('/health?tab=parts');
+		const card = page.locator('section[aria-labelledby="s-disk"]');
+		const again = card.getByRole('button', { name: 'Try again' });
+		for (const n of [2, 3]) {
+			await expect(again).toHaveAttribute('aria-busy', 'false');
+			await again.press('Enter');
+			await expect.poll(() => asked).toBe(n);
+			// While it waits: still the failed line, never "no folders", and focus stays put.
+			await expect(card).toContainText('Could not load storage.');
+			await expect(card).not.toContainText('No library folders yet');
+			await expect(again).toBeFocused();
+			answer!();
+			// A press that fails again says so; the line itself looks the same.
+			if (n === 2) await expect(page.locator('.ui-toast, [data-testid="toast"], .toast').filter({ hasText: 'Could not load storage.' })).toBeVisible();
+		}
+		await expect(card).toContainText('Films');
+		await expect(again).toHaveCount(0);
+		// The size of the disk is unknown here, so there is no meter without a value.
+		await expect(card.getByRole('meter')).toHaveCount(0);
+		await noSidewaysScroll(page);
+		await page.context().close();
+	});
+
+	test(`my alerts: the followed list stays usable while filtering and unfollowing at ${width}`, async ({ browser }) => {
+		const page = await (await browser.newContext({ viewport: { width, height: 844 } })).newPage();
+		await signIn(page, owner());
+		const follows = Array.from({ length: 9 }, (_, i) => ({ title_id: i + 1, kind: 'movie', name: i < 2 ? `Pokémon ${i + 1}` : `Film ${i + 1}`, year: 1979 + i, unfollow: `/my/follows/test-${i + 1}` }));
+		await page.route('**/api/v1/my/follows', (r) => r.fulfill({ json: { follows } }));
+		await page.route('**/api/v1/my/follows/test-*', (r) => r.fulfill({ json: {} }));
+		await page.goto('/settings/my-alerts');
+		const rows = page.getByTestId('follows').getByRole('listitem');
+		const find = page.getByRole('searchbox', { name: 'Filter followed titles' });
+		await expect(rows).toHaveCount(9);
+		await find.fill('pokemon');
+		await expect(rows).toHaveCount(2);
+		await rows.first().getByRole('button', { name: 'Unfollow' }).click();
+		// Eight are left: the box still shows what filters the list, and clearing it brings the rest back.
+		await expect(rows).toHaveCount(1);
+		await expect(find).toHaveValue('pokemon');
+		await find.fill('zzz');
+		await expect(page.locator('#follows-me')).toContainText('Nothing matches.');
+		await find.fill('');
+		await expect(rows).toHaveCount(8);
+		await noSidewaysScroll(page);
+		await page.context().close();
+	});
+}
+
+test('settings: the last tab is fully in view after a direct load on a phone', async ({ browser }) => {
+	const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+	await signIn(page, owner());
+	await page.goto('/settings/library-folders');
+	const row = page.getByTestId('settings-nav');
+	// The warning dots come in after the page and widen the row.
+	await expect(row.locator('.flag').first()).toBeVisible();
+	await expect(row.locator('[aria-current="page"]')).toBeInViewport({ ratio: 0.99 });
 	await page.context().close();
 });

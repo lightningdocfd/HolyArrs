@@ -3,6 +3,8 @@ package accounts
 import (
 	"net/http"
 	"net/http/httptest"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -199,15 +201,133 @@ func TestPluginRateAndCost(t *testing.T) {
 		{1, callTooMany},
 		{0, callTooMany},
 	} {
-		if got := pluginAllowCall("rate", c.cost, now); got != c.want {
+		if got, _ := pluginAllowCall("rate", false, c.cost, now); got != c.want {
 			t.Fatalf("cost %d: %d want %d", c.cost, got, c.want)
 		}
 	}
-	if got := pluginAllowCall("rate", 1, now.Add(time.Minute)); got != callOK {
+	if got, _ := pluginAllowCall("rate", false, 1, now.Add(time.Minute)); got != callOK {
 		t.Errorf("next minute: %d", got)
 	}
-	if got := pluginAllowCall("gone", 1, now); got != callRevoked {
+	if got, _ := pluginAllowCall("gone", false, 1, now); got != callRevoked {
 		t.Errorf("no token: %d", got)
+	}
+}
+
+func TestPluginReadRateAndRetryAfter(t *testing.T) {
+	IssuePluginToken("readrate", []string{"library.read"})
+	t.Cleanup(func() { RevokePluginToken("readrate") })
+	now := time.Now()
+	// Local reads have their own budget and leave the normal one alone.
+	for i := range pluginReadRate {
+		status, wait := pluginAllowCall("readrate", true, 0, now)
+		if status != callOK || wait != 0 {
+			t.Fatalf("read %d: status=%d wait=%v", i, status, wait)
+		}
+	}
+	status, wait := pluginAllowCall("readrate", true, 0, now.Add(15*time.Second))
+	if status != callTooMany {
+		t.Fatalf("over read limit: %d want %d", status, callTooMany)
+	}
+	if got := retryAfterSeconds(wait); got != "45" {
+		t.Fatalf("Retry-After = %q, want %q", got, "45")
+	}
+	// Write/costed bucket is untouched.
+	if status, _ := pluginAllowCall("readrate", false, 1, now); status != callOK {
+		t.Fatalf("write call after read limit: %d want %d", status, callOK)
+	}
+	// Reset after a minute.
+	if status, _ := pluginAllowCall("readrate", true, 0, now.Add(time.Minute)); status != callOK {
+		t.Fatalf("read after reset: %d want %d", status, callOK)
+	}
+}
+
+func TestPluginGateSendsRetryAfterOn429(t *testing.T) {
+	const route = "GET /api/v1/titles/{id}/copies"
+	mux := http.NewServeMux()
+	mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
+	IssuePluginToken("retryhdr", []string{"library.read"})
+	t.Cleanup(func() { RevokePluginToken("retryhdr") })
+	who := webserver.Caller{Via: "plugin", PluginID: "retryhdr", Scopes: []string{"library.read"}}
+	now := time.Now()
+	for range pluginReadRate {
+		if st, _ := pluginAllowCall("retryhdr", true, 0, now); st != callOK {
+			t.Fatalf("seeding read limit failed: %d", st)
+		}
+	}
+	r := httptest.NewRequest(http.MethodGet, "/api/v1/titles/1/copies", nil)
+	r = r.WithContext(webserver.ContextWith(r.Context(), who))
+	w := httptest.NewRecorder()
+	Gate(mux).ServeHTTP(w, r)
+	if w.Code != http.StatusTooManyRequests {
+		t.Fatalf("status = %d, want 429", w.Code)
+	}
+	if n, err := strconv.Atoi(w.Header().Get("Retry-After")); err != nil || n < 1 || n > 60 {
+		t.Fatalf("Retry-After = %q, want 1 to 60 seconds", w.Header().Get("Retry-After"))
+	}
+}
+
+// pluginGateCalls sends n calls of one method and path through the Gate as a
+// plugin that holds every scope, and returns the last answer.
+func pluginGateCalls(t *testing.T, id, pattern, method string, n int) *httptest.ResponseRecorder {
+	t.Helper()
+	mux := http.NewServeMux()
+	mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
+	gate := Gate(mux)
+	_, path, _ := strings.Cut(pattern, " ")
+	path = regexp.MustCompile(`\{[^}]*\}`).ReplaceAllString(path, "1")
+	who := webserver.Caller{Via: "plugin", PluginID: id, Scopes: PluginScopeList()}
+	var w *httptest.ResponseRecorder
+	for range n {
+		r := httptest.NewRequest(method, path, nil)
+		w = httptest.NewRecorder()
+		gate.ServeHTTP(w, r.WithContext(webserver.ContextWith(r.Context(), who)))
+	}
+	return w
+}
+
+// TestPluginLibraryScanFits: one call per movie and per show of a large
+// Library passes without a single 429.
+func TestPluginLibraryScanFits(t *testing.T) {
+	IssuePluginToken("scan", nil)
+	t.Cleanup(func() { RevokePluginToken("scan") })
+	if w := pluginGateCalls(t, "scan", "GET /api/v1/titles/{id}/copies", http.MethodGet, 1524); w.Code != http.StatusOK {
+		t.Errorf("movies: %d", w.Code)
+	}
+	if w := pluginGateCalls(t, "scan", "GET /api/v1/titles/{id}/episodes", http.MethodGet, 189); w.Code != http.StatusOK {
+		t.Errorf("shows: %d", w.Code)
+	}
+}
+
+// TestPluginOutsideReadsKeepNormalBudget: a GET that can reach an indexer,
+// the metadata server or another host stops at pluginRate, HEAD included.
+func TestPluginOutsideReadsKeepNormalBudget(t *testing.T) {
+	for _, c := range []struct{ method, pattern string }{
+		{http.MethodGet, "GET /api/v1/release-files/{id}"},
+		{http.MethodHead, "GET /api/v1/release-files/{id}"},
+		{http.MethodGet, "GET /api/v1/releases/check/{id}/files/{rid}"},
+		{http.MethodGet, "GET /api/v1/metadata/search"},
+		{http.MethodGet, "GET /api/v1/titles/lookup"},
+		{http.MethodGet, "GET /api/v1/titles/{id}/episodes"},
+		{http.MethodGet, "GET /api/v1/wiki/{kind}/{id}"},
+	} {
+		IssuePluginToken("outside", nil)
+		if w := pluginGateCalls(t, "outside", c.pattern, c.method, pluginRate); w.Code != http.StatusOK {
+			t.Errorf("%s %s: call %d answered %d", c.method, c.pattern, pluginRate, w.Code)
+		}
+		if w := pluginGateCalls(t, "outside", c.pattern, c.method, 1); w.Code != http.StatusTooManyRequests || w.Header().Get("Retry-After") == "" {
+			t.Errorf("%s %s: call %d answered %d, Retry-After %q", c.method, c.pattern, pluginRate+1, w.Code, w.Header().Get("Retry-After"))
+		}
+		RevokePluginToken("outside")
+	}
+}
+
+// TestPluginLocalReadsAreMappedReads: every local read is a GET a plugin may
+// call, on a read scope and without a cost.
+func TestPluginLocalReadsAreMappedReads(t *testing.T) {
+	for p := range pluginLocalReads {
+		if !strings.HasPrefix(p, "GET ") || !strings.HasSuffix(PluginScopes[p], ".read") || pluginCost[p] != 0 {
+			t.Errorf("%s: scope %q, cost %d", p, PluginScopes[p], pluginCost[p])
+		}
 	}
 }
 

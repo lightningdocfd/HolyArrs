@@ -417,15 +417,13 @@ func (set albumSet) ref() mediafiles.TitleRef {
 // judgeAlbum judges and ranks every candidate as an album. A Release date with only a month or year does not gate, since the day is unknown.
 func (s *Searcher) judgeAlbum(ctx context.Context, set albumSet, all []found, hand, skipGate bool, rules musicRules) ([]mediafiles.ReleaseFacts, []mediafiles.Verdict) {
 	bad := s.dangerousSeen(ctx)
-	turned := map[int64][]string{}
-	turnedFor := func(slotID int64) []string {
-		if l, ok := turned[slotID]; ok {
-			return l
+	slotIDs := make([]int64, 0, len(set.tracks))
+	for i := range set.tracks {
+		if set.tracks[i].sl != nil {
+			slotIDs = append(slotIDs, set.tracks[i].sl.ID)
 		}
-		l, _ := s.turnedDown(ctx, slotID)
-		turned[slotID] = l
-		return l
 	}
+	turnedFor := s.turnedDownFor(ctx, slotIDs)
 	tref := set.ref()
 	checks := Checks(ctx, s.Store.Read())
 	var outSince *time.Time

@@ -68,9 +68,10 @@ func TestSSOSetUpFromSettings(t *testing.T) {
 	delete(save, "redirect_url")
 	save["client_secret"] = secret
 	_, out = own.do(t, f, "GET", "/api/v1/auth/sso", "")
-	if !strings.Contains(out, `"secret_set":true`) || strings.Contains(out, secret) || !strings.Contains(out, `"source":"settings"`) {
+	if !strings.Contains(out, `"secret_set":true`) || strings.Contains(out, secret) || !strings.Contains(out, `"source":"settings"`) || !strings.Contains(out, `"ask_email":false`) {
 		t.Fatalf("view: %s", out)
 	}
+	save["ask_email"] = true
 	var stored int
 	_ = f.s.Read().QueryRow("SELECT count(*) FROM settings WHERE value LIKE '%'||?||'%'", secret).Scan(&stored)
 	if stored != 0 {
@@ -92,7 +93,10 @@ func TestSSOSetUpFromSettings(t *testing.T) {
 	// A restart starts it again from Settings.
 	again := New(f.s, Options{Vault: f.a.vault, fastHash: true, SSO: SSOOptions{SavedLimits: OIDCLimits{AllowLoopbackHTTP: true}}})
 	t.Cleanup(again.Close)
-	if o := again.ssoNow().oidc; o == nil || o.opt.ClientSecret != secret {
+	if _, out := own.do(t, f, "GET", "/api/v1/auth/sso", ""); !strings.Contains(out, `"ask_email":true`) {
+		t.Fatalf("asking for the email wasn't saved: %s", out)
+	}
+	if o := again.ssoNow().oidc; o == nil || o.opt.ClientSecret != secret || !o.opt.AskEmail {
 		t.Fatal("saved single sign-on not started after a restart")
 	}
 	// Turning it off hides the button.

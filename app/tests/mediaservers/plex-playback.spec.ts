@@ -20,11 +20,15 @@ test('Plex playback is opt-in and a resumed play appears once in history', async
 	});
 	expect(added.status()).toBe(201);
 	const { id } = await added.json();
-	const setState = async (state: 'playing' | 'paused' | 'buffering' | 'stopped') => {
+	// repackaged: Plex marks the part "transcode" while both tracks are copied.
+	const setState = async (state: 'playing' | 'paused' | 'buffering' | 'stopped' | 'repackaged' | 'sound') => {
+		const media = state === 'repackaged' || state === 'sound'
+			? `<TranscodeSession videoDecision="copy" audioDecision="${state === 'sound' ? 'transcode' : 'copy'}" height="1080"/><Media videoCodec="hevc" videoResolution="1080"><Part decision="transcode"/></Media>`
+			: '<Media videoCodec="hevc"><Part decision="directplay"/></Media>';
 		const data = state === 'stopped' ? '<MediaContainer size="0"/>' : `<MediaContainer size="1">
 			<Video type="movie" ratingKey="100" title="Moonlit Station" viewOffset="5000" duration="60000" thumb="/library/metadata/100/thumb/1">
-				<User id="12" title="Demo Viewer"/><Player title="Demo TV" state="${state}"/><Session id="test-session" bandwidth="6200" location="lan"/>
-				<Guid id="tmdb://900415"/><Media videoCodec="hevc"><Part decision="directplay"/></Media>
+				<User id="12" title="Demo Viewer"/><Player title="Demo TV" state="${state === 'repackaged' || state === 'sound' ? 'playing' : state}"/><Session id="test-session" bandwidth="6200" location="lan"/>
+				<Guid id="tmdb://900415"/>${media}
 			</Video></MediaContainer>`;
 		expect((await page.request.put(`${plex}/lab/sessions`, { data })).status()).toBe(204);
 	};
@@ -69,9 +73,14 @@ test('Plex playback is opt-in and a resumed play appears once in history', async
 		await expect(position).toHaveText('0:05');
 		await setState('playing');
 		await expect(panel.getByText('Playing', { exact: true })).toBeVisible({ timeout: 15_000 });
+		await setState('repackaged');
+		await expect(panel.getByText('Direct stream · 1080p', { exact: true })).toBeVisible({ timeout: 15_000 });
+		await setState('sound');
+		await expect(panel.getByText('Transcode (Audio) · 1080p', { exact: true })).toBeVisible({ timeout: 15_000 });
 		await setState('stopped');
 		await expect(panel.getByTestId('playback-metrics').getByText('1 play', { exact: true })).toBeVisible({ timeout: 15_000 });
 		await expect(panel.locator('.history').getByText('Moonlit Station')).toHaveCount(1);
+		await expect(panel.locator('.history').getByText(/ · Transcode \(Audio\)$/)).toBeVisible();
 		await page.setViewportSize({ width: 390, height: 844 });
 		await noSidewaysScroll(page);
 		await panel.getByRole('searchbox', { name: 'Title' }).fill('Unplayed title');

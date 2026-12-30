@@ -12,7 +12,7 @@
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { inView } from '#lib/core/motion.ts';
 
-	// The prompt can open far from the button that needed it (Settings asks above the page), so it comes into view with its field focused; reveal={false} keeps a prompt that is part of the page as it loads still.
+	// The prompt can open far from the button that needed it (or out of view), so it comes into view with its field focused; reveal={false} keeps a prompt that is part of the page as it loads still.
 	let { action, onCancel, reveal = true, children }: { action: Sensitive; onCancel?: () => void; reveal?: boolean; children: Snippet } = $props();
 	const id = $props.id();
 

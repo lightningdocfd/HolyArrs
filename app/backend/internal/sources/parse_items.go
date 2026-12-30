@@ -2,6 +2,7 @@ package sources
 
 import (
 	"encoding/xml"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -105,4 +106,20 @@ func parseItems(body []byte, protocol string) ([]Item, error) {
 		out = append(out, i)
 	}
 	return out, nil
+}
+
+// fullLink completes a link that names no server from its Source's address.
+func fullLink(source, format, link string) string {
+	ref, err := url.Parse(link)
+	if err != nil || ref.Scheme != "" || link == "" || format == "site" {
+		return link
+	}
+	if format != "rss" {
+		source = feedAddress(source)
+	}
+	base, err := url.Parse(source)
+	if err != nil || base.Host == "" {
+		return link
+	}
+	return base.ResolveReference(ref).String()
 }

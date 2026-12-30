@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -82,17 +83,42 @@ type plexPlayback struct {
 	Media []plexPlaybackMedia `xml:"Media"`
 }
 
-func (p plexPlayback) method(part plexPlaybackPart) string {
-	if p.Transcode.Video == "transcode" || p.Transcode.Audio == "transcode" || strings.EqualFold(part.Decision, "transcode") {
+// trackDecision reads a track decision in lower case, with "directstream" and
+// "directplay" as "copy".
+func trackDecision(decision string) string {
+	switch d := strings.ToLower(decision); d {
+	case "directstream", "directplay":
+		return "copy"
+	default:
+		return d
+	}
+}
+
+// method reads the session's decisions as the stream details show them: the
+// TranscodeSession's, else each selected stream's own.
+func (p plexPlayback) method(part plexPlaybackPart, d streamDetails) string {
+	video, audio := trackDecision(d.VideoDecision), trackDecision(d.AudioDecision)
+	if video == "transcode" || audio == "transcode" {
+		return "transcode"
+	}
+	// Plex marks a repackaged file's part "transcode" even when its tracks are
+	// copied, so the part counts only while the video, or an audio track the
+	// part has, is not known to be copied.
+	audioCopied := audio == "copy" || !slices.ContainsFunc(part.Streams, func(s plexPlaybackStream) bool { return s.Type == 2 })
+	if strings.EqualFold(part.Decision, "transcode") && (video != "copy" || !audioCopied) {
 		return "transcode"
 	}
 	switch strings.ToLower(part.Decision) {
 	case "directplay":
 		return "direct_play"
-	case "copy", "directstream":
+	case "copy", "directstream", "transcode":
 		return "direct_stream"
 	}
-	if p.Transcode.Video == "copy" || p.Transcode.Audio == "copy" {
+	// With no part decision, tracks both played directly read as Details shows them.
+	if strings.EqualFold(d.VideoDecision, "directplay") && strings.EqualFold(d.AudioDecision, "directplay") {
+		return "direct_play"
+	}
+	if video == "copy" || audio == "copy" {
 		return "direct_stream"
 	}
 	return "unknown"
@@ -121,7 +147,8 @@ func parsePlayback(body []byte) (map[playbackKey]playbackSample, error) {
 		}
 		media := chosenPlex(p.Media, func(m plexPlaybackMedia) bool { return m.Selected })
 		part := chosenPlex(media.Parts, func(p plexPlaybackPart) bool { return p.Selected })
-		sample := playbackSample{key: key, title: p.Title, person: p.User.Name, device: p.Player.Name, method: p.method(part), details: p.details(media, part),
+		details := p.details(media, part)
+		sample := playbackSample{key: key, title: p.Title, person: p.User.Name, device: p.Player.Name, method: p.method(part, details), details: details,
 			state: playbackPlayerState(p.Player.State), position: max(0, p.Position), duration: max(0, p.Duration), kind: "movie", guids: []string{p.GUID}}
 		if len(part.File) <= 4096 {
 			sample.file = part.File

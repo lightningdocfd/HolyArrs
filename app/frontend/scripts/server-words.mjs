@@ -58,6 +58,8 @@ const notWords = new Set(['dash', 'each', 'range', 'smart', 'remove', 'normal', 
 const handLines = { 'Because you have {name}': 'suggest', 
 	// sources health.go HealthOf and health.go: why a Source rests ({d} is a line of its own), with its name in front in Alerts.
 	'{d} HolyArrs tries again on its own.': 'sources', 'Source {name}: {d}': 'health',
+	// health.go: a folder whose hardlink test could not run, with the reason.
+	'Library folder {name}: hardlinks from downloads could not be tested, so imports may be copied ({d})': 'health',
 	// sources service.go ErrSiteKey and ErrFeedKey: a person adding a site, or giving it a new key, reads these.
 	'this site needs your key: paste it from your account on the site': 'sources', 'this site left the list: paste the whole feed address with your new key in it': 'sources',
 	// sources sites_password.go and sign_in_save.go: signing in to a site with a password, with the site's name in front.

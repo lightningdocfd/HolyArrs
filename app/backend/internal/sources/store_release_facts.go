@@ -145,6 +145,14 @@ func heldReleases(ctx context.Context, q database.Lister, ids []int64) ([]domain
 	return database.Select[domain.Release](ctx, q, "releases", "state = 'held' AND id IN (SELECT value FROM json_each(?)) ORDER BY id", jsonText(ids))
 }
 
+// foundByOtherYear says a search under another year found this name on the
+// Source before.
+func foundByOtherYear(ctx context.Context, q database.Querier, sourceID int64, name string) bool {
+	var one int
+	return q.QueryRowContext(ctx, `SELECT 1 FROM releases WHERE source_id = ? AND name = ?
+		AND json_extract(parsed, '$.`+otherYearKey+`') = 1 LIMIT 1`, sourceID, name).Scan(&one) == nil
+}
+
 // updateFlagsTx keeps the indexer flags a stored Release was judged with, so
 // the File imported from it scores the same: a site can start or end a
 // freeleech between two reads of its feed.

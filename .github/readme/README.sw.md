@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Wafadhili"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: maktaba kubwa zinatafuta na kufunguka haraka zaidi.** Utafutaji wa filamu, utafutaji wa vipindi na wasanii, na Gundua havikufanyi usubiri tena, na mmiliki anaweza kuongeza barua pepe ya mtu. [Tazama mapya](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: filamu zinazokosekana na vifurushi vya misimu hupatikana mara nyingi zaidi.** Utafutaji hujaribu miaka inayozunguka filamu, kuingia mara moja hujaza barua pepe yako, na maktaba kubwa zinabaki na kasi. [Tazama mapya](https://holyarrs.com/whats-new/)
 
 > Kila posta, trela na alama katika HolyArrs yako hutoka kwenye seva ninayoiendesha na kuilipia mwenyewe, ili ibaki bure kwa kila mtu. Kama HolyArrs imefanya usiku wako wa filamu kuwa bora kidogo, ufadhili unaweka taa zikiwaka kwa ajili yetu sote 💛
 >

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lang } from '../core/i18n/i18n.svelte.ts';
-import { realTime, buildRows, groupRows, headline, jobTone, linkId, everyKind, needsAttention } from './rows.ts';
+import { realTime, buildRows, groupRows, headline, jobTone, linkId, everyKind, needsAttention, mergeCopies } from './rows.ts';
 import { lastRan, nextRun, type ScheduleRow } from './schedules.ts';
 import type { StageState } from './types.ts';
 import type { HealthCheck } from '../core/types.ts';
@@ -213,5 +213,25 @@ describe('checks in the picked language', () => {
 		const [r] = buildRows({ checks: [{ key: 'backups:key', kind: 'backups', subject: 'Backups', state: 'warning', message: "Download your key kit: Backups don't include the master key" } as HealthCheck] });
 		Object.assign(lang, start);
 		expect([r.name, r.reason]).toEqual(['Copias', 'Descarga tu kit de claves']);
+	});
+});
+
+describe('library folders that copy', () => {
+	const check = (id: number, message: string) => ({ key: `library_folder:${id}`, kind: 'library_folder', subject: `/m${id}`, state: 'warning', message }) as never;
+	const failed = (id: number) => check(id, `Library folder /m${id} is on another disk or mount than the downloads, so imports are copied, not hardlinked`);
+	const untested = (id: number) => check(id, `Library folder /m${id}: hardlinks from downloads could not be tested, so imports may be copied (cannot write in /dl)`);
+	const items = (...checks: never[]) => mergeCopies(needsAttention(buildRows({ checks })));
+
+	it('keeps untested folders as their own lines', () => {
+		const out = items(failed(1), untested(2), untested(3));
+		expect(out.map((i) => i.row.key)).toEqual(['library_folder:1', 'library_folder:2', 'library_folder:3']);
+		expect(out.every((i) => !i.merged)).toBe(true);
+		expect(out.map((i) => i.row.copies)).toEqual([1, 2, 3]);
+	});
+
+	it('merges only the folders whose link failed', () => {
+		const out = items(failed(1), untested(2), failed(3));
+		expect(out.map((i) => i.merged?.map((r) => r.copies))).toEqual([[1, 3], undefined]);
+		expect(out[1].row.key).toBe('library_folder:2');
 	});
 });

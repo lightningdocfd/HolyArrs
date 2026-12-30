@@ -26,7 +26,7 @@ export { default as FolderFacts } from './FolderFacts.svelte';
 export { default as FolderOtherDrive } from './FolderOtherDrive.svelte';
 export { default as FolderProcess } from './FolderProcess.svelte';
 export { default as LibraryFolderGroups } from './LibraryFolderGroups.svelte';
-export { kindWord } from './folder-card.ts';
+export { kindWord, mayCopy, shownHealth } from './folder-card.ts';
 export { builtInDefaults } from './title-defaults.ts';
 export { canAdopt } from './organise.ts';
 export { changedParts } from './title-defaults.ts';

@@ -459,6 +459,8 @@ test('the owner sets up single sign-on in Settings, and the sign-in page offers 
 	await form.getByLabel('Client ID').fill('holyarrs');
 	await form.getByLabel('Client secret').fill(`${owner().password}-client`);
 	await expect(form.getByLabel('Callback address')).toHaveValue(/\/api\/v1\/auth\/oidc\/callback$/);
+	await expect(form.getByTestId('sso-ask-email')).not.toBeChecked();
+	await form.getByText('Ask for the email too').click();
 	// Saving needs the password with it.
 	await form.getByLabel('Your HolyArrs password').fill('not it');
 	await form.getByRole('button', { name: 'Save' }).click();
@@ -469,6 +471,7 @@ test('the owner sets up single sign-on in Settings, and the sign-in page offers 
 	await expect(form.getByLabel('Client secret')).toHaveValue('');
 	// The secret typed before the wrong password was saved with the right one.
 	await expect(form.getByText('A secret is saved; it is never shown.')).toBeVisible();
+	await expect(form.getByTestId('sso-ask-email')).toBeChecked(); // as the server answered
 
 	const visitor = await fresh(browser);
 	await visitor.goto('/login');

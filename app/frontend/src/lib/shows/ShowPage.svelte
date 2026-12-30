@@ -316,7 +316,7 @@
 			return;
 		}
 		loadErr = '';
-		for (const n of Object.keys(open).map(Number)) if (open[n]) await loadSeason(n);
+		await Promise.all(Object.keys(open).map(Number).filter((n) => open[n]).map((n) => loadSeason(n)));
 	}
 
 	async function loadHistory() {

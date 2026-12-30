@@ -9,6 +9,10 @@ export interface Toast {
 	action?: ToastAction;
 	/** App path the toast's row in the alerts list opens (an Open button), such as the title page it is about. The pop-up itself shows no button. */
 	href?: string;
+	/** Runs when the person clears this alert from the list, so its source does not bring it back. */
+	cleared?: () => void;
+	/** When it happened, for news older than now. */
+	at?: number;
 	seen: number;
 }
 export interface ToastAction {
@@ -25,6 +29,7 @@ export interface PastAlert {
 	until?: number;
 	/** App path the row opens, kept from the toast. */
 	href?: string;
+	cleared?: () => void;
 	fresh: boolean;
 }
 
@@ -81,7 +86,10 @@ export function createToasts(ms = 6000) {
 
 	function remember(t: Toast, left: number) {
 		const now = Date.now();
-		past.unshift({ id: t.id, text: t.text, body: t.body, tone: t.tone, at: now, action: t.action, until: t.action ? now + left : undefined, href: t.href, fresh: true });
+		const at = Math.min(t.at || now, now);
+		// Newest first by when it happened, so older news read at sign-in lands under today's.
+		const older = past.findIndex((p) => p.at < at || (!t.at && p.at === at));
+		past.splice(older < 0 ? past.length : older, 0, { id: t.id, text: t.text, body: t.body, tone: t.tone, at, action: t.action, until: t.action ? now + left : undefined, href: t.href, cleared: t.cleared, fresh: true });
 		if (past.length > KEEP) past.length = KEEP;
 	}
 
@@ -89,7 +97,7 @@ export function createToasts(ms = 6000) {
 	let hushUntil = 0;
 	const hush = (ms: number) => (hushUntil = Date.now() + ms);
 
-	function push(text: string, tone: ToastTone = 'info', opts: { action?: ToastAction; ms?: number; body?: string; href?: string } = {}): number {
+	function push(text: string, tone: ToastTone = 'info', opts: { action?: ToastAction; ms?: number; body?: string; href?: string; cleared?: () => void; at?: number } = {}): number {
 		if (tone === 'fail' && Date.now() < hushUntil) return 0;
 		const left = life(tone, text + (opts.body ?? ''), opts.ms);
 		const alike = (t: { text: string; body?: string; tone: ToastTone; action?: ToastAction; href?: string }) => t.text === text && t.body === opts.body && t.tone === tone && t.href === opts.href && !t.action && !opts.action;
@@ -107,7 +115,7 @@ export function createToasts(ms = 6000) {
 		const queued = waiting.find(alike);
 		if (queued) return queued.id;
 
-		const t: Toast = { id: next++, text, body: opts.body, tone, action: opts.action, href: opts.href, seen: 0 };
+		const t: Toast = { id: next++, text, body: opts.body, tone, action: opts.action, href: opts.href, cleared: opts.cleared, at: opts.at, seen: 0 };
 		remember(t, left);
 		if (list.length >= SHOW) {
 			// When full, drop the oldest plain one; toasts with an action are kept.
@@ -153,10 +161,15 @@ export function createToasts(ms = 6000) {
 	}
 	function forget(id: number) {
 		const i = past.findIndex((p) => p.id === id);
-		if (i >= 0) past.splice(i, 1);
+		if (i >= 0) past.splice(i, 1)[0].cleared?.();
 	}
+	// Signing out: the list empties, but nobody cleared these.
 	function forgetAll() {
 		past.length = 0;
+	}
+	// The person's own Clear all.
+	function clearAll() {
+		for (const p of past.splice(0)) p.cleared?.();
 	}
 	// An action can run once, and only before it expires (a toast still on screen, held by hover, has not expired).
 	function runPast(id: number) {
@@ -168,14 +181,14 @@ export function createToasts(ms = 6000) {
 		act.run();
 	}
 	// History only: the entry is stored but nothing pops up.
-	function record(text: string, tone: ToastTone = 'info', opts: { body?: string; href?: string } = {}): number {
-		const t: Toast = { id: next++, text, body: opts.body, tone, href: opts.href, seen: 0 };
+	function record(text: string, tone: ToastTone = 'info', opts: { body?: string; href?: string; cleared?: () => void; at?: number } = {}): number {
+		const t: Toast = { id: next++, text, body: opts.body, tone, href: opts.href, cleared: opts.cleared, at: opts.at, seen: 0 };
 		remember(t, 0);
 		return t.id;
 	}
 	const unseen = () => past.filter((p) => p.fresh).length;
 
-	return { list, past, counts, push, hush, record, dismiss, pause, resume, seeAll, forget, forgetAll, runPast, unseen };
+	return { list, past, counts, push, hush, record, dismiss, pause, resume, seeAll, forget, forgetAll, clearAll, runPast, unseen };
 }
 
 export const toasts = createToasts();

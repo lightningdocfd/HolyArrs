@@ -17,7 +17,7 @@ export function languageGroups(installed: ReadonlySet<string> | null = null, cho
 	return { top, more };
 }
 
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 function nameIn(page: string, code: string): string {
 	try {

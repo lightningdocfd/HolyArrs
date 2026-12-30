@@ -3,6 +3,7 @@ package subtitles
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -223,6 +224,32 @@ func (r *wishResolver) For(ctx context.Context, titleID, versionID, itemID int64
 
 func (r *wishResolver) off(kind string) bool {
 	return (kind == "movie" && !r.st.SearchMovies) || (kind == "show" && !r.st.SearchShows)
+}
+
+// wishesByTitle reads every stored wish in one query, for a pass over the whole
+// library. A title with a row that cannot be read wants nothing.
+func wishesByTitle(ctx context.Context, db database.Lister) (map[int64][]Wish, error) {
+	rows, err := db.QueryContext(ctx, "SELECT title_id, version_id, item_id, languages FROM subtitle_wishes")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out, bad := map[int64][]Wish{}, map[int64]bool{}
+	for rows.Next() {
+		var w Wish
+		var langs string
+		if err := rows.Scan(&w.TitleID, &w.VersionID, &w.ItemID, &langs); err != nil {
+			return nil, err
+		}
+		if json.Unmarshal([]byte(langs), &w.Languages) != nil {
+			bad[w.TitleID] = true
+		}
+		out[w.TitleID] = append(out[w.TitleID], w)
+	}
+	for id := range bad {
+		out[id] = []Wish{{TitleID: id}}
+	}
+	return out, rows.Err()
 }
 
 func nonNil(ws []Want) []Want {

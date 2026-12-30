@@ -465,6 +465,9 @@ func (e *Engine) folders(ctx context.Context) ([]Result, error) {
 			r.State, r.Message = Error, "HolyArrs cannot write to the Library folder "+name
 		case lf.Health == "no_hardlink" && !lf.CopiesExpected:
 			r.State, r.Message = Warning, "Library folder "+name+" is on another disk or mount than the downloads, so imports are copied, not hardlinked (each file takes its space twice while it seeds); to hardlink, put the downloads and this folder on one disk and one mount"
+		case lf.Health == "unknown" && lf.HealthCheckedAt != nil && !lf.CopiesExpected:
+			// The test could not run, so the downloads may well be on another disk.
+			r.State, r.Message = Warning, "Library folder "+name+": hardlinks from downloads could not be tested, so imports may be copied ("+lf.HealthReason+")"
 		}
 		out = append(out, r)
 		if err != nil || lf.LookOnly {

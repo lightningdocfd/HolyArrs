@@ -26,6 +26,8 @@ export interface StatusRow {
 	check?: CheckAction;
 	// The folder of a no-hardlink warning, for "Copying is expected".
 	copies?: number;
+	// A hardlink into that folder was tried and failed, so it sits on another disk than the downloads.
+	otherDisk?: boolean;
 	// Job rows only: when it last ran, when it runs next and how the last run ended.
 	lastRun?: string;
 	nextRun?: string;
@@ -164,6 +166,21 @@ export function linkTone(s: Pick<StageState, 'state' | 'stuck'>): { tone: Tone; 
 
 // Keys end in the row id, like link:source:3.
 
+// One line that needs attention; merged holds the folders it stands for.
+export type NeedItem = { row: StatusRow; merged?: StatusRow[] };
+
+// Several folders known to sit on another disk than the downloads become one line.
+export function mergeCopies(rows: StatusRow[]): NeedItem[] {
+	const cp = rows.filter((r) => r.otherDisk);
+	const out: NeedItem[] = [];
+	for (const r of rows) {
+		if (cp.length > 1 && r.otherDisk) {
+			if (r === cp[0]) out.push({ row: r, merged: cp });
+		} else out.push({ row: r });
+	}
+	return out;
+}
+
 export function linkId(key: string): number | null {
 	const n = Number(key.split(':').pop());
 	return Number.isInteger(n) && n > 0 ? n : null;
@@ -231,8 +248,9 @@ export function buildRows(i: StatusInput): StatusRow[] {
 			at: c.checked_at || c.since,
 			fix: checkFix[c.kind] || undefined,
 			check: { kind: 'checks' },
-			// A folder check only warns for no hardlinks; its other problems are errors.
-			copies: c.kind === 'library_folder' && c.state === 'warning' ? (linkId(c.key) ?? undefined) : undefined
+			// A folder check only warns when imports are or may be copied; its other problems are errors.
+			copies: c.kind === 'library_folder' && c.state === 'warning' ? (linkId(c.key) ?? undefined) : undefined,
+			otherDisk: c.kind === 'library_folder' && c.state === 'warning' && c.message.includes('is on another disk or mount than the downloads')
 		});
 	}
 	for (const l of i.lists ?? []) {

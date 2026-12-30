@@ -38,7 +38,7 @@ func oidcAnswerFailure(code, description string, secrets ...string) string {
 		why += ", " + oidcProviderText(description, secrets...)
 	}
 	if code == "invalid_scope" {
-		why += "; allow the openid and profile scopes for HolyArrs, and groups when group roles are set (Keycloak needs a client scope named groups)"
+		why += "; allow the openid and profile scopes for HolyArrs, and groups when group roles are set (Keycloak needs a client scope named groups), and email when \"Ask for the email too\" is on"
 	}
 	return why
 }

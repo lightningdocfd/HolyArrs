@@ -191,6 +191,9 @@ type Options struct {
 type Emails struct {
 	All  func(context.Context) (map[int64]string, error)
 	Save func(tx *sql.Tx, userID int64, email string) (changed bool, err error)
+	// Fill keeps the one a sign-in provider sent, for a person who has none
+	// and never took theirs out.
+	Fill func(ctx context.Context, userID int64, email string) error
 }
 
 // ErrEmail is an address Emails.Save refuses.

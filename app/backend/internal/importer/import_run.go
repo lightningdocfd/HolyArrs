@@ -23,7 +23,7 @@ import (
 )
 
 // Import places one download into the library, or only plans it when dryRun is set.
-func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, by domain.Actor) (*mediafiles.Import, error) {
+func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, by domain.Actor) (made *mediafiles.Import, importErr error) {
 	unlock := im.Store.LockFiles()
 	defer func() { unlock() }()
 	if !dryRun {
@@ -112,6 +112,16 @@ func (im *Importer) Import(ctx context.Context, downloadID int64, dryRun bool, b
 		// Replacement files are smaller by design, so the originals answer
 		// the check against the size the Release claimed.
 		if repl != nil && im.originalsMatch(ctx, db, d) {
+			// The import looks only at the plugin's folder, so the unpack kept for the
+			// plugin goes here. After a failure it stays: the next try compares it.
+			// It also stays while a file waits in it for a person (see dropKeptUnpack).
+			if root, ok := domain.MapPath(d.SavePath, dr.PathMap); ok {
+				defer func() {
+					if importErr == nil && made != nil && !waitsInUnpack(made, d.ID) {
+						dropUnpack(root, d.ID)
+					}
+				}()
+			}
 			repl.apply(&d, &dr)
 			ctx = withReplacement(ctx, repl)
 		}

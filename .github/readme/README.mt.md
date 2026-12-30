@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: il-libreriji kbar ifittxu u jinfetħu ħafna aktar malajr.** It-tiftix ta' films, sensiliet u artisti u Esplora m'għadhomx iġagħluk tistenna, u s-sid jista' jżid l-email ta' persuna. [Ara x'hemm ġdid](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: films neqsin u pakketti tal-istaġuni jinstabu aktar spiss.** It-tiftix jipprova s-snin madwar is-sena tal-film, id-dħul uniku jimla l-email tiegħek, u l-libreriji kbar jibqgħu mgħaġġla. [Ara x'hemm ġdid](https://holyarrs.com/whats-new/)
 
 > Kull poster, trailer u klassifikazzjoni f'HolyArrs tiegħek jiġi minn server li nħaddem u nħallas għalih jien stess, biex kollox jibqa' b'xejn għal kulħadd. Jekk HolyArrs għamillek is-serata tal-films xi ftit isbaħ, sponsor iżomm id-dawl mixgħul għalina lkoll 💛
 >

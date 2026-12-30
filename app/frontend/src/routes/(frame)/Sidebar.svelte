@@ -243,9 +243,7 @@
 	/* Icons only: a thin divider instead of a heading, so every row fits on a laptop screen. */
 	.collapsed .sec { height: 14px; padding-top: 0; }
 	.collapsed .div { top: 7px; }
-	.scroll.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); }
-	/* Short windows: a scrollbar that always shows, so a cut-off menu reads as scrollable. */
-	@media (max-height: 800px) { .scroll.more { scrollbar-width: thin; scrollbar-color: var(--text-muted) transparent; } }
+	.scroll.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); scrollbar-width: thin; scrollbar-color: var(--text-muted) transparent; }
 	ul { display: flex; flex-direction: column; gap: 2px; }
 	li { position: relative; }
 	/* Settings: the heading carries the section's name as a link, its status flag and a fold button, with the same height, spacing and rows as the main menu, so moving between them does not shift. */

@@ -51,6 +51,14 @@ Good themes show under **From plugins** on the Add-ons page, Themes tab, and in 
 - `HOLYARRS_PLUGIN_FOLDER_<NAME>` for each approved folder (the name in capitals, other characters as `_`), and `HOLYARRS_PLUGIN_FOLDERS` as a JSON map of name to path.
 - `HOLYARRS_PLUGIN_NO_UDP=1`: UDP is not available. Only TCP to the listed websites on ports 443 and 80 works.
 
+### Call limits
+
+- 2400 calls a minute to these five Library reads together: `/api/v1/titles/{id}/copies`, `/seasons`, `/subtitles` and `/albums`, and `/api/v1/albums/{id}`.
+- 600 calls a minute to everything else, also `/api/v1/titles/{id}/episodes` and `/api/v1/albums/{id}/tracks`. A few calls that start many searches or refreshes count as 60 or 120.
+- 8 calls open at once.
+
+Over a limit, HolyArrs answers 429 with `Retry-After`: the number of seconds to wait before you try again. A [plugin page](#plugin-pages) gets the 429 without that number.
+
 ### Own download types
 
 A plugin that serves an Indexer (`plugin://<id>`) and a Downloader can bring a download type of its own, for downloads that are neither torrent nor usenet:
@@ -517,6 +525,10 @@ You declare your pages with `PUT /api/v1/plugin-hooks/pages` on every start:
   {"id": "pick-poster", "title": "Choose poster", "file": "pick.html", "on_titles": ["movie", "show"]}
 ]
 ```
+
+### Who is looking
+
+With `requests.users.read` (also covered by `requests.read`), every page file HolyArrs asks you for says who opened the page: `{"path": "index.html", "viewer": {"id": 7, "owner": false}}`. The id is the one `GET /api/v1/plugin-hooks/users` gives. It comes from that person's sign-in, not from the page, so trust it over anything the page sends. `owner` says who the person is: it is also true on the requests-only address, where HolyArrs gives the owner only a member's rights, so don't unlock admin actions on it there. Older HolyArrs sends no `viewer`.
 
 ### An action on a title
 

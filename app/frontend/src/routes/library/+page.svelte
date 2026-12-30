@@ -211,9 +211,9 @@
 	const seesAnyone = $derived(session.can('users') && !session.kid);
 	const marks = createLibraryMarks(() => seesAnyone);
 	const ctx = $derived<FilterContext>({ askers: (t) => linkedPeople(t).map((p) => p.id), me: myId, seriesOf: (t) => seriesOfTitle.get(t.id), subsMissing: (t) => !!subsTitles?.has(t.id), mine: marks.mine, watchedAnyone: marks.anyone ? (t) => marks.anyone!.has(t.id) : undefined });
-	const indexed = libraryIndexedSearch(() => ({ query, kind, mounted, revision: loadRevision }));
+	const indexed = libraryIndexedSearch(() => ({ query: movieSearch.words, kind, mounted, revision: loadRevision }));
 	const searchError = $derived(kind === 'movie' ? movies.facetError : indexed.error);
-	const ofThisKind = $derived(kind === 'movie' ? [] : titles.filter((t) => ofKind(t, kind) && matchesTitleQuery(t, query, indexed.ids)));
+	const ofThisKind = $derived(kind === 'movie' ? [] : titles.filter((t) => ofKind(t, kind) && matchesTitleQuery(t, movieSearch.words, indexed.ids)));
 	const counts = $derived(kind === 'movie' && movies.facets ? movies.facets.counts : filterCounts(ofThisKind, filter, ctx));
 	const shown = $derived(kind === 'movie' ? movies.titles : sortTitles(ofThisKind.filter((t) => passes(t, filter, ctx)), sort.key, sort.dir));
 	const matched = $derived(kind === 'movie' ? movies.page?.matched_titles ?? 0 : shown.length);
@@ -759,7 +759,7 @@
 		</div>
 	{/if}
 	{#if canManage}<LibraryFolderRow {kind} {folders} chosen={filter.folder} count={(id) => (loaded && (kind!=='movie' || movies.facets) ? (counts.folders.get(id) ?? 0) : undefined)} choose={(id) => setFilter({ folder: id })} />{/if}{#if searchError && !error}<p class="search-error" role="alert"><Icon name="alert" size={16} />{plainReason(searchError).text}</p>{/if}
-	<LibraryList pages={kind==='movie'?movies:undefined} {loadMovieOffset} bind:this={list} {titles} {shown} {loaded} {error} {view} {kind} {libKind} {filter} {sort} {grouped} missing={grouped ? missingMode : 'off'} {missingOfSet} {keepOf} setKeepSet={canManage ? setKeepSet : undefined} {flow} {kindTitle} {q} {filtersOn} {who} {canManage} {selecting} {picked} {lastOpenedId} {chosenCols} {density} {posterSize} {posterDetail} {posterDates} {seriesOfTitle} {seriesName} {phone} bind:listWidth bind:cutIds bind:gridEl bind:listEl {progressText} {artistHref} {episodeLabel} {retryLoad} {clearFilters} {togglePick} {startSelecting} {setSort} {searchTitles} {setKeep} {refreshTitle} />
+	<LibraryList pages={kind==='movie'?movies:undefined} {loadMovieOffset} bind:this={list} {titles} {shown} {loaded} {error} {view} {kind} {libKind} {filter} {sort} {grouped} missing={grouped ? missingMode : 'off'} {missingOfSet} {keepOf} setKeepSet={canManage ? setKeepSet : undefined} {flow} {kindTitle} q={movieSearch.words} {filtersOn} {who} {canManage} {selecting} {picked} {lastOpenedId} {chosenCols} {density} {posterSize} {posterDetail} {posterDates} {seriesOfTitle} {seriesName} {phone} bind:listWidth bind:cutIds bind:gridEl bind:listEl {progressText} {artistHref} {episodeLabel} {retryLoad} {clearFilters} {togglePick} {startSelecting} {setSort} {searchTitles} {setKeep} {refreshTitle} />
 	<LibrarySelectBar {selecting} {phone} {kind} {busy} pickedCount={pickedShown.length} pickedIds={pickedShown.map((t) => t.id)} shownCount={matched} {allPicked} copyPicksCount={copyPicks.length} {phoneActs} {moveItems} {musicItems} {folderItems} {tagsItems} rulesItems={qualityItems} {pickAll} {setKeep} {searchTitles} {laterIds} {downloadNow} {reviewCopies} {renameTitles} {relinkTitles} relinkOn={!session.s.handsOff} {askDelete} {stopSelecting} />
 </div>
 

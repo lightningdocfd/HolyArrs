@@ -26,10 +26,11 @@ func TestTurnedDownNames(t *testing.T) {
 	idOther := addRelease(t, f, "Turned.Down.OtherSlot", "turned_down")
 	exec(t, f, fmt.Sprintf(`UPDATE releases SET matched_slot_ids = '[%d]' WHERE id = %d`, f.slotID+999, idOther))
 
-	got, err := turnedDownNames(ctx, f.s.Read(), f.slotID)
+	names, err := turnedDownNames(ctx, f.s.Read(), []int64{f.slotID})
 	if err != nil {
 		t.Fatalf("turnedDownNames: %v", err)
 	}
+	got := names[f.slotID]
 	want := []string{"Turned.Down.Whole", "deadbeef", "Turned.Down.SlotOnly"}
 	slices.Sort(got)
 	slices.Sort(want)

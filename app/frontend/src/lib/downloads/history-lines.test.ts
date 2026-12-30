@@ -30,6 +30,12 @@ describe('line 1', () => {
 });
 
 describe('line 2', () => {
+	it('calls a Library folder out of reach only when it is', () => {
+		const line = (health: string) => eventText(ev('library_folder_health', { TitleID: undefined, title_name: undefined, Data: { health, reason: '' } }), ctx).line;
+		expect(line('no_hardlink')).toBe('Each import makes a full copy (uses extra space)');
+		expect(line('unknown')).toBe('Could not check hardlinks');
+		expect(line('missing')).toContain('out of reach');
+	});
 	it('says when an episode aired, with no word on what comes next', () => {
 		const t = eventText(ev('gate_opened', { TitleID: 2, title_name: 'Home and Away', episode: 'S39E192', Summary: 'Home and Away S39E192 has aired: it is wanted now' }), ctx);
 		expect(t.tag.word).toBe('Aired');

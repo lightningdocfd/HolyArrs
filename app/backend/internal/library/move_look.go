@@ -169,7 +169,7 @@ func (s *Service) roomFor(ctx context.Context, p MovePlan, need int64, d *placed
 	if need == 0 || free < 0 || free >= need+importer.MinFreeSpace {
 		return true, nil
 	}
-	if ok, _ := canLink(p.fromRoot, p.toRoot); ok {
+	if ok, _, _ := canLink(p.fromRoot, p.toRoot); ok {
 		return true, nil // a second name takes no room
 	}
 	rules, err := importer.ReadFileRules(ctx, s.Store.Read())

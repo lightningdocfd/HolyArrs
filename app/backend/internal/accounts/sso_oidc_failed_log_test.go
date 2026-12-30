@@ -21,7 +21,7 @@ func TestOIDCFailedCallbackLogsWhy(t *testing.T) {
 		want  []string
 	}{
 		{"provider error", "&error=invalid_scope&error_description=Invalid+scopes%3A+openid+profile+groups", nil,
-			[]string{`"invalid_scope"`, `"Invalid scopes: openid profile groups"`, "groups"}},
+			[]string{`"invalid_scope"`, `"Invalid scopes: openid profile groups"`, "groups", `email when "Ask for the email too" is on`}},
 		{"forged lines", "&error=a%0Aauth:+forged&error_description=" + strings.Repeat("x", 5000), nil, []string{`"a\nauth: forged"`}},
 		{"provider echoes state", "&error=invalid_request&error_description=bad+state+STATE", nil, []string{`"invalid_request"`}},
 		{"no code", "", nil, []string{"no code"}},

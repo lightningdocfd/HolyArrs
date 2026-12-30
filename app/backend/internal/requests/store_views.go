@@ -15,4 +15,5 @@ const (
 	messagesSQL         = "SELECT count(*) FROM messages WHERE user_id = ? AND read_at IS NULL"
 	messagesSQL2        = "SELECT id, created_at, kind, text, ask_id, title_id, read_at, report_id FROM messages WHERE user_id = ? ORDER BY id DESC LIMIT ?"
 	markReadSQL         = "UPDATE messages SET read_at = ? WHERE user_id = ? AND read_at IS NULL"
+	markTheseReadSQL    = "UPDATE messages SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND id IN (SELECT value FROM json_each(?))"
 )

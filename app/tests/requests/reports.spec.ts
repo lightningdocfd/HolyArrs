@@ -32,7 +32,7 @@ test.beforeAll(async ({ browser }) => {
 	await signIn(own, owner());
 	// The movie: the desktop project adds it; add it here when it is not there.
 	await own.goto('/library');
-	await own.locator('[data-testid="library-card"], [data-testid="library-row"]').or(own.getByRole('heading', { name: 'Nothing here yet' })).first().waitFor();
+	await own.locator('[data-testid="library-card"], [data-testid="library-row"]').or(own.getByRole('heading', { name: /^(Nothing here yet|No \w+ yet)$/ })).first().waitFor();
 	if (!(await own.locator('[data-testid="library-card"], [data-testid="library-row"]', { hasText: movie }).count())) {
 		const dialog = await addFromSearch(own, movie, movie);
 		await dialog.getByLabel('Search when added').uncheck();
@@ -163,6 +163,66 @@ test('the member sees it fixed, with the reply and a Fixed message', async () =>
 	await expect(recent).toContainText(movie);
 	await member.keyboard.press('Escape');
 	await noSidewaysScroll(member);
+});
+
+test('Clear all keeps request news away after signing in again', async () => {
+	const call = await api(member);
+	const made = await call('POST', '/reports', { title_id: titleId, kind: 'picture', note: 'Green tint' }); // External API path
+	expect(made.status(), await made.text()).toBe(201);
+	const { report } = (await made.json()) as { report: { id: number } };
+	const fixed = await (await api(own))('POST', `/reports/${report.id}/fix`, { reply: 'New copy' }); // External API path
+	expect(fixed.ok(), await fixed.text()).toBe(true);
+
+	const recent = member.getByRole('dialog', { name: 'Recent alerts' });
+	const openAlerts = async () => {
+		await member.getByRole('button', { name: /^More/ }).click();
+		await member.getByRole('link', { name: /^Recent alerts/ }).click();
+		await expect(recent).toBeVisible();
+	};
+	// Not on Requests, which marks the news read. It comes back after a reload until it is cleared.
+	await member.goto('/');
+	await openAlerts();
+	await expect(recent).toContainText('Problem fixed');
+	await member.reload();
+	await openAlerts();
+	await expect(recent).toContainText('Problem fixed');
+	await recent.getByRole('button', { name: 'Clear all' }).click();
+	await expect(recent).not.toContainText('Problem fixed');
+	await member.keyboard.press('Escape');
+	await expect(recent).toBeHidden();
+
+	await member.getByRole('button', { name: /^More/ }).click();
+	await member.getByRole('button', { name: 'Sign out', exact: true }).click();
+	await expect(member).toHaveURL(/\/login/);
+	// As on another device: nothing kept in this browser.
+	await member.evaluate(() => localStorage.clear());
+	const news = member.waitForResponse((r) => new URL(r.url()).pathname.endsWith('/api/v1/messages') && r.ok());
+	await signIn(member, { name: memberName, password: memberPw });
+	// Clearing it read it on the server, so every device knows.
+	expect(((await (await news).json()) as { unread: number }).unread).toBe(0);
+	await openAlerts();
+	await expect(recent).not.toContainText('Problem fixed');
+});
+
+test('Requests reads news older than the 30 the page loads', async () => {
+	const mine = await api(member);
+	const staff = await api(own);
+	for (let i = 0; i < 32; i++) {
+		const made = await mine('POST', '/reports', { title_id: titleId, kind: 'picture', note: `Take ${i}` }); // External API path
+		expect(made.status(), await made.text()).toBe(201);
+		const { report } = (await made.json()) as { report: { id: number } };
+		expect((await staff('POST', `/reports/${report.id}/fix`, { reply: 'New copy' })).ok()).toBe(true); // External API path
+	}
+	const unread = async () => ((await (await mine('GET', '/messages')).json()) as { unread: number }).unread;
+	await member.goto('/');
+	await member.getByRole('button', { name: /^More/ }).click();
+	await member.getByRole('link', { name: /^Recent alerts/ }).click();
+	const recent = member.getByRole('dialog', { name: 'Recent alerts' });
+	await expect(recent).toContainText('Problem fixed');
+	await recent.getByRole('button', { name: 'Clear all' }).click();
+	await expect.poll(unread).toBe(2);
+	await member.goto('/requests');
+	await expect.poll(unread).toBe(0);
 });
 
 test.afterAll(async () => {

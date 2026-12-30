@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: büyük kitaplıklar artık çok daha hızlı arıyor ve açılıyor.** Film aramaları, dizi ve sanatçı aramaları ve Keşfet artık sizi bekletmiyor, sahip de bir kişinin e-posta adresini ekleyebiliyor. [Yenilikler](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: eksik filmler ve sezon paketleri daha sık bulunuyor.** Arama, filmin yılının çevresindeki yılları da deniyor, tek oturum açma e-posta adresini dolduruyor ve büyük kitaplıklar hızlı kalıyor. [Yenilikler](https://holyarrs.com/whats-new/)
 
 > HolyArrs'ındaki her afiş, fragman ve puan, kendim çalıştırıp ödediğim bir sunucudan geliyor; böylece herkes için ücretsiz kalıyor. HolyArrs film gecene biraz güzellik kattıysa, sponsor olmak hepimiz için ışıkları açık tutar 💛
 >

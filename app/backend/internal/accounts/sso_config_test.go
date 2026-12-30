@@ -18,8 +18,12 @@ func TestSSOEnvironmentFailsClosedWithoutLeakingSecret(t *testing.T) {
 	}
 	t.Setenv("HOLYARRS_OIDC_CLIENT_SECRET_FILE", p)
 	opt, err := SSOFromEnv("")
-	if err != nil || opt.OIDC == nil || opt.OIDC.ClientSecret != "synthetic-client-value" || opt.OIDC.AllowJoin {
-		t.Fatal("valid enabled OIDC configuration refused or join enabled")
+	if err != nil || opt.OIDC == nil || opt.OIDC.ClientSecret != "synthetic-client-value" || opt.OIDC.AllowJoin || opt.OIDC.AskEmail {
+		t.Fatal("valid enabled OIDC configuration refused, or join or asking for the email enabled")
+	}
+	t.Setenv("HOLYARRS_OIDC_ASK_EMAIL", "true")
+	if opt, err := SSOFromEnv(""); err != nil || !opt.OIDC.AskEmail {
+		t.Fatalf("HOLYARRS_OIDC_ASK_EMAIL has no effect: %v", err)
 	}
 	if _, err := SSOFromEnv("/configured-base"); err == nil {
 		t.Fatal("callback URL-base mismatch was accepted at startup")

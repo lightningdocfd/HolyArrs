@@ -742,14 +742,6 @@ func (h *AskHandlers) listMessages(w http.ResponseWriter, r *http.Request) {
 	webserver.WriteJSON(w, http.StatusOK, out)
 }
 
-func (h *AskHandlers) readMessages(w http.ResponseWriter, r *http.Request) {
-	if err := MarkRead(r.Context(), h.Store, h.Person(r).UserID); err != nil {
-		webserver.Internal(w, "api", err)
-		return
-	}
-	w.WriteHeader(http.StatusNoContent)
-}
-
 func (h *AskHandlers) getMyAlerts(w http.ResponseWriter, r *http.Request) {
 	t, err := ReadTargets(r.Context(), h.Store.Read(), h.Person(r).UserID)
 	if err != nil {

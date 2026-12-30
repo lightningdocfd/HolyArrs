@@ -19,14 +19,16 @@ type plexPlaybackMedia struct {
 }
 
 type plexPlaybackPart struct {
+	Selected bool                 `xml:"selected,attr"`
+	Decision string               `xml:"decision,attr"`
+	File     string               `xml:"file,attr"`
+	Streams  []plexPlaybackStream `xml:"Stream"`
+}
+
+type plexPlaybackStream struct {
+	Type     int    `xml:"streamType,attr"`
 	Selected bool   `xml:"selected,attr"`
 	Decision string `xml:"decision,attr"`
-	File     string `xml:"file,attr"`
-	Streams  []struct {
-		Type     int    `xml:"streamType,attr"`
-		Selected bool   `xml:"selected,attr"`
-		Decision string `xml:"decision,attr"`
-	} `xml:"Stream"`
 }
 
 type streamDetails struct {

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Ndị na-enye onyinye"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: ọbá akwụkwọ ndị buru ibu na-achọ ma na-emeghe ngwa ngwa karịa.** Ọchụchọ ihe nkiri, ọchụchọ usoro TV na ndị na-ebu abụ, na Chọgharịa anaghịzi eme ka ị chere, onye nwe ya nwekwara ike ịtinye email mmadụ. [Lee ihe ọhụrụ](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: a na-achọta ihe nkiri ndị na-efu na ngwugwu oge ihe nkiri karịa.** Ọchụchọ na-anwale afọ ndị gbara afọ ihe nkiri ahụ gburugburu, otu mbanye maka ngwa niile na-ejupụta email gị, ọbá akwụkwọ ndị buru ibu na-anọgidekwa na-eme ngwa ngwa. [Lee ihe ọhụrụ](https://holyarrs.com/whats-new/)
 
 > Posta, trela na akara mmasị niile dị na HolyArrs gị si na sava m na-elekọta ma na-akwụ ụgwọ ya n'onwe m, ka ọ nọgide bụrụ n'efu maka mmadụ niile. Ọ bụrụ na HolyArrs mere ka abalị ị na-ele ihe nkiri tọkwuo ụtọ, onyinye gị na-eme ka ọkụ na-enwu maka anyị niile 💛
 >

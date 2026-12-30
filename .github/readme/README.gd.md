@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Luchd-taice"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: nì leabharlannan mòra lorg agus fosglaidh iad fada nas luaithe.** Cha toir lorg fhilmichean, lorg phrògraman is luchd-ciùil no Explore ort feitheamh tuilleadh, agus is urrainn dhan t-sealbhadair post-d neach a chur ris. [Faic na tha ùr](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: lorgar filmichean is pacaidean seusain a tha a dhìth nas trice.** Feuchaidh an lorg na bliadhnaichean timcheall air film, lìonaidh clàradh a-steach singilte am post-d agad, agus fuirichidh leabharlannan mòra luath. [Faic na tha ùr](https://holyarrs.com/whats-new/)
 
 > Thig gach postair, trèilear is rangachadh san HolyArrs agad o fhrithealaiche a ruitheas mi is a phàigheas mi fhìn, gus am fuirich e an-asgaidh dhan a h-uile duine. Ma rinn HolyArrs oidhche nam filmichean beagan na b’ fheàrr dhut, cumaidh an taic agad an solas air dhuinn uile 💛
 >

@@ -78,6 +78,7 @@ func TestSeason_KeptBackSource(t *testing.T) {
 		asked  bool
 	}{
 		{"a pack from the others", []string{"Copper.Valley.S01.1080p.WEB.H264-A"}, nil, false},
+		{"one episode from the others", []string{"Copper.Valley.S01E01.1080p.WEB.H264-A"}, map[string]any{"alone": 0}, false}, // no episode search of its own
 		{"nothing from the others", nil, nil, true},
 		{"listing for a person", []string{"Copper.Valley.S01.1080p.WEB.H264-A"}, map[string]any{"choose": false, "by_hand": true}, true},
 	} {

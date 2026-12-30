@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/importer"
@@ -43,6 +44,7 @@ type Service struct {
 	// half adopted records its files as found before adoption takes them.
 	adoptGateOnce sync.Once
 	adoptGate     chan struct{}
+	takeover      atomic.Pointer[takenFolder] // set while the gate is held for an artist folder
 	// rescanPaused is set by tests only.
 	rescanPaused func(stage string)
 
@@ -290,6 +292,9 @@ func (s *Service) handleScan(ctx context.Context, r *jobs.Run) error {
 	// An artist's files already on disk are taken in before the next step
 	// searches for what is still missing.
 	if kind == "artist" {
+		if err := s.waitTakeover(ctx, titleID); err != nil {
+			return err
+		}
 		if _, err := s.RescanTitle(ctx, titleID, JobActor(r)); err != nil {
 			return err
 		}

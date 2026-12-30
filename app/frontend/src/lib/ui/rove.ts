@@ -11,6 +11,9 @@ export function rove(node: HTMLElement) {
 		const list = cards();
 		if (active >= list.length) active = Math.max(0, list.length - 1);
 		list.forEach((c, i) => stops(c).forEach((el) => (el.tabIndex = i === active ? 0 : -1)));
+		// Cards without links leave nothing to Tab to, so the row itself takes the stop and arrow keys scroll it.
+		if (list.length) node.removeAttribute('tabindex');
+		else node.tabIndex = 0;
 	}
 	const cardOf = (t: EventTarget | null) => cards().findIndex((c) => c.contains(t as Node));
 	function focusin(e: FocusEvent) {

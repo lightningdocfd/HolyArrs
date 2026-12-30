@@ -122,6 +122,13 @@ func TestAskJoinApproveOverHTTP(t *testing.T) {
 	if msgs.Unread != 1 || msgs.Waiting != nil {
 		t.Fatalf("ana messages %+v", msgs)
 	}
+	// Naming none reads none; a broken body is refused, not taken as "all".
+	r.ana.call("POST", "/api/v1/messages/read", `{"ids":[]}`, 204)
+	r.ana.call("POST", "/api/v1/messages/read", `{"ids":"x"}`, 400)
+	_ = json.Unmarshal(r.ana.call("GET", "/api/v1/messages", "", 200), &msgs)
+	if msgs.Unread != 1 {
+		t.Fatalf("read too much %+v", msgs)
+	}
 	r.ana.call("POST", "/api/v1/messages/read", "", 204)
 	_ = json.Unmarshal(r.ana.call("GET", "/api/v1/messages", "", 200), &msgs)
 	if msgs.Unread != 0 {

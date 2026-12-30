@@ -43,7 +43,7 @@ func startAuth(ctx context.Context, s *database.Store, vault *secrets.Vault, c c
 func emailsOf(s *database.Store) accounts.Emails {
 	return accounts.Emails{Save: requests.SaveEmail, All: func(ctx context.Context) (map[int64]string, error) {
 		return requests.Emails(ctx, s.Read())
-	}}
+	}, Fill: func(ctx context.Context, id int64, email string) error { return requests.FillEmail(ctx, s, id, email) }}
 }
 
 // authRefused holds the plain failure page for an owner or API key variable a

@@ -4,6 +4,30 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.4.26] - 2026-12-30
+### Added
+- Single sign-on fills in an empty email in My account. ([#3070](https://github.com/HolyArrs/HolyArrs/pull/3070), [#3045](https://github.com/HolyArrs/HolyArrs/issues/3045)) [@mandopatriot]
+- A plugin page is now told who opened it. ([#3591](https://github.com/HolyArrs/HolyArrs/pull/3591), [#3589](https://github.com/HolyArrs/HolyArrs/issues/3589), [#3577](https://github.com/HolyArrs/HolyArrs/issues/3577)) [@grandfso]
+### Changed
+- A movie that finds nothing is also searched one year before and after. ([#3477](https://github.com/HolyArrs/HolyArrs/pull/3477), [#3311](https://github.com/HolyArrs/HolyArrs/issues/3311)) [@zeezey] [@thomasdelaet]
+- A season pack is found on Indexers that only list it by words. ([#3415](https://github.com/HolyArrs/HolyArrs/pull/3415), [#3414](https://github.com/HolyArrs/HolyArrs/issues/3414))
+- Settings asks for your password in a pop-up where you press the button. ([#3482](https://github.com/HolyArrs/HolyArrs/pull/3482), [#3433](https://github.com/HolyArrs/HolyArrs/issues/3433)) [@damianoferrari]
+- Hymnarr 0.1.12 is in the plugins list. ([HolyArrs-Plugins#24](https://github.com/HolyArrs/HolyArrs-Plugins/pull/24)) [@Y4JS0N]
+### Fixed
+- Library folders no longer warn about full copies when hardlinks work. ([#3461](https://github.com/HolyArrs/HolyArrs/pull/3461), [#3605](https://github.com/HolyArrs/HolyArrs/pull/3605), [#3334](https://github.com/HolyArrs/HolyArrs/issues/3334)) [@zeezey] [@gudvinr]
+- Import: the unpacked copy of a packed download no longer stays behind after a plugin. ([#3343](https://github.com/HolyArrs/HolyArrs/pull/3343), [#3599](https://github.com/HolyArrs/HolyArrs/pull/3599), [#3316](https://github.com/HolyArrs/HolyArrs/issues/3316)) [@baptiste-gislot]
+- Music: taking over an artist folder no longer says 0 tracks when files are there. ([#3285](https://github.com/HolyArrs/HolyArrs/pull/3285), [#3603](https://github.com/HolyArrs/HolyArrs/pull/3603), [#3284](https://github.com/HolyArrs/HolyArrs/issues/3284)) [@mandopatriot] [@zeezey]
+- Alerts you cleared stay cleared on every device, with the time they happened. ([#2926](https://github.com/HolyArrs/HolyArrs/pull/2926), [#2789](https://github.com/HolyArrs/HolyArrs/issues/2789)) [@baptiste-gislot] [@egoodman79]
+- Playback: a Plex play that copies picture and sound says Direct stream, not Transcode. ([#2808](https://github.com/HolyArrs/HolyArrs/pull/2808), [#2764](https://github.com/HolyArrs/HolyArrs/issues/2764)) [@wai-lau] [@Mike415]
+- Plugins: reading a big Library hits the call limit later, and the wait is shown to the plugin. ([#2943](https://github.com/HolyArrs/HolyArrs/pull/2943), [#2940](https://github.com/HolyArrs/HolyArrs/issues/2940)) [@jcharette]
+- Search: turned-down releases are checked much faster on big Libraries. ([#3434](https://github.com/HolyArrs/HolyArrs/pull/3434), [#3409](https://github.com/HolyArrs/HolyArrs/issues/3409)) [@jcharette]
+- Subtitles: finding videos that need a check is much faster on big Libraries. ([#3441](https://github.com/HolyArrs/HolyArrs/pull/3441), [#3602](https://github.com/HolyArrs/HolyArrs/pull/3602), [#3440](https://github.com/HolyArrs/HolyArrs/issues/3440)) [@jcharette]
+- Reports, season reloads and Library search do far less work. ([#3443](https://github.com/HolyArrs/HolyArrs/pull/3443), [#3442](https://github.com/HolyArrs/HolyArrs/issues/3442)) [@jcharette]
+- Status, Logs and Alerts: broken posters, hidden buttons and screen reader faults are fixed. ([#3407](https://github.com/HolyArrs/HolyArrs/pull/3407), [#3406](https://github.com/HolyArrs/HolyArrs/issues/3406)) [@jcharette]
+- Status on a phone: "Log level" and the update line are readable again. ([#3604](https://github.com/HolyArrs/HolyArrs/pull/3604), [#3600](https://github.com/HolyArrs/HolyArrs/issues/3600))
+- Calendar: "Nothing from today on" is easier to read. ([#3310](https://github.com/HolyArrs/HolyArrs/pull/3310), [#3247](https://github.com/HolyArrs/HolyArrs/issues/3247)) [@baptiste-gislot]
+- History has a main heading for screen readers. ([#3223](https://github.com/HolyArrs/HolyArrs/pull/3223), [#2963](https://github.com/HolyArrs/HolyArrs/issues/2963)) [@baptiste-gislot]
+
 ## [1.4.25] - 2026-12-29
 ### Added
 - People: the owner can add or change a person's email, so they get email Alerts. ([#3067](https://github.com/HolyArrs/HolyArrs/pull/3067), [#3576](https://github.com/HolyArrs/HolyArrs/pull/3576), [#3050](https://github.com/HolyArrs/HolyArrs/issues/3050)) [@mandopatriot]

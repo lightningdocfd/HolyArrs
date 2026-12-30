@@ -10,7 +10,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
+	"strings"
 	"syscall"
 	"time"
 
@@ -382,14 +384,25 @@ func unpackOthers(ctx context.Context, downloadID int64, root string, firsts []s
 
 var extractOther = archive.Extract
 
+func unpackName(downloadID int64) string { return fmt.Sprintf(".holyarrs-unpack-%d", downloadID) }
+
+// waitsInUnpack says whether a file a person still has to place lies in the
+// download's unpack: a video no episode fits, or, where the plugin put its own
+// files in there, whatever an import that is not done left.
+func waitsInUnpack(imp *mediafiles.Import, downloadID int64) bool {
+	return slices.ContainsFunc(imp.Plan, func(st mediafiles.PlanStep) bool {
+		return (st.Unmatched || imp.State != "done") && slices.Contains(strings.Split(filepath.ToSlash(st.SourceFile), "/"), unpackName(downloadID))
+	})
+}
+
 // dropUnpack removes the unpack kept for a plugin check of a download whose
-// import does not follow (held or turned down).
+// import does not follow (held or turned down) or took a plugin's files.
 func dropUnpack(root string, downloadID int64) {
-	name := fmt.Sprintf(".holyarrs-unpack-%d", downloadID)
-	for _, pat := range []string{filepath.Join(root, name), filepath.Join(root, "*", name)} {
-		found, _ := filepath.Glob(pat)
-		for _, p := range found {
-			_ = os.RemoveAll(p)
-		}
+	name := unpackName(downloadID)
+	_ = os.RemoveAll(filepath.Join(root, name))
+	// Read, not matched with a pattern: release folders have brackets in their names.
+	inside, _ := os.ReadDir(root)
+	for _, e := range inside {
+		_ = os.RemoveAll(filepath.Join(root, e.Name(), name))
 	}
 }

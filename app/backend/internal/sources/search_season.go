@@ -332,6 +332,14 @@ func (s *Searcher) HandleSeason(ctx context.Context, r *jobs.Run) error {
 	if !show && !hand {
 		sq.slots = targets
 	}
+	// Release names may number some episodes in other seasons (an anime part
+	// TMDB keeps inside this one): those seasons are asked for too.
+	var others []int
+	for _, e := range looking {
+		if n, _ := e.ref.Named(); n != season && !slices.Contains(others, n) {
+			others = append(others, n)
+		}
+	}
 	// ask runs every search of this season against one pass of Sources.
 	ask := func(pass askPass) (asked, error) {
 		var a asked
@@ -368,16 +376,8 @@ func (s *Searcher) HandleSeason(ctx context.Context, r *jobs.Run) error {
 		if keptApart(a.note) && len(targets) > 0 {
 			return a, nil
 		}
-		// Release names may number some episodes in other seasons (an anime
-		// part TMDB keeps inside this one): ask for those seasons too, by the
-		// title only, so the other names are asked once a search.
-		seen := map[int]bool{season: true}
-		for _, e := range looking {
-			named, _ := e.ref.Named()
-			if seen[named] {
-				continue
-			}
-			seen[named] = true
+		// By the title only, so the other names are asked once a search.
+		for _, named := range others {
 			oq := showQuery(ti, named, nil)
 			pinWords(&oq, words)
 			if err := also(oq); err != nil {
@@ -446,6 +446,42 @@ func (s *Searcher) HandleSeason(ctx context.Context, r *jobs.Run) error {
 			if err := weigh(); err != nil {
 				return err
 			}
+		}
+	}
+	// An episode without a file still has nothing to take, or a person's list
+	// no pack: the last try, by words. Some Sources find no season pack by its
+	// season number.
+	if words == "" && got.answered > 0 {
+		sq.try = &lastTryRun{lastTries: &s.lastTries, slotID: targets[0], now: now, list: show,
+			all: hand || show || slices.ContainsFunc(looking, func(e *epSlot) bool { return needsAnother(e.sl.State) })}
+		done := func() bool {
+			if show {
+				return slices.ContainsFunc(vs, func(v mediafiles.Verdict) bool { return v.Passed && len(v.SlotIDs) > 1 })
+			}
+			return s.autoOff(ctx) && anyPassed(vs) || !slices.ContainsFunc(looking, func(e *epSlot) bool {
+				return !e.hasFile && !slices.ContainsFunc(picks, func(p showPick) bool { return limitWhy(vs[p.idx]) == "" && slices.Contains(p.slots, e.sl.ID) })
+			})
+		}
+		ask := func(x Query) ([]found, error) {
+			if x.pass == askKept && !onlyWaiting(picks, vs) {
+				return nil, nil // something can be taken: the kept-back Sources are spared
+			}
+			more, _, _, _, _, err := s.askAll(ctx, r, x, hand, true, ti, ver.ID, set.pr.Body.Tags)
+			return more, err
+		}
+		take := func(more []found) error {
+			s.realSeeders(ctx, more, judged)
+			all = dedupe(append(all, more...))
+			return weigh()
+		}
+		queries := lastTryQueries(ctx, ti, sq, nil)
+		for _, named := range others {
+			oq := showQuery(ti, named, nil)
+			oq.byName, oq.try = true, sq.try
+			queries = append(queries, oq)
+		}
+		if err := lastTry(queries, show, done, ask, take); err != nil {
+			return err
 		}
 	}
 	answered, note := got.answered, got.note

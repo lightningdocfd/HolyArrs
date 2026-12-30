@@ -587,14 +587,17 @@ func (s *Service) adoptArtistOne(ctx context.Context, lf mediafiles.LibraryFolde
 	// A folder already in the Library (an import run again after a restart)
 	// counts as brought in, so its title is followed too.
 	if id, err := FolderTaken(ctx, s.Store.Read(), lf, c.Folder); err != nil || id != 0 {
+		s.refreshThenScan(ctx, id, by) // what stopped the first run may have stopped these too
 		r.TitleID = id
 		return r, err
 	}
 	a := &MusicAdoption{FolderName: c.Folder}
-	id, _, err := s.AddArtist(ctx, c.ID, ArtistAddOptions{LibraryFolderID: lf.ID, WhyAdded: "import", Adopt: a}, by)
+	id, _, err := s.AddArtist(ctx, c.ID, ArtistAddOptions{LibraryFolderID: lf.ID, WhyAdded: "import", Adopt: a, NoRefresh: true}, by)
 	if err != nil {
 		return r, err
 	}
+	// Only now: a scan before the takeover records the files as found, and none is left to adopt.
+	defer s.refreshThenScan(ctx, id, by)
 	r.TitleID = id
 	if _, err := s.RefreshArtist(useCache(ctx), id, by, nil); err != nil {
 		return r, fmt.Errorf("the artist was added but its albums could not be read (%w); its files are recorded on the next rescan", err)
@@ -711,11 +714,11 @@ func (s *Service) adoptAlbums(ctx context.Context, lf mediafiles.LibraryFolder, 
 					a.Unknown = append(a.Unknown, f.Path+": "+f.Why)
 					continue
 				}
-				var exists int
-				if err := tx.QueryRow("SELECT count(*) FROM files WHERE version_id = ? AND relative_path = ? AND state != 'gone'", v.ID, f.Path).Scan(&exists); err != nil {
+				var exists, linked int // linked: the track has it already, as a deleted artist's kept files do
+				if err := tx.QueryRow("SELECT count(*), COALESCE(sum(id = (SELECT file_id FROM slots WHERE id = ?)), 0) FROM files WHERE version_id = ? AND relative_path = ? AND state != 'gone'", f.slot, v.ID, f.Path).Scan(&exists, &linked); err != nil {
 					return err
 				}
-				if exists > 0 {
+				if adopted += linked; exists > 0 {
 					continue
 				}
 				ext := strings.ToLower(path.Ext(f.Path))

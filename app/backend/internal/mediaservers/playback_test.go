@@ -401,3 +401,41 @@ func TestPlaybackCountsPlaysPerLibrary(t *testing.T) {
 		t.Fatalf("library filter: plays=%d history=%+v", one.Plays, one.History)
 	}
 }
+
+// The headline method agrees with the decisions details shows: a repackaged file
+// whose tracks are both copied is a direct stream, from the TranscodeSession or,
+// without one, from the streams.
+func TestPlexPlaybackMethod(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, want string
+	}{
+		{name: "both tracks copied", want: "direct_stream", body: `<TranscodeSession videoDecision="copy" audioDecision="copy"/><Media><Part decision="transcode"/></Media>`},
+		{name: "video re-encoded", want: "transcode", body: `<TranscodeSession videoDecision="transcode" audioDecision="copy"/><Media><Part decision="transcode"/></Media>`},
+		{name: "audio re-encoded", want: "transcode", body: `<TranscodeSession videoDecision="Copy" audioDecision="Transcode"/><Media><Part decision="transcode"/></Media>`},
+		{name: "streams copied, no TranscodeSession", want: "direct_stream", body: `<Media><Part decision="transcode"><Stream streamType="1" selected="1" decision="copy"/><Stream streamType="2" selected="1" decision="copy"/></Part></Media>`},
+		{name: "video copied, no audio track", want: "direct_stream", body: `<TranscodeSession videoDecision="copy"/><Media><Part decision="transcode"/></Media>`},
+		{name: "tracks marked directstream", want: "direct_stream", body: `<TranscodeSession videoDecision="directstream" audioDecision="directstream"/><Media><Part decision="transcode"/></Media>`},
+		{name: "streams marked directplay", want: "direct_stream", body: `<Media><Part decision="transcode"><Stream streamType="1" selected="1" decision="directplay"/><Stream streamType="2" selected="1" decision="directplay"/></Part></Media>`},
+		{name: "video copied, audio stream not selected", want: "transcode", body: `<Media><Part decision="transcode"><Stream streamType="1" selected="1" decision="copy"/><Stream streamType="2" decision="transcode"/></Part></Media>`},
+		{name: "tracks copied, subtitles converted", want: "direct_stream", body: `<TranscodeSession videoDecision="copy" audioDecision="copy" subtitleDecision="transcode"/><Media><Part decision="transcode"/></Media>`},
+		{name: "audio copied, video stream not selected", want: "transcode", body: `<Media><Part decision="transcode"><Stream streamType="1" decision="transcode"/><Stream streamType="2" selected="1" decision="copy"/></Part></Media>`},
+		{name: "subtitles burned in", want: "transcode", body: `<TranscodeSession videoDecision="transcode" audioDecision="copy" subtitleDecision="burn"/><Media><Part decision="transcode"/></Media>`},
+		{name: "no decisions", want: "transcode", body: `<Media><Part decision="transcode"/></Media>`},
+		{name: "direct play", want: "direct_play", body: `<Media><Part decision="directplay"/></Media>`},
+		{name: "streams direct played, no part decision", want: "direct_play", body: `<Media><Part><Stream streamType="1" selected="1" decision="directplay"/><Stream streamType="2" selected="1" decision="directplay"/></Part></Media>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			xml := `<MediaContainer size="1"><Video type="movie" ratingKey="18" sessionKey="1" title="The Matrix" duration="60000">` +
+				`<User id="1" title="Alex"/><Player title="TV" state="playing"/><Session id="s1"/>` + tc.body + `</Video></MediaContainer>`
+			got, err := parsePlayback([]byte(xml))
+			if err != nil || len(got) != 1 {
+				t.Fatalf("parsePlayback = %d sessions, %v", len(got), err)
+			}
+			for _, s := range got {
+				if s.method != tc.want {
+					t.Fatalf("method = %q, want %q (details %+v)", s.method, tc.want, s.details)
+				}
+			}
+		})
+	}
+}

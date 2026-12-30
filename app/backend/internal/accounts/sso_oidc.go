@@ -45,6 +45,7 @@ type OIDCOptions struct {
 	ClientSecret      string
 	RedirectURL       string
 	AllowJoin         bool
+	AskEmail          bool // ask for the email scope too, and userinfo when the ID token has no email
 	AllowLocal        bool
 	AllowLoopbackHTTP bool
 	GroupsClaim       string            // claim that carries groups; "" turns roles from groups off
@@ -88,6 +89,7 @@ type oidcClaims struct {
 	display  string
 	authTime time.Time // the provider's auth_time; zero when it sent none
 	role     string    // role from groups; "" leaves the role alone
+	email    string    // for messages, never to find an account; "" for none that counts
 }
 
 type oidcResult struct {
@@ -418,8 +420,18 @@ func (r *oidcRuntime) exchange(ctx context.Context, code string, tx oidcTransact
 		display = strings.TrimSpace(extra.PreferredUsername)
 	}
 	var info map[string]any
+	hasEmail := strings.TrimSpace(extra.Email) != ""
 	if !ssoText(display, 200) || role == "" && r.opt.GroupsClaim != "" {
 		info = r.userInfo(ctx, tok, id.Subject)
+	} else if r.opt.AskEmail && !hasEmail {
+		// The sign-in can do without it, so a provider that hangs doesn't hold it up.
+		short, cancel := context.WithTimeout(ctx, ssoEmailWait)
+		info = r.userInfo(short, tok, id.Subject)
+		cancel()
+	}
+	email := ssoEmail(all)
+	if !hasEmail {
+		email = ssoEmail(info)
 	}
 	if !ssoText(display, 200) {
 		display = userInfoName(info)
@@ -439,7 +451,7 @@ func (r *oidcRuntime) exchange(ctx context.Context, code string, tx oidcTransact
 	if extra.AuthTime > 0 {
 		at = time.Unix(extra.AuthTime, 0)
 	}
-	return oidcClaims{subject: id.Subject, display: display, authTime: at, role: role}, nil
+	return oidcClaims{subject: id.Subject, display: display, authTime: at, role: role, email: email}, nil
 }
 
 // userInfo asks the userinfo endpoint for what the ID token lacks: a name or
@@ -484,12 +496,18 @@ func userInfoName(info map[string]any) string {
 }
 
 // oidcScopes asks for groups too when roles come from groups; most
-// providers send the groups claim only for this scope.
+// providers send the groups claim only for this scope. The email scope is the
+// owner's choice: some providers refuse the sign-in for a scope the client
+// isn't set up for.
 func oidcScopes(o OIDCOptions) []string {
+	scopes := []string{oidc.ScopeOpenID, "profile"}
 	if o.GroupsClaim != "" && len(o.GroupRoles) > 0 {
-		return []string{oidc.ScopeOpenID, "profile", "groups"}
+		scopes = append(scopes, "groups")
 	}
-	return []string{oidc.ScopeOpenID, "profile"}
+	if o.AskEmail {
+		scopes = append(scopes, "email")
+	}
+	return scopes
 }
 
 func (r *oidcRuntime) saveResult(now time.Time, claims oidcClaims, tx oidcTransaction) (string, error) {
@@ -727,6 +745,7 @@ func (a *Auth) oidcFinish(w http.ResponseWriter, r *http.Request, linking bool) 
 			fail(w, http.StatusConflict, "OIDC identity could not be linked")
 			return
 		}
+		a.keepSSOEmail(r.Context(), result.userID, result.email)
 		writeJSON(w, http.StatusOK, map[string]bool{"linked": true})
 		a.ssoPassed(r)
 		return
@@ -737,6 +756,7 @@ func (a *Auth) oidcFinish(w http.ResponseWriter, r *http.Request, linking bool) 
 		fail(w, http.StatusUnauthorized, "OIDC identity is not allowed to sign in")
 		return
 	}
+	a.keepSSOEmail(r.Context(), id, result.email)
 	a.ssoPassed(r)
 	if !result.freshAt.IsZero() {
 		r = r.WithContext(withOutsideProof(r.Context(), result.freshAt))

@@ -596,6 +596,7 @@ func (s *Service) adoptChoice(ctx context.Context, lf mediafiles.LibraryFolder, 
 	defer open()
 	switch lf.Kind {
 	case "music":
+		defer s.takingOver(lf, c.Folder)()
 		return s.adoptArtistOne(ctx, lf, c, by)
 	case "show":
 		r, err := s.showParts().AdoptOne(ctx, lf, c, by)

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: a nagy könyvtárak sokkal gyorsabban kereshetők és nyílnak meg.** A filmkeresésnél, a sorozatok és előadók keresésénél és a Felfedezés oldalon nem kell többé várni, a tulajdonos pedig megadhatja egy felhasználó e-mail-címét. [Újdonságok](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: a hiányzó filmek és évadcsomagok gyakrabban megkerülnek.** A keresés a film körüli éveket is kipróbálja, az egyszeri bejelentkezés kitölti az e-mail-címét, a nagy könyvtárak pedig gyorsak maradnak. [Újdonságok](https://holyarrs.com/whats-new/)
 
 > A HolyArrsodban minden poszter, trailer és értékelés egy általam üzemeltetett és fizetett szerverről jön, hogy mindenkinek ingyenes maradhasson. Ha a HolyArrs egy kicsit jobbá tette a filmes estédet, egy szponzoráció mindannyiunk számára életben tartja a projektet 💛
 >

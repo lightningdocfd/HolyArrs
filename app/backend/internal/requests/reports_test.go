@@ -276,3 +276,23 @@ func TestReportOpenCap(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestReportViewIncludesBackdrop(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	movie := addCopies(t, r.st, "movie", "Heat", []mediafiles.Numbers{{}}, []string{"HD"}, true)
+	const want = "/t/p/w1280/heat-bg.jpg"
+	if err := r.st.Write(ctx, func(tx *sql.Tx) error {
+		_, err := tx.Exec("UPDATE titles SET backdrop = ? WHERE id = ?", want, movie.title)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	v, err := r.svc.Report(ctx, r.ana, ReportInput{TitleID: movie.title, Kind: "other"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.Backdrop != want {
+		t.Fatalf("Backdrop = %q, want %q", v.Backdrop, want)
+	}
+}

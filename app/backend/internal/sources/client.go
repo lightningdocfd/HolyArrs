@@ -509,7 +509,8 @@ type Query struct {
 	feed bool
 	// running is the running number the title ends in, for the second search of an episode in absolute order and the last try in others.
 	running int
-	// byName is the last try for an episode: words only, no season or ep.
+	// byName is the last try: words only, with no season or ep for an episode
+	// and another year for a movie.
 	byName bool
 	try    *lastTryRun // of the last try; nil for any other search
 	// hand is a person's search: an id answer is topped up by a search by
@@ -557,6 +558,9 @@ type Item struct {
 	// Audio is the main track the Source's report names (UNIT3D); zero if none.
 	Audio    releasename.Audio
 	Category string // only an IRC announce sets it: the category it named
+	// OtherYear: found by asking for another year than the movie's, which the
+	// name carries (see otherYearFilm).
+	OtherYear bool
 }
 
 type rssXML struct {
@@ -716,22 +720,6 @@ func (c *Client) items(body []byte) ([]Item, error) {
 		items[n].Link = fullLink(c.cfg.URL, c.cfg.Format, items[n].Link)
 	}
 	return markSameSize(items), nil
-}
-
-// fullLink completes a link that names no server from its Source's address.
-func fullLink(source, format, link string) string {
-	ref, err := url.Parse(link)
-	if err != nil || ref.Scheme != "" || link == "" || format == "site" {
-		return link
-	}
-	if format != "rss" {
-		source = feedAddress(source)
-	}
-	base, err := url.Parse(source)
-	if err != nil || base.Host == "" {
-		return link
-	}
-	return base.ResolveReference(ref).String()
 }
 
 // Feed reads the newest releases: an rss Source's feed as it is, or a

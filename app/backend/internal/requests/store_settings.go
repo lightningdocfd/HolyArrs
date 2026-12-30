@@ -18,8 +18,12 @@ const (
 			ON CONFLICT (user_id) DO UPDATE SET discord_id = excluded.discord_id`
 	emailsSQL    = "SELECT user_id, email FROM user_ask_settings WHERE email != ''"
 	readEmailSQL = "SELECT email FROM user_ask_settings WHERE user_id = ?"
+	// Taking the email out is remembered, so a sign-in doesn't put one back.
 	saveEmailSQL = `INSERT INTO user_ask_settings (user_id, email) VALUES (?, ?)
-			ON CONFLICT (user_id) DO UPDATE SET email = excluded.email`
+			ON CONFLICT (user_id) DO UPDATE SET email = excluded.email, email_cleared = excluded.email = ''`
+	mayFillEmailSQL = "SELECT email = '' AND email_cleared = 0 FROM user_ask_settings WHERE user_id = ?"
+	fillEmailSQL    = `INSERT INTO user_ask_settings (user_id, email) VALUES (?, ?)
+			ON CONFLICT (user_id) DO UPDATE SET email = excluded.email WHERE email = '' AND email_cleared = 0`
 	saveTargetsPushoverSQL = "UPDATE user_ask_settings SET pushover_key = ? WHERE user_id = ?"
 	saveTargetsSQL2        = "UPDATE user_ask_settings SET new_episodes = ? WHERE user_id = ?"
 	personFoldersSQL       = "SELECT movie_folder_id, show_folder_id, music_folder_id FROM user_ask_settings WHERE user_id = ?"

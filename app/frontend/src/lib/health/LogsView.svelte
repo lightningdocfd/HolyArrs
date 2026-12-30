@@ -486,7 +486,7 @@
 		<div class="mn" class:wrap bind:this={mn} style="--w-t:{cols.t}px;--w-l:{cols.l}px;--w-a:{cols.a}px">
 			<div class="hd" data-testid="log-head">
 				{#each ['t', 'l', 'a'] as const as c (c)}
-					<span class="hc hc-{c}">{colName[c]()}<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions --><span class="gh" role="separator" aria-orientation="vertical" tabindex="0" aria-label={t('settings.logs.resizeCol', { col: colName[c]() })} aria-valuemin={COL_MIN[c]} aria-valuenow={cols[c]} aria-valuetext={manual[c] === undefined ? undefined : `${cols[c]}px`} data-col={c} onpointerdown={(e) => dragStart(e, c)} onpointermove={dragMove} onpointerup={dragEnd} onpointercancel={dragEnd} onkeydown={(e) => colKey(e, c)} ondblclick={() => colReset(c)}></span></span>
+					<span class="hc hc-{c}">{colName[c]()}<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions --><span class="gh" role="separator" aria-orientation="vertical" tabindex="0" aria-label={t('settings.logs.resizeCol', { col: colName[c]() })} aria-valuemin={COL_MIN[c]} aria-valuemax={600} aria-valuenow={cols[c]} aria-valuetext={manual[c] === undefined ? undefined : `${cols[c]}px`} data-col={c} onpointerdown={(e) => dragStart(e, c)} onpointermove={dragMove} onpointerup={dragEnd} onpointercancel={dragEnd} onkeydown={(e) => colKey(e, c)} ondblclick={() => colReset(c)}></span></span>
 				{/each}
 				<span class="hc hc-m">{t('settings.logs.colMessage')}</span>
 			</div>
@@ -545,7 +545,7 @@
 	.lvb:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 	.lvb .dt { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
 	.lvb[aria-pressed='false'] .dt { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); }
-	.lvb b { font-weight: 400; opacity: 0.7; font-variant-numeric: tabular-nums; }
+	.lvb b { font-weight: 500; opacity: 0.95; font-variant-numeric: tabular-nums; }
 	/* Toggles are the shared small secondary button; pressed takes the chip's picked look. */
 	.lg :global(.tg[aria-pressed='true']) { background: var(--seg-thumb); color: var(--text); }
 	.lg :global(.tg[aria-pressed='true']:hover:not(:disabled)) { background: var(--seg-thumb); }
@@ -596,12 +596,12 @@
 	.sb { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--text-muted); font: var(--t-callout); }
 	.sp1 { flex: 1; }
 	/* The list is a table like the others: muted header with a hairline, no column dividers, hairline rows, quiet hover. */
-	.mn { position: relative; border-radius: var(--r-panel); background: var(--surface-1); box-shadow: 0 0 0 1px var(--line); overflow: clip; }
+	.mn { position: relative; border-radius: var(--r-panel); background: var(--surface-1); box-shadow: 0 0 0 1px var(--line); overflow: clip; container-type: inline-size; }
 	.hd { position: sticky; top: var(--topbar, 56px); z-index: 4; display: grid; grid-template-columns: var(--w-t, 212px) var(--w-l, 56px) var(--w-a, 110px) minmax(0, 1fr) auto; column-gap: 12px; padding: 0 20px; height: 32px; align-items: center; background: var(--surface-1); border-bottom: 1px solid var(--line); color: var(--text-muted); font: var(--t-footnote); font-weight: 600; }
 	.hc { position: relative; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.hc:has(.gh) { overflow: visible; }
-	.gh { position: absolute; top: -6px; bottom: -6px; right: -8px; width: 10px; cursor: col-resize; touch-action: none; outline: none; }
-	.gh::after { content: ''; position: absolute; top: 8px; bottom: 8px; left: 4px; width: 2px; border-radius: 1px; background: var(--text-muted); opacity: 0; transition: opacity 0.12s; }
+	.gh { position: absolute; top: -6px; bottom: -6px; inset-inline-end: -8px; width: 10px; cursor: col-resize; touch-action: none; outline: none; }
+	.gh::after { content: ''; position: absolute; top: 8px; bottom: 8px; inset-inline-start: 4px; width: 2px; border-radius: 1px; background: var(--text-muted); opacity: 0; transition: opacity 0.12s; }
 	.gh:hover::after, .gh:focus-visible::after { opacity: 0.8; }
 	.it { border-bottom: 1px solid var(--line); position: relative; }
 	.mn.wrap .it { content-visibility: auto; contain-intrinsic-size: auto 37px; }
@@ -610,7 +610,7 @@
 	.rw:hover { background: var(--surface-2); }
 	.rw:focus-visible { box-shadow: inset 0 0 0 2px var(--line-strong); }
 	.it.open > .rw { background: var(--surface-2); }
-	.it.l-error::before, .it.l-warning::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); z-index: 1; }
+	.it.l-error::before, .it.l-warning::before { content: ''; position: absolute; inset-inline-start: 0; top: 4px; bottom: 4px; width: 3px; border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--c); z-index: 1; }
 	.rw time { grid-area: t; font: 12px var(--font-mono, ui-monospace, Consolas, monospace); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 	.lt3 { grid-area: l; font: 600 12px var(--font-mono, ui-monospace, Consolas, monospace); color: var(--c); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.ar { display: inline-block; box-sizing: border-box; grid-area: a; color: var(--text); background: color-mix(in srgb, var(--c) 14%, transparent); white-space: nowrap; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; height: var(--tag-h); padding: var(--tag-pad); border-radius: var(--tag-r); font: var(--tag-font); line-height: var(--tag-h); }
@@ -618,17 +618,17 @@
 	.mn:not(.wrap) { overflow-x: auto; overflow-y: hidden; display: grid; grid-template-columns: minmax(max-content, 1fr); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 	.mn:not(.wrap) .hd { position: static; }
 	.mn:not(.wrap) .ms { overflow: visible; text-overflow: clip; white-space: pre; }
-	.mn:not(.wrap) .rw time, .mn:not(.wrap) .hc-t { position: sticky; left: 0; z-index: 2; margin-left: -20px; padding-left: 20px; background: color-mix(in srgb, var(--surface-1) 55%, var(--bg)); }
+	.mn:not(.wrap) .rw time, .mn:not(.wrap) .hc-t { position: sticky; inset-inline-start: 0; z-index: 2; margin-inline-start: -20px; padding-inline-start: 20px; background: color-mix(in srgb, var(--surface-1) 55%, var(--bg)); }
 	.mn:not(.wrap) .hc-t { background: var(--surface-1); }
 	.mn:not(.wrap) .rw:hover time, .mn:not(.wrap) .it.open > .rw time { background: color-mix(in srgb, var(--surface-2) 55%, color-mix(in srgb, var(--surface-1) 55%, var(--bg))); }
 	.wrap .ms { overflow-wrap: anywhere; white-space: pre-wrap; overflow: visible; }
 	.n { display: inline-flex; align-items: center; justify-content: center; grid-area: n; background: var(--surface-3); color: var(--text); white-space: nowrap; justify-self: end; min-width: var(--count-h); height: var(--count-h); padding: var(--count-pad); border-radius: var(--count-r); font: var(--count-font); }
-	.xd { background: var(--surface-2); padding: 8px 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+	.xd { position: sticky; inset-inline-start: 0; width: 100%; max-width: 100cqi; box-sizing: border-box; background: var(--surface-2); padding: 8px 20px 16px; display: flex; flex-direction: column; gap: 8px; }
 	.xl { display: flex; gap: 8px; align-items: flex-start; }
 	.xl code { flex: 1; min-width: 0; font: 12px/16px var(--font-mono, ui-monospace, Consolas, monospace); border: 1px solid var(--line); border-radius: var(--r-btn); padding: 8px; overflow-wrap: anywhere; white-space: pre-wrap; background: none; color: var(--text); }
 	.rp { margin: 0; color: var(--text-muted); font: var(--t-footnote); }
 	.em { padding: 32px 16px; text-align: center; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px; align-items: center; }
-	@media (max-width: 767px) { .mn:not(.wrap) .rw time, .mn:not(.wrap) .hc-t { margin-left: -14px; padding-left: 14px; } }
+	@media (max-width: 767px) { .mn:not(.wrap) .rw time, .mn:not(.wrap) .hc-t { margin-inline-start: -14px; padding-inline-start: 14px; } }
 	@media (max-width: 767px) { .rw { padding-inline: 14px !important; } .xd { padding-inline: 14px !important; } }
 	@media (max-width: 600px) {
 		/* One row: Search fills it, then Areas, error and warning counts (only when above 0), Live and ⋯; the rest is in the ⋯ sheet. */

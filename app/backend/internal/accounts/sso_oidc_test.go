@@ -40,11 +40,15 @@ type fakeOIDC struct {
 	infoSub    string
 	infoName   string
 	tokenErr   string
-	authTime   *time.Time // auth_time in the ID token; nil leaves it out
-	groups     any        // groups claim in the ID token; nil leaves it out
-	infoGroups any        // groups claim in the userinfo answer
-	email      string     // email claim in the ID token; "" leaves it out
-	discIss    string     // issuer in the discovery document; "" = server URL
+	authTime   *time.Time     // auth_time in the ID token; nil leaves it out
+	groups     any            // groups claim in the ID token; nil leaves it out
+	infoGroups any            // groups claim in the userinfo answer
+	email      string         // email claim in the ID token; "" leaves it out
+	verified   any            // email_verified in the ID token; nil leaves it out
+	infoClaims map[string]any // more claims in the userinfo answer
+	infoAsked  int            // how often userinfo was asked
+	infoHangs  bool           // userinfo never answers
+	discIss    string         // issuer in the discovery document; "" = server URL
 }
 
 func newFakeOIDC(t *testing.T) *fakeOIDC {
@@ -107,7 +111,7 @@ func (f *fakeOIDC) token(w http.ResponseWriter, r *http.Request) {
 	}
 	f.mu.Lock()
 	key, kid, nonce, subject, aud, azp, expiry := f.key, f.kid, f.nonce, f.subject, append([]string(nil), f.aud...), f.azp, f.expiry
-	name, iss, tokenErr, authTime, groups, email := "Synthetic User", f.srv.URL, f.tokenErr, f.authTime, f.groups, f.email
+	name, iss, tokenErr, authTime, groups, email, verified := "Synthetic User", f.srv.URL, f.tokenErr, f.authTime, f.groups, f.email, f.verified
 	if f.name != nil {
 		name = *f.name
 	}
@@ -139,8 +143,9 @@ func (f *fakeOIDC) token(w http.ResponseWriter, r *http.Request) {
 		Auth    *jwt.NumericDate `json:"auth_time,omitempty"`
 		Groups  any              `json:"groups,omitempty"`
 		Email   string           `json:"email,omitempty"`
+		Valid   any              `json:"email_verified,omitempty"`
 	}{Issuer: iss, Subject: subject, Expiry: jwt.NewNumericDate(expiry), Issued: jwt.NewNumericDate(time.Now()),
-		Nonce: nonce, Name: name, AZP: azp, Aud: aud, Groups: groups, Email: email}
+		Nonce: nonce, Name: name, AZP: azp, Aud: aud, Groups: groups, Email: email, Valid: verified}
 	if authTime != nil {
 		claims.Auth = jwt.NewNumericDate(*authTime)
 	}

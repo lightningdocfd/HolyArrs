@@ -35,7 +35,9 @@ func TestFolderChecksOnlyRoutedDownloaders(t *testing.T) {
 	s := open(t)
 	ctx := context.Background()
 	usbDL := t.TempDir()
-	hddDL := filepath.Join(t.TempDir(), "other-disk") // cannot be linked from
+	hddDL := t.TempDir()
+	save, bad := t.TempDir(), t.TempDir()
+	otherDisk(t, hddDL, save, bad) // none of these can be linked from
 	addRoutedDownloader(t, s, "hdd", hddDL, nil, "ok", false)
 	addRoutedDownloader(t, s, "usb", usbDL, []string{"holy-usb"}, "ok", false)
 	all, err := DownloadPaths(ctx, s.Read())
@@ -62,13 +64,11 @@ func TestFolderChecksOnlyRoutedDownloaders(t *testing.T) {
 	}
 
 	// A save path no Downloader owns is always tested.
-	save := filepath.Join(t.TempDir(), "gone")
 	if got, _, _ := RecheckFolder(ctx, s, usb.ID, append([]string{save}, all...), domain.System, false); got.Health != "no_hardlink" {
 		t.Fatalf("an unknown save path must still warn: %q", got.Health)
 	}
 
 	// The picked Downloader itself cannot link: still a warning.
-	bad := filepath.Join(t.TempDir(), "usb-gone")
 	addRoutedDownloader(t, s, "usb2", bad, []string{"holy-usb"}, "ok", false)
 	all, _ = DownloadPaths(ctx, s.Read())
 	if got, _, _ := RecheckFolder(ctx, s, usb.ID, all, domain.System, false); got.Health != "no_hardlink" {

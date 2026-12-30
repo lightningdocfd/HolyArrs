@@ -240,18 +240,23 @@ describe('Confirm prompt', () => {
 	});
 });
 
-// Settings asks in a box above the page, often far from the button that needed it.
+// Settings asks in a pop-up, or in place of a page that could not load.
 describe('Settings password-again box', () => {
 	const src = readFileSync(new URL('../../routes/settings/+layout.svelte', import.meta.url), 'utf8');
 	const markup = src.slice(src.indexOf('</script>'));
 
 	it('comes into view in every form it takes, Set a password first included', () => {
-		const start = markup.indexOf('{:else if reauth');
-		const end = markup.indexOf('{/if}', markup.lastIndexOf('id="settings-reauth"'));
-		const cards = markup.slice(start, end).split(/\{:else if reauth[^}]*\}/).filter((c) => c.includes('id="settings-reauth"'));
-		expect(cards.length).toBe(3);
-		// Confirm brings itself into view; a card without it does so on its own.
-		for (const card of cards) expect(card, card.slice(0, 120)).toMatch(/<Confirm |use:inView/);
+		const proof = markup.slice(markup.indexOf('{#snippet proof()}'), markup.indexOf('{#snippet pill()}'));
+		const forms = proof.split(/\{:else[^}]*\}/);
+		expect(forms.length).toBe(3);
+		// Confirm brings itself into view; a form without it does so on its own.
+		for (const form of forms) expect(form, form.slice(0, 120)).toMatch(/<Confirm |use:inView/);
+	});
+
+	// #3433: a card above the page was out of view of a button further down, and out of reach behind an open sheet.
+	it('asks a pressed button in a pop-up, and only a page that could not load above it', () => {
+		expect(markup).toMatch(/<Sheet open=\{reauth === 'save'\}/);
+		expect(markup).toMatch(/\{:else if reauth === 'load'\}\s*<SettingsCard id="settings-reauth"/);
 	});
 
 	it('leaves every Jackett or Prowlarr call to the box above its Connect button, Test included', () => {

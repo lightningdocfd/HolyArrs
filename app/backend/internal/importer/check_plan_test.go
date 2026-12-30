@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -124,4 +125,68 @@ func TestRejectedPackedReleaseLeavesNoUnpack(t *testing.T) {
 	}}
 	_, _ = im.Import(context.Background(), w.dlID, false, domain.System)
 	noLeftovers(t, w.dl)
+}
+
+// A plugin that hands its own files back leaves no unpack behind either: the
+// import that follows looks only at the plugin's folder.
+func TestReplacedPackedReleaseLeavesNoUnpack(t *testing.T) {
+	for name, rel := range map[string]func(*testing.T) world{"rar": packedRel, "zip": zippedRel} {
+		t.Run(name, func(t *testing.T) {
+			w := rel(t)
+			out := mediaTemp(t)
+			write(t, filepath.Join(out, relName+".mkv"), 512)
+			var given []string
+			im := &Importer{Store: w.s, Check: func(_ context.Context, a CheckAsk) CheckAnswer {
+				given = a.Import
+				return CheckAnswer{Answer: CheckReplace, Dir: out}
+			}}
+			imp, err := im.Import(context.Background(), w.dlID, false, domain.System)
+			if err != nil || imp.State != "done" || imp.FromPath != out {
+				t.Fatalf("import %v %+v", err, imp)
+			}
+			if len(given) != 1 || !strings.Contains(given[0], ".holyarrs-unpack-") {
+				t.Fatalf("given %v", given)
+			}
+			noLeftovers(t, w.dl)
+		})
+	}
+}
+
+// An import of a plugin's files that fails is tried again, and the next try
+// must find the very files the plugin looked at: the unpack stays for it.
+func TestFailedReplacementKeepsTheUnpack(t *testing.T) {
+	w := packedRel(t)
+	out := mediaTemp(t)
+	write(t, filepath.Join(out, relName+".mkv"), 512)
+	var given []string
+	im := &Importer{Store: w.s, Check: func(_ context.Context, a CheckAsk) CheckAnswer {
+		given = a.Import
+		return CheckAnswer{Answer: CheckReplace, Dir: out}
+	}}
+	defer func() { crashAt = nil }()
+	crashAt = func(string) error { return errors.New("stopped") }
+	if _, err := im.Import(context.Background(), w.dlID, false, domain.System); err == nil {
+		t.Fatal("the import did not fail")
+	}
+	if len(given) != 1 || !exists(given[0]) {
+		t.Fatalf("the unpack went with a failed import: %v", given)
+	}
+}
+
+// Brackets in the download folder's own name are not a pattern to match.
+func TestDropUnpackInABracketedFolder(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "[Group] Film (2020)")
+	for _, dir := range []string{root, filepath.Join(root, "[CD1]")} {
+		write(t, filepath.Join(dir, ".holyarrs-unpack-7", "set0", "film.mkv"), 10)
+		write(t, filepath.Join(dir, ".holyarrs-unpack-8", "set0", "film.mkv"), 10)
+	}
+	dropUnpack(root, 7)
+	for _, dir := range []string{root, filepath.Join(root, "[CD1]")} {
+		if exists(filepath.Join(dir, ".holyarrs-unpack-7")) {
+			t.Errorf("the unpack stayed in %s", dir)
+		}
+		if !exists(filepath.Join(dir, ".holyarrs-unpack-8")) {
+			t.Errorf("another download's unpack went from %s", dir)
+		}
+	}
 }

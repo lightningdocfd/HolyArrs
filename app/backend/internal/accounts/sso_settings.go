@@ -40,6 +40,7 @@ const (
 	ssoKeyVaultRef = "oidc_vault_ref" // the client secret's vault id; "" is a public client
 	ssoKeyGroups   = "oidc_groups_claim"
 	ssoKeyRoles    = "oidc_group_roles" // "group=role, ..." (sso_groups.go)
+	ssoKeyEmail    = "oidc_ask_email"
 )
 
 var errNoWayIn = errors.New("no other way in")
@@ -51,6 +52,7 @@ type savedOIDC struct {
 	ClientID    string
 	RedirectURL string
 	AllowJoin   bool
+	AskEmail    bool
 	SecretID    int64
 	GroupsClaim string
 	GroupRoles  map[string]string
@@ -68,6 +70,7 @@ type SSOView struct {
 	RedirectEnv bool          `json:"redirect_from_env"` // HOLYARRS_OIDC_REDIRECT_URL sets it
 	Suggested   string        `json:"suggested_redirect_url"`
 	AllowJoin   bool          `json:"allow_join"`
+	AskEmail    bool          `json:"ask_email"`
 	GroupsClaim string        `json:"groups_claim"`
 	GroupRoles  string        `json:"group_roles"` // "group=role, ..."
 	Links       int           `json:"links"`       // people linked through this issuer
@@ -93,6 +96,7 @@ type ssoSaveBody struct {
 	PublicClient    bool   `json:"public_client"` // no secret at all
 	RedirectURL     string `json:"redirect_url"`  // keeps the saved callback when it is the same; anything else takes this browser's address
 	AllowJoin       bool   `json:"allow_join"`
+	AskEmail        bool   `json:"ask_email"`
 	ConfirmEveryone bool   `json:"confirm_everyone"`
 	GroupsClaim     string `json:"groups_claim"`
 	GroupRoles      string `json:"group_roles"`
@@ -126,13 +130,14 @@ func (a *Auth) savedOIDCNow(ctx context.Context) savedOIDC {
 		ClientID:    a.signInSetting(ctx, ssoKeyClient),
 		RedirectURL: cmp.Or(a.ssoOpt.SavedRedirect, a.signInSetting(ctx, ssoKeyRedirect)),
 		AllowJoin:   a.signInSetting(ctx, ssoKeyJoin) == "true",
+		AskEmail:    a.signInSetting(ctx, ssoKeyEmail) == "true",
 		SecretID:    id,
 	}
 }
 
 func (a *Auth) oidcOptions(s savedOIDC, secret string) OIDCOptions {
 	return OIDCOptions{Issuer: s.Issuer, ClientID: s.ClientID, ClientSecret: strings.TrimSpace(secret), RedirectURL: s.RedirectURL,
-		AllowJoin: s.AllowJoin, GroupsClaim: s.GroupsClaim, GroupRoles: s.GroupRoles, AllowLocal: a.ssoOpt.SavedLimits.AllowLocal, AllowLoopbackHTTP: a.ssoOpt.SavedLimits.AllowLoopbackHTTP}
+		AllowJoin: s.AllowJoin, AskEmail: s.AskEmail, GroupsClaim: s.GroupsClaim, GroupRoles: s.GroupRoles, AllowLocal: a.ssoOpt.SavedLimits.AllowLocal, AllowLoopbackHTTP: a.ssoOpt.SavedLimits.AllowLoopbackHTTP}
 }
 
 // loadSavedOIDC starts single sign-on from Settings at startup. A setup that
@@ -209,12 +214,12 @@ func (a *Auth) ssoView(r *http.Request) SSOView {
 			o := now.oidc.opt
 			v.On, v.Issuer, v.ClientID, v.SecretSet, v.RedirectURL, v.AllowJoin = true, o.Issuer, o.ClientID, o.ClientSecret != "", o.RedirectURL, o.AllowJoin
 			v.LocalOK = o.AllowLocal
-			v.GroupsClaim, v.GroupRoles = o.GroupsClaim, formatGroupRoles(o.GroupRoles)
+			v.AskEmail, v.GroupsClaim, v.GroupRoles = o.AskEmail, o.GroupsClaim, formatGroupRoles(o.GroupRoles)
 		}
 	} else {
 		s := a.savedOIDCNow(ctx)
 		v.On, v.Issuer, v.ClientID, v.SecretSet, v.RedirectURL, v.AllowJoin = s.On, s.Issuer, s.ClientID, s.SecretID != 0, s.RedirectURL, s.AllowJoin
-		v.GroupsClaim, v.GroupRoles = s.GroupsClaim, formatGroupRoles(s.GroupRoles)
+		v.AskEmail, v.GroupsClaim, v.GroupRoles = s.AskEmail, s.GroupsClaim, formatGroupRoles(s.GroupRoles)
 	}
 	if v.Issuer != "" {
 		v.Links, _ = countOIDCLinks(ctx, a.s.Read(), v.Issuer)
@@ -317,7 +322,7 @@ func (a *Auth) putSSO(w http.ResponseWriter, r *http.Request) {
 	// The callback is never typed: it is the saved one, or this browser's
 	// address for HolyArrs, so a session cannot send codes to another host.
 	next := savedOIDC{On: body.On, Issuer: strings.TrimSpace(body.Issuer), ClientID: strings.TrimSpace(body.ClientID),
-		RedirectURL: a.suggestedRedirect(r), AllowJoin: body.AllowJoin, SecretID: cur.SecretID,
+		RedirectURL: a.suggestedRedirect(r), AllowJoin: body.AllowJoin, AskEmail: body.AskEmail, SecretID: cur.SecretID,
 		GroupsClaim: body.GroupsClaim, GroupRoles: groupRoles}
 	if cur.RedirectURL != "" && strings.TrimSpace(body.RedirectURL) == cur.RedirectURL {
 		next.RedirectURL = cur.RedirectURL
@@ -398,7 +403,7 @@ func (a *Auth) putSSO(w http.ResponseWriter, r *http.Request) {
 			secretRef = strconv.FormatInt(next.SecretID, 10)
 		}
 		for k, v := range map[string]string{ssoKeyOn: strconv.FormatBool(next.On), ssoKeyIssuer: next.Issuer, ssoKeyClient: next.ClientID,
-			ssoKeyRedirect: next.RedirectURL, ssoKeyJoin: strconv.FormatBool(next.AllowJoin), ssoKeyVaultRef: secretRef,
+			ssoKeyRedirect: next.RedirectURL, ssoKeyJoin: strconv.FormatBool(next.AllowJoin), ssoKeyEmail: strconv.FormatBool(next.AskEmail), ssoKeyVaultRef: secretRef,
 			ssoKeyGroups: next.GroupsClaim, ssoKeyRoles: formatGroupRoles(next.GroupRoles)} {
 			if err := database.PutSetting(tx, settingsGroup, signInPrefix+k, v, by, a.now()); err != nil {
 				return err
@@ -448,7 +453,7 @@ func (a *Auth) putSSO(w http.ResponseWriter, r *http.Request) {
 	}
 	a.event(r, by, "settings_changed", byName(r)+" changed single sign-on", map[string]any{"area": "sign-in", "action": "changed", "what": "single sign-on",
 		"on": next.On, "issuer": next.Issuer, "old_issuer": cur.Issuer, "client_id": next.ClientID, "old_client_id": cur.ClientID,
-		"allow_join": next.AllowJoin, "groups_claim": next.GroupsClaim, "group_roles": formatGroupRoles(next.GroupRoles), "links_removed": linksGone, "sessions_ended": sessionsGone})
+		"allow_join": next.AllowJoin, "ask_email": next.AskEmail, "groups_claim": next.GroupsClaim, "group_roles": formatGroupRoles(next.GroupRoles), "links_removed": linksGone, "sessions_ended": sessionsGone})
 	log.Printf("auth: single sign-on changed by user %d (on %t, links removed %d, sessions ended %d)", who.UserID, next.On, linksGone, sessionsGone)
 	writeJSON(w, http.StatusOK, map[string]any{"sso": a.ssoView(r), "links_removed": linksGone, "sessions_ended": sessionsGone})
 }

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Commanditaires"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: les grandes bibliothèques cherchent et s'ouvrent bien plus vite.** Les recherches de films, de séries et d'artistes et Explore ne vous font plus attendre, et le propriétaire peut ajouter le courriel d'une personne. [Voir les nouveautés](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: les films et les coffrets de saison manquants sont trouvés plus souvent.** La recherche essaie les années autour d'un film, l'authentification unique remplit votre courriel et les grandes bibliothèques restent rapides. [Voir les nouveautés](https://holyarrs.com/whats-new/)
 
 > Chaque affiche, bande-annonce et note dans ton HolyArrs vient d'un serveur que je fais rouler et que je paie moi-même, pour que ça reste gratuit pour tout le monde. Si HolyArrs a rendu ta soirée cinéma un peu plus agréable, un commanditaire garde les lumières allumées pour nous tous 💛
 >

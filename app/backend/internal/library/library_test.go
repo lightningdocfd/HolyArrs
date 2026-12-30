@@ -185,7 +185,7 @@ func TestFolderChecksAndCRUD(t *testing.T) {
 	if h := CheckFolder(lib, []string{dl}); h.State != "ok" || !h.Usable() {
 		t.Fatalf("same disk: %+v", h)
 	}
-	if h := CheckFolder(lib, []string{filepath.Join(dl, "gone")}); h.State != "no_hardlink" || !h.Usable() || h.Reason == "" {
+	if h := CheckFolder(lib, []string{filepath.Join(dl, "gone")}); h.State != "unknown" || !h.Usable() || h.Reason == "" {
 		t.Fatalf("unreachable downloader folder: %+v", h)
 	}
 	if entries, _ := os.ReadDir(lib); len(entries) != 0 {

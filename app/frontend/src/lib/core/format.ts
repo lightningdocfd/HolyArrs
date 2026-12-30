@@ -120,6 +120,8 @@ export function folderHealth(health: string): string {
 			return t('core.format.cannotWrite');
 		case 'no_hardlink':
 			return t('core.format.copiedNoHardlinks');
+		case 'unknown':
+			return t('core.format.hardlinksNotChecked');
 		default:
 			return t('core.format.notChecked');
 	}

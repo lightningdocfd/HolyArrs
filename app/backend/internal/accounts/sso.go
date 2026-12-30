@@ -95,7 +95,7 @@ func SSOFromEnv(urlBase string) (SSOOptions, error) {
 	}
 	if on {
 		v := &OIDCOptions{Issuer: os.Getenv(prefix + "OIDC_ISSUER"), ClientID: os.Getenv(prefix + "OIDC_CLIENT_ID"), RedirectURL: os.Getenv(prefix + "OIDC_REDIRECT_URL")}
-		for name, dst := range map[string]*bool{"ALLOW_JOIN": &v.AllowJoin, "ALLOW_LOCAL_NETWORK": &v.AllowLocal, "ALLOW_LOOPBACK_HTTP": &v.AllowLoopbackHTTP} {
+		for name, dst := range map[string]*bool{"ALLOW_JOIN": &v.AllowJoin, "ASK_EMAIL": &v.AskEmail, "ALLOW_LOCAL_NETWORK": &v.AllowLocal, "ALLOW_LOOPBACK_HTTP": &v.AllowLoopbackHTTP} {
 			if *dst, err = flag(prefix + "OIDC_" + name); err != nil {
 				return out, err
 			}

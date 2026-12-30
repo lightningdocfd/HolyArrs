@@ -725,6 +725,9 @@ func TestHandleSeason_AsksReleaseSeasons(t *testing.T) {
 			if q.Has("ep") {
 				t.Fatalf("an episode query in a season search: %v", q)
 			}
+			if q.Get("t") == "search" {
+				continue // the last try, by words: see TestSeasonWords
+			}
 			seasons = append(seasons, q.Get("season"))
 		}
 		if !mapped {

@@ -20,7 +20,7 @@
 	import { api, ApiError } from '#lib/core/api.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
 	import { plainMessage as message } from '#lib/core/settings.ts';
-	import { FileCheck, FolderFacts, FolderOtherDrive, FolderProcess, LibraryFolderGroups, SavedTrailersCard, StorageGroups, kindWord, folderMissing, qualityFor, qualityBody, qualityValue, qualityChoices, defaultChoice, savedDefaults } from '#lib/mediafiles/index.ts';
+	import { mayCopy, shownHealth, FileCheck, FolderFacts, FolderOtherDrive, FolderProcess, LibraryFolderGroups, SavedTrailersCard, StorageGroups, kindWord, folderMissing, qualityFor, qualityBody, qualityValue, qualityChoices, defaultChoice, savedDefaults } from '#lib/mediafiles/index.ts';
 	import type { TitleDefaults } from '#lib/mediafiles/index.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { session } from '#lib/core/session.svelte.ts';
@@ -378,11 +378,11 @@
 	}
 
 	// Copying on purpose (downloads and media on separate disks): the folder then counts as fine.
-	const copiesOk = (f: LibraryFolder) => f.health === 'no_hardlink' && !!f.copies_expected;
+	const copiesOk = (f: LibraryFolder) => mayCopy(f) && !!f.copies_expected;
 	// Look only: nothing is written there, so writes and hardlinks do not matter.
 	const lookOk = (f: LibraryFolder) => !!f.look_only && f.health !== 'missing';
 	const rowTone = (f: LibraryFolder) => (copiesOk(f) || lookOk(f) ? 'ok' : tone(f.health));
-	const rowHealth = (f: LibraryFolder) => (f.other_drive ? t('settings.libraryFolders.otherDriveState') : lookOk(f) ? t('settings.libraryFolders.lookOnlyState') : copiesOk(f) ? t('settings.libraryFolders.copiesExpectedState') : f.health === 'ok' ? t('settings.libraryFolders.stateInstant') : folderHealth(f.health));
+	const rowHealth = (f: LibraryFolder) => (f.other_drive ? t('settings.libraryFolders.otherDriveState') : lookOk(f) ? t('settings.libraryFolders.lookOnlyState') : copiesOk(f) ? t('settings.libraryFolders.copiesExpectedState') : f.health === 'ok' ? t('settings.libraryFolders.stateInstant') : folderHealth(shownHealth(f)));
 	// The cause and the fix for each state that is not fine.
 	const whyDoc = 'https://docs.holyarrs.com/start/folders/#if-it-does-not-work';
 	async function setCopies(f: LibraryFolder, on: boolean) {
@@ -541,7 +541,7 @@
 		<div class="fs" data-testid="folder-settings" data-id={f.id}>
 			<div class="sum">
 				<FolderFacts folder={f} tone={rowTone(f)} health={rowHealth(f)} {whyDoc} />
-				{#if f.health === 'no_hardlink' && !f.look_only}<div><Button type="button" disabled={busyIds.includes(f.id)} onclick={() => setCopies(f, !f.copies_expected)}>{f.copies_expected ? t('settings.libraryFolders.warnAgain') : t('settings.libraryFolders.copiesExpected')}</Button></div>{/if}
+				{#if mayCopy(f) && !f.look_only}<div><Button type="button" disabled={busyIds.includes(f.id)} onclick={() => setCopies(f, !f.copies_expected)}>{f.copies_expected ? t('settings.libraryFolders.warnAgain') : t('settings.libraryFolders.copiesExpected')}</Button></div>{/if}
 				{#if f.other_drive}<FolderOtherDrive folder={f} {canEdit} onsaved={(n) => (took(n), void recheckSettingsStatus('library_folder'))} />{/if}
 			</div>
 			<div class="ctl">

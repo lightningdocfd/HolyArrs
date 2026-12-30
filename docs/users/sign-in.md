@@ -96,6 +96,16 @@ Set roles in your sign-in service instead of in HolyArrs. In **Groups claim**, t
 - If the provider sends no groups claim at all, the role stays as it is.
 - HolyArrs asks for the `groups` scope too. Allow that scope for the HolyArrs client at your provider (in Authelia, add `groups` to the client's scopes).
 
+### Emails from single sign-on
+
+When someone signs in and the provider sends their email, HolyArrs fills it in under **My account**, so messages about their requests reach them.
+
+- Only when they have none there. One they or you typed is never changed, and one that was taken out stays out. (An email taken out before this was added is filled in once more. Take it out again and it stays out.)
+- Not when the provider says that the address isn't verified.
+- It is used to send them messages. Accounts are matched by the provider's own account id, never by email. Only a new person whose provider sends no name and no username gets their email as username.
+
+Many providers send the email only when HolyArrs asks for it. Allow the `email` scope for the HolyArrs client at your provider, then turn on **Ask for the email too**. Some providers, such as Authelia, turn down every single sign-on while that scope isn't allowed. People without a password can't sign in then: sign in with yours and turn the switch off again.
+
 ### Change the issuer or client id
 
 You type the secret again. Old links are removed and everyone who used single sign-on is signed out. They link again from **My account**. Turning single sign-on off also signs them out.
@@ -164,6 +174,7 @@ Set these before start. Both methods are off unless turned on. A bad setup stops
 | `HOLYARRS_OIDC_CLIENT_SECRET_FILE` | File holding the client secret, at most 4096 bytes. Leave out for a public client | none |
 | `HOLYARRS_OIDC_REDIRECT_URL` | Exact HTTPS callback: your address, URL base if any, then `/api/v1/auth/oidc/callback`. Also the callback for single sign-on set up in Settings: it wins over the saved one, so after a domain change behind a proxy set this and restart | none |
 | `HOLYARRS_OIDC_ALLOW_JOIN` | New people join as members with [what new people start with](roles.md#choose-what-new-people-start-with), only asking unless changed | `false` |
+| `HOLYARRS_OIDC_ASK_EMAIL` | [Ask for the email too](#emails-from-single-sign-on) | `false` |
 | `HOLYARRS_OIDC_GROUPS_CLAIM` | Claim that carries the groups, often `groups`. Empty sets roles only in HolyArrs | none |
 | `HOLYARRS_OIDC_GROUP_ROLES` | Group to role, like `admins=admin,family=member`. Each sign-in gives the highest role; people in none are members. Never makes or changes the owner; a missing claim leaves the role alone | none |
 | `HOLYARRS_OIDC_ALLOW_LOCAL_NETWORK` | Allow a provider on your private network | `false` |

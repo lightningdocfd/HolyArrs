@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Taageerayaasha"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: maktabadaha waaweyn hadda si aad u dheereeya ayaa loo baaraa loona furaa.** Raadinta filimada, raadinta musalsalada iyo fanaaniinta iyo Explore mar dambe kuma sugsiiyaan, milkiiluhuna wuxuu ku dari karaa iimaylka qof. [Eeg waxa cusub](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: filimada maqan iyo xirmooyinka xilli ciyaareedka hadda si joogto ah ayaa loo helaa.** Raadintu waxay isku daydaa sanadaha ku dhow filimka, hal mar soo gal wuxuu buuxiyaa iimaylkaaga, maktabadaha waaweynna way dheereeyaan. [Eeg waxa cusub](https://holyarrs.com/whats-new/)
 
 > Boostar, trailer iyo buundo kasta oo HolyArrs kaaga muuqda waxay ka yimaadaan server aan anigu maamulo oo aan kharashkiisa jeebkayga ka bixiyo, si uu qof kasta bilaash ugu ahaado. Haddii HolyArrs habeenka filimka wax yar kuu wanaajiyay, taageeradaadu dhammaanteen ayay noo sii shaqaysiisaa 💛
 >

@@ -135,6 +135,8 @@ export default defineConfig({
 		{ name: 'move', testMatch: '**/migrate/move.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
 		// #3214: a Downloader an import brings stays paused, on the Import screen and in Setup, until Resume.
 		{ name: 'importpaused', testMatch: '**/migrate/import-paused.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
+		// #3433: Settings asks for the password in a pop-up: Import, and a sheet.
+		{ name: 'importpassword', testMatch: '**/migrate/import-password.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
 		// Parts and controls, and the first-run step: a part off and on with the confirm step, a refused switch, a stage paused and resumed, a linked app reconnected, the whole-app restart asked and cancelled, "Just movies" in one click, a phone and accessibility.
 		{ name: 'controls', testMatch: '**/whole-app/controls.spec.ts', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
 		// The rest of the app frame: signed-in devices, This app, Schedules, the log viewer, the API page and the update notice; a phone and accessibility.

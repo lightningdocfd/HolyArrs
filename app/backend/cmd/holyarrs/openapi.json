@@ -25291,8 +25291,26 @@
     },
     "/api/v1/messages/read": {
       "post": {
-        "description": "Every unread message.",
+        "description": "The messages named in ids, or every unread message when there is no ids.",
         "operationId": "readMessages",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ids": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "204": {
             "description": "Done."

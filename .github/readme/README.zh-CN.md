@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: 大型媒体库的搜索和打开速度大幅提升。** 电影搜索、剧集和艺人搜索以及探索页面不再让你等待，所有者还可以添加用户的邮箱。 [查看新功能](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: 缺失的电影和整季包现在更容易找到。** 搜索会尝试电影年份前后的年份，单点登录会填写你的邮箱，大型媒体库依然快速。 [查看新功能](https://holyarrs.com/whats-new/)
 
 > 你的 HolyArrs 里每一张海报、每一段预告片和每一个评分，都来自我自己运营、自己付费的服务器，所以它对所有人都免费。如果 HolyArrs 让你的电影之夜更好了一点，赞助一下，就能为我们所有人留着这盏灯 💛
 >

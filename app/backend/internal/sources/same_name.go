@@ -10,10 +10,26 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
 )
 
-// filmLookup is one name-and-year lookup, kept for the length of one search.
+// filmLookup is one lookup of a name, kept for the length of one search or feed check.
 type filmLookup struct {
 	films []metadata.Movie
 	err   error
+}
+
+// filmsCalled looks up the films a name may mean, once for each name in seen.
+func (s *Searcher) filmsCalled(ctx context.Context, seen map[string]filmLookup, name string) filmLookup {
+	key := releasename.WholeName(name)
+	got, ok := seen[key]
+	if !ok {
+		// No year in the lookup: the metadata server answers name-only
+		// searches itself; the caller checks the year.
+		got.films, got.err = s.SearchMovies(ctx, name, 0)
+		seen[key] = got
+		if got.err != nil {
+			log.Printf("look up films called %q: %v", name, got.err)
+		}
+	}
+	return got
 }
 
 // sameNameFilm checks a movie match whose release name is not the movie's
@@ -36,17 +52,7 @@ func (s *Searcher) sameNameFilm(ctx context.Context, seen map[string]filmLookup,
 	if s.SearchMovies == nil || ti.SourceIDs["tmdb"] == "" || p.Year.Value == 0 {
 		return m
 	}
-	key := fmt.Sprintf("%s %d", whole, p.Year.Value)
-	got, ok := seen[key]
-	if !ok {
-		// No year in the lookup: the metadata server answers name-only
-		// searches itself; the year is checked below.
-		got.films, got.err = s.SearchMovies(ctx, p.Title.Value, 0)
-		seen[key] = got
-		if got.err != nil {
-			log.Printf("look up films called %q: %v", p.Title.Value, got.err)
-		}
-	}
+	got := s.filmsCalled(ctx, seen, p.Title.Value)
 	// Without an answer, only a different leading article is doubt enough to wait.
 	if got.err != nil && releasename.Article(p.Title.Value) != releasename.Article(name) {
 		m.Conf, m.Detail = releasename.Guess, fmt.Sprintf("the name drops or adds a word of %q, and other films could not be looked up", name)

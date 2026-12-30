@@ -47,6 +47,7 @@ describe('format', () => {
 		expect(tone('whatever')).toBe('idle');
 		expect(words('needs_a_decision')).toBe('Needs a decision');
 		expect(folderHealth('no_hardlink')).toContain('full copy');
+		expect(folderHealth('unknown')).toBe('Could not check hardlinks');
 		expect(greeting(9)).toBe('Good morning');
 		expect(greeting(20)).toBe('Good evening');
 	});

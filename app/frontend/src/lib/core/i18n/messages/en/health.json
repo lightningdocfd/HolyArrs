@@ -186,6 +186,7 @@
 	"health.sections.needsAttention": ", needs attention",
 	"health.sections.nextRun": "Next run",
 	"health.sections.no": "No",
+	"health.sections.disksFailed": "Could not load storage.",
 	"health.sections.noFolders": "No library folders yet",
 	"health.sections.noJobs": "No jobs to show.",
 	"health.sections.notPlanned": "Not planned",

@@ -48,12 +48,13 @@ func TestSpaceCopyGoesToTheLibraryDrive(t *testing.T) {
 		{name: "torrent hardlinks", down: dl, to: lib, health: "ok", torrent: true, want: map[string]int64{dl: 10}},
 		{name: "torrent hardlinks, box", down: dl, to: lib, box: true, health: "ok", torrent: true, want: map[string]int64{dl: 20}},
 		{name: "torrent copies", down: dl, to: lib, health: "no_hardlink", torrent: true, want: map[string]int64{dl: 10, lib: 10}},
+		{name: "torrent, hardlinks could not be tested", down: dl, to: lib, health: "unknown", torrent: true, want: map[string]int64{dl: 10, lib: 10}},
 		{name: "box, Library can't be measured", down: dl, to: lib, box: true, expected: true, health: "ok", noRead: true, want: map[string]int64{dl: 42}},
 		{name: "no box, Library can't be measured", down: dl, to: lib, expected: true, health: "ok", noRead: true, want: map[string]int64{dl: 26}, unknown: true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			w, m := setup(t)
-			w.exec(t, "UPDATE library_folders SET path=?,copies_expected=?,health=?", c.to, c.expected, c.health)
+			w.exec(t, "UPDATE library_folders SET path=?,copies_expected=?,health=?,health_checked_at='2026-10-01T00:00:00Z'", c.to, c.expected, c.health)
 			b := &spaceBudget{free: func(p string) (uint64, error) {
 				if c.noRead && p == c.to {
 					return 0, errors.New("no answer")

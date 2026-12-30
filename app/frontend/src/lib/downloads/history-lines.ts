@@ -6,7 +6,7 @@ import { serverWords } from '#lib/core/i18n/server-words.ts';
 import type { IconName } from '#lib/ui/Icon.svelte';
 import { dayKey } from './history-kinds.ts';
 import type { HistoryRow } from './history.ts';
-import { bytes } from '../core/format.ts';
+import { bytes, folderHealth } from '../core/format.ts';
 import { cleanupHold } from './imports.ts';
 import type { EventRecord, TitleView } from '../core/types.ts';
 
@@ -265,6 +265,8 @@ export function eventText(e: EventRecord, ctx: LineContext = {}): RowText {
 		}
 		case 'library_scanned': return t(TAG.checked, join(say('downloads.hl.checkedFolders'), withoutTitle(e.Summary, rawName)));
 		case 'library_folder_health':
+			// Imports still work in these two states: the folder is not out of reach.
+			if (str(d.health) === 'no_hardlink' || str(d.health) === 'unknown') return t(TAG.failed, folderHealth(str(d.health)));
 			return str(d.health) && str(d.health) !== 'ok' ? t(TAG.failed, join(say('downloads.hl.folderOut'), plainWhy(str(d.reason)))) : t(TAG.checked, say('downloads.hl.folderFine'));
 		case 'title_refreshed': {
 			const changes = [num(d.seasons_added) && plural(num(d.seasons_added), 'new season'), num(d.episodes_added) && plural(num(d.episodes_added), 'new episode'), num(d.albums_added) && plural(num(d.albums_added), 'new album'), num(d.tracks_added) && plural(num(d.tracks_added), 'new track')].filter(Boolean) as string[];

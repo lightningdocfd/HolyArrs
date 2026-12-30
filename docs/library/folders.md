@@ -48,7 +48,7 @@ For instant moves, keep downloads and media under one shared parent folder on on
 
 ## What the check tells you
 
-The check confirms the folder exists, writes and removes a small test file, tries a hardlink from each active Downloader folder, and looks for at least 100 MB free. **Check again** in a folder's settings runs it again.
+The check confirms the folder exists, writes and removes a small test file, tries a hardlink from each active Downloader folder, and looks for at least 100 MB free. When HolyArrs cannot write in the Downloader folder itself, it tries the folders in it that are not Library folders. **Check again** in a folder's settings runs it again.
 
 A hardlink is a second name for the same file on the same disk. It is instant and uses no extra space.
 
@@ -58,6 +58,7 @@ A hardlink is a second name for the same file on the same disk. It is instant an
 | **Folder not found** or **Cannot write here** | The folder is gone or not writable | Stopped until you fix it |
 | **Not the usual drive** | The folder is empty or looks like another drive, or the drive is not mounted. See [When a drive is not mounted](#when-a-drive-is-not-mounted) | Wait until you fix it |
 | **Each import makes a full copy (uses extra space)** | Downloads sit on another drive or mount | Imports work, but each one copies the file: slower, and double the space until the Downloader deletes its copy |
+| **Could not check hardlinks** | HolyArrs could not make its test file in a download folder, and the folders in it gave no clear answer. The card names the folder | Not tested. An import is instant when the drive allows it, and copies the file when it does not. **Needs attention** says so; if copies are on purpose, select **Copying is expected** |
 
 Under 100 MB free adds a low space note. Imports work until the disk fills.
 
@@ -187,6 +188,10 @@ On the title's **Library** tab, open the Version's menu and pick **Folder rename
 **Symptom:** the state says "Each import makes a full copy (uses extra space)".
 **Cause:** downloads and media are on separate mounts.
 **Fix:** mount one shared parent folder holding both, at the same path in every container.
+
+**Symptom:** the state says "Could not check hardlinks".
+**Cause:** the download folder named below the state is not there, or the user running HolyArrs cannot write in it and the folders in it did not all give the same answer. With a path pair, this is the folder under **HolyArrs' path**.
+**Fix:** let that user write in the folder, or point the path pair at the folder the downloads really land in, then select **Check again**.
 
 **Symptom:** import says the path is not allowed.
 **Cause:** the path is outside every allowed place (see Extra import folders below). The message names the allowed places. Paths with `..`, network shares such as `\\server\share`, and links or junctions that lead outside are refused too.

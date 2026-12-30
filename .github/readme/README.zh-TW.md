@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: 大型媒體庫的搜尋和開啟速度大幅提升。** 電影搜尋、影集和藝人搜尋以及探索頁面不再讓你等待，擁有者還可以新增使用者的電子郵件信箱。 [查看新功能](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: 缺少的電影和整季包現在更容易找到。** 搜尋會嘗試電影年份前後的年份，單一登入會填入你的電子郵件信箱，大型媒體庫依然快速。 [查看新功能](https://holyarrs.com/whats-new/)
 
 > 你的 HolyArrs 裡每一張海報、每一支預告片和每一個評分，都來自我自己架設、自己付費的伺服器，所以它能對所有人保持免費。如果 HolyArrs 讓你的電影夜好過了一點，贊助能讓我們大家的燈一直亮著 💛
 >

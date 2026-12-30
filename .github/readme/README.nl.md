@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: grote bibliotheken zoeken en openen veel sneller.** Bij het zoeken naar films, series en artiesten en in Ontdekken hoef je niet meer te wachten, en de eigenaar kan het e-mailadres van een persoon toevoegen. [Wat is er nieuw](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: ontbrekende films en seizoenspakketten worden vaker gevonden.** Zoeken probeert ook de jaren rond het jaar van een film, single sign-on vult je e-mailadres in en grote bibliotheken blijven snel. [Wat is er nieuw](https://holyarrs.com/whats-new/)
 
 > Elke poster, trailer en score in je HolyArrs komt van een server die ik zelf draai en betaal, zodat het voor iedereen gratis blijft. Heeft HolyArrs je filmavond een beetje beter gemaakt? Met een sponsor blijven de lichten aan voor ons allemaal 💛
 >

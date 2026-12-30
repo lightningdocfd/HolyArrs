@@ -72,8 +72,8 @@ func lastTryQueries(ctx context.Context, ti mediafiles.Title, q Query, ep *epSlo
 // drifts.
 const lastTryEvery = 7*24*time.Hour - 12*time.Hour
 
-// lastTries is when each question of a last try was last asked, so an episode
-// no Source has does not cost its extra requests every night. It is kept
+// lastTries is when each question of a last try was last asked, so a movie or
+// episode no Source has does not cost its extra requests every night. It is kept
 //   - by Slot: each Version of an episode is searched for itself;
 //   - by Source and question: one that was down or near its limit, or is new,
 //     does not wait a week because something else was answered.
@@ -87,6 +87,12 @@ type lastTries struct {
 type slotAsk struct {
 	slot, source int64
 	words        string
+	year, own    int // the year asked and the movie's own, which may be corrected; 0 for an episode
+}
+
+// askOf is the question q asks a Source.
+func (t *lastTryRun) askOf(q Query, sourceID int64) slotAsk {
+	return slotAsk{t.slotID, sourceID, q.Title + " " + q.Words, q.Year, t.year}
 }
 
 // forget lets the next automatic search of a Slot ask every Source.
@@ -106,6 +112,7 @@ func needsAnother(st mediafiles.SlotState) bool {
 type lastTryRun struct {
 	*lastTries
 	slotID int64
+	year   int // the movie's
 	now    time.Time
 	all    bool // ask every Source: a person asks, or a copy failed and another is needed now
 	cut    bool // the question now asked was cut short: another name of the show was left out or not answered
@@ -124,7 +131,7 @@ func (q Query) due(sourceID int64) bool {
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	at, made := t.at[slotAsk{t.slotID, sourceID, q.Title + " " + q.Words}]
+	at, made := t.at[t.askOf(q, sourceID)]
 	return !made || t.now.Sub(at).Abs() >= lastTryEvery
 }
 
@@ -148,7 +155,7 @@ func (q Query) made(sourceID int64) {
 		t.at = map[slotAsk]time.Time{}
 	}
 	maps.DeleteFunc(t.at, func(_ slotAsk, at time.Time) bool { return t.now.Sub(at) >= lastTryEvery })
-	t.at[slotAsk{t.slotID, sourceID, q.Title + " " + q.Words}] = t.now
+	t.at[t.askOf(q, sourceID)] = t.now
 }
 
 // errNotAsked is a last try a Source was left out of: nothing was sent, so it

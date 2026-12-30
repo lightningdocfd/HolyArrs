@@ -274,15 +274,13 @@ func (s *Searcher) judgeShow(ctx context.Context, set showSet, all []found, hand
 		refs[i] = set.eps[i].ref
 		byItem[set.eps[i].it.ID] = &set.eps[i]
 	}
-	turned := map[int64][]string{}
-	turnedFor := func(slotID int64) []string {
-		if l, ok := turned[slotID]; ok {
-			return l
+	slotIDs := make([]int64, 0, len(set.eps))
+	for i := range set.eps {
+		if set.eps[i].sl != nil {
+			slotIDs = append(slotIDs, set.eps[i].sl.ID)
 		}
-		l, _ := s.turnedDown(ctx, slotID)
-		turned[slotID] = l
-		return l
 	}
+	turnedFor := s.turnedDownFor(ctx, slotIDs)
 	if set.window > 0 {
 		rules.packAny = false // every episode of the window must gain
 	}

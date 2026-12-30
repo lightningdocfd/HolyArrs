@@ -24,8 +24,12 @@
 	import gemini from 'simple-icons/icons/googlegemini.svg?raw';
 	import { to } from '#lib/core/paths.ts';
 	import { theme } from '#lib/accounts/index.ts';
+	import { SvelteSet } from 'svelte/reactivity';
 
 	let { group, posters = [] }: { group: string; posters?: string[] } = $props();
+	// Drop any poster URL that 404s so Settings cards never show broken-image icons.
+	const bad = new SvelteSet<string>();
+	const goodPosters = $derived(posters.filter((s) => !bad.has(s)));
 
 	// The loops run only while the card is on screen and the tab is in front (and never under reduced motion: the CSS holds the last frame).
 	function playWhenSeen(node: HTMLElement) {
@@ -124,8 +128,8 @@
 	].map((p) => ({ ...p, l: layers(p.seq), d: layers(p.seq).find((v) => v.c === 'of') }));
 
 	// Library: a tilted poster wall (twelve slots, repeated when the Library is small).
-	const shelfP = $derived(posters.length >= 3 ? Array.from({ length: 12 }, (_, i) => posters[i % posters.length]) : []);
-	const rel = $derived(posters.length >= 3 ? [posters[(posters.length > 7 ? 7 : 2) % posters.length], posters[(posters.length > 3 ? 3 : 1) % posters.length], posters[(posters.length > 4 ? 4 : 0) % posters.length]] : []);
+	const shelfP = $derived(goodPosters.length >= 3 ? Array.from({ length: 12 }, (_, i) => goodPosters[i % goodPosters.length]) : []);
+	const rel = $derived(goodPosters.length >= 3 ? [goodPosters[(goodPosters.length > 7 ? 7 : 2) % goodPosters.length], goodPosters[(goodPosters.length > 3 ? 3 : 1) % goodPosters.length], goodPosters[(goodPosters.length > 4 ? 4 : 0) % goodPosters.length]] : []);
 	// Quality: a wall of quality labels gliding in rows; one at a time lights up with a check.
 	const QROWS = [
 		['4K', 'HDR', '1080p', 'DV', '720p'],
@@ -169,7 +173,7 @@
 <span class="sx-art" data-g={group} aria-hidden="true" {@attach playWhenSeen}>
 	{#if group === 'library'}
 		{#if shelfP.length}
-			<span class="shelf">{#each shelfP as src, i (i)}<img {src} alt="" decoding="async" />{/each}</span>
+			<span class="shelf">{#each shelfP as src, i (`${i}:${src}`)}<img {src} alt="" decoding="async" onerror={() => bad.add(src)} />{/each}</span>
 		{:else}
 			<svg class="la w" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice">{@html libLine}</svg>
 			<svg class="la t" viewBox="40 -150 240 350" preserveAspectRatio="xMidYMax slice">{@html libTall}</svg>
@@ -177,8 +181,8 @@
 	{:else if group === 'downloads'}
 		{#if rel.length}
 			<span class="rel">
-				{#each rel as src, i (i)}
-					<span class="r" style="--p: {['100%', '72%', '38%'][i]}"><img {src} alt="" decoding="async" /><span class="ln"><i></i><i></i></span><span class="pg"><b></b></span></span>
+				{#each rel as src, i (`${i}:${src}`)}
+					<span class="r" style="--p: {['100%', '72%', '38%'][i]}"><img {src} alt="" decoding="async" onerror={() => bad.add(src)} /><span class="ln"><i></i><i></i></span><span class="pg"><b></b></span></span>
 				{/each}
 			</span>
 		{:else}

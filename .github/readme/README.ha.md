@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Masu ba da tallafi"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: manyan ɗakunan karatu suna bincike da buɗewa da sauri sosai.** Binciken fina-finai, binciken shirye-shirye da mawaƙa da Explore ba sa ƙara sa ku jira, kuma mai shi zai iya ƙara imel ɗin mutum. [Ku ga abin da ke sabo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: ana yawan samun fina-finai da fakitin season da suka ɓace.** Bincike yana gwada shekarun da ke kewaye da fim, shiga sau ɗaya yana cika imel ɗinku, kuma manyan ɗakunan karatu suna ci gaba da sauri. [Ku ga abin da ke sabo](https://holyarrs.com/whats-new/)
 
 > Kowace fosta, kowane trailer da kowane maki a HolyArrs ɗinku na zuwa ne daga sabar da nake gudanarwa kuma nake biyan kuɗinta da kaina, don kowa ya ci gaba da amfani da ita kyauta. Idan HolyArrs ta ƙara wa daren kallon fim ɗinku daɗi, tallafinku zai taimaka sabar ta ci gaba da aiki domin mu duka 💛
 >

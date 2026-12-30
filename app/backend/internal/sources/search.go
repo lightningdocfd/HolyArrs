@@ -433,7 +433,7 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 	var rels []mediafiles.ReleaseFacts
 	var vs []mediafiles.Verdict
 	c.listing, shows.listing = show, show
-	c.searched = true
+	c.searched, c.films = true, map[string]filmLookup{}
 	judge := func(all []found) error {
 		var err error
 		if isShow {
@@ -556,14 +556,18 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 				}
 			}
 		}
-		// Still nothing for an episode with no file, or a person's list: the last try.
-		if isShow && words == "" && got.answered > 0 && (show || gone || !c.hasFile) {
-			q.try = &lastTryRun{lastTries: &s.lastTries, slotID: slotID, now: now, all: handSearch || show || needsAnother(from), list: show}
+		// Still nothing for a movie or episode with no file, or a person's list:
+		// the last try. A movie not out yet has no other year to be found under.
+		if (isShow || out) && words == "" && got.answered > 0 && (show || gone || !c.hasFile) {
+			q.try = &lastTryRun{lastTries: &s.lastTries, slotID: slotID, year: q.Year, now: now, all: handSearch || show || needsAnother(from), list: show}
 			done := func() bool {
 				return (show || s.autoOff(ctx)) && anyPassed(vs) || winner >= 0 && (vs[winner].Outcome == "chosen" || vs[winner].Outcome == "held")
 			}
 			ask := func(x Query) ([]found, error) {
-				more, _, _, _, _, err := s.askAll(ctx, r, x, handSearch, true, ti, c.ver.ID, c.pr.Body.Tags)
+				more, _, _, _, _, err := s.askAll(ctx, r, x, handSearch, isShow, ti, c.ver.ID, c.pr.Body.Tags)
+				if !isShow {
+					more = nearYear(more, q.Year)
+				}
 				return more, err
 			}
 			take := func(more []found) error {
@@ -571,8 +575,18 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 				all = dedupe(append(all, more...))
 				return weigh()
 			}
-			if err := lastTry(lastTryQueries(ctx, ti, q, ep), show, done, ask, take); err != nil {
+			var queries []Query
+			if isShow {
+				queries = lastTryQueries(ctx, ti, q, ep)
+			} else {
+				queries = s.otherYearQueries(ti, q, now)
+			}
+			if err := lastTry(queries, show, done, ask, take); err != nil {
 				return err
+			}
+			// What could not be checked is asked again next time, not in a week.
+			if !show && !isShow && filmsMissed(all, c.films) {
+				s.lastTries.forget(slotID)
 			}
 		}
 		answered, note = got.answered, got.note
@@ -689,12 +703,6 @@ func (s *Searcher) Handle(ctx context.Context, r *jobs.Run) error {
 }
 
 func jobActor(r *jobs.Run) domain.Actor { return domain.Actor{Kind: "job", ID: r.Job.ID} }
-
-// turnedDown lists names and info hashes turned down for the Slot.
-func (s *Searcher) turnedDown(ctx context.Context, slotID int64) ([]string, error) {
-	names, err := turnedDownNames(ctx, s.Store.Read(), slotID)
-	return mediafiles.TurnedDownKeys(names), err
-}
 
 // pauseQuietly puts the Source on its back-off pause without a History line.
 func (s *Searcher) pauseQuietly(ctx context.Context, src domain.Source, cause error) (kind, detail string, n int, until time.Time, paused bool) {

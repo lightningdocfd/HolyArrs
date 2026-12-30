@@ -116,24 +116,13 @@
 		if (job.outcome === 'chosen' || job.outcome === 'held' || job.outcome === 'episodes' || job.outcome === 'album') return { name, kind: 'found' };
 	}
 
-	// The wide art comes from each title (a report carries only its poster). A title that gives none keeps the poster, blurred for a movie or show and as it is for an artist.
-	let wides = $state<Record<number, string>>({});
-	const asked = new Set<number>();
-	$effect(() => {
-		for (const r of shown.slice(0, 30)) {
-			if (asked.has(r.title_id)) continue;
-			asked.add(r.title_id);
-			void api
-				.get<{ backdrop?: string }>(`/titles/${r.title_id}`)
-				.then((full) => {
-					const b = (full.backdrop ?? '').replace('/t/p/w1280/', '/t/p/w780/').replace('/t/p/original/', '/t/p/w780/');
-					if (!b) return;
-					const p = proxied(b);
-					wides[r.title_id] = p !== b ? p : to(b);
-				})
-				.catch(() => {});
-		}
-	});
+	// A report carries its title's wide art directly; one without keeps the poster, blurred for a movie or show and as it is for an artist.
+	function wideOf(r: ReportView): string {
+		const b = (r.backdrop ?? '').replace('/t/p/w1280/', '/t/p/w780/').replace('/t/p/original/', '/t/p/w780/');
+		if (!b) return '';
+		const p = proxied(b);
+		return p !== b ? p : to(b);
+	}
 
 	function pick(f: ReportFilter) {
 		filter = f;
@@ -258,7 +247,7 @@
 		{#key filter}
 		<ul class="cards" aria-label={t('requests.reports.title')} in:fade={{ duration: ms(150) }}>
 			{#each shown as r (r.id)}
-				{@const wide = wides[r.title_id]}
+				{@const wide = wideOf(r)}
 				{@const open = r.state === 'open'}
 				<li class="bc" class:answered={!open} data-testid="report" animate:rowGlide={{ duration: ms(340) }} in:fade={{ duration: ms(150) }} out:fade={{ duration: ms(220) }}>
 					<!-- The whole card opens the report; the answers sit above this layer. -->
@@ -330,7 +319,7 @@
 <Sheet bind:open={winOpen} title={win ? titleLine(win) : t('requests.reports.report')} description={win ? factsLine(win) : undefined} size="md" placement="auto" footer={manage ? answers : undefined}>
 	{#if win}
 		{@const open = win.state === 'open'}
-		{@const wide = wides[win.title_id]}
+		{@const wide = wideOf(win)}
 		<div class="rw" data-testid="report-window">
 			<div class="rw-art" class:noart={!wide && !win.poster}>
 				{#if wide}<img class="rw-img" src={wide} alt="" />{:else if win.poster}<span class="rw-img" class:soft={win.title_kind !== 'artist'} aria-hidden="true" style:background-image={`url("${poster(win)}")`}></span>{/if}

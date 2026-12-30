@@ -39,9 +39,10 @@ func ActiveDownloadFolders(ctx context.Context, q database.Lister) (map[int64][]
 }
 
 // SlotFolder returns the Library folder a Slot's files land in, and whether
-// they are known to be copied there. The path is empty when the Slot is gone.
+// they are copied there, or may be: a folder whose hardlinks could not be
+// tested counts too. The path is empty when the Slot is gone.
 func SlotFolder(ctx context.Context, db database.Querier, slot int64) (path string, copies bool, err error) {
-	err = db.QueryRowContext(ctx, `SELECT f.path, f.copies_expected OR f.health='no_hardlink' FROM slots s JOIN versions v ON v.id=s.version_id JOIN library_folders f ON f.id=v.library_folder_id
+	err = db.QueryRowContext(ctx, `SELECT f.path, f.copies_expected OR f.health='no_hardlink' OR (f.health='unknown' AND f.health_checked_at IS NOT NULL) FROM slots s JOIN versions v ON v.id=s.version_id JOIN library_folders f ON f.id=v.library_folder_id
  WHERE s.id=?`, slot).Scan(&path, &copies)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", false, nil

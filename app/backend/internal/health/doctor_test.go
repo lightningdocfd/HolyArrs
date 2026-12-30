@@ -99,6 +99,13 @@ func TestFolderChecksWordsAndSlow(t *testing.T) {
 	if c := (Folder{Role: "movie library", Path: "/m", State: "no_hardlink", Free: 1 << 30}).Check(1, 1); c.Status != StatusWarn || !strings.Contains(c.Fix, "one mount") {
 		t.Fatalf("%+v", c)
 	}
+	untested := Folder{Role: "movie library", Path: "/m", State: "unknown", Free: 1 << 30, Reason: "cannot write in the Downloader folder /d to test hardlinks"}
+	if c := untested.Check(1, 1); c.Status != StatusWarn || !strings.Contains(c.Text, "could not be tested: "+untested.Reason) || strings.Contains(c.Text, "copied") {
+		t.Fatalf("%+v", c)
+	}
+	if got := Summary([]Folder{untested}); got != "folders: 0 ok, 1 not checked for hardlinks" {
+		t.Fatal(got)
+	}
 	if c := (Folder{Role: "downloads", Path: "/d", State: "slow"}).Check(1, 1); c.Status != StatusWarn || !strings.Contains(c.Text, "skipped") {
 		t.Fatalf("%+v", c)
 	}

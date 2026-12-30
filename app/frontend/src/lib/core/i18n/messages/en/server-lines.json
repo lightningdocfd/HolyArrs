@@ -3064,6 +3064,7 @@
 	"server.health.library-folder-is-another-drive": "Library folder {name} is empty or does not look like the drive used before, so nothing is put there. Check that the disk or share is mounted (in Docker, restart the container after that). If this is the right drive, say so in Settings › Libraries",
 	"server.health.library-folder-is-not-a-folder": "Library folder {name} is not a folder",
 	"server.health.library-folder-is-on-another-disk": "Library folder {name} is on another disk or mount than the downloads, so imports are copied, not hardlinked (each file takes its space twice while it seeds); to hardlink, put the downloads and this folder on one disk and one mount",
+	"server.health.library-folder-hardlinks-from-downloads-could": "Library folder {name}: hardlinks from downloads could not be tested, so imports may be copied ({d})",
 	"server.health.sources-find-downloads-but-no-downloader": "Sources find {kind} downloads, but no {kind} Downloader is set up, so none can be sent",
 	"server.health.sources-find-torrent-downloads-but-no": "Sources find torrent downloads, but no torrent Downloader is set up, so none can be sent",
 	"server.health.sources-find-usenet-downloads-but-no": "Sources find Usenet downloads, but no Usenet Downloader is set up, so none can be sent",

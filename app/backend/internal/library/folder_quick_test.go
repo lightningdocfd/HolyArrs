@@ -88,7 +88,8 @@ func TestTimedFolderCheckDoesNotWrite(t *testing.T) {
 	s := open(t)
 	ctx := context.Background()
 	lib := t.TempDir()
-	dl := filepath.Join(t.TempDir(), "downloads") // not there yet: no hardlinks
+	dl := t.TempDir()
+	linkAgain := otherDisk(t, dl) // another disk for now
 	lf, err := AddFolder(ctx, s, FolderInput{Path: lib, Kind: "movie", Label: "Movies"}, []string{dl}, domain.System)
 	if err != nil {
 		t.Fatal(err)
@@ -100,9 +101,7 @@ func TestTimedFolderCheckDoesNotWrite(t *testing.T) {
 		t.Fatalf("after Run now: %+v", full)
 	}
 
-	if err := os.Mkdir(dl, 0o755); err != nil {
-		t.Fatal(err)
-	}
+	linkAgain()
 	time.Sleep(30 * time.Millisecond)
 	libBefore, dlBefore := modTime(t, lib), modTime(t, dl)
 	runFolderCheck(t, s, q, timedOnly)
@@ -131,7 +130,8 @@ func TestRunNowFolderCheckStillProbes(t *testing.T) {
 	s := open(t)
 	ctx := context.Background()
 	lib := t.TempDir()
-	dl := filepath.Join(t.TempDir(), "downloads")
+	dl := t.TempDir()
+	linkAgain := otherDisk(t, dl)
 	lf, err := AddFolder(ctx, s, FolderInput{Path: lib, Kind: "movie", Label: "Movies"}, []string{dl}, domain.System)
 	if err != nil {
 		t.Fatal(err)
@@ -142,9 +142,7 @@ func TestRunNowFolderCheckStillProbes(t *testing.T) {
 	if first.Health != "no_hardlink" {
 		t.Fatalf("first: %+v", first)
 	}
-	if err := os.Mkdir(dl, 0o755); err != nil {
-		t.Fatal(err)
-	}
+	linkAgain()
 	time.Sleep(30 * time.Millisecond)
 	runFolderCheck(t, s, q, runNow)
 	got := storedFolder(t, s, lf.ID)
@@ -205,7 +203,7 @@ func TestTimedFolderCheckProbesWhenItMust(t *testing.T) {
 		}
 		svc.SavePath = filepath.Join(t.TempDir(), "new-downloads") // a new Downloader folder, unreachable
 		runFolderCheck(t, s, q, timedOnly)
-		if got := storedFolder(t, s, lf.ID); got.Health != "no_hardlink" {
+		if got := storedFolder(t, s, lf.ID); got.Health != "unknown" {
 			t.Fatalf("a new Downloader folder got no hardlink test: %+v", got)
 		}
 	})

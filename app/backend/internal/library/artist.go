@@ -39,6 +39,9 @@ type ArtistAddOptions struct {
 	// SearchAfter searches all the artist still wants once the MusicBrainz
 	// refresh (which fills the tracks) and the folder scan are done.
 	SearchAfter bool `json:"-"`
+	// NoRefresh leaves out the refresh and the folder scan after it: the caller
+	// queues them once it has taken the folder's files over (adoptArtistOne).
+	NoRefresh bool `json:"-"`
 }
 
 // ArtistAlreadyAddedError says the artist is already in the Library.
@@ -427,6 +430,9 @@ func (s *Service) AddArtist(ctx context.Context, id string, opt ArtistAddOptions
 		KindArtistPictures+":"+strconv.FormatInt(t.ID, 10), by); err != nil {
 		log.Printf("library: queue pictures for artist %d: %v", t.ID, err)
 	}
+	if opt.NoRefresh {
+		return t.ID, 0, nil
+	}
 	then := []any{KindScanTitle}
 	if opt.SearchAfter {
 		then = append(then, stepSearchWanted)
@@ -434,6 +440,21 @@ func (s *Service) AddArtist(ctx context.Context, id string, opt ArtistAddOptions
 	jobID, _, err := s.Queue.Enqueue(ctx, KindRefreshTitle, &domain.Subject{Type: "title", ID: t.ID},
 		map[string]any{"then": then, "new": true}, "refresh_title:"+strconv.FormatInt(t.ID, 10), by)
 	return t.ID, jobID, err
+}
+
+// refreshThenScan queues the refresh of an artist taken over and the scan of
+// its folder after it, whatever became of ctx. Files the takeover did not come
+// to are recorded and linked by that scan, which needs the refresh's tracks.
+// One that waits already is not queued twice, and a refresh without a scan that
+// waits does not take its place (the key). Title 0 has none.
+func (s *Service) refreshThenScan(ctx context.Context, titleID int64, by domain.Actor) {
+	if titleID == 0 {
+		return
+	}
+	if _, _, err := s.Queue.Enqueue(context.WithoutCancel(ctx), KindRefreshTitle, &domain.Subject{Type: "title", ID: titleID},
+		map[string]any{"then": []any{KindScanTitle}, "new": true}, "refresh_title:"+strconv.FormatInt(titleID, 10)+":adopted", by); err != nil {
+		log.Printf("library: queue the refresh and folder scan of artist %d: %v", titleID, err)
+	}
 }
 
 // wasHas is SQL true when a title's earlier MusicBrainz ids (kept

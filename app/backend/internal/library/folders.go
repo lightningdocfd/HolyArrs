@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/startup"
 	"os"
-	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -27,14 +26,17 @@ const MinFreeSpace = importer.MinFreeSpace
 
 // Health is the outcome of checking one Library folder.
 type Health struct {
-	State     string `json:"health"` // ok, missing, read_only, no_hardlink
+	State     string `json:"health"` // ok, missing, read_only, no_hardlink, unknown
 	Reason    string `json:"reason"`
 	FreeSpace int64  `json:"free_space"` // bytes, -1 when unknown
 }
 
 // Usable reports whether files can be placed in the folder at all. A folder
-// without hardlinks still works: files are copied.
-func (h Health) Usable() bool { return h.State == "ok" || h.State == "no_hardlink" }
+// without hardlinks still works: files are copied. So does one whose
+// hardlinks could not be tested.
+func (h Health) Usable() bool {
+	return h.State == "ok" || h.State == "no_hardlink" || h.State == "unknown"
+}
 
 // checkLookOnly looks at a look-only Library folder without writing to it:
 // it only has to be there.
@@ -58,8 +60,10 @@ func CheckUse(lf mediafiles.LibraryFolder, downloadPaths []string) Health {
 }
 
 // CheckFolder looks at a Library folder: it must exist, take writes, and
-// take hardlinks from each Downloader folder in downloadPaths. Free space
-// under MinFreeSpace adds a warning. Its probe files are removed again.
+// take hardlinks from each Downloader folder in downloadPaths. It is
+// "no_hardlink" when a hardlink was tried and failed, and "unknown" when
+// none failed but one could not be tried. Free space under MinFreeSpace adds
+// a warning. Its probe files are removed again.
 func CheckFolder(path string, downloadPaths []string) Health {
 	h := Health{State: "ok", FreeSpace: -1}
 	st, err := os.Stat(path)
@@ -79,10 +83,16 @@ func CheckFolder(path string, downloadPaths []string) Health {
 		if dp == "" {
 			continue
 		}
-		if ok, why := canLink(dp, path); !ok {
-			h.State = "no_hardlink"
-			reasons = append(reasons, why)
+		ok, tried, why := canLink(dp, path)
+		if ok {
+			continue
 		}
+		if tried {
+			h.State = "no_hardlink"
+		} else if h.State == "ok" {
+			h.State = "unknown"
+		}
+		reasons = append(reasons, why)
 	}
 	h.FreeSpace = importer.FreeSpace(path)
 	if h.FreeSpace >= 0 && h.FreeSpace < MinFreeSpace {
@@ -92,20 +102,21 @@ func CheckFolder(path string, downloadPaths []string) Health {
 	return h
 }
 
-// canLink tries a hardlink from a probe file in from into to.
-func canLink(from, to string) (bool, string) {
+// canLink tries a hardlink from a probe file in from into to. tried is false
+// when no probe file could be made, which says nothing about hardlinks.
+func canLink(from, to string) (ok, tried bool, why string) {
 	src, err := os.CreateTemp(from, ".holyarrs-link-*")
 	if err != nil {
-		return false, fmt.Sprintf("cannot write in the Downloader folder %s to test hardlinks", from)
+		return false, false, fmt.Sprintf("cannot write in the Downloader folder %s to test hardlinks", from)
 	}
 	_ = src.Close()
 	defer os.Remove(src.Name())
 	dst := filepath.Join(to, filepath.Base(src.Name()))
 	if err := linkFile(src.Name(), dst); err != nil {
-		return false, fmt.Sprintf("no hardlinks from %s (files will be copied)", from)
+		return false, true, fmt.Sprintf("no hardlinks from %s (files will be copied)", from)
 	}
 	_ = os.Remove(dst)
-	return true, ""
+	return true, true, ""
 }
 
 // DownloadPaths lists the folders Downloaders save into, as HolyArrs sees
@@ -234,7 +245,7 @@ func LinkPaths(ctx context.Context, db database.Lister, path string, paths, tags
 			continue
 		}
 		for _, p := range own {
-			if ok, _ := canLink(p, path); ok {
+			if ok, _, _ := canLink(testFolders(ctx, db, p, path)[0], path); ok {
 				for _, q := range own {
 					drop[q] = true
 				}
@@ -245,7 +256,7 @@ func LinkPaths(ctx context.Context, db database.Lister, path string, paths, tags
 	var out []string
 	for _, p := range paths {
 		if !drop[p] || alone[p] && !usenet[p] {
-			out = append(out, p)
+			out = append(out, testFolders(ctx, db, p, path)...)
 		}
 	}
 	return out
@@ -281,21 +292,6 @@ type FolderInput struct {
 	LookOnly bool `json:"look_only"`
 	// Flat: movies sit as files directly in the folder (movie folders only).
 	Flat bool `json:"flat"`
-}
-
-// FullPath reports whether p is a full folder path HolyArrs can use: a
-// Linux container path (/data/media/movies, on any host) or a full path of
-// the host it runs on. A path Git Bash mangled ("C:/Program Files/Git/data/...",
-// made when a container is set up without MSYS_NO_PATHCONV=1) never is.
-func FullPath(p string) bool {
-	slash := strings.ToLower(filepath.ToSlash(p))
-	if len(slash) > 2 && slash[1] == ':' && strings.HasPrefix(slash[2:], "/program files/git/") {
-		return false
-	}
-	if path.IsAbs(filepath.ToSlash(p)) && filepath.VolumeName(p) == "" {
-		return true
-	}
-	return filepath.IsAbs(p)
 }
 
 // UnsafeFolder reports whether p, symlinks followed, is a filesystem or
@@ -538,7 +534,7 @@ func UpdateFolder(ctx context.Context, s *database.Store, id int64, c FolderChan
 			lf.LookOnly = *c.LookOnly
 			if lf.LookOnly {
 				// A folder that was found not writable is fine now: nothing is written there.
-				if lf.Health == "read_only" || lf.Health == "no_hardlink" {
+				if lf.Health == "read_only" || lf.Health == "no_hardlink" || lf.Health == "unknown" {
 					lf.Health, lf.HealthReason = "ok", ""
 				}
 			}
@@ -722,15 +718,15 @@ func DeleteFolder(ctx context.Context, s *database.Store, id int64) error {
 
 // RecheckFolder checks one Library folder and stores the outcome. changed is
 // true when its health or reason moved. quick only reads: a folder last
-// found ok or without hardlinks keeps that health and its "last checked"
-// time, and only its free space is read again (no probe files, so a
+// found ok, without hardlinks or not testable keeps that health and its "last
+// checked" time, and only its free space is read again (no probe files, so a
 // sleeping disk is not written to; only a marker that is gone is made again). A folder never checked, or last found
 // missing or not writable, gets the full test anyway.
 func RecheckFolder(ctx context.Context, s *database.Store, id int64, downloadPaths []string, by domain.Actor, quick bool) (lf mediafiles.LibraryFolder, changed bool, err error) {
 	if err := database.Get(ctx, s.Read(), "library_folders", id, &lf); err != nil {
 		return lf, false, err
 	}
-	if quick && !lf.LookOnly && lf.HealthCheckedAt != nil && (lf.Health == "ok" || lf.Health == "no_hardlink") && keptDrive(ctx, s, lf) {
+	if quick && !lf.LookOnly && lf.HealthCheckedAt != nil && (Health{State: lf.Health}).Usable() && keptDrive(ctx, s, lf) {
 		if st, serr := os.Stat(lf.Path); serr == nil && st.IsDir() {
 			free := importer.FreeSpace(lf.Path)
 			reason := freeSpaceReason(lf.HealthReason, free)

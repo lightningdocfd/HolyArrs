@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Mpanohana"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: haingana lavitra ny fikarohana sy ny fisokafan'ny tranomboky lehibe.** Tsy mampiandry anao intsony ny fikarohana sarimihetsika, andian-tantara sy mpanakanto ary ny Fitsidihana, ary afaka manampy ny mailaky ny olona iray ny tompony. [Jereo ny vaovao](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: hita matetika kokoa ny sarimihetsika tsy ampy sy ny fonosana vanim-potoana.** Manandrana ny taona manodidina ny taonan'ny sarimihetsika ny fikarohana, mameno ny mailakao ny fidirana tokana, ary mijanona ho haingana ny tranomboky lehibe. [Jereo ny vaovao](https://holyarrs.com/whats-new/)
 
 > Avy amin'ny lohamilina ampandehaniko sy aloako ny afisy, santionany ary naoty rehetra ao amin'ny HolyArrs-nao, ka maimaim-poana ho an'ny rehetra foana izany. Raha nataon'ny HolyArrs nahafinaritra kokoa ny fotoana fijerenao sarimihetsika, dia ny mpanohana no mitazona azy handeha ho an'ny rehetra 💛
 >

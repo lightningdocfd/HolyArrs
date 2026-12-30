@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsor"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: di pirtûkxaneyên mezin de lêgerîn û vekirin pir zûtir bûne.** Lêgerîna fîlman, lêgerîna rêzefîlm û hunermendan û Keşfkirin êdî te nadin sekinandin, û xwedî dikare e-nameya kesekî lê zêde bike. [Binêre ka çi nû ye](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: fîlmên kêm û pakêtên demsalan niha pirtir têne dîtin.** Lêgerîn salên li dora sala fîlmê jî diceribîne, têketina yekane e-nameya te tijî dike, û pirtûkxaneyên mezin bilez dimînin. [Binêre ka çi nû ye](https://holyarrs.com/whats-new/)
 
 > Hemû afîş, fragman û nirxandinên ku tu di HolyArrs de dibînî ji serverekê tên ku ez bi xwe dixebitînim û pereyê wê didim, da ku ew ji bo her kesî belaş bimîne. Heke HolyArrs şeva te ya fîlman hinekî xweştir kiribe, sponsoriya te alîkarî dike ku çira ji bo me hemûyan vêketî bimîne 💛
 >

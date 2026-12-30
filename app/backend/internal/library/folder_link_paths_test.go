@@ -32,8 +32,8 @@ func addMappedDownloader(t *testing.T, s *database.Store, name string, ours []st
 // A Library folder is checked against the download folders its titles can
 // really come from. When one Downloader keeps several download folders
 // (one per kind of title, often one per disk), the folder only needs
-// hardlinks from one of them. A disk "gone" below is a folder that cannot
-// be written, which fails the hardlink probe like a second disk does.
+// hardlinks from one of them. A disk "gone" below is another disk: a hardlink
+// from it fails.
 func TestLinkPathsPerDisk(t *testing.T) {
 	type dl struct {
 		name  string
@@ -62,12 +62,11 @@ func TestLinkPathsPerDisk(t *testing.T) {
 			s := open(t)
 			ctx := context.Background()
 			root := t.TempDir()
+			otherDisk(t, filepath.Join(root, "gone"))
 			at := func(rel string) string {
 				p := filepath.Join(root, filepath.FromSlash(rel))
-				if !startsGone(rel) {
-					if err := os.MkdirAll(p, 0o755); err != nil {
-						t.Fatal(err)
-					}
+				if err := os.MkdirAll(p, 0o755); err != nil {
+					t.Fatal(err)
 				}
 				return p
 			}
@@ -95,8 +94,6 @@ func TestLinkPathsPerDisk(t *testing.T) {
 	}
 }
 
-func startsGone(rel string) bool { return len(rel) >= 5 && rel[:5] == "gone/" }
-
 // A folder only a Usenet Downloader saves into needs no hardlinks: Usenet
 // files are moved, so it must not mark the Library folder as copying
 // (#1906). It still counts when a torrent Downloader also uses it, or when
@@ -119,7 +116,8 @@ func TestLinkPathsSkipsUsenet(t *testing.T) {
 			lib := filepath.Join(root, "data", "media", "movies")
 			dl := filepath.Join(root, "data", "downloads")
 			other := filepath.Join(root, "gone", "usenet")
-			for _, p := range []string{lib, dl} {
+			otherDisk(t, filepath.Join(root, "gone"))
+			for _, p := range []string{lib, dl, other} {
 				if err := os.MkdirAll(p, 0o755); err != nil {
 					t.Fatal(err)
 				}

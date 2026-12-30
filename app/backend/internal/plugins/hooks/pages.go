@@ -77,6 +77,12 @@ func (h *Handlers) openPage(w http.ResponseWriter, r *http.Request) {
 	webserver.WriteJSONNoStore(w, http.StatusOK, map[string]any{"url": "/api/v1/plugin-page-files/" + tok + "/" + p.File, "expires": until})
 }
 
+// Viewer is the person a page file is asked for.
+type Viewer struct {
+	ID    int64 `json:"id"`
+	Owner bool  `json:"owner"`
+}
+
 // pageFile hands one file of a plugin page, fetched from the plugin, while the
 // person who opened the page is signed in and may still open it.
 func (h *Handlers) pageFile(w http.ResponseWriter, r *http.Request) {
@@ -103,7 +109,13 @@ func (h *Handlers) pageFile(w http.ResponseWriter, r *http.Request) {
 		pageFailed(w, r, "your account may not do this; ask the owner")
 		return
 	}
-	raw, err := h.Reg.Broker.Call(r.Context(), pl, Pages, "file", map[string]string{"path": f}, 10*time.Second)
+	ask := map[string]any{"path": f}
+	// Who is looking, for a plugin that may know the people anyway. It comes
+	// from the sign-in behind the page's address, so a page can't make it up.
+	if who.UserID != 0 && h.Reg.granted(pl, "requests.users.read") {
+		ask["viewer"] = Viewer{ID: who.UserID, Owner: who.IsOwner()}
+	}
+	raw, err := h.Reg.Broker.Call(r.Context(), pl, Pages, "file", ask, 10*time.Second)
 	var a FeedAnswer
 	if err != nil || json.Unmarshal(raw, &a) != nil || a.Status != http.StatusOK || len(a.Body) > feedMax {
 		pageFailed(w, r, "no such file")

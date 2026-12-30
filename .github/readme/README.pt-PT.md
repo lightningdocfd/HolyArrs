@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: as bibliotecas grandes pesquisam e abrem agora muito mais depressa.** As pesquisas de filmes, de séries e artistas e o Explore já não o fazem esperar, e o proprietário pode adicionar o e-mail de uma pessoa. [Veja as novidades](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: os filmes em falta e os pacotes de temporada são encontrados mais vezes.** A pesquisa experimenta os anos à volta do filme, o início de sessão único preenche o seu e-mail e as bibliotecas grandes continuam rápidas. [Veja as novidades](https://holyarrs.com/whats-new/)
 
 > Todos os posters, trailers e classificações no teu HolyArrs vêm de um servidor que eu próprio giro e pago, para que continue gratuito para toda a gente. Se o HolyArrs tornou a tua noite de cinema um pouco melhor, um patrocínio mantém as luzes acesas para todos nós 💛
 >

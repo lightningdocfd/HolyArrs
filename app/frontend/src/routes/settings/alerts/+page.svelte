@@ -118,7 +118,7 @@
 	}
 	onMount(() => {
 		void load();
-		void loadPack();
+		if (!emailOnly) void loadPack();
 	});
 
 	let kindChosen = $state(false);
@@ -215,6 +215,7 @@
 		if (!(await ask(t('settings.alerts.confirmRemove', { name: a.name }), { yes: t('ui.ask.remove'), danger: true }))) return;
 		try {
 			await api.del(`/alerts/${a.id}`);
+			toasts.push(t('settings.alerts.removed', { name: a.name }), 'ok');
 			await load();
 		} catch (err) {
 			toasts.push(t('settings.alerts.removeFailed'), 'fail', { body: message(err) });
@@ -338,7 +339,7 @@
 				<fieldset class="moments" data-testid="moments-{g.id}">
 					<legend class="label">{t('settings.alerts.whenToSend', { group: g.label })}</legend>
 					<p class="hint">{g.hint}</p>
-					<Button variant="plain" type="button" onclick={(e: MouseEvent) => (toggleGroup(g.moments, !all), changed(e.target))}>{all ? t('settings.alerts.none') : t('settings.alerts.all')}</Button>
+					<div class="moment-toggle"><Button variant="secondary" size="sm" type="button" onclick={(e: MouseEvent) => (toggleGroup(g.moments, !all), changed(e.target))}>{all ? t('settings.alerts.none') : t('settings.alerts.all')}</Button></div>
 					{#each g.moments as m (m)}
 						<label class="checkline">
 							<input type="checkbox" checked={form.moments.includes(m)} onchange={(e) => toggle(m, e.currentTarget.checked)} />
@@ -475,6 +476,9 @@
 		border: 0;
 		padding: 0;
 		margin: var(--s-5) 0 0;
+	}
+	.moment-toggle {
+		margin: var(--s-2) 0;
 	}
 	.bad-text {
 		color: var(--fail-text);

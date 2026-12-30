@@ -22,6 +22,7 @@ export interface ReportView {
 	title_kind: string;
 	year?: number;
 	poster?: string;
+	backdrop?: string;
 	album_id?: number;
 	album_name?: string;
 	season?: number;

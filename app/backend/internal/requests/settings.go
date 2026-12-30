@@ -439,6 +439,23 @@ var (
 	ErrPushoverKey = errors.New("a Pushover user key is 30 letters and numbers (on pushover.net, at the top of your dashboard)")
 )
 
+// FillEmail saves the email a sign-in provider sent, for a person who has none
+// and never took theirs out.
+func FillEmail(ctx context.Context, st *database.Store, userID int64, email string) error {
+	if !alerts.CheckAddress(email) {
+		return nil
+	}
+	may := true
+	if err := st.Read().QueryRowContext(ctx, mayFillEmailSQL, userID).Scan(&may); err != nil && !errors.Is(err, sql.ErrNoRows) || !may {
+		return err
+	}
+	// Somebody is signing in, so it doesn't wait behind an import.
+	return st.WriteCore(ctx, func(tx *sql.Tx) error {
+		_, err := tx.Exec(fillEmailSQL, userID, email)
+		return err
+	})
+}
+
 // ReadTargets reads where Alerts reach a person.
 func ReadTargets(ctx context.Context, db database.Querier, userID int64) (Targets, error) {
 	var t Targets

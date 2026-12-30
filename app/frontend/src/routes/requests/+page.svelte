@@ -237,7 +237,9 @@
 			if (!a) return;
 			tab = askTab(a);
 			selectedId = a.id;
-			void tick().then(() => document.querySelector(`[data-ask-id="${a.id}"]`)?.scrollIntoView({ block: 'center' }));
+			// Twice: cards never drawn yet stand at a guessed height, and the ones drawn by the first go move this one.
+			const show = () => document.querySelector(`[data-ask-id="${a.id}"]`)?.scrollIntoView({ block: 'center' });
+			void tick().then(() => (show(), requestAnimationFrame(() => requestAnimationFrame(show))));
 		});
 		void refreshInbox();
 		// People who do not manage the Library get a way back to the reports they sent, once they have sent one.
@@ -318,8 +320,8 @@
 	let reading = false;
 	$effect(() => {
 		if (!inbox.unread || reading) return;
+		// The unread ones can all be older than the messages loaded here (the newest 30): read them too, or the badge stays.
 		const unread = inbox.messages.filter((m) => !m.read_at);
-		if (!unread.length) return;
 		reading = true;
 		untrack(() => (fresh = new Set([...fresh, ...unread.flatMap((m) => (m.ask_id ? [m.ask_id] : []))])));
 		// Their alerts come from the bell (bell-feeds), on every page.
@@ -706,7 +708,7 @@
 
 	.member { min-width: 0; }
 	.cards { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-	.mc { --top: 170px; --gap: 10px; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; border-radius: var(--r-modal); background: #17181d; box-shadow: 0 0 0 1px var(--line), 0 12px 32px -16px color-mix(in srgb, var(--shade, #000) 60%, transparent); transition: opacity var(--dur-fast) var(--ease-out), box-shadow 300ms var(--ease-out); }
+	.mc { --top: 170px; --gap: 10px; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; border-radius: var(--r-modal); background: #17181d; box-shadow: 0 0 0 1px var(--line), 0 12px 32px -16px color-mix(in srgb, var(--shade, #000) 60%, transparent); transition: opacity var(--dur-fast) var(--ease-out), box-shadow 300ms var(--ease-out); content-visibility: auto; contain-intrinsic-size: auto 289px; }
 	.mc.waiting { opacity: 0.7; }
 	/* Opened from History's "Go to Requests": the card wears a ring. */
 	.mc.hl { box-shadow: 0 0 0 2px var(--text), 0 24px 48px -24px color-mix(in srgb, var(--shade, #000) 60%, transparent); }
@@ -765,7 +767,7 @@
 		.ask-rp { flex: none; margin-left: 0; }
 		.toolbar { flex-direction: column; align-items: stretch; }
 		.cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-		.mc { --top: 132px; }
+		.mc { --top: 132px; contain-intrinsic-height: auto 230px; }
 	}
 	@media (min-width: 560px) and (max-width: 767px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 767px) and (pointer: coarse) { .tabs { height: 46px; padding-block: 6px; border-radius: calc(15px * var(--radius-scale, 1)); } }

@@ -52,9 +52,8 @@
 		window.addEventListener('holyarrs:reauth', onReauth);
 		return () => window.removeEventListener('holyarrs:reauth', onReauth);
 	});
-	$effect(() => {
-		passwordFlow.settle();
-	});
+	onMount(() => passwordFlow.watchClosed(() => readOpen));
+	$effect(() => passwordFlow.settle());
 	let loaded = $state(false);
 	let loadError = $state('');
 	let movesError = $state('');
@@ -755,7 +754,7 @@
 	{/snippet}
 </Sheet>
 
-<Sheet bind:open={passwordFlow.pwSheet} title={passwordFlow.pwStale ? t('ui.confirm.confirmItSYou') : t('settings.move.setPasswordFirst')} size="sm">
+<Sheet bind:open={passwordFlow.pwSheet} onclose={() => (passwordFlow.resumeMove = false)} title={passwordFlow.pwStale ? t('ui.confirm.confirmItSYou') : t('settings.move.setPasswordFirst')} size="sm">
 	<PasswordCheck flow={passwordFlow} submit={t('settings.move.setPasswordMove')} oneCol />
 </Sheet>
 

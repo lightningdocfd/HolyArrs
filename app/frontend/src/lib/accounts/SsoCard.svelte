@@ -26,6 +26,7 @@
 		redirect_from_env?: boolean;
 		suggested_redirect_url: string;
 		allow_join: boolean;
+		ask_email: boolean;
 		groups_claim: string;
 		group_roles: string;
 		links: number;
@@ -41,6 +42,7 @@
 	let typedCred = $state(''); // The client secret as typed; cleared after a save that worked.
 	let publicClient = $state(false);
 	let allowJoin = $state(false);
+	let askEmail = $state(false);
 	let groupsClaim = $state('');
 	let groupRoles = $state('');
 	let proof = $state(''); // The owner's HolyArrs password, sent with every save.
@@ -71,6 +73,7 @@
 		issuer = v.issuer;
 		clientId = v.client_id;
 		allowJoin = v.allow_join;
+		askEmail = v.ask_email;
 		groupsClaim = v.groups_claim ?? '';
 		groupRoles = v.group_roles ?? '';
 		publicClient = !v.secret_set && !!v.issuer;
@@ -122,6 +125,7 @@
 				public_client: publicClient,
 				redirect_url: callback,
 				allow_join: allowJoin,
+				ask_email: askEmail,
 				groups_claim: groupsClaim.trim(),
 				group_roles: groupRoles.trim(),
 				confirm_everyone: confirmEveryone
@@ -223,6 +227,11 @@
 						<input type="checkbox" bind:checked={allowJoin} />
 						<span class="sw" aria-hidden="true"></span>
 						<span>{t('accounts.sso.allowJoin')}</span>
+					</label>
+					<label class="switch">
+						<input type="checkbox" bind:checked={askEmail} data-testid="sso-ask-email" />
+						<span class="sw" aria-hidden="true"></span>
+						<span>{t('accounts.sso.askEmail')}<br /><span class="hint">{t('accounts.sso.askEmailHint')}</span></span>
 					</label>
 					<Field id="sso-groups-claim" label={t('accounts.sso.groupsClaimLabel')} hint={t('accounts.sso.groupsClaimHint')}>
 						<input id="sso-groups-claim" class="input mono" bind:value={groupsClaim} maxlength="100" autocomplete="off" spellcheck="false" placeholder="groups" />

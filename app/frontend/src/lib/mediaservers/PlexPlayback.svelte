@@ -11,6 +11,7 @@
 	import Poster from '#lib/ui/Poster.svelte';
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import PlayDays from './PlayDays.svelte';
+	import { audioOnly, qualityLine } from './playback-quality.ts';
 	import StreamDetails from './StreamDetails.svelte';
 	import type { PlayDay } from './play-days.ts';
 	import type { ComponentProps } from 'svelte';
@@ -142,11 +143,13 @@
 		return method === 'unknown' ? t('mediafiles.copies.unknown') : t('settings.mediaServers.playback.method.' + method);
 	}
 
+	function playMethod(play: Play): string {
+		const label = methodLabel(play.method);
+		return play.method === 'transcode' && audioOnly(play.details) ? `${label} (${t('mediafiles.col.audio')})` : label;
+	}
+
 	function streamSummary(play: Play): string {
-		const source = play.details?.source_resolution?.toUpperCase() ?? '';
-		const output = play.details?.output_height ? play.details.output_height + 'p' : '';
-		const quality = [source, output].filter(Boolean).join(' → ');
-		return [methodLabel(play.method), quality, play.details?.hardware ? 'HW' : ''].filter(Boolean).join(' · ');
+		return [playMethod(play), qualityLine(play.details), play.details?.hardware ? 'HW' : ''].filter(Boolean).join(' · ');
 	}
 
 	function positionOf(play: Play): number {
@@ -359,7 +362,7 @@
 						<div>
 							<strong>{@render playTitle(play)}</strong>
 							{@render playedVersion(play)}
-							<p class="muted">{[play.person || t('mediafiles.copies.unknown'), play.device, play.server, methodLabel(play.method)].filter(Boolean).join(' · ')}</p>
+							<p class="muted">{[play.person || t('mediafiles.copies.unknown'), play.device, play.server, playMethod(play)].filter(Boolean).join(' · ')}</p>
 						</div>
 						<div class="details">
 							<time datetime={play.started_at}>{dateTime(play.started_at)}</time>

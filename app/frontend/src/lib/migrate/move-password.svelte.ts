@@ -56,6 +56,18 @@ export function createMovePassword(ctx: any) {
 		resumeMove = false;
 		if (ctx.step === 'choose') void ctx.runFlow.start();
 	}
+	/** Settings' password pop-up closed. Without an answer, a later check must not start this import. The confirm that was pressed is gone, so the cursor goes to Import, or to the step that started. */
+	function watchClosed(sheetOpen: () => boolean) {
+		const closed = () => {
+			if (!session.s.localRecent) resumeMove = false;
+			// Right at the close the browser can still name the field in the closed pop-up.
+			const at = document.activeElement;
+			if (sheetOpen() || (at && at !== document.body && !at.closest('dialog:not([open])'))) return;
+			document.getElementById(ctx.step === 'choose' ? 'move-primary' : 'move-step')?.focus();
+		};
+		window.addEventListener('holyarrs:reauth-closed', closed);
+		return () => window.removeEventListener('holyarrs:reauth-closed', closed);
+	}
 	/** The import stopped for a check. An owner who came in through Plex, Jellyfin or Emby can only pass it by signing in again, so that is all they are asked, with no password to invent first; anyone else sets a password. */
 	function needsFreshSignIn() {
 		mustSetPw = true;
@@ -75,6 +87,7 @@ export function createMovePassword(ctx: any) {
 		setFirstPw,
 		settle,
 		waitForCheck,
+		watchClosed,
 		needsFreshSignIn,
 		get pwA() { return pwA; },
 		set pwA(v) { pwA = v; },

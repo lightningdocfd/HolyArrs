@@ -469,3 +469,19 @@ func MarkRead(ctx context.Context, st *database.Store, userID int64) error {
 		return err
 	})
 }
+
+// MarkTheseRead marks the named messages read. Ids of someone else's messages
+// change nothing.
+func MarkTheseRead(ctx context.Context, st *database.Store, userID int64, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	list, err := json.Marshal(ids)
+	if err != nil {
+		return err
+	}
+	return st.Write(ctx, func(tx *sql.Tx) error {
+		_, err := tx.Exec(markTheseReadSQL, database.FormatTime(time.Now()), userID, string(list))
+		return err
+	})
+}

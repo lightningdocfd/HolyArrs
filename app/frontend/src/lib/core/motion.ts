@@ -89,15 +89,19 @@ export const inView: Action<HTMLElement, boolean | undefined> = (node, on) => {
 	if (on === false) return {};
 	const active = typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
 	const back = active && active !== document.body ? active : dropped;
+	const popup = node.closest?.('dialog');
 	const frame = requestAnimationFrame(() => askInView(node));
 	return {
 		destroy: () => {
 			cancelAnimationFrame(frame);
 			if (!back || back === document.body) return;
-			requestAnimationFrame(() => {
+			const give = () => requestAnimationFrame(() => {
 				const now = document.activeElement;
 				if (back.isConnected && (!now || now === document.body || node.contains(now))) back.focus?.();
 			});
+			// In a pop-up over the page, the page takes no cursor until the pop-up has finished closing.
+			if (popup?.open && !popup.contains(back)) popup.addEventListener('close', give, { once: true });
+			else give();
 		}
 	};
 };

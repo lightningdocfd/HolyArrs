@@ -21,7 +21,6 @@
 	import { serverWords } from '#lib/core/i18n/server-words.ts';
 	import { freshAsk } from '#lib/backups/index.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
-	import { goto } from '$app/navigation';
 
 	// How a backup was made, in the picked language; an unknown kind as sent.
 	const kindWord = (kind: string) => {
@@ -71,19 +70,16 @@
 	}
 	onMount(load);
 
-	// A backup file is the whole database: downloading it is a risky action, so a sign-in older than 10 minutes is asked for the password first (the box above the page), then Download works.
+	// A backup file is the whole database: downloading it is a risky action, so a sign-in older than 10 minutes is asked for the password first (Settings asks in a pop-up), then Download works.
 	function download(e: MouseEvent) {
 		if (!askFresh()) return;
 		e.preventDefault();
 	}
 
-	// Asks for a fresh password (or to set one first) and says so in a toast, so the click is never silent. Returns true when it asked.
+	// Asks for a fresh password (or to set one first), so the click is never silent. Returns true when it asked.
 	function askFresh(): boolean {
-		const need = freshAsk(session.s);
-		if (!need) return false;
+		if (!freshAsk(session.s)) return false;
 		window.dispatchEvent(new CustomEvent('holyarrs:reauth', { detail: { method: 'POST' } }));
-		if (need === 'set') toasts.push(t('settings.layout.setPasswordFirst'), 'warn', { body: t('settings.layout.setPasswordDesc'), action: { label: t('settings.layout.setPasswordLabel'), run: () => void goto(to('/account')) } });
-		else toasts.push(t('settings.layout.confirmPasswordLabel'), 'info', { body: t('settings.layout.confirmPasswordDesc') });
 		return true;
 	}
 

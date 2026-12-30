@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Esponsò"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.25: gwo bibliyotèk yo chèche epi louvri pi vit anpil.** Rechèch fim, rechèch seri ak atis, ansanm ak Eksplore pa fè w tann ankò, epi mèt la ka ajoute imel yon moun. [Gade sa ki nouvo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.26: fim ki manke yo ak pakè sezon yo jwenn pi souvan.** Rechèch la eseye ane ki toupre ane fim nan, koneksyon inik la ranpli imel ou, epi gwo bibliyotèk yo rete rapid. [Gade sa ki nouvo](https://holyarrs.com/whats-new/)
 
 > Chak afich, chak bann anons ak chak evalyasyon nan HolyArrs ou soti sou yon sèvè mwen jere epi mwen peye ak pwòp lajan mwen, konsa li rete gratis pou tout moun. Si HolyArrs fè sware fim ou yo yon ti jan pi bèl, yon esponsò ede kenbe limyè a limen pou nou tout 💛
 >

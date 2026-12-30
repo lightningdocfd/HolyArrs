@@ -238,7 +238,7 @@
 {#if phone}
 	<Sheet bind:open={alertsPanel.open} title={t('alerts.panel.title')} size="sm">
 		<div class="sheet-body">
-			{#if alertsPanel.open && toasts.past.length}<div class="tools"><button type="button" class="clear" onclick={() => toasts.forgetAll()}>{t('alerts.panel.clearAll')}</button></div>{/if}
+			{#if alertsPanel.open && toasts.past.length}<div class="tools"><button type="button" class="clear" onclick={() => toasts.clearAll()}>{t('alerts.panel.clearAll')}</button></div>{/if}
 			<!-- Rows only while open, so a closed sheet adds no second copy of each alert's text. -->
 			{#if alertsPanel.open}{@render rows()}{/if}
 		</div>
@@ -247,7 +247,7 @@
 	<div class="panel" role="dialog" aria-label={t('alerts.panel.title')} tabindex="-1" style:left="{left}px" bind:this={box}>
 		<div class="head">
 			<strong>{t('alerts.panel.title')}</strong>
-			{#if toasts.past.length}<button type="button" class="clear" onclick={() => toasts.forgetAll()}>{t('alerts.panel.clearAll')}</button>{/if}
+			{#if toasts.past.length}<button type="button" class="clear" onclick={() => toasts.clearAll()}>{t('alerts.panel.clearAll')}</button>{/if}
 		</div>
 		<!-- One scroll area for Needs attention and Recent: many pinned rows would otherwise push the panel past its height and be cut off. -->
 		<div class="scroll">{@render rows()}</div>
@@ -300,7 +300,7 @@
 	.mono { font-family: ui-monospace, Consolas, monospace; font-weight: 400; color: var(--text-muted); font-size: 12px; }
 	.tlist { display: flex; flex-direction: column; padding: 0 2px; }
 	.lb { padding: 12px 10px 4px; font: var(--t-footnote); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--text-muted); }
-	.tr { flex: none; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 7px 4px 7px 10px; border-top: 1px solid color-mix(in srgb, var(--text) 5%, transparent); border-radius: 0; }
+	.tr { flex: none; display: flex; align-items: center; gap: 10px; min-height: 42px; padding-block: 7px; padding-inline: 10px 4px; border-top: 1px solid color-mix(in srgb, var(--text) 5%, transparent); border-radius: 0; }
 	.lb + .tr { border-top: 0; }
 	.tr:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
 	.tr.pr { gap: 10px; }

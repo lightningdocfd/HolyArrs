@@ -128,6 +128,8 @@
 	let heard = $state(0);
 	let clock = $state(0);
 	$effect(() => {
+		if (!adopting && !scanning) return;
+		clock = Date.now();
 		const iv = setInterval(() => (clock = Date.now()), 1000);
 		return () => clearInterval(iv);
 	});

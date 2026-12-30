@@ -178,6 +178,7 @@ func (im *Importer) ReplaceTaken(ctx context.Context, slotID, downloadID int64, 
 	var ti mediafiles.Title
 	_ = database.Get(ctx, db, "titles", item.TitleID, &ti)
 	im.noteAside(ctx, ti.ID, f.ID, rel, heldRel, false, by)
+	im.dropKeptUnpack(context.WithoutCancel(ctx), downloadID)
 	if im.OnImported != nil {
 		im.OnImported(ctx, downloadID)
 	}

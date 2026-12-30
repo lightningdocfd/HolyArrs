@@ -42,6 +42,8 @@
 
 <svelte:head><title>{t('downloads.page.historyTitle')}</title></svelte:head>
 
+<!-- One heading in both tabs, so a screen reader says which page this is. -->
+<h1 class="sr-only">{t('downloads.hpage.history')}</h1>
 {#if followed > 0}
 	<div class="tabs"><SegmentedControl fit label={t('downloads.hpage.view')} value={tab} onchange={pick} options={[{ value: 'history', label: t('downloads.hpage.history') }, { value: 'groups', label: t('downloads.hpage.groups') }]} testid="history-tabs" /></div>
 {/if}
@@ -54,5 +56,5 @@
 <style>
 	/* The details panel pins 16px under the top of the window. */
 	.hist { --topbar: 16px; }
-	.tabs { margin-bottom: 12px; display: flex; }
+	.tabs { margin: 4px 0 12px; display: flex; }
 </style>

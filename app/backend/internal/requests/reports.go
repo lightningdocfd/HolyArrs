@@ -71,6 +71,7 @@ type ReportView struct {
 	TitleKind string    `json:"title_kind"` // movie, show, artist
 	Year      *int      `json:"year,omitempty"`
 	Poster    string    `json:"poster,omitempty"`
+	Backdrop  string    `json:"backdrop,omitempty"`
 	AlbumID   *int64    `json:"album_id,omitempty"`
 	AlbumName string    `json:"album_name,omitempty"`
 	Season    *int      `json:"season,omitempty"`
@@ -435,7 +436,7 @@ func (s *Service) ReportViews(ctx context.Context, where string, args ...any) ([
 			_ = db.QueryRowContext(ctx, reportViewsSQL2, r.TitleID).Scan(&n)
 			versions[r.TitleID] = n
 		}
-		v := ReportView{ID: r.ID, CreatedAt: r.CreatedAt, TitleID: r.TitleID, TitleName: t.Name, TitleKind: t.Kind, Year: t.Year, Rating: t.Rating,
+		v := ReportView{ID: r.ID, CreatedAt: r.CreatedAt, TitleID: r.TitleID, TitleName: t.Name, TitleKind: t.Kind, Year: t.Year, Backdrop: t.Backdrop, Rating: t.Rating,
 			AlbumID: r.AlbumID, Season: r.Season, ItemID: r.ItemID, VersionID: r.VersionID, FileID: r.FileID, Kind: r.Kind, KindLabel: ReportKindLabels[r.Kind],
 			Note: r.Note, State: r.State, StateLabel: ReportStateLabels[r.State], MadeBy: who(r.MadeBy), ClosedBy: who(r.ClosedBy), ClosedAt: r.ClosedAt, Reply: r.Reply}
 		if len(t.Artwork) > 0 {

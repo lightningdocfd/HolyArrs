@@ -81,6 +81,7 @@ If the downloader sees the folder under another name, add a path pair under **Pa
 | You see | Cause | Fix |
 |---|---|---|
 | **Each import makes a full copy** on a Library folder | Downloads and media are on different mounts or filesystems | Mount one parent folder, as above. Already set up? See [Move to one data folder](../library/move-to-one-folder.md) |
+| **Could not check hardlinks** on a Library folder | The download folder is not there, or HolyArrs cannot write in it | Check the folder named below the state, then select **Check again**. See [Library folders](../library/folders.md#if-it-does-not-work) |
 | **Folder not found** | The path is wrong, or its drive or share is not mounted | Use the path inside the container; mount the drive, then restart the container |
 | **Cannot write here** | `PUID` cannot write, or the volume is read-only (`:ro`) | Fix ownership; remove `:ro` and recreate the container |
 | A folder is not found | You typed the host path | Type the container path, such as `/data/media/movies` |
@@ -94,7 +95,7 @@ If the downloader sees the folder under another name, add a path pair under **Pa
 |---|---|
 | Folder exists | **Folder not found** (folder is not used) |
 | HolyArrs can write a test file | **Cannot write here** (folder is not used) |
-| Hardlink from each active downloader folder | **Each import makes a full copy** (warning) |
+| Hardlink from each active downloader folder | **Each import makes a full copy** (warning), or **Could not check hardlinks** (warning) when no test file could be made there |
 | At least 100 MB free | Low space note |
 
 Test files are removed after the check. **Check again** reruns it.

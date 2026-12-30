@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -17,8 +18,13 @@ import (
 
 func (f *fakeOIDC) userinfo(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
-	sub, name, groups := f.infoSub, f.infoName, f.infoGroups
+	f.infoAsked++
+	sub, name, groups, more, hangs := f.infoSub, f.infoName, f.infoGroups, f.infoClaims, f.infoHangs
 	f.mu.Unlock()
+	if hangs {
+		<-r.Context().Done()
+		return
+	}
 	if r.Header.Get("Authorization") != "Bearer <discarded>" || sub == "" {
 		http.Error(w, "no", http.StatusUnauthorized)
 		return
@@ -28,6 +34,7 @@ func (f *fakeOIDC) userinfo(w http.ResponseWriter, r *http.Request) {
 	if groups != nil {
 		out["groups"] = groups
 	}
+	maps.Copy(out, more)
 	_ = json.NewEncoder(w).Encode(out)
 }
 

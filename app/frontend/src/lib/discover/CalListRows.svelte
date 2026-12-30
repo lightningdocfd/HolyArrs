@@ -222,7 +222,7 @@
 	.lay1 .pic { width: 128px; height: 72px; border-radius: calc(10px * var(--radius-scale, 1)); }
 	.lay1 .time, .lay1 .net { display: none; }
 	.lay1 .tp { display: inline; }
-	.lay1 .none { display: block; margin: -6px 0 0 78px; color: var(--text-faint); font: var(--t-footnote); }
+	.lay1 .none { display: block; margin: -6px 0 0 78px; color: var(--text-muted); font: var(--t-footnote); }
 	.lay1 .none i { display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--surface-3); vertical-align: 1px; }
 	.lay1 .ph { grid-column: 1 / -1; height: calc(var(--n) * 89px - 1px); }
 

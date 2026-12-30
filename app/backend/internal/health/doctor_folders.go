@@ -17,7 +17,7 @@ import (
 type Folder struct {
 	Role  string // "movie library", "show library", "music library", "downloads"
 	Path  string
-	State string // ok, missing, read_only, no_hardlink, low_space, slow
+	State string // ok, missing, read_only, no_hardlink, unknown, low_space, slow
 	Owner string // uid:gid, empty when unknown
 	Free  int64  // bytes, -1 when unknown
 	// Linked says a hardlink from a download folder was tried.
@@ -35,6 +35,7 @@ var doctorLabel = map[string]string{
 	"missing":     "missing",
 	"read_only":   "not writable",
 	"no_hardlink": "without hardlinks",
+	"unknown":     "not checked for hardlinks",
 	"low_space":   "low on space",
 	"slow":        "not checked (slow to answer)",
 }
@@ -47,7 +48,7 @@ func (f Folder) Check(uid, gid int) Check {
 		facts = append(facts, "owner "+f.Owner)
 	}
 	switch f.State {
-	case "ok", "no_hardlink", "low_space":
+	case "ok", "no_hardlink", "unknown", "low_space":
 		facts = append(facts, "writable")
 		if f.Free >= 0 {
 			facts = append(facts, Size(f.Free)+" free")
@@ -78,6 +79,10 @@ func (f Folder) Check(uid, gid int) Check {
 		c.Status = StatusWarn
 		c.Text += "; no hardlinks from downloads, files will be copied"
 		c.Fix = "put downloads and the Library under one mount on one disk (for example /data/downloads and /data/media) so files are hardlinked, not copied"
+	case "unknown":
+		c.Status = StatusWarn
+		c.Text += "; hardlinks from downloads could not be tested: " + f.Reason
+		c.Fix = "check that the download folder is there and that HolyArrs can write in it, then run holyarrs doctor again"
 	case "low_space":
 		c.Status = StatusWarn
 		c.Fix = "free up space on the disk that holds " + f.Path
@@ -180,7 +185,7 @@ func CheckFolders(ctx context.Context, db database.Lister, savePath string, budg
 
 // Summary is the one start-up line, such as "folders: 4 ok, 1 not writable".
 func Summary(fs []Folder) string {
-	order := []string{"ok", "missing", "read_only", "no_hardlink", "low_space", "slow"}
+	order := []string{"ok", "missing", "read_only", "no_hardlink", "unknown", "low_space", "slow"}
 	n := map[string]int{}
 	for _, f := range fs {
 		n[f.State]++
