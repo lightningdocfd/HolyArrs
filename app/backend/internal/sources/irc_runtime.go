@@ -316,10 +316,12 @@ func (r *IRCRuntime) start(ctx context.Context, id int64, n IRCNetwork, print st
 	r.names[id] = n.Name
 	r.mu.Unlock()
 	r.loadRules(ctx, c)
-	c.done = r.Registry.Go(cctx, jobs.Loop{Name: fmt.Sprintf("irc_%d", id), Label: "IRC " + n.Name, Run: c.run})
+	// Locked across the launch, so a loop that is already connecting is never
+	// missing from the running networks.
 	r.mu.Lock()
+	defer r.mu.Unlock()
+	c.done = r.Registry.Go(cctx, jobs.Loop{Name: fmt.Sprintf("irc_%d", id), Label: "IRC " + n.Name, Run: c.run})
 	r.nets[id] = c
-	r.mu.Unlock()
 }
 
 // stopAll stops every connection and waits for them.
