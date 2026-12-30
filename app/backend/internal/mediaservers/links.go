@@ -75,7 +75,7 @@ func (l *Linker) WatchLinks(ctx context.Context, titleID int64) ([]WatchLink, er
 		return nil, err
 	}
 	out := []WatchLink{}
-	ids := showIDs(t.SourceIDs)
+	ids := showIDs(t.TrustedIDs())
 	if (t.Kind != "movie" && t.Kind != "show") || len(ids) == 0 {
 		return out, nil
 	}

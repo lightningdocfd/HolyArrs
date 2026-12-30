@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { FromPlugin } from '#lib/plugins/index.ts';
-	import { firstField } from '#lib/ui/sheet-form.ts';
+	import { firstField, formOpenings } from '#lib/ui/sheet-form.ts';
 	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { ltr, t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { serverWords } from '#lib/core/i18n/server-words.ts';
@@ -40,6 +40,7 @@
 
 	let editing = $state<SourceView | null>(null);
 	let formOpen = $state(false); // `editing` is let go only once the sheet has closed
+	const forms = formOpenings(() => formOpen, () => form);
 	let isNew = $state(false);
 	let form = $state<SourceForm>(emptyForm());
 	let busy = $state(false);
@@ -174,6 +175,8 @@
 	function startAdd() {
 		// A new site can have come since this page was opened.
 		void readSites();
+		forms.opened();
+		busy = false;
 		isNew = formOpen = true;
 		editing = { id: 0, name: '' } as SourceView;
 		form = emptyForm();
@@ -182,6 +185,8 @@
 	}
 
 	function startChange(s: SourceView) {
+		forms.opened();
+		busy = false;
 		isNew = false;
 		editing = s;
 		form = formFrom(s);
@@ -229,19 +234,25 @@
 		if (!formOpen) return;
 		busy = true;
 		formError = '';
+		const sent = forms.sent();
+		const name = form.name.trim();
 		try {
 			const body = formBody(form);
 			const saved = isNew ? await api.post<SourceView>('/sources', body) : await api.put<SourceView>(`/sources/${editing!.id}`, body);
 			toasts.push(t('settings.sources.saved', { name: saved.name }), 'ok');
 			forgetTags();
-			formOpen = false;
+			if (sent.shown()) formOpen = false;
 			await load();
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			const now = sources.find((s) => s.id === saved.id);
+			if (now && !busy && editing?.id === now.id && sent.reopened()) startChange(now);
 			// A changed Source is tested again, so its state never rests on an old test.
 			await test(saved);
 		} catch (err) {
-			formError = message(err);
+			if (sent.shown()) formError = message(err);
+			else toasts.push(t('ui.form.saveFailed', { name }), 'fail', { body: message(err) });
 		} finally {
-			busy = false;
+			if (sent.latest()) busy = false;
 		}
 	}
 

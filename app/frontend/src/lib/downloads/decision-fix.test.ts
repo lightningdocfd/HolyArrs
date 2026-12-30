@@ -96,6 +96,25 @@ describe('decision fix', () => {
 		expect(decisionFix(dec({ why: 'ran_out', reason: 'no other Release passed the Pick rules' }))).toBe('search');
 		expect(reasonKind(dec({ why: 'taken', reason: 'x' }))).toBe('taken');
 	});
+	it('leads a file a check held with another Release, and keeps Import this file first on a movie', () => {
+		for (const reason of ['the file holds no audio track', 'inspected audio does not establish every language required by this Version; choose a suitable copy or review the requirement']) {
+			for (const kind of ['show', 'artist']) expect(decisionFix(dec({ kind, reason, import_folder: '/dl/x' }))).toBe('hand');
+			expect(decisionFix(dec({ reason, import_file: 'a.mkv' }))).toBe('import');
+		}
+	});
+	it('leads a download a plugin held with Import again, whatever words the plugin used', () => {
+		for (const words of ['', ': checker: 2 tracks short', ': checker: HOLYARRS_SAVE_PATH is not set', ': checker: worse than the copy in place']) {
+			const reason = `Held for review by a plugin${words}.`;
+			for (const kind of ['movie', 'show', 'artist']) expect(decisionFix(dec({ kind, reason, import_folder: '/dl/x' }))).toBe('again');
+			// A movie's one video keeps Import this file in front, with Import again beside it.
+			expect(decisionFix(dec({ reason, import_file: 'a.mkv' }))).toBe('import');
+			expect(importAgainBeside(dec({ reason, import_file: 'a.mkv' }), 'import')).toBe(true);
+			// A held album or season is imported whole.
+			expect(packImportAgain([dec({ kind: 'artist', reason }), dec({ kind: 'artist', reason })])).toBe(true);
+			expect(canImportAgain(dec({ reason, download_id: undefined }))).toBe(false);
+		}
+		expect(canImportAgain(dec({ kind: 'show', reason: 'the file could not be placed: /dl/held for review by a plugin.mkv' }))).toBe(false);
+	});
 	it('offers Import again for a reason the person fixes outside HolyArrs', () => {
 		const pair = "HolyArrs can't find the downloaded file where the Downloader says it is; check the path pair in Settings › Downloaders and that the download folder is mounted, then import again";
 		const read = 'HolyArrs may not read the downloaded file; give the user HolyArrs runs as (PUID and PGID) read access to the file and the folder it is in, then import again';

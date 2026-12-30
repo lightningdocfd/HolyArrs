@@ -1023,3 +1023,33 @@ func TestMoveFourKCopyIntoALookOnlyLibraryFolder(t *testing.T) {
 		t.Fatal("the main copy of an unmonitored movie is kept up to date")
 	}
 }
+
+// A 4K app's file that is one half of the movie is not linked as the 4K
+// copy: the 4K Version waits in Review, and both halves stay.
+func TestFourKLeavesASplitCopy(t *testing.T) {
+	l, fourKFile, _ := fourKLabIn(t, false, "", "The.Matrix.1999.2160p.cd1.mkv", "The Matrix (1999)")
+	cd2 := filepath.Join(filepath.Dir(fourKFile), "The.Matrix.1999.2160p.cd2.mkv")
+	if err := os.WriteFile(cd2, []byte("half"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mv := l.move(t, Choices{})
+	if mv.State != "done" {
+		t.Fatalf("move %+v", mv)
+	}
+	got := lineOf(t, mv.Report, "title:movie:tmdb:603")
+	if !strings.Contains(got.Detail, "no file was linked: the movie is in more than one file") {
+		t.Fatalf("title line %+v", got)
+	}
+	var state string
+	if err := l.st.Read().QueryRow("SELECT s.state FROM slots s JOIN versions v ON v.id = s.version_id WHERE v.four_k = 1 AND s.file_id IS NULL").Scan(&state); err != nil {
+		t.Fatal(err)
+	}
+	if state != "needs_a_decision" {
+		t.Fatalf("4K slot %s", state)
+	}
+	for _, p := range []string{fourKFile, cd2} {
+		if _, err := os.Stat(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

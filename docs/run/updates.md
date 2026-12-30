@@ -34,6 +34,8 @@ A newer version also shows as a health warning. A failed check shows only under 
 
 If something goes wrong, the screen says what, and HolyArrs stays on the version you have. A new version that does not start is left again by itself, which can take a few minutes. If it had already changed your data but stopped before it did anything with it, the older version puts the data from before the update back too. The newer data stays in the backups folder. Otherwise the older version asks first, on [the page for an older image](#if-you-updated-the-image). With **Settings > Backups > How often** on **Off**, there may be no backup left to offer, and a copy made for the update can go back without asking.
 
+A new version that cannot find or read the [master key file](backups.md#save-the-master-key) does not go back. It shows a page that says what is wrong, and waits. Once the file can be read, HolyArrs stops, and the container's restart policy starts it again on the new version. Without a restart policy, start it yourself.
+
 A version you went back from never installs by itself again, not on **Automatic** either. **Update** stays there for when you want it after all.
 
 There is no **Update** button with `HOLYARRS_UPDATES=off` on the container, or with **Tell me about new versions** off. Then update the image.

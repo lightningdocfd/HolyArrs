@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: aplikasi AI membaca kalendar anda dengan lebih baik.** Import meninggalkan tajuk selagi pemacunya tidak dipasang, artis yang ditambah menggunakan folder yang sudah ada, dan satu nama pelik tidak lagi menyembunyikan hasil pengindeks. [Lihat perkara baharu](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: siri tidak lagi bercampur dengan siri lain.** Nombor ID yang disalin tidak lagi meminjam nama siri lain, pek musim seperti E01-E16 mengira setiap episod, dan muat turun yang menunggu menyatakan sebabnya. [Lihat perkara baharu](https://holyarrs.com/whats-new/)
 
 > Setiap poster, treler dan skor dalam HolyArrs anda datang daripada pelayan yang saya jalankan dan bayar sendiri, supaya ia kekal percuma untuk semua orang. Jika HolyArrs menjadikan malam menonton filem anda sedikit lebih baik, seorang penaja membantu menghidupkan lampu untuk kita semua 💛
 >

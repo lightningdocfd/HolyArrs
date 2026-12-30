@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: AI-apps lezen je agenda beter.** Importeren slaat titels over zolang hun schijf niet gemount is, een toegevoegde artiest gebruikt de map die er al is, en één vreemde naam verbergt de resultaten van een indexer niet meer. [Wat is er nieuw](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: series worden niet meer met andere series verward.** Een gekopieerd ID-nummer leent niet langer de naam van een andere serie, seizoenspakketten zoals E01-E16 tellen elke aflevering mee, en een wachtende download zegt waarom. [Wat is er nieuw](https://holyarrs.com/whats-new/)
 
 > Elke poster, trailer en score in je HolyArrs komt van een server die ik zelf draai en betaal, zodat het voor iedereen gratis blijft. Heeft HolyArrs je filmavond een beetje beter gemaakt? Met een sponsor blijven de lichten aan voor ons allemaal 💛
 >

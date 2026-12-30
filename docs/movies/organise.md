@@ -29,6 +29,8 @@ You should see the movies in **Library** with their files present.
 
 A folder name with a TMDB number, such as `Heat (1995) {tmdb-949}`, always matches that movie. The biggest video in each folder becomes the movie's file. Samples are left out.
 
+A movie in two or more files, such as `cd1` and `cd2`, comes in without a file: HolyArrs keeps one file for a movie, and half of it is not the movie. The files stay where they are, and the movie waits under **Review** on [Movie downloads](downloads.md#settle-a-movie-in-review). Choose another release there, or join the files yourself and bring the joined file in with **Import files by hand**. A [look-only Library folder](../library/folders.md#look-only-folders) takes neither: put the joined file in the movie's folder yourself, in place of the parts, and the next Library scan links it. To drop the search, press **Stop looking**.
+
 This tree adopts cleanly:
 
 ```
@@ -46,6 +48,8 @@ Movies/
 3. Press **Rename**.
 
 You should see the new names on the movie page. If anything changed since the preview opened, HolyArrs renames nothing and shows a fresh preview.
+
+Sound files named like a video, such as `Movie.ger.ac3` next to `Movie.mkv`, get its new name too and keep their language. If the new name is taken, that file stays and the preview says why. In a folder shared with other titles, only names with a known ending move; see [Audio versions](../library/audio-versions.md).
 
 A rename also renames a movie's folder when it no longer matches the folder pattern, and the rest of the folder goes with it. The preview shows the new folder before anything moves. A folder shared with other movies keeps its name. So does one whose new name is already taken, or one that holds another video or a link.
 
@@ -71,7 +75,7 @@ What belonged to the wrong movie goes: your own title, extra search words, score
 ## Delete a movie
 
 :::caution
-**Also delete its files** moves files to the holding folder. HolyArrs removes them for good after 7 days by default.
+**Also delete its files** moves files to the holding folder, with the subtitles and sound files beside them. HolyArrs removes them for good after 7 days by default.
 
 With **Settings > Naming > Delete files at once** on, deleted and replaced files skip the holding folder and are removed for good, with no way to take them back. It is off by default.
 :::

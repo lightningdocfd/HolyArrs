@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { changed, firstField } from '#lib/ui/sheet-form.ts';
+	import { changed, firstField, formOpenings } from '#lib/ui/sheet-form.ts';
 	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { SkSettings } from '#lib/ui/sk/index.ts';
@@ -43,6 +43,7 @@
 	// The add or change form.
 	let editing = $state<AlertView | null>(null);
 	let formOpen = $state(false); // `editing` is let go only once the sheet has closed
+	const forms = formOpenings(() => formOpen, () => form);
 	let isNew = $state(false);
 	let form = $state({
 		name: '',
@@ -138,6 +139,8 @@
 	}
 
 	function startAdd() {
+		forms.opened();
+		busy = false;
 		isNew = formOpen = true;
 		const kind: Kind = emailOnly ? 'email' : 'discord';
 		kindChosen = emailOnly;
@@ -147,6 +150,8 @@
 	}
 
 	function startChange(a: AlertView) {
+		forms.opened();
+		busy = false;
 		isNew = false;
 		editing = a;
 		form = alertForm(a);
@@ -167,17 +172,24 @@
 		if (!formOpen) return;
 		busy = true;
 		formError = '';
+		const sent = forms.sent();
+		const name = form.name;
+		const id = editing?.id;
 		try {
 			const body = { ...form, smtp_port: Number(form.smtp_port) };
 			if (isNew) await api.post('/alerts', body);
 			else await api.put(`/alerts/${editing!.id}`, body);
-			toasts.push(t('settings.alerts.saved', { name: form.name }), 'ok');
-			formOpen = false;
+			toasts.push(t('settings.alerts.saved', { name }), 'ok');
+			if (sent.shown()) formOpen = false;
 			await load();
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			const now = all.find((a) => a.id === id);
+			if (now && !busy && editing?.id === now.id && sent.reopened()) startChange(now);
 		} catch (err) {
-			formError = message(err);
+			if (sent.shown()) formError = message(err);
+			else toasts.push(t('ui.form.saveFailed', { name }), 'fail', { body: message(err) });
 		} finally {
-			busy = false;
+			if (sent.latest()) busy = false;
 		}
 	}
 

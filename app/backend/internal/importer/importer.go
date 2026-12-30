@@ -192,7 +192,7 @@ func showFolder(ns mediafiles.NamingSettings, stored, name string, year int, ids
 	if f := safeFolder(stored); f != "" {
 		return f
 	}
-	return mediafiles.ShowFolderIn(ns, mediafiles.NameFacts{Title: name, Year: year, TMDB: ids["tmdb"], TVDB: ids["tvdb"], IMDB: ids["imdb"]})
+	return mediafiles.ShowFolderIn(ns, mediafiles.NameFacts{Title: name, Year: year, TMDB: ids["tmdb"], TVDB: ids["tvdb"], TVmaze: ids["tvmaze"], IMDB: ids["imdb"]})
 }
 
 // movieFolder is the folder a movie's file goes in, relative to its

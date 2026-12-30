@@ -3137,6 +3137,11 @@
 	"server.library.deleted-files-of": "Deleted {held} files of {name}",
 	"server.migrate.only-the-owner-can-make-admins": "only the owner can make admins",
 	"server.migrate.you-don-t-have-this-permission": "you don't have this permission yourself, so it is not given",
+	"server.downloads.send-abandoned-inspect-the-downloader-before": "send abandoned; inspect the Downloader before choosing another Release",
+	"server.sources.automatic-downloads-are-off": "automatic downloads are off",
+	"server.sources.no-torrent-downloader-is-set-up": "no torrent Downloader is set up",
+	"server.sources.no-usenet-downloader-is-set-up": "no Usenet Downloader is set up",
+	"server.sources.the-search-stopped-before-it-finished": "the search stopped before it finished",
 	"server.migrate.nothing-is-added-to-it-looks": "nothing is added to {folder}: it looks like its drive or share is not mounted. If the folder is right as it is, add it or select Use this drive in Settings › Libraries, then import again",
 	"server.migrate.it-looks-like-the-drive-or": "it looks like the drive or share of {library} is not mounted; once it is, add the 4K copy on the title page",
 	"server.accounts.sign-in-to-change-a-key-line": "sign in to change a key; a key cannot change one",
@@ -3200,5 +3205,6 @@
 	"server.sources.paste-only-the-key-itself-not": "paste only the key itself, not a whole link or cookie",
 	"server.sources.needs-your-browser-cookie": "{name} needs your browser cookie",
 	"server.sources.needs-your-user-id-and-your": "{name} needs your user id and your passkey",
-	"server.sources.couldn-t-get-the-list-of": "couldn't get the list of sites; check that HolyArrs can reach the internet"
+	"server.sources.couldn-t-get-the-list-of": "couldn't get the list of sites; check that HolyArrs can reach the internet",
+	"server.importer.the-movie-is-in-files-and-2": "the movie is in {n} files, and HolyArrs keeps one file for a movie"
 }

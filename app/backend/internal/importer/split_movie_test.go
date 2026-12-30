@@ -39,6 +39,10 @@ func TestOtherPart(t *testing.T) {
 		{"M dvd", "M dvd2", false},
 		{"M cd0", "M cd1", false},
 		{"moviecd1", "moviecd2", true},
+		{"M.DVD5", "M.DVD9", false},
+		{"M dvd-5", "M dvd-9", false},
+		{"M.DVD9.CD1", "M.DVD9.CD2", true},
+		{"M dvd1", "M dvd2", true},
 		{"M cd - 1", "M cd - 2", true},
 		{"M.p1", "M.p2", true},
 		{"M part a cd1", "M part a cd2", true},
@@ -322,5 +326,37 @@ func TestWatchPassLeavesASplitMovie(t *testing.T) {
 				t.Fatalf("taken %v, want %v", got, c.taken)
 			}
 		})
+	}
+}
+
+func TestNamePart(t *testing.T) {
+	for _, c := range []struct {
+		name, base string
+		n          int
+	}{
+		{"The Hunger Games: Mockingjay - Part 1", "hunger games mockingjay", 1},
+		{"Dune: Part Two", "dune", 2},
+		{"The Godfather Part II", "godfather", 2},
+		{"Der Film - Teil 2", "der film", 2},
+		{"Heat", "heat", 0},
+		{"The Part Played", "part played", 0},
+		{"History of the World Part", "history of the world part", 0},
+		{"Part 2010", "part 2010", 0},
+	} {
+		if base, n := NamePart(c.name); base != c.base || n != c.n {
+			t.Errorf("NamePart(%q) = %q %d, want %q %d", c.name, base, n, c.base, c.n)
+		}
+	}
+}
+
+// Only a video that NamedAsPart lets through can be found to be a part.
+func TestNamedAsPart(t *testing.T) {
+	for video, want := range map[string]bool{
+		"/m/Heat (1995)/Heat.cd1.avi": true, "/m/Heat (1995)/CD2/heat.avi": true, "/m/Heat pt 1.mkv": true, "/m/Heat part b.mkv": true, "/m/Heat p2.mkv": true,
+		"/m/Heat (1995)/Heat.1080p.mkv": false, "/m/Heat (1995).mkv": false, "/m/Party (1996)/Party.mkv": false, "/cd1/Heat (1995)/Heat.mkv": false,
+	} {
+		if got := NamedAsPart(video); got != want {
+			t.Errorf("NamedAsPart(%q) = %v, want %v", video, got, want)
+		}
 	}
 }

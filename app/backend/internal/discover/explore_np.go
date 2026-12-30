@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
 	engine "github.com/HolyArrs/holyarrs/app/backend/internal/suggest"
 )
@@ -157,7 +158,7 @@ func (hd *Handlers) newHousehold(ctx context.Context, me int64, now time.Time, s
 		}
 	}
 	kindGenre := map[string]map[string]int{"movie": {}, "show": {}}
-	if rows, err := db.QueryContext(ctx, `SELECT kind, json_extract(source_ids, '$.tmdb'), genres FROM titles
+	if rows, err := db.QueryContext(ctx, `SELECT kind, `+mediafiles.CardID("")+`, genres FROM titles
 		WHERE kind IN ('movie', 'show') AND state != 'removed' AND json_extract(source_ids, '$.tmdb') IS NOT NULL`); err == nil {
 		for rows.Next() {
 			var kind, id, genres string
@@ -184,7 +185,7 @@ func (hd *Handlers) newHousehold(ctx context.Context, me int64, now time.Time, s
 	}
 	if rows, err := db.QueryContext(ctx, `SELECT 'show', tmdb_id FROM tmdb_follows WHERE user_id = ?
 		UNION SELECT 'movie', tmdb_id FROM tmdb_movie_follows WHERE user_id = ?
-		UNION SELECT t.kind, json_extract(t.source_ids, '$.tmdb') FROM follows f JOIN titles t ON t.id = f.title_id WHERE f.user_id = ?`, me, me, me); err == nil {
+		UNION SELECT t.kind, `+mediafiles.CardID("t.")+` FROM follows f JOIN titles t ON t.id = f.title_id WHERE f.user_id = ?`, me, me, me); err == nil {
 		for rows.Next() {
 			var kind string
 			var id *string
@@ -195,7 +196,7 @@ func (hd *Handlers) newHousehold(ctx context.Context, me int64, now time.Time, s
 		rows.Close()
 	}
 	// Library shows' episodes aired in the last 14 days or airing in the next 7.
-	if rows, err := db.QueryContext(ctx, `SELECT json_extract(t.source_ids, '$.tmdb'), t.name, COALESCE(t.year, 0), t.genres, t.artwork, t.backdrop,
+	if rows, err := db.QueryContext(ctx, `SELECT `+mediafiles.CardID("t.")+`, t.name, COALESCE(t.year, 0), t.genres, t.artwork, t.backdrop,
 		i.air_date, COALESCE(json_extract(i.numbers, '$.season'), 0), COALESCE(json_extract(i.numbers, '$.episode'), 0)
 		FROM titles t JOIN items i ON i.title_id = t.id AND i.kind = 'episode' AND i.dropped_at IS NULL AND i.air_date >= ? AND i.air_date <= ?
 		WHERE t.kind = 'show' AND t.state != 'removed' AND json_extract(t.source_ids, '$.tmdb') IS NOT NULL

@@ -40,14 +40,15 @@ func keptText(ctx context.Context, p metadata.Provider, kind, id, lang string) (
 }
 
 // FillText puts each card's name and synopsis in the asking page's
-// language; a card without kept text keeps English.
+// language; a card without kept text, or of a Library show whose TMDB id is
+// copied, keeps English.
 func FillText(r *http.Request, p metadata.Provider, items []ItemView) {
 	lang := metadata.TextLanguage(r)
 	if lang == "en" || p == nil {
 		return
 	}
 	for i := range items {
-		if v := &items[i]; v.Kind == "movie" || v.Kind == "show" {
+		if v := &items[i]; metadata.OnTMDB(v.Kind, v.TMDBID) {
 			if x, ok := keptText(r.Context(), p, v.Kind, v.TMDBID, lang); ok {
 				x.Apply(&v.DiscoverItem)
 			}

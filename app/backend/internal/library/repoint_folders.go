@@ -145,7 +145,7 @@ func planRepoint(ctx context.Context, db *sql.DB, ns mediafiles.NamingSettings) 
 		if t.Year != nil {
 			year = *t.Year
 		}
-		facts := mediafiles.NameFacts{Title: t.Name, Year: year, TMDB: t.SourceIDs["tmdb"], TVDB: t.SourceIDs["tvdb"], IMDB: t.SourceIDs["imdb"], Genre: firstGenre(t.Genres)}
+		facts := mediafiles.NameFacts{Title: t.Name, Year: year, TMDB: t.SourceIDs["tmdb"], TVDB: t.SourceIDs["tvdb"], TVmaze: t.SourceIDs["tvmaze"], IMDB: t.SourceIDs["imdb"], Genre: firstGenre(t.Genres)}
 		want := mediafiles.MovieFolder(ns, facts)
 		if lf.Kind == "show" {
 			want = mediafiles.ShowFolderIn(ns, facts)

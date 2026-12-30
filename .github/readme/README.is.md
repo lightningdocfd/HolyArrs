@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: AI-forrit lesa dagatalið þitt betur.** Innflutningur sleppir titlum á meðan diskurinn þeirra er ekki tengdur, listamaður sem bætt er við notar möppuna sem hann á fyrir og eitt skrýtið nafn felur ekki lengur niðurstöður leitarvélar. [Sjáðu hvað er nýtt](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: þáttaröðum er ekki lengur ruglað saman við aðrar þáttaraðir.** Afritað ID-númer fær ekki lengur nafn annarrar þáttaraðar að láni, þáttaraðarpakkar eins og E01-E16 telja hvern þátt og niðurhal sem bíður segir hvers vegna. [Sjáðu hvað er nýtt](https://holyarrs.com/whats-new/)
 
 > Hvert veggspjald, hver stikla og hver einkunn í HolyArrs kemur frá server sem ég rek og borga sjálfur, svo að það haldist ókeypis fyrir alla. Ef HolyArrs gerði bíókvöldið aðeins betra heldur styrktaraðili ljósunum kveiktum fyrir okkur öll 💛
 >

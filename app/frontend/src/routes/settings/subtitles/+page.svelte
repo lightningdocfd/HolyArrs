@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Sheet from '#lib/ui/Sheet.svelte';
-	import { firstField } from '#lib/ui/sheet-form.ts';
+	import { firstField, formOpenings } from '#lib/ui/sheet-form.ts';
 	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { SkSettings } from '#lib/ui/sk/index.ts';
@@ -78,6 +78,7 @@
 
 	let editing = $state<SiteView | null>(null);
 	let formOpen = $state(false); // `editing` is let go only once the sheet has closed
+	const forms = formOpenings(() => formOpen, () => form);
 	let isNew = $state(false);
 	let form = $state<SiteForm | null>(null);
 	let formError = $state('');
@@ -197,6 +198,8 @@
 	function startAdd() {
 		const k = kinds.find((x) => !x.needs_account && !x.later && !x.default_off) ?? kinds.find((x) => !x.later);
 		if (!k) return;
+		forms.opened();
+		busy = false;
 		isNew = formOpen = true;
 		editing = { ID: 0 } as SiteView;
 		form = siteForm(k);
@@ -210,6 +213,8 @@
 	function startChange(s: SiteView) {
 		const k = kindOf(s.kind);
 		if (!k) return;
+		forms.opened();
+		busy = false;
 		isNew = false;
 		editing = s;
 		form = siteForm(k, s);
@@ -227,17 +232,23 @@
 		}
 		busy = true;
 		formError = '';
+		const sent = forms.sent();
+		const name = form.name.trim();
 		try {
 			const body = siteBody(form);
 			const saved = isNew ? await api.post<SiteView>('/subtitle-sites', body) : await api.put<SiteView>(`/subtitle-sites/${editing!.ID}`, body);
 			toasts.push(t('settings.subtitles.siteSaved', { name: saved.name }), 'ok');
-			formOpen = false;
+			if (sent.shown()) formOpen = false;
 			await loadSites();
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			const now = sites.find((s) => s.ID === saved.ID);
+			if (now && !busy && editing?.ID === now.ID && sent.reopened()) startChange(now);
 			await test(saved);
 		} catch (err) {
-			formError = message(err);
+			if (sent.shown()) formError = message(err);
+			else toasts.push(t('ui.form.saveFailed', { name }), 'fail', { body: message(err) });
 		} finally {
-			busy = false;
+			if (sent.latest()) busy = false;
 		}
 	}
 

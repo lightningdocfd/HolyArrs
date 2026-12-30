@@ -117,6 +117,47 @@ func TestNamedKeyThatAppearsLaterRestarts(t *testing.T) {
 	}
 }
 
+// A downloaded version waits for its key file as long as it takes: the check of
+// a new version's start does not stop it, and the start is not counted as
+// failed. Once the file is there the app exits to start with it.
+func TestWaitingForTheKeyIsNoFailedStart(t *testing.T) {
+	old := keyRecheck
+	keyRecheck = 20 * time.Millisecond
+	t.Cleanup(func() { keyRecheck = old })
+	for name, err := range map[string]error{"missing": secrets.ErrKeyMissing, "unreadable": secrets.ErrKeyUnreadable} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			ended, starts := trialStart(t, dir, 300*time.Millisecond)
+			done := make(chan error, 1)
+			go func() { done <- holdForKey(t.Context(), &swapHandler{}, config{ConfigDir: dir}, "", err) }()
+			select {
+			case <-ended:
+				t.Fatal("the check of a new version ended the wait")
+			case got := <-done:
+				t.Fatalf("the wait ended without a key file: %v", got)
+			case <-time.After(900 * time.Millisecond):
+			}
+			if s := starts(); !strings.Contains(s, `"starts":1`) {
+				t.Fatalf("counted as a failed start: %s", s)
+			}
+			if werr := os.WriteFile(filepath.Join(dir, secrets.KeyFile), []byte(strings.Repeat("ab", 32)+"\n"), 0o600); werr != nil {
+				t.Fatal(werr)
+			}
+			select {
+			case got := <-done:
+				if !errors.Is(got, err) {
+					t.Fatalf("ended with %v, want %v so the app starts again", got, err)
+				}
+			case <-time.After(keyStartWait):
+				t.Fatal("still waiting after the key file appeared")
+			}
+			if s := starts(); !strings.Contains(s, `"starts":1`) {
+				t.Fatalf("counted as a failed start after the wait: %s", s)
+			}
+		})
+	}
+}
+
 // A key file that cannot be used holds the plain page instead of exiting
 // into a restart loop.
 func TestDamagedKeyKeepsAPlainPage(t *testing.T) {

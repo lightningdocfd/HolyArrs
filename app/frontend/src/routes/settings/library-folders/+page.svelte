@@ -15,6 +15,7 @@
 	import TagInput from '#lib/ui/TagInput.svelte';
 	import { forgetTags, switchDropped } from '#lib/ui/tags.ts';
 	import Sheet from '#lib/ui/Sheet.svelte';
+	import { formOpenings } from '#lib/ui/sheet-form.ts';
 	import { onMount, tick } from 'svelte';
 	import { api, ApiError } from '#lib/core/api.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
@@ -55,9 +56,12 @@
 	}
 	let formError = $state('');
 	let saving = $state(false);
+	const forms = formOpenings(() => adding);
 	let addButton = $state<HTMLElement | null>(null);
 	// Starts without the last try's error. Cleared here and not on closing: a window opened again at once never tells that it was closed.
 	function openAdd() {
+		forms.opened();
+		saving = false;
 		formError = '';
 		addDropped = false;
 		adding = true;
@@ -238,27 +242,32 @@
 			return;
 		}
 		saving = true;
+		const sent = forms.sent();
+		const asked = { path, kind };
 		try {
 			const f = await api.post<LibraryFolder>('/library-folders', { path: path.trim(), kind, label: label.trim(), new_title_tags: newTags, only_tagged_sources: newTags.length > 0 && onlyTagged, look_only: addLookOnly, ...(quality ? qualityBody(quality) : {}) });
 			folders = [...folders, f];
-			path = '';
-			label = '';
-			kind = 'movie';
-			quality = '';
-			newTags = [];
-			onlyTagged = false;
-			addLookOnly = false;
-			addDropped = false;
+			// A form opened again meanwhile keeps what is in its boxes.
+			if (sent.latest()) {
+				path = '';
+				label = '';
+				kind = 'movie';
+				quality = '';
+				newTags = [];
+				onlyTagged = false;
+				addLookOnly = false;
+				addDropped = false;
+			}
 			forgetTags();
-			adding = false;
+			if (sent.shown()) adding = false;
 			void recheckSettingsStatus('library_folder');
 			toasts.push(t('settings.libraryFolders.added'), f.health === 'ok' ? 'ok' : 'info', { body: f.health === 'ok' ? undefined : folderHealth(f.health) });
 		} catch (err) {
-			const why = folderMissing(err, path, kind) ?? message(err);
-			if (adding) formError = why;
-			else toasts.push(t('settings.libraryFolders.couldntSave'), 'fail', { body: why });
+			const why = folderMissing(err, asked.path, asked.kind) ?? message(err);
+			if (sent.shown()) formError = why;
+			else toasts.push(t('ui.form.saveFailed', { name: asked.path.trim() }), 'fail', { body: why });
 		} finally {
-			saving = false;
+			if (sent.latest()) saving = false;
 		}
 	}
 

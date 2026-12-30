@@ -99,3 +99,5 @@ export { overrides, overrideFor, clearOverride } from './theme-overrides.svelte.
 export { demoFor, tint as demoTint } from './demo-titles.ts';
 export type { Demo } from './demo-titles.ts';
 export { topLanguages } from './language-list.ts';
+export { defaults, issuerHost } from './person-row.ts';
+export type { User } from './person-row.ts';

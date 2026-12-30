@@ -224,11 +224,10 @@
 .settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto !important; align-content: start; row-gap: 6px; column-gap: 0 !important; align-items: start; }
 .settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *) > * { grid-column: 1 !important; grid-row: auto !important; justify-self: stretch; text-align: start !important; }
 .settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *) > :first-child { grid-row: 1 !important; justify-self: start; }
-.settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *) > :nth-child(2),
+/* Parts follow the page's own order, however many there are. Only a unit needs a set row: the one of the box it sits in. Not every field: a legend takes no row, so a pinned first switch would land under the second. */
+.settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *):has(> .field-unit) > :nth-child(2),
 .settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *) > .field-unit { grid-row: 2 !important; }
 .settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *) > .field-unit { justify-self: end; }
-.settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *) > .hint { grid-row: 3 !important; }
-.settings-shell.settings-shell .settings-content.settings-content.settings-content :is(.ui-settings, .card, .ui-sheet) .field:not(.ask *, .row-fields *, .pm *) > .field-error { grid-row: 4 !important; }
 /* Each section is a card, as on Folders: a hairline, the panel colour and round corners. Its title and description lead, a thin line under them; rows, groups and Advanced follow inside, all starting on the card's start edge. */
 .settings-shell.settings-shell .settings-content.settings-content.settings-content { --l-w: 0px; --c-w: 360px; --c-wide: 560px; --c-gap: 12px; --card-pad: 18px 22px 20px; }
 .settings-shell.settings-shell .settings-content { row-gap: 16px; }

@@ -200,7 +200,7 @@ func (m *Manager) SyncOnce(ctx context.Context) (int, error) {
 					j = full
 				}
 				if j.State == StateFinished && len(j.Files) == 0 {
-					j.SavePath, j.Files = readFinished(j, dr.PathMap, mapLocal(m.SavePath, dr.PathMap))
+					j = m.finishedFiles(j, d.FilesSeen, dr)
 				}
 			} else if ok && dr.Protocol == "torrent" && len(d.FilesSeen) == 0 && j.State != StateFailed && st.failDangerous {
 				// Read the file list once, as soon as the torrent has it, so a fake fails
@@ -499,6 +499,8 @@ func (m *Manager) applyPaused(ctx context.Context, dr domain.Downloader, d domai
 			for i, f := range j.Files {
 				next.FilesSeen[i] = domain.SeenFile{Name: f.Name, Size: f.Size, Progress: f.Progress, Priority: f.Priority}
 			}
+		} else if j.State == StateFinished && dr.Protocol == "torrent" && !hasPriority(d.FilesSeen) {
+			next.FilesSeen = asDone(d.FilesSeen)
 		}
 	}
 	if !isActive(next.State) {

@@ -49,7 +49,7 @@ type Page struct {
 	Title string `json:"title"`
 	File  string `json:"file"`
 	// OnTitles also puts the page in the menu of titles of these kinds
-	// ("movie", "show"), with Title as the label.
+	// ("movie", "show", "episode"), with Title as the label.
 	OnTitles []string `json:"on_titles,omitempty"`
 	// Sidebar is where the plugin suggests the page sits if the owner pins it.
 	Sidebar *PageSidebar `json:"sidebar,omitempty"`
@@ -256,8 +256,8 @@ func CheckPages(b []byte) ([]Page, error) {
 			return nil, fmt.Errorf("page %s: %w", p.ID, err)
 		}
 		for i, k := range p.OnTitles {
-			if k != "movie" && k != "show" || slices.Contains(p.OnTitles[:i], k) {
-				return nil, fmt.Errorf(`page %s: on_titles takes "movie" and "show", once each`, p.ID)
+			if k != "movie" && k != "show" && k != "episode" || slices.Contains(p.OnTitles[:i], k) {
+				return nil, fmt.Errorf(`page %s: on_titles takes "movie", "show" and "episode", once each`, p.ID)
 			}
 		}
 	}

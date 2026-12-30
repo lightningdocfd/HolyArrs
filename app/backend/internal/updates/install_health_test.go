@@ -130,3 +130,28 @@ func TestRunCleanStopBeforeHealthyIsNotCounted(t *testing.T) {
 		t.Fatalf("starts %d after a clean stop", n)
 	}
 }
+
+// A version that changes the data goes back after one failed start. Starts
+// that only waited (for the master key file) never add up to that, and one
+// that really fails afterwards still goes back.
+func TestWaitingStartsNeverGoBack(t *testing.T) {
+	t.Setenv("HOLYARRS_FROM_VOLUME", "1")
+	v := newVolume(t)
+	cur := v.install("1.2.0", "new program")
+	cur.Migrates = true
+	v.set("current.json", cur)
+	for i := range 4 {
+		if got, ok := v.launcher().Pick(); !ok || got.Version != "1.2.0" {
+			t.Fatalf("start %d: went back after a wait: %+v", i+1, v.status())
+		}
+		r := updates.StartRun(v.cfg, "1.2.0", time.Hour, nil)
+		r.Hold()
+		r.CleanStop()
+	}
+	if _, ok := v.launcher().Pick(); !ok {
+		t.Fatal("not started after the wait")
+	}
+	if _, ok := v.launcher().Pick(); ok || v.exists("1.2.0") {
+		t.Fatal("a version that failed to start after the wait was kept")
+	}
+}

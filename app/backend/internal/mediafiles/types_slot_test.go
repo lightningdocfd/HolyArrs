@@ -7,6 +7,8 @@ func TestSlotTransitionsAllowed(t *testing.T) {
 	moves := [][2]SlotState{
 		{SlotNone, SlotNotOutYet}, {SlotNone, SlotWanted},
 		{SlotNotOutYet, SlotWanted},
+		// A take-over that found the movie in parts.
+		{SlotWanted, SlotNeedsADecision}, {SlotNotOutYet, SlotNeedsADecision},
 		{SlotWanted, SlotSearching}, {SlotWanted, SlotNotOutYet},
 		{SlotSearching, SlotChosen}, {SlotSearching, SlotHeld}, {SlotSearching, SlotWanted},
 		{SlotHeld, SlotChosen},

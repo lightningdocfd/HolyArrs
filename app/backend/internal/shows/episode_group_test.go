@@ -2,6 +2,7 @@ package shows
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -224,6 +225,22 @@ func TestEpisodeGroupsRoute(t *testing.T) {
 	want := `{"chosen":"` + trappedCut + `","groups":[{"id":"` + trappedCut + `","name":"International cut","type":6,"seasons":3,"episodes":6}]}`
 	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != want {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
+	}
+
+	// A copied TMDB id is another show's: its orders are neither listed nor taken.
+	if err := s.Write(context.Background(), func(tx *sql.Tx) error {
+		_, err := tx.Exec(`UPDATE titles SET source_ids = '{"tmdb":"64485","tvdb":"64485"}', episode_group_id = NULL WHERE id = ?`, ti.ID)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	rec = httptest.NewRecorder()
+	m.ServeHTTP(rec, httptest.NewRequest("GET", "/api/v1/titles/"+strconv.FormatInt(ti.ID, 10)+"/episode-groups", nil))
+	if got := strings.TrimSpace(rec.Body.String()); got != `{"chosen":null,"groups":[]}` {
+		t.Fatalf("orders of another show: %s", got)
+	}
+	if _, err := svc.Edit(context.Background(), ti.ID, library.TitleChange{EpisodeGroupID: &cut}, false, domain.System); !errors.Is(err, library.ErrBadEpisodeGroup) {
+		t.Fatalf("another show's order was taken: %v", err)
 	}
 
 	// An unknown order is a bad request.

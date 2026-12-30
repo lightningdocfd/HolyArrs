@@ -42,7 +42,16 @@ export interface PagePlace {
 	after?: string;
 }
 
-export type TitleKind = 'movie' | 'show';
+export type TitleKind = 'movie' | 'show' | 'episode';
+
+/** The episode a page is opened for, with the files HolyArrs has of it. */
+export interface EpisodeRef {
+	id: number;
+	files: number[];
+}
+
+/** At most this many files of an episode go into a page's address. */
+const mostFiles = 20;
 
 // The page a plugin card's Open button shows: the plugin's first page that works on its own. A page for a title's menu
 // needs a title, so it is used only when the plugin has no other page.
@@ -51,25 +60,35 @@ export function mainPage(pages: PluginPageEntry[], plugin: string): PluginPageEn
 	return own.find((p) => !p.on_titles?.length) ?? own[0];
 }
 
-// The pages offered on one title, as addresses that carry the title along.
-export function titleActions(pages: PluginPageEntry[], kind: TitleKind, titleId: number): { plugin: string; label: string; path: string }[] {
+// The pages offered on one title, as addresses that carry the title along. An episode's carry its show and the episode.
+export function titleActions(pages: PluginPageEntry[], kind: TitleKind, titleId: number, ep?: EpisodeRef): { plugin: string; label: string; path: string }[] {
+	if (kind === 'episode' && !ep) return [];
+	const one = ep ? `&episode_id=${ep.id}${[...new Set(ep.files)].slice(0, mostFiles).map((f) => `&file_id=${f}`).join('')}` : '';
 	return pages
 		.filter((p) => p.on_titles?.includes(kind))
-		.map((p) => ({ plugin: p.plugin_name || p.plugin, label: p.title, path: `/add-ons/${encodeURIComponent(p.plugin)}/${encodeURIComponent(p.id)}?title_id=${titleId}&kind=${kind}` }));
+		.map((p) => ({ plugin: p.plugin_name || p.plugin, label: p.title, path: `/add-ons/${encodeURIComponent(p.plugin)}/${encodeURIComponent(p.id)}?title_id=${titleId}&kind=${kind}${one}` }));
 }
 
 // A title menu with the plugins' actions under it, each named with the plugin it comes from.
-export function withPluginActions(items: MenuItem[], pages: PluginPageEntry[], kind: TitleKind, titleId: number): MenuItem[] {
-	const added: MenuItem[] = titleActions(pages, kind, titleId).map((a) => ({ label: a.label, sub: a.plugin, icon: 'plug', href: to(a.path) }));
+export function withPluginActions(items: MenuItem[], pages: PluginPageEntry[], kind: TitleKind, titleId: number, ep?: EpisodeRef): MenuItem[] {
+	const added: MenuItem[] = titleActions(pages, kind, titleId, ep).map((a) => ({ label: a.label, sub: a.plugin, icon: 'plug', href: to(a.path) }));
 	return added.length ? [...items, ...(items.length ? [{ kind: 'separator' as const }] : []), ...added] : items;
 }
 
-// The page file's address with the title it was opened for. Anything but a plain id and kind is dropped.
-export function withTitle(src: string, query: Pick<URLSearchParams, 'get'>): string {
+// The page file's address with the title it was opened for. Anything but plain ids and a kind is dropped, and without a
+// plain episode id nothing of an episode's address is passed on.
+export function withTitle(src: string, query: Pick<URLSearchParams, 'get' | 'getAll'>): string {
+	const plain = (v: string) => /^[1-9]\d{0,14}$/.test(v);
 	const id = query.get('title_id') ?? '';
 	const kind = query.get('kind') ?? '';
-	if (!/^[1-9]\d{0,14}$/.test(id) || (kind !== 'movie' && kind !== 'show')) return src;
-	return `${src}${src.includes('?') ? '&' : '?'}title_id=${id}&kind=${kind}`;
+	if (!plain(id) || (kind !== 'movie' && kind !== 'show' && kind !== 'episode')) return src;
+	let one = '';
+	if (kind === 'episode') {
+		const ep = query.get('episode_id') ?? '';
+		if (!plain(ep)) return src;
+		one = `&episode_id=${ep}${query.getAll('file_id').filter(plain).slice(0, mostFiles).map((f) => `&file_id=${f}`).join('')}`;
+	}
+	return `${src}${src.includes('?') ? '&' : '?'}title_id=${id}&kind=${kind}${one}`;
 }
 
 /** The owner's four choices for a page, as one value. */

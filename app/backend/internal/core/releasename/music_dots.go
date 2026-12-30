@@ -325,3 +325,55 @@ func cutDiscography(s string) (string, bool) {
 func discographyWord(w string) bool {
 	return w == "discography" || w == "discografia" || w == "diskografie"
 }
+
+// cutTagBrackets takes the brackets off the end of s from the first that holds
+// a tag on, and gives their insides; one that starts s stays.
+func cutTagBrackets(s string) (rest string, tags []string) {
+	open := map[byte]byte{')': '(', ']': '[', '}': '{'}
+	rest = s
+	n := 0
+	for s != "" {
+		o, ok := open[s[len(s)-1]]
+		if !ok {
+			break
+		}
+		i := strings.LastIndexByte(s, o)
+		if i <= 0 {
+			break
+		}
+		inner := s[i+1 : len(s)-1]
+		tags = append(tags, inner)
+		s = strings.TrimSpace(s[:i])
+		if musicTagText(inner) {
+			rest, n = s, len(tags)
+		}
+	}
+	tags = tags[:n]
+	slices.Reverse(tags)
+	return rest, tags
+}
+
+// dropTitleYears takes a range of years ("Greatest Hits (1991-2003)[2004/FLAC]")
+// out of the brackets when they, or a later segment, give the release's year.
+func dropTitleYears(brackets, segs []string) []string {
+	out := make([]string, len(brackets))
+	for i, b := range brackets {
+		out[i] = reMusicYearRange.ReplaceAllString(b, " ")
+	}
+	if slices.ContainsFunc(out, hasYearWord) || slices.ContainsFunc(segs, hasYearWord) {
+		return out
+	}
+	return brackets
+}
+
+// musicSaysLive says a tag names a live recording: it starts with "Live", after
+// any year. "Deluxe Edition + Live Tracks" and "Live Bonus Tracks" are extras.
+func musicSaysLive(s string) bool {
+	ws := musicTagWords(s)
+	for len(ws) > 0 && isYearWord(ws[0]) {
+		ws = ws[1:]
+	}
+	return len(ws) > 0 && ws[0] == "live" && (len(ws) == 1 || ws[1] != "bonus" && ws[1] != "tracks" && ws[1] != "disc")
+}
+
+func musicTagWords(s string) []string { return reMusicWord.FindAllString(strings.ToLower(s), -1) }

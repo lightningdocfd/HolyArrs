@@ -7,6 +7,7 @@
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
+	import { formOpenings } from '#lib/ui/sheet-form.ts';
 	import Field from '#lib/ui/Field.svelte';
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import { blankSpec, checkOwnTrait, checkSizeTrait, checkSpecs, indexerFlags, languages, maxConditions, ownTerms, releaseTypes, sizeParts, sizeTerm, specKinds, specLanguageExtras, specOf, specResolutions, specRow, specSources, type SpecKind, type SpecRow } from './pick-rules.ts';
@@ -83,6 +84,7 @@
 	// The sheet that makes or changes one trait.
 	let editing = $state<OwnTrait | null>(null);
 	let open = $state(false);
+	const forms = formOpenings(() => open, () => [name, match, termsText, over, upTo, rows]);
 	let name = $state('');
 	let match = $state<OwnTrait['match']>('name');
 	let termsText = $state('');
@@ -100,6 +102,8 @@
 	const errors = $derived<Record<string, string>>({ ...(tried ? checked : {}), ...serverErrors });
 
 	function openSheet(o: OwnTrait | null) {
+		forms.opened();
+		busy = false;
 		editing = o;
 		name = o?.name ?? '';
 		match = o?.match ?? 'name';
@@ -122,32 +126,40 @@
 			return;
 		}
 		busy = true;
+		const sent = forms.sent();
+		const was = editing;
 		const body =
 			match === 'specs'
 				? { name: name.trim(), match, terms: [], specs: rows.map(specOf) }
 				: { name: name.trim(), match, terms: match === 'size' ? [sizeTerm(over, upTo)] : ownTerms(termsText) };
 		try {
-			const saved = editing ? await api.put<OwnTrait>(`/own-traits/${editing.id}`, body) : await api.post<OwnTrait>('/own-traits', body);
+			const saved = was ? await api.put<OwnTrait>(`/own-traits/${was.id}`, body) : await api.post<OwnTrait>('/own-traits', body);
 			const rest = (list ?? []).filter((x) => x.id !== saved.id);
 			list = [...rest, saved].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-			open = false;
-			toasts.push(editing ? t('downloads.ot.saved', { name: saved.name }) : t('downloads.ot.made', { name: saved.name }), 'ok', editing ? undefined : { body: t('downloads.ot.ready') });
+			if (sent.shown()) open = false;
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			else if (was && !busy && editing?.id === saved.id && sent.reopened()) openSheet(saved);
+			toasts.push(was ? t('downloads.ot.saved', { name: saved.name }) : t('downloads.ot.made', { name: saved.name }), 'ok', was ? undefined : { body: t('downloads.ot.ready') });
 		} catch (err) {
 			const field = err instanceof ApiError && typeof err.body.field === 'string' ? err.body.field : '';
-			if (field === 'name' || field === 'terms' || field === 'match' || field === 'specs') serverErrors = { [field]: message(err) };
+			if (!sent.shown()) toasts.push(t('ui.form.saveFailed', { name: body.name }), 'fail', { body: message(err) });
+			else if (field === 'name' || field === 'terms' || field === 'match' || field === 'specs') serverErrors = { [field]: message(err) };
 			else formError = message(err);
 		} finally {
-			busy = false;
+			if (sent.latest()) busy = false;
 		}
 	}
 
 	// An old app's trait keeps its tests; only its name is yours to change.
 	let renaming = $state<OwnTrait | null>(null);
 	let renameOpen = $state(false);
+	const renames = formOpenings(() => renameOpen, () => name);
 	let renameBusy = $state(false);
 	let renameError = $state('');
 
 	function openRename(o: OwnTrait) {
+		renames.opened();
+		renameBusy = false;
 		renaming = o;
 		name = o.name;
 		renameError = '';
@@ -160,15 +172,19 @@
 		renameError = checkOwnTrait(name, ['x']).name ?? '';
 		if (renameError) return;
 		renameBusy = true;
+		const sent = renames.sent();
+		const was = renaming.name;
 		try {
 			const saved = await api.put<OwnTrait>(`/own-traits/${renaming.id}/name`, { name: name.trim() });
 			list = [...(list ?? []).filter((x) => x.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-			renameOpen = false;
+			if (sent.shown()) renameOpen = false;
+			else if (!renameBusy && renaming?.id === saved.id && sent.reopened()) openRename(saved);
 			toasts.push(t('downloads.ot.saved', { name: saved.name }), 'ok');
 		} catch (err) {
-			renameError = message(err);
+			if (sent.shown()) renameError = message(err);
+			else toasts.push(t('ui.form.saveFailed', { name: was }), 'fail', { body: message(err) });
 		} finally {
-			renameBusy = false;
+			if (sent.latest()) renameBusy = false;
 		}
 	}
 
@@ -177,23 +193,34 @@
 	let removeOpen = $state(false);
 	let removeBusy = $state(false);
 	let removeError = $state('');
+	const removals = formOpenings(() => removeOpen);
+
+	function openRemove(o: OwnTrait) {
+		removals.opened();
+		removeBusy = false;
+		removing = o;
+		removeError = '';
+		removeOpen = true;
+	}
 
 	async function remove(e: SubmitEvent) {
 		e.preventDefault();
 		if (!removing) return;
 		const gone = removing;
+		const sent = removals.sent();
 		removeBusy = true;
 		removeError = '';
 		try {
 			const r = await api.del<{ pick_rules_changed: number }>(`/own-traits/${gone.id}`);
 			list = (list ?? []).filter((x) => x.id !== gone.id);
-			removeOpen = false;
+			if (sent.shown()) removeOpen = false;
 			const n = r?.pick_rules_changed ?? 0;
 			toasts.push(t('downloads.ot.removed', { name: gone.name }), 'ok', n ? { body: n === 1 ? t('downloads.ot.outOfOne') : t('downloads.ot.outOfMany', { n }) } : undefined);
 		} catch (err) {
-			removeError = message(err);
+			if (sent.shown()) removeError = message(err);
+			else toasts.push(t('ui.form.removeFailed', { name: gone.name }), 'fail', { body: message(err) });
 		} finally {
-			removeBusy = false;
+			if (sent.latest()) removeBusy = false;
 		}
 	}
 </script>
@@ -216,7 +243,7 @@
 						</span>
 						{#if mayEdit}<span class="acts">
 								<Button variant="secondary" size="sm" onclick={() => openSheet(o)}>{t('sources.bridge.change')}</Button>
-								<Menu label={t('downloads.ot.moreFor', { name: o.name })} items={[{ label: t('downloads.act.remove'), icon: 'trash', destructive: true, onselect: () => ((removing = o), (removeError = ''), (removeOpen = true)) }]} />
+								<Menu label={t('downloads.ot.moreFor', { name: o.name })} items={[{ label: t('downloads.act.remove'), icon: 'trash', destructive: true, onselect: () => openRemove(o) }]} />
 							</span>{/if}
 					</li>
 				{/each}
@@ -235,7 +262,7 @@
 								<span class="xs muted meta">{specSummary(o)}</span>
 							</span>
 							{#if mayEdit}<span class="acts">
-									<Menu label={t('downloads.ot.moreFor', { name: o.name })} items={[{ label: t('downloads.act.remove'), icon: 'trash', destructive: true, onselect: () => ((removing = o), (removeError = ''), (removeOpen = true)) }]} />
+									<Menu label={t('downloads.ot.moreFor', { name: o.name })} items={[{ label: t('downloads.act.remove'), icon: 'trash', destructive: true, onselect: () => openRemove(o) }]} />
 								</span>{/if}
 						</li>
 					{/each}
@@ -254,7 +281,7 @@
 								<span class="xs muted meta">{[appWord(o) && t('downloads.ot.fromApp', { app: appWord(o) }), specSummary(o)].filter(Boolean).join(' · ')}</span>
 							</span>
 							{#if mayEdit}<span class="acts">
-									<Menu label={t('downloads.ot.moreFor', { name: o.name })} items={[{ label: t('downloads.repair.rename'), icon: 'pencil', onselect: () => openRename(o) }, { label: t('downloads.act.remove'), icon: 'trash', destructive: true, onselect: () => ((removing = o), (removeError = ''), (removeOpen = true)) }]} />
+									<Menu label={t('downloads.ot.moreFor', { name: o.name })} items={[{ label: t('downloads.repair.rename'), icon: 'pencil', onselect: () => openRename(o) }, { label: t('downloads.act.remove'), icon: 'trash', destructive: true, onselect: () => openRemove(o) }]} />
 								</span>{/if}
 						</li>
 					{/each}

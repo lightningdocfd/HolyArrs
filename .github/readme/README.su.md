@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsor"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: aplikasi AI maca kalénder anjeun leuwih hadé.** Impor ngaliwat judul nu diskna can dipasang, seniman nu ditambahkeun maké folder nu geus aya, sarta hiji ngaran nu anéh teu nyumputkeun deui hasil indexer. [Tingali naon nu anyar](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: séri henteu pacampur deui jeung séri séjén.** Nomer ID nu disalin henteu nginjeum deui ngaran séri séjén, pakét usum saperti E01-E16 ngitung unggal épisode, sarta undeuran nu keur ngantosan nyebutkeun sababna. [Tingali naon nu anyar](https://holyarrs.com/whats-new/)
 
 > Unggal poster, trailer jeung peunteun di HolyArrs anjeun asalna ti server nu dijalankeun jeung dibayar ku kuring sorangan, sangkan tetep gratis pikeun kabéh jalma. Mun peuting lalajo pilem di imah anjeun jadi leuwih pikaresepeun ku ayana HolyArrs, sponsor mantuan sangkan serverna tetep hurung pikeun urang kabéh 💛
 >

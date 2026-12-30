@@ -8,6 +8,7 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import TestTag from '#lib/ui/TestTag.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
+	import { formOpenings } from '#lib/ui/sheet-form.ts';
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import Confirm from '#lib/ui/Confirm.svelte';
 	import { onMount, tick, untrack } from 'svelte';
@@ -50,6 +51,7 @@
 	let bridges = $state<Bridge[] | null>(null);
 	let loadError = $state('');
 	let open = $state(false);
+	const forms = formOpenings(() => open, () => [kind, address, key, callback, newKeys, typedKeys]);
 	// First run names Prowlarr first, so it starts picked there.
 	let kind = $state<Kind>(untrack(() => first ?? (compact ? 'prowlarr' : 'jackett')));
 	let address = $state('');
@@ -141,15 +143,17 @@
 		finding = true;
 		errors = {};
 		result = null;
+		const sent = forms.sent();
 		try {
 			const r = await api.post<{ found: { kind: string; address: string }[] }>('/migrate/find', { host: location.hostname, addresses: [address].filter(Boolean), kinds: [kind] });
+			if (!sent.shown()) return;
 			found = (r.found ?? []).filter((f) => f.kind === kind);
 			if (found.length) pickFound('0');
 			else result = { ok: false, text: t('sources.bridge.noneFound', { name: names[kind] }) };
 		} catch (e) {
-			result = { ok: false, text: reachWords(message(e)) };
+			if (sent.shown()) result = { ok: false, text: reachWords(message(e)) };
 		} finally {
-			finding = false;
+			if (sent.latest()) finding = false;
 		}
 	}
 	// Fetch key: the app hands out its key only while it has no sign-in (Prowlarr) or no admin password (Jackett).
@@ -157,21 +161,25 @@
 		if (fetching || !host.trim()) return;
 		fetching = true;
 		keyNote = '';
+		const sent = forms.sent();
 		try {
 			const r = await api.post<{ key?: string; problem?: string }>('/migrate/key-lookup', { kind, url: address, allow_local_network: true });
+			// The key belongs to the app that was asked, not to a form opened since.
+			if (!sent.shown()) return;
 			if (r.key) {
 				key = r.key;
 				keyNote = 'found';
 			} else keyNote = r.problem === 'unreachable' ? 'unreachable' : 'kept';
 		} catch {
-			keyNote = 'unreachable';
+			if (sent.shown()) keyNote = 'unreachable';
 		} finally {
-			fetching = false;
+			if (sent.latest()) fetching = false;
 		}
 	}
 
 	let removing = $state<Bridge | null>(null);
 	let removeOpen = $state(false);
+	const removals = formOpenings(() => removeOpen);
 	let keepSources = $state(false);
 	let removeBusy = $state(false);
 	let removeError = $state('');
@@ -180,9 +188,9 @@
 		try {
 			const r = await api.get<{ bridges: Bridge[]; home_ip?: string }>('/bridges');
 			bridges = r.bridges;
-			// Opened over Tailscale or on this machine: Prowlarr usually cannot use that address, so offer this machine's home-network one instead.
+			// Opened over Tailscale or on this machine: Prowlarr usually cannot use that address, so offer this machine's home-network one instead. A connection being changed keeps its own.
 			const odd = /^(localhost|127\.|\[::1\]|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)|\.ts\.net$/.test(location.hostname);
-			if (r.home_ip && odd && !callbackOpen) callback = `${location.protocol}//${r.home_ip}${location.port ? ':' + location.port : ''}${to('/').replace(/\/$/, '')}`;
+			if (r.home_ip && odd && !callbackOpen && editingId == null) callback = `${location.protocol}//${r.home_ip}${location.port ? ':' + location.port : ''}${to('/').replace(/\/$/, '')}`;
 			loadError = '';
 			// First run: nothing linked yet, so the form is the whole step.
 			if (compact && mayEdit && !r.bridges.length && !open) startConnect();
@@ -207,6 +215,8 @@
 	}
 
 	function startConnect() {
+		forms.opened();
+		testing = connecting = finding = fetching = false;
 		if (compact) {
 			({ ssl, host, port, basePath } = { ssl: false, host: '', port: BRIDGE_PORTS[kind], basePath: '' });
 			address = '';
@@ -219,6 +229,9 @@
 		result = null;
 		errors = {};
 		keysNeeded = [];
+		// Never carried into the next connection: a ticked "replace keys" would be sent with its box out of sight.
+		newKeys = false;
+		typedKeys = { sonarr: '', radarr: '', lidarr: '' };
 		reauthFor = null;
 	}
 
@@ -251,8 +264,10 @@
 		errors = {};
 		result = null;
 		testing = true;
+		const sent = forms.sent();
 		try {
 			const r = await api.post<{ text: string; sites?: string[]; keys?: Record<string, string> }>('/bridges/test', body());
+			if (!sent.shown()) return;
 			let text = r.text;
 			if (r.sites?.length) text += ` ${r.sites.slice(0, 8).join(', ')}${r.sites.length > 8 ? '…' : ''}.`;
 			const extra = r.sites?.length ? t(r.sites.length === 1 ? 'sources.bridge.indexers.one' : 'sources.bridge.indexers.other', { count: r.sites.length }) : '';
@@ -260,10 +275,11 @@
 			keysNeeded = have;
 			result = { ok: true, text, tested: true, extra };
 		} catch (e) {
+			if (!sent.shown()) return;
 			if (isReauth(e)) askPassword('test');
 			else if (!fieldError(e)) result = { ok: false, text: compact ? reachWords(message(e)) : message(e), tested: true };
 		} finally {
-			testing = false;
+			if (sent.latest()) testing = false;
 		}
 		await focusError();
 	}
@@ -272,30 +288,46 @@
 		errors = {};
 		result = null;
 		connecting = true;
+		// Read now: after the wait the form can be another connection's, and its id must never be the one removed below.
+		const sent = forms.sent();
+		const was = editingId;
+		const name = names[kind];
 		try {
 			const b = await api.post<Bridge & { keys?: Record<string, string> }>('/bridges', body());
 			// Edited to a new address: the old connection goes, its Sources with it.
-			if (editingId != null && b.id !== editingId) await api.del(`/bridges/${editingId}`).catch(() => {});
-			editingId = null;
+			if (was != null && b.id !== was) await api.del(`/bridges/${was}`).catch(() => {});
 			toasts.push(t('sources.bridge.connected', { name: names[b.kind] }), 'ok', { body: b.kind === 'jackett' ? t(b.sources === 1 ? 'sources.bridge.added.one' : 'sources.bridge.added.other', { count: b.sources }) : t('sources.bridge.arrive') });
-			open = false;
-			key = '';
-			typedKeys = { sonarr: '', radarr: '', lidarr: '' };
-			newKeys = false;
-			keysNeeded = [];
+			const mine = sent.shown();
+			if (mine) {
+				editingId = null;
+				open = false;
+				key = '';
+				typedKeys = { sonarr: '', radarr: '', lidarr: '' };
+				newKeys = false;
+				keysNeeded = [];
+			}
+			// Opened again before the answer: its next save changes the connection just made, not the one it replaced.
+			const again = !mine && was != null && editingId === was;
+			if (again) editingId = b.id;
 			await load();
 			onchange?.();
+			if (!mine) {
+				const now = bridges?.find((x) => x.id === b.id);
+				if (again && now && !connecting && editingId === now.id && sent.reopened()) editBridge(now);
+				return;
+			}
 			// The focused Link button is gone with the form: keep focus on the step.
 			await tick();
 			(document.querySelector<HTMLElement>('[data-testid="bridge-edit"]') ?? document.querySelector<HTMLElement>('[data-testid="bridge-start"]'))?.focus();
 		} catch (e) {
+			if (!sent.shown()) return void toasts.push(t('ui.form.saveFailed', { name }), 'fail', { body: message(e) });
 			if (isReauth(e)) askPassword('connect');
 			else if (e instanceof ApiError && e.status === 409 && e.body.need === 'keys' && Array.isArray(e.body.sides)) {
 				keysNeeded = e.body.sides as string[];
 				result = { ok: false, text: message(e) };
 			} else if (!fieldError(e)) result = { ok: false, text: compact ? reachWords(message(e)) : message(e) };
 		} finally {
-			connecting = false;
+			if (sent.latest()) connecting = false;
 		}
 		await focusError();
 	}
@@ -333,6 +365,8 @@
 	}
 
 	function askRemove(b: Bridge) {
+		removals.opened();
+		removeBusy = false;
 		removing = b;
 		keepSources = false;
 		removeError = '';
@@ -342,21 +376,26 @@
 	async function remove(e: SubmitEvent) {
 		e.preventDefault();
 		if (!removing) return;
+		const gone = removing;
+		const sent = removals.sent();
 		removeBusy = true;
 		removeError = '';
 		try {
-			await api.del(`/bridges/${removing.id}${keepSources ? '?keep_sources=true' : ''}`);
-			toasts.push(t('sources.bridge.disconnected', { name: names[removing.kind] }), 'ok');
-			removeOpen = false;
+			await api.del(`/bridges/${gone.id}${keepSources ? '?keep_sources=true' : ''}`);
+			toasts.push(t('sources.bridge.disconnected', { name: names[gone.kind] }), 'ok');
+			const mine = sent.shown();
+			if (mine) removeOpen = false;
 			await load();
 			onchange?.();
+			if (!mine) return;
 			// The Remove that opened the sheet is gone: focus the form that opened, or what is left.
 			await tick();
 			(document.getElementById(compact ? 'br-host' : 'br-url') ?? document.querySelector<HTMLElement>('[data-testid="bridge-edit"], [data-testid="bridge-start"]'))?.focus();
 		} catch (err) {
-			removeError = message(err);
+			if (sent.shown()) removeError = message(err);
+			else toasts.push(t('ui.form.removeFailed', { name: names[gone.kind] }), 'fail', { body: message(err) });
 		} finally {
-			removeBusy = false;
+			if (sent.latest()) removeBusy = false;
 		}
 	}
 

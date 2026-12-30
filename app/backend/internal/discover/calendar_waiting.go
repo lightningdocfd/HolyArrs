@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/library"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
 )
 
@@ -69,7 +70,7 @@ func (h *Handlers) waitingEpisodes(ctx context.Context, from, to time.Time, kidM
 	rows, err := h.Store.Read().QueryContext(ctx, `SELECT f.tmdb_id, u.id, u.name, (SELECT etag FROM user_avatars WHERE user_id = u.id)
 		FROM tmdb_follows f JOIN users u ON u.id = f.user_id
 		WHERE f.kind = 'show' AND u.state != 'disabled'
-		AND NOT EXISTS (SELECT 1 FROM titles t WHERE t.kind = 'show' AND t.state != 'removed' AND json_extract(t.source_ids, '$.tmdb') = f.tmdb_id)
+		AND NOT EXISTS (SELECT 1 FROM titles t WHERE t.kind = 'show' AND t.state != 'removed' AND json_extract(t.source_ids, '$.tmdb') = f.tmdb_id AND `+mediafiles.TrustedTMDBSQL+`)
 		ORDER BY (u.id != ?), f.created_at, u.id`, me)
 	if err != nil {
 		return nil

@@ -147,8 +147,18 @@ func (n neighbours) ownRest(p MovePlan) func(string) bool {
 			}
 		}
 		dir, base := filepath.Dir(st.From), strings.TrimSuffix(filepath.Base(st.From), filepath.Ext(st.From))
-		if mediaStays(dir, going, func(name string) bool { return strings.EqualFold(strings.TrimSuffix(name, filepath.Ext(name)), base) }) {
+		video := importer.IsVideo(filepath.Ext(st.From))
+		if mediaStays(dir, going, func(name string) bool {
+			// A video's own sound file is no copy of it.
+			return !(video && isSoundFile(name)) && strings.EqualFold(strings.TrimSuffix(name, filepath.Ext(name)), base)
+		}) {
 			continue // a copy of the same name stays and uses them
+		}
+		if video {
+			ents, _ := os.ReadDir(dir)
+			for _, name := range besideSound(base, ents, false) {
+				own[filepath.Join(dir, name)] = true
+			}
 		}
 		if rel, err := filepath.Rel(p.fromRoot, st.From); err == nil {
 			for _, sub := range slices.Concat(besideSubtitles(p.fromRoot, filepath.ToSlash(rel))...) {

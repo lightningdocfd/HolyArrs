@@ -335,6 +335,9 @@ test('Needs a decision says why and offers every choice in the row\'s details; s
 	test.setTimeout(90_000);
 	await decideChip().click();
 	const r = page.getByTestId('dl-table-row').filter({ hasText: 'Iron Lullaby' }).filter({ hasText: 'Review' });
+	// The row itself says why: nothing was there to import.
+	await expect(r.getByTestId('dl-why')).toContainText('no other Release passed the Pick rules');
+	await expect(r).not.toContainText('Import blocked');
 	await r.getByTestId('dl-line').click();
 	// The choices are in the row's details pane.
 	const card = pane().getByTestId('decision');

@@ -32,7 +32,7 @@ func TestDecisionCopyReadsStoredFile(t *testing.T) {
 // Only a card with arrived files compares them.
 func TestDecisionCompareOnlyWhenDownloaded(t *testing.T) {
 	id := int64(1)
-	for why, want := range map[string]bool{"conflict": true, "not_replaced": true, "taken": true, "ran_out": false, "not_sent": false, "link_refused": false} {
+	for why, want := range map[string]bool{"conflict": true, "not_replaced": true, "taken": true, "ran_out": false, "not_sent": false, "link_refused": false, "other": false} {
 		if got := downloaded(DecisionView{Why: why, DownloadID: &id}); got != want {
 			t.Errorf("%s: %v, want %v", why, got, want)
 		}

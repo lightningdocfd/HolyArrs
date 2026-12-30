@@ -238,29 +238,40 @@ func eventsWith(t *testing.T, extra map[string]string) fstest.MapFS {
 	return out
 }
 
-// Waiting on the page is no failed start, also when it ends in a kill.
-func TestWaitingForAPersonIsNoFailedStart(t *testing.T) {
-	dir := t.TempDir()
+// trialStart is the second start of a downloaded version in dir, checked for
+// limit; a wait takes exactly this one off the count. ended gets the exit
+// status when the check stops it; starts reads the record of its starts.
+func trialStart(t *testing.T, dir string, limit time.Duration) (ended chan int, starts func() string) {
+	t.Helper()
 	t.Setenv("HOLYARRS_FROM_VOLUME", "1")
 	pending := filepath.Join(dir, "app", "pending.json")
 	if err := os.MkdirAll(filepath.Dir(pending), 0o750); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(pending, []byte(`{"version":"1.2.0","starts":1}`), 0o600); err != nil {
+	if err := os.WriteFile(pending, []byte(`{"version":"1.2.0","starts":2}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	ended := make(chan int, 1)
+	ended = make(chan int, 1)
 	was := updateRun
 	t.Cleanup(func() { updateRun = was })
-	updateRun = updates.StartRun(dir, "1.2.0", 300*time.Millisecond, func(code int) { ended <- code })
+	updateRun = updates.StartRun(dir, "1.2.0", limit, func(code int) { ended <- code })
+	return ended, func() string {
+		b, _ := os.ReadFile(pending)
+		return string(b)
+	}
+}
+
+// Waiting on the page is no failed start, also when it ends in a kill.
+func TestWaitingForAPersonIsNoFailedStart(t *testing.T) {
+	ended, starts := trialStart(t, t.TempDir(), 300*time.Millisecond)
 	waitForPerson(&database.NewerDataError{})
 	select {
 	case <-ended:
 		t.Fatal("the watchdog ended the wait")
 	case <-time.After(600 * time.Millisecond):
 	}
-	if b, _ := os.ReadFile(pending); !strings.Contains(string(b), `"starts":0`) {
-		t.Fatalf("counted as a failed start: %s", b)
+	if s := starts(); !strings.Contains(s, `"starts":1`) {
+		t.Fatalf("counted as a failed start: %s", s)
 	}
 }
 

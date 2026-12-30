@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsorlar"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: AI tətbiqləri təqviminizi daha yaxşı oxuyur.** İdxal diski qoşulmamış başlıqları kənarda saxlayır, əlavə edilən ifaçı artıq olan qovluğundan istifadə edir və bir qəribə ad artıq indeksatorun nəticələrini gizlətmir. [Yeniliklərə baxın](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: seriallar artıq başqa seriallarla qarışdırılmır.** Kopyalanmış ID nömrəsi artıq başqa serialın adını götürmür, E01-E16 kimi mövsüm paketləri hər bölümü sayır və gözləyən yükləmə səbəbini deyir. [Yeniliklərə baxın](https://holyarrs.com/whats-new/)
 
 > HolyArrs-dakı hər poster, treyler və reytinq mənim özüm işlətdiyim və pulunu özüm ödədiyim serverdən gəlir, ona görə də hamı üçün pulsuz qalır. HolyArrs kino gecənizi bir az daha yaxşı etdisə, bir sponsor hamımız üçün işıqları yanılı saxlayır 💛
 >

@@ -1,6 +1,6 @@
 <!-- Settings: clean-up rules. A rule is saved in Preview; its preview lists every title it would pick and why, and only a rule previewed in the last day can be turned on. Picked titles wait on Leaving soon before they go to Recently deleted. -->
 <script lang="ts">
-	import { firstField } from '#lib/ui/sheet-form.ts';
+	import { firstField, formOpenings } from '#lib/ui/sheet-form.ts';
 	import { onMount } from 'svelte';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { api, message } from '#lib/core/api.ts';
@@ -21,11 +21,11 @@
 	let draft = $state<RuleDraft>(emptyDraft());
 	let editOpen = $state(false);
 	let saving = $state(false);
+	const forms = formOpenings(() => editOpen, () => draft);
 	let preview = $state<CleanupPreview | null>(null);
 	let previewOf = $state('');
 	let previewOpen = $state(false);
-	// Counts previews so a slow older one cannot show its titles under another rule's name.
-	let previews = 0;
+	const previews = formOpenings(() => previewOpen);
 	const kindFolders = $derived(folders.filter((f) => f.kind === draft.kind));
 
 	onMount(() => {
@@ -43,6 +43,8 @@
 	}
 
 	function openNew() {
+		forms.opened();
+		saving = false;
 		editing = null;
 		// Without watch history the Finished condition can't be unticked, so it starts off.
 		draft = { ...emptyDraft(), finished: !!list?.watch_history };
@@ -50,6 +52,8 @@
 	}
 
 	function openEdit(r: CleanupRule) {
+		forms.opened();
+		saving = false;
 		editing = r;
 		draft = draftOf(r);
 		editOpen = true;
@@ -57,16 +61,21 @@
 
 	async function save() {
 		saving = true;
+		const sent = forms.sent();
+		const id = editing?.id;
 		try {
 			if (editing) await api.put(`/library/cleanup-rules/${editing.id}`, ruleBody(draft));
 			else await api.post('/library/cleanup-rules', ruleBody(draft));
-			editOpen = false;
+			if (sent.shown()) editOpen = false;
 			toasts.push(t('mediafiles.cleanup.saved'), 'ok');
 			await load();
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			const now = list?.rules.find((r) => r.id === id);
+			if (now && !saving && editing?.id === now.id && sent.reopened()) openEdit(now);
 		} catch (e) {
 			toasts.push(t('mediafiles.cleanup.saveFailed'), 'fail', { body: message(e) });
 		} finally {
-			saving = false;
+			if (sent.latest()) saving = false;
 		}
 	}
 
@@ -90,21 +99,22 @@
 	}
 
 	async function showPreview(r: CleanupRule | null) {
-		const n = ++previews;
 		preview = null;
 		previewOf = r?.name ?? draft.name;
 		previewOpen = true;
+		previews.opened();
+		// A slow preview must not fill or close the window of a rule previewed since: its titles would show under the wrong name.
+		const sent = previews.sent();
 		try {
-			const got = r ? await api.get<CleanupPreview>(`/library/cleanup-rules/${r.id}/preview`) : await api.post<CleanupPreview>('/library/cleanup-rules/preview', ruleBody(draft));
-			if (n === previews) preview = got;
+			const found = r ? await api.get<CleanupPreview>(`/library/cleanup-rules/${r.id}/preview`) : await api.post<CleanupPreview>('/library/cleanup-rules/preview', ruleBody(draft));
+			if (sent.shown()) preview = found;
 			if (r) {
 				// A preview is a read that changes the rule, so the list read just before it is out of date.
 				api.forget();
 				await load();
 			}
 		} catch (e) {
-			if (n !== previews) return;
-			previewOpen = false;
+			if (sent.shown()) previewOpen = false;
 			toasts.push(t('mediafiles.cleanup.previewFailed'), 'fail', { body: message(e) });
 		}
 	}

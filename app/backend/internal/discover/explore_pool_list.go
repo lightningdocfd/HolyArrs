@@ -189,11 +189,11 @@ func (e *Explore) LoadMember(ctx context.Context, id int64) (ExploreMember, erro
 	return m, nil
 }
 
-const (
-	exploreInputTitlesSQL = `SELECT id, kind, json_extract(source_ids, '$.tmdb'), name, COALESCE(year, 0), genres, people, rating, created_at
+var exploreInputTitlesSQL = `SELECT id, kind, ` + mediafiles.CardID("") + `, name, COALESCE(year, 0), genres, people, rating, created_at
 		FROM titles WHERE kind IN ('movie', 'show') AND state != 'removed' AND json_extract(source_ids, '$.tmdb') IS NOT NULL
 		ORDER BY created_at DESC, id DESC`
 
+const (
 	// Only the up-to-readyPool Ready to watch titles need artwork and backdrop,
 	// so fetch them separately instead of scanning those columns across every title.
 	exploreReadyMediaSQL = `SELECT id, artwork, backdrop FROM titles WHERE id IN (SELECT value FROM json_each(?))`
@@ -232,6 +232,7 @@ func (e *Explore) Input(ctx context.Context, m ExploreMember, sw string, now tim
 		_ = json.Unmarshal([]byte(genres), &t.Genres)
 		_ = json.Unmarshal([]byte(people), &t.People)
 		t.Added, _ = time.Parse(database.TimeLayout, added)
+		t.NoSimilar = !metadata.OnTMDB(t.Kind, t.TMDBID)
 		key := t.Kind + ":" + t.TMDBID
 		in.Owned[key] = true
 		if m.Kid && !metadata.RatingAllows(m.MaxRating, t.Kind, t.Rating) {
@@ -379,7 +380,7 @@ func fillExploreReadyMedia(ctx context.Context, db *sql.DB, ready []engine.Item,
 // ExploreReturning are the Library shows whose next episode airs in 7 to
 // 60 days, soonest first (local data only).
 func ExploreReturning(ctx context.Context, db *sql.DB, now time.Time) ([]engine.Item, error) {
-	rows, err := db.QueryContext(ctx, `SELECT json_extract(t.source_ids, '$.tmdb'), t.name, COALESCE(t.year, 0), t.genres, t.artwork, t.backdrop, MIN(i.air_date) AS next
+	rows, err := db.QueryContext(ctx, `SELECT `+mediafiles.CardID("t.")+`, t.name, COALESCE(t.year, 0), t.genres, t.artwork, t.backdrop, MIN(i.air_date) AS next
 		FROM titles t JOIN items i ON i.title_id = t.id AND i.kind = 'episode' AND i.dropped_at IS NULL AND i.air_date > ?
 		WHERE t.kind = 'show' AND t.state != 'removed' AND json_extract(t.source_ids, '$.tmdb') IS NOT NULL
 		GROUP BY t.id HAVING next >= ? AND next <= ? ORDER BY next, t.id LIMIT 40`,
@@ -441,7 +442,7 @@ func (e *Explore) KidAllow(ctx context.Context, max string) func(engine.Item) bo
 	return func(it engine.Item) bool {
 		ref := mediafiles.RatingRef{Kind: it.Kind, TMDBID: it.TMDBID}
 		r, ok := e.KnownRating(ctx, ref)
-		if !ok && left > 0 {
+		if !ok && left > 0 && metadata.OnTMDB(it.Kind, it.TMDBID) {
 			left--
 			r, ok = e.LookupRating(ctx, ref)
 		}

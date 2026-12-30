@@ -101,7 +101,7 @@ func (s *Service) recheckWantedLanguage(ctx context.Context, by domain.Actor) (i
 // marks: no search starts.
 func recheckAudioTx(ctx context.Context, tx *sql.Tx, was mediafiles.File, info map[string]any, by domain.Actor) error {
 	newEdition := was.MediaInfo["edition"] != info["edition"]
-	if !newEdition && mediafiles.NoAudioTrack(was.MediaInfo) == mediafiles.NoAudioTrack(info) && was.MediaInfo["audio_unknown"] == info["audio_unknown"] && was.MediaInfo["first_audio_language"] == info["first_audio_language"] && slices.Equal(mediafiles.FileLanguages(was.MediaInfo, nil), mediafiles.FileLanguages(info, nil)) {
+	if !newEdition && mediafiles.NoAudioTrack(was.MediaInfo) == mediafiles.NoAudioTrack(info) && slices.Equal(mediafiles.SoundLanguages(was.MediaInfo), mediafiles.SoundLanguages(info)) && was.MediaInfo["audio_unknown"] == info["audio_unknown"] && was.MediaInfo["first_audio_language"] == info["first_audio_language"] && slices.Equal(mediafiles.FileLanguages(was.MediaInfo, nil), mediafiles.FileLanguages(info, nil)) {
 		return nil
 	}
 	var v mediafiles.Version

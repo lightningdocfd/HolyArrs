@@ -47,11 +47,19 @@ func putBackUnrun(dir string, refused error, hold func() (release func())) bool 
 	return true
 }
 
-// waitForPerson keeps the page of a version older than its data open: waiting
-// for an answer is no failed start of a downloaded version, however it ends.
+// waitForPerson keeps the page of a version older than its data open.
 func waitForPerson(refused error) {
 	var nd *database.NewerDataError
-	if updateRun != nil && errors.As(refused, &nd) {
+	if errors.As(refused, &nd) {
+		waitIsNoFailedStart()
+	}
+}
+
+// waitIsNoFailedStart stops the check of a downloaded version's start while a
+// page waits for something outside the app: that is no failed start, however
+// the wait ends.
+func waitIsNoFailedStart() {
+	if updateRun != nil {
 		updateRun.Hold()
 		updateRun.CleanStop()
 	}

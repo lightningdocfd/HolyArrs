@@ -76,7 +76,7 @@ func SaveOMDbScores(ctx context.Context, s *database.Store, titleID int64, sc Ou
 // that TMDB id; ok is false when it is not in the Library or has none.
 func OMDbScoresByTMDB(ctx context.Context, db database.Lister, kind, tmdbID string) (OutsideScores, bool, error) {
 	rows, err := db.QueryContext(ctx, `SELECT imdb_rating, imdb_votes, rotten_tomatoes, metacritic FROM titles
-		WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ?
+		WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ? AND `+TrustedTMDBSQL+`
 		AND (imdb_rating IS NOT NULL OR rotten_tomatoes IS NOT NULL OR metacritic IS NOT NULL) ORDER BY id LIMIT 1`, kind, tmdbID)
 	if err != nil {
 		return OutsideScores{}, false, err

@@ -77,7 +77,7 @@ func wantShowFolder(ns mediafiles.NamingSettings, t mediafiles.Title, v mediafil
 	if t.Year != nil {
 		year = *t.Year
 	}
-	nf := mediafiles.ShowFolderIn(ns, mediafiles.NameFacts{Title: t.Name, Year: year, TMDB: t.SourceIDs["tmdb"], TVDB: t.SourceIDs["tvdb"], IMDB: t.SourceIDs["imdb"]})
+	nf := mediafiles.ShowFolderIn(ns, mediafiles.NameFacts{Title: t.Name, Year: year, TMDB: t.SourceIDs["tmdb"], TVDB: t.SourceIDs["tvdb"], TVmaze: t.SourceIDs["tvmaze"], IMDB: t.SourceIDs["imdb"]})
 	// A second copy keeps the [label] that tells its folder apart.
 	if l := " [" + v.Label + "]"; !v.IsMain && v.Label != "" && strings.HasSuffix(path.Base(v.FolderName), l) {
 		nf += l

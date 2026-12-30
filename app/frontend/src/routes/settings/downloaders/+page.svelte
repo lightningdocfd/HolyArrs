@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { FromPlugin } from '#lib/plugins/index.ts';
-	import { changed, firstField } from '#lib/ui/sheet-form.ts';
+	import { changed, firstField, formOpenings } from '#lib/ui/sheet-form.ts';
 	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { serverWords } from '#lib/core/i18n/server-words.ts';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
@@ -21,8 +21,8 @@
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import TestTag from '#lib/ui/TestTag.svelte';
 	import ConnectHelp from '#lib/ui/ConnectHelp.svelte';
-	import { UnpackSpace, AppTiles, FailedNothingField, StallFields, KindCategories, ImportedCategories, MissingCategory, emptyForm, samePathPair, formBody, formFrom, testBody, healthLabel, healthTone, kindWords, pendingAttempts, clearsAfterImport, seedingFields, handlingKinds, completedOf, withCompleted, type Completed, deadRuleOn, addressPlaceholder, categoryHint, type DownloaderAttempt, type DownloaderForm, type DownloaderHealth, type DownloaderSettings, type DownloaderView } from '#lib/downloads/index.ts';
-	import { onMount } from 'svelte';
+	import { UnpackSpace, AppTiles, FailedNothingField, StallFields, KindCategories, ImportedCategories, MissingCategory, emptyForm, samePathPair, formBody, formFrom, testBody, healthLabel, healthTone, kindWords, pendingAttempts, handlingKinds, AfterDownload, downloaderKindGroups, deadRuleOn, addressPlaceholder, categoryHint, type DownloaderAttempt, type DownloaderForm, type DownloaderHealth, type DownloaderSettings, type DownloaderView } from '#lib/downloads/index.ts';
+	import { onMount, untrack } from 'svelte';
 	import { api } from '#lib/core/api.ts';
 	import { fetchSabKey } from '#lib/downloads/index.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
@@ -41,6 +41,7 @@
 
 	let editing = $state<DownloaderView | null>(null);
 	let formOpen = $state(false); // `editing` is let go only once the sheet has closed
+	const forms = formOpenings(() => formOpen, () => [form, outsideTouched, qbitWay, sabUser, sabPass, fetching]);
 	let isNew = $state(false);
 	let form = $state<DownloaderForm>(emptyForm());
 	// A new Downloader shows only the app tiles until one is picked.
@@ -140,6 +141,10 @@
 	});
 
 	function startAdd() {
+		forms.opened();
+		busy = false;
+		resetKeyFetch();
+		seedOutsideJobs();
 		isNew = formOpen = true;
 		editing = { id: 0, name: '' } as DownloaderView;
 		form = emptyForm();
@@ -149,6 +154,10 @@
 	// HOLYARRS_READONLY_DOWNLOADERS keeps a Downloader read only; its switch shows locked.
 	const writableLocked = $derived(!isNew && !!editing?.writable_locked);
 	function startChange(d: DownloaderView) {
+		forms.opened();
+		busy = false;
+		resetKeyFetch();
+		seedOutsideJobs();
 		isNew = false;
 		editing = d;
 		form = formFrom(d);
@@ -163,25 +172,7 @@
 		form.secret = '';
 		if (w === 'key') form.username = '';
 	}
-	const kindGroups = $derived([
-		{ id: 'torrents', title: t('settings.downloaders.torrentsHead'), tiles: [
-			{ value: 'qbittorrent' as const, name: 'qBittorrent', badge: 'qB', hue: 210, hint: t('settings.downloaders.mostUsed') },
-			{ value: 'transmission' as const, name: 'Transmission', badge: 'Tr', hue: 0 },
-			{ value: 'deluge' as const, name: 'Deluge', badge: 'De', hue: 195 },
-			{ value: 'rtorrent' as const, name: 'rTorrent', badge: 'rT', hue: 270 },
-			{ value: 'aria2' as const, name: 'aria2', badge: 'a2', hue: 30 }
-		] },
-		{ id: 'usenet', title: t('settings.downloaders.usenetHead'), tiles: [
-			{ value: 'sabnzbd' as const, name: 'SABnzbd', badge: 'SB', hue: 45, hint: t('settings.downloaders.mostUsed') },
-			{ value: 'nzbget' as const, name: 'NZBGet', badge: 'NG', hue: 140 }
-		] },
-		{ id: 'builtin', title: t('settings.downloaders.builtInHead'), tiles: [
-			{ value: 'holyarrs-torrent' as const, name: 'HolyArrs Torrent', badge: 'HT', hue: 160 },
-			{ value: 'holyarrs-usenet' as const, name: 'HolyArrs Usenet', badge: 'HU', hue: 160 },
-			{ value: 'holyarrs-soulseek' as const, name: 'HolyArrs Soulseek', badge: 'HS', hue: 160 },
-			{ value: 'holyarrs-direct' as const, name: 'HolyArrs Direct', badge: 'HD', hue: 160 }
-		] }
-	]);
+	const kindGroups = $derived(downloaderKindGroups());
 
 	function pickKind(k: DownloaderForm['kind']) {
 		const fresh = emptyForm(k);
@@ -197,15 +188,25 @@
 	// "Show jobs other apps sent" is one choice for every Usenet Downloader; its panel shows and saves it.
 	let outsideJobs = $state(true);
 	let loadedOutside = $state<boolean | null>(null);
+	const storedOutsideJobs = () => (saved ? ((JSON.parse(saved) as DownloaderSettings).downloads_sab_outside ?? true) : null);
+	let outsideTouched = false;
+	function seedOutsideJobs() {
+		outsideTouched = false;
+		loadedOutside = storedOutsideJobs();
+		outsideJobs = loadedOutside ?? true;
+	}
+	// The stored choice can arrive, or change, while a form is open: a box not touched there follows it.
 	$effect(() => {
-		if (editing || isNew) {
-			loadedOutside = saved ? ((JSON.parse(saved) as DownloaderSettings).downloads_sab_outside ?? true) : null;
-			outsideJobs = loadedOutside ?? true;
-		}
+		const now = storedOutsideJobs();
+		if (now === null) return;
+		untrack(() => {
+			if (loadedOutside === null || !outsideTouched) outsideJobs = now;
+			loadedOutside = now;
+		});
 	});
-	async function saveOutsideJobs() {
-		if (loadedOutside === null || outsideJobs === loadedOutside || (form.kind !== 'sabnzbd' && form.kind !== 'nzbget')) return;
-		const next = await api.put<DownloaderSettings>('/settings/downloaders', { ...(JSON.parse(saved) as DownloaderSettings), downloads_sab_outside: outsideJobs });
+	async function saveOutsideJobs(kind: DownloaderForm['kind'], wanted: boolean, was: boolean | null) {
+		if (was === null || wanted === was || (kind !== 'sabnzbd' && kind !== 'nzbget')) return;
+		const next = await api.put<DownloaderSettings>('/settings/downloaders', { ...(JSON.parse(saved) as DownloaderSettings), downloads_sab_outside: wanted });
 		settings = { ...settings, downloads_sab_outside: next.downloads_sab_outside };
 		saved = JSON.stringify(next);
 	}
@@ -214,19 +215,27 @@
 		if (!formOpen) return;
 		busy = true;
 		formError = '';
+		// Everything is read now: after a wait the form on screen can be another one.
+		const sent = forms.sent();
+		const body = $state.snapshot(formBody(form));
+		const id = isNew ? null : editing!.id;
+		const name = form.name.trim();
 		try {
-			await saveOutsideJobs();
-			const body = formBody(form);
-			const saved = isNew ? await api.post<DownloaderView>('/downloaders', body) : await api.put<DownloaderView>(`/downloaders/${editing!.id}`, body);
+			await saveOutsideJobs(form.kind, outsideJobs, loadedOutside);
+			const saved = id === null ? await api.post<DownloaderView>('/downloaders', body) : await api.put<DownloaderView>(`/downloaders/${id}`, body);
 			toasts.push(t('settings.downloaders.saved', { name: saved.name }), 'ok');
 			forgetTags();
-			formOpen = false;
+			if (sent.shown()) formOpen = false;
 			await load();
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			const now = list.find((d) => d.id === saved.id);
+			if (now && !busy && editing?.id === now.id && sent.reopened()) startChange(now);
 			await test(saved);
 		} catch (err) {
-			formError = message(err);
+			if (sent.shown()) formError = message(err);
+			else toasts.push(t('ui.form.saveFailed', { name }), 'fail', { body: message(err) });
 		} finally {
-			busy = false;
+			if (sent.latest()) busy = false;
 		}
 	}
 
@@ -323,9 +332,17 @@
 	// SABnzbd: Fetch key reads it from SABnzbd's General settings page (works when SABnzbd has no login).
 	let fetching = $state(false), keyNote = $state(''), sabPass = $state('');
 	let sabUser = $state<string | null>(null);
+	function resetKeyFetch() {
+		fetching = false;
+		sabUser = null;
+		sabPass = keyNote = '';
+	}
 	async function sabFetch() {
 		fetching = true;
+		const sent = forms.sent();
 		const r = await fetchSabKey(form.url, form.allow_local_network, sabUser, sabPass);
+		// The key belongs to the address that was asked, not to a form opened since.
+		if (!sent.shown()) return;
 		if (r.key) (form.secret = r.key), (sabUser = null), (sabPass = '');
 		else if (r.needLogin) sabUser ??= '';
 		keyNote = { keyFetched: t('settings.downloaders.keyFetched'), keyNeedsLogin: t('settings.downloaders.keyNeedsLogin'), keyWrongLogin: t('settings.downloaders.keyWrongLogin'), keyNotFound: t('settings.downloaders.keyNotFound') }[r.note];
@@ -374,7 +391,7 @@
 	</label>
 {:else if loadedOutside !== null}
 	<label class="checkline">
-		<input id="sab-outside" type="checkbox" bind:checked={outsideJobs} data-testid="dl-outside-jobs" />
+		<input id="sab-outside" type="checkbox" bind:checked={outsideJobs} onchange={() => (outsideTouched = true)} data-testid="dl-outside-jobs" />
 		<span><b>{t('settings.downloaders.outsideJobs')}</b><br /><span class="hint">{t('settings.downloaders.sabOutsideHint')}</span></span>
 	</label>
 {/if}
@@ -465,40 +482,7 @@
 				<input type="checkbox" bind:checked={form.writable} disabled={writableLocked} data-testid="dl-form-writable" />
 				<span><b>{t('settings.downloaders.writable')}</b><br /><span class="hint">{writableLocked ? t('settings.downloaders.writableLocked') : t('settings.downloaders.writableOff')}</span></span>
 			</label>
-			{#if seedingFields(form.kind) !== 'none'}
-				{@const goals = seedingFields(form.kind) === 'goals'}
-				{@const app = kindWords[form.kind]}
-				<div data-testid="dl-after-seeding">
-					<Field id="dl-completed" label={t('settings.downloaders.completed')} hint={!form.writable ? t('settings.downloaders.seedNeedsWritable') : completedOf(form) === 'remove' ? (goals ? t('settings.downloaders.seedRemoveHintGoal', { app }) : t('settings.downloaders.seedRemoveHint', { app })) : undefined}>
-						<select id="dl-completed" class="input" value={completedOf(form)} disabled={!form.writable} onchange={(e) => (form = withCompleted(form, e.currentTarget.value as Completed))} data-testid="dl-completed">
-							<option value="remove">{t('settings.downloaders.completedRemove')}</option>
-							{#if form.kind === 'qbittorrent'}<option value="hide">{t('settings.downloaders.completedHide')}</option>{/if}
-							<option value="keep">{t('settings.downloaders.completedKeep')}</option>
-						</select>
-					</Field>
-					{#if form.seed_remove && form.writable}
-						{#if goals}
-								<Field id="dl-seed-ratio" label={t('settings.downloaders.seedRatio')} hint={t('settings.downloaders.seedRatioHint', { app })}>
-										<input id="dl-seed-ratio" class="input" type="number" min="0" step="any" inputmode="decimal" bind:value={form.seed_ratio} />
-									</Field>
-									<Field id="dl-seed-hours" label={t('settings.downloaders.seedHours')} hint={t('settings.downloaders.seedHoursHint')} unit={t('health.unit.hours')}>
-										<input id="dl-seed-hours" class="input" type="number" min="0" step="any" inputmode="decimal" bind:value={form.seed_hours} />
-									</Field>
-							{/if}
-							<label class="checkline">
-								<input type="checkbox" bind:checked={form.seed_delete_files} data-testid="dl-seed-delete" />
-								<span><b>{t('settings.downloaders.seedDelete')}</b><br /><span class="hint">{t('settings.downloaders.seedDeleteHint')}</span></span>
-							</label>
-					{/if}
-				</div>
-			{:else if clearsAfterImport(form.kind)}
-				<SettingGroup label={t('settings.downloaders.afterImport')} testid="dl-after-import">
-					<label class="checkline" class:off={!form.writable}>
-						<input type="checkbox" bind:checked={form.clear_finished} disabled={!form.writable} data-testid="dl-clear-finished" />
-						<span><b>{t('settings.downloaders.clearFinished')}</b><br /><span class="hint">{!form.writable ? t('settings.downloaders.seedNeedsWritable') : t('settings.downloaders.clearFinishedHint', { app: kindWords[form.kind] })}</span></span>
-					</label>
-				</SettingGroup>
-			{/if}
+			<AfterDownload bind:form />
 			{/if}
 			{#if formError}<p class="form-error" role="alert">{formError}</p>{/if}
 			<FormActions save={!isNew || kindChosen ? t('settings.downloaders.save') : undefined} disabled={!form.name.trim() || !form.url.trim()} {busy} oncancel={() => (formOpen = false)} cancelLabel={t('settings.downloaders.cancel')}>

@@ -58,6 +58,8 @@ Episode files follow the patterns in **Settings > Naming > Show names**, see [Sh
 
 You should see the new names on the show page. Rename does exactly what the preview showed. If something changed in between, nothing is renamed and you get a fresh preview.
 
+Sound files named like an episode, such as `Show S01E01.ger.ac3` next to `Show S01E01.mkv`, get its new name too and keep their language. If the new name is taken, that file stays and the preview says why. In a folder shared with other titles, only names with a known ending move; see [Audio versions](../library/audio-versions.md).
+
 Only files HolyArrs imported or adopted are renamed. A file holding two episodes gets one name for both. A show in several Versions is renamed per Version, and each file stays in its own Version's folder.
 
 ## Change the match
@@ -75,7 +77,7 @@ The Versions, **Keep up to date**, the Pick rules, the tags and the history stay
 ## Delete a show, a season or an episode
 
 :::caution
-**Also delete the files** moves files to the holding folder. They are removed for good after the holding days (7 by default).
+**Also delete the files** moves files to the holding folder, with the subtitles and sound files beside them. They are removed for good after the holding days (7 by default).
 
 With **Settings > Naming > Delete files at once** on, deleted and replaced files skip the holding folder and are removed for good, with no way to take them back. It is off by default.
 :::

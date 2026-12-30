@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { rulesFolder } from '#lib/mediafiles/index.ts';
-	import { firstField } from '#lib/ui/sheet-form.ts';
+	import { firstField, formOpenings } from '#lib/ui/sheet-form.ts';
 	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { SkSettings } from '#lib/ui/sk/index.ts';
@@ -39,6 +39,7 @@
 
 	// The list form, for a new list (editId null) or a change.
 	let formOpen = $state(false);
+	const forms = formOpenings(() => formOpen, () => [name, kind, titleKind, ref, folderId, rulesId, keep, searchOnAdd, makeRequests, fourK, fourKFolder, fourKRules, seasons, newSeasons, enabled, hours]);
 	// The form keeps its words while the sheet closes.
 	let shown = $state(false);
 	const savedName = $derived(lists.find((l) => l.id === editId)?.name ?? '');
@@ -145,6 +146,8 @@
 	});
 
 	function openForm(l?: OutsideList) {
+		forms.opened();
+		saving = false;
 		formError = '';
 		editId = l?.id ?? null;
 		name = l?.name ?? '';
@@ -179,6 +182,8 @@
 		if (!formOpen) return;
 		formError = '';
 		saving = true;
+		const sent = forms.sent();
+		const id = editId;
 		const body = {
 			name: name.trim(),
 			kind,
@@ -199,13 +204,18 @@
 		try {
 			if (editId === null) await api.post<OutsideList>('/outside-lists', body);
 			else await api.put<OutsideList>(`/outside-lists/${editId}`, body);
-			formOpen = false;
+			if (sent.shown()) formOpen = false;
 			toasts.push(t('settings.outsideLists.saved'), 'ok', { body: enabled ? t('settings.outsideLists.readingNow') : t('settings.outsideLists.listOff') });
-			await loadLists();
+			// The list is saved by now, so a failed read of the lists is not a failed save.
+			await loadLists().catch((err) => (error = message(err)));
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			const now = lists.find((l) => l.id === id);
+			if (now && !saving && editId === now.id && sent.reopened()) openForm(now);
 		} catch (err) {
-			formError = message(err);
+			if (sent.shown()) formError = message(err);
+			else toasts.push(t('ui.form.saveFailed', { name: body.name }), 'fail', { body: message(err) });
 		} finally {
-			saving = false;
+			if (sent.latest()) saving = false;
 		}
 	}
 

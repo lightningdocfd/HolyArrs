@@ -15,6 +15,7 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/library"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
 )
 
@@ -408,7 +409,8 @@ type signinRef struct{ kind, tmdbID string }
 
 // librarySigninShots picks Library movies and shows.
 func (s *Signin) librarySigninShots(ctx context.Context) []SigninShot {
-	rows, err := s.Store.Read().QueryContext(ctx, `SELECT kind, COALESCE(json_extract(source_ids, '$.tmdb'), '')
+	rows, err := s.Store.Read().QueryContext(ctx, `SELECT kind, COALESCE(json_extract(source_ids, '$.tmdb'), ''),
+		COALESCE(json_extract(source_ids, '$.tvdb'), ''), COALESCE(json_extract(source_ids, '$.tvmaze'), '')
 		FROM titles WHERE kind IN ('movie', 'show') AND state != 'removed' LIMIT 2000`)
 	if err != nil {
 		s.art.fail()
@@ -416,8 +418,11 @@ func (s *Signin) librarySigninShots(ctx context.Context) []SigninShot {
 	}
 	var refs []signinRef
 	for rows.Next() {
-		var kind, id string
-		if rows.Scan(&kind, &id) == nil && id != "" {
+		var kind, tmdb, tvdb, tvmaze string
+		if rows.Scan(&kind, &tmdb, &tvdb, &tvmaze) != nil {
+			continue
+		}
+		if id := mediafiles.TrustedTMDB(kind, tmdb, tvdb, tvmaze); id != "" {
 			refs = append(refs, signinRef{kind, id})
 		}
 	}

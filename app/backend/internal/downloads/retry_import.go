@@ -19,13 +19,16 @@ import (
 // is gone, nothing is retried and the search goes on as before.
 func (m *Manager) RetryImportFirst(ctx context.Context, slotIDs []int64, by domain.Actor) map[int64]bool {
 	db := m.Store.Read()
+	// A search never lets a held Slot in unchecked, nor one held beside another that is asked again.
+	retry := func(reason string) bool {
+		return importer.CanImportAgain(reason) && !strings.HasPrefix(reason, importer.ReviewHeldPrefix)
+	}
 	byDownload := map[int64][]int64{}
 	order := []int64{}
 	for _, sid := range slotIDs {
 		var sl mediafiles.Slot
 		if mediafiles.LoadSlot(ctx, db, sid, &sl) != nil || sl.State != mediafiles.SlotNeedsADecision || sl.ActiveDownloadID == nil ||
-			sl.LastReason == nil || !importer.CanImportAgain(*sl.LastReason) || importer.NotPlain(*sl.LastReason) || // a link stays one: search
-			strings.HasPrefix(*sl.LastReason, importer.ReviewHeldPrefix) { // a search never lets a held download in unchecked
+			sl.LastReason == nil || !retry(*sl.LastReason) || importer.NotPlain(*sl.LastReason) { // a link stays one: search
 			continue
 		}
 		did := *sl.ActiveDownloadID
@@ -36,7 +39,7 @@ func (m *Manager) RetryImportFirst(ctx context.Context, slotIDs []int64, by doma
 	}
 	done := map[int64]bool{}
 	for _, did := range order {
-		if err := m.ImportAgain(ctx, did, by); err != nil && !errors.Is(err, errNoAnswer) {
+		if err := m.importAgainWith(ctx, did, by, retry); err != nil && !errors.Is(err, errNoAnswer) {
 			continue
 		}
 		for _, sid := range byDownload[did] {

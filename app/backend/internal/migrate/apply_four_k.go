@@ -333,6 +333,12 @@ func (r *run) linkFourK(titleID, vID int64, lib string, fk *FourKPlan, fresh boo
 	switch {
 	case video == "":
 		note += "; no file was linked: the 4K app's file is not there and the folder does not hold exactly one movie file"
+	case r.m.Library.SplitCopy(r.ctx, titleID, vID, video):
+		// A rescan records the parts and puts the Version in Review.
+		if _, err := r.m.Library.RescanTitle(r.ctx, titleID, r.by); err != nil {
+			return note + "; its files were not linked: " + err.Error()
+		}
+		note += "; no file was linked: the movie is in more than one file"
 	default:
 		if _, err := r.m.Library.AdoptMovieCopy(r.ctx, titleID, vID, library.CopyAdoption{RelativePath: video}, r.by); err != nil {
 			why := err.Error()

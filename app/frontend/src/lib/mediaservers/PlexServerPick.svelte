@@ -1,5 +1,6 @@
 <!-- Settings > Media servers, adding Plex: pick one of the owner's own Plex servers and which of its addresses to use. The address is saved with the owner's Plex sign-in, so no token is typed. -->
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { api, ApiError, message } from '#lib/core/api.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -17,11 +18,17 @@
 
 	const where = (c: PlexServerRow) => (c.relay ? t('settings.mediaServers.plexRelay') : c.local ? t('welcome.server.local') : t('welcome.server.remote'));
 
+	// The form was closed while looking: the boxes this writes to are another server's by then.
+	let gone = false;
+	onDestroy(() => (gone = true));
+
 	async function find() {
 		finding = true;
 		note = '';
 		try {
-			rows = (await api.get<{ servers: PlexServerRow[] }>('/auth/plex/servers')).servers ?? [];
+			const found = (await api.get<{ servers: PlexServerRow[] }>('/auth/plex/servers')).servers ?? [];
+			if (gone) return;
+			rows = found;
 			note = t('welcome.server.found', { count: rows.length });
 			const i = firstPlexRow(rows);
 			choose(i < 0 ? 'manual' : String(i));

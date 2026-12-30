@@ -45,6 +45,9 @@ func UseLanguages(f func(string) string) {
 	}
 }
 
+// Language is the language a word in a file name stands for, or "".
+func Language(word string) string { return languageOf(word) }
+
 // ReadSideFiles loads the side files setting; off with srt when never saved.
 func ReadSideFiles(ctx context.Context, db database.Lister) SideFiles {
 	out := SideFiles{Types: []string{"srt"}}

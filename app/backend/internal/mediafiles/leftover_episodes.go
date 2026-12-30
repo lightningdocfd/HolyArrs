@@ -68,7 +68,8 @@ func LeftoverEpisodes(ctx context.Context, q database.Lister, versionID int64, o
 			}
 			show = ShowOfVersion(ctx, q, versionID)
 		}
-		p := ParseForShow(strings.TrimSuffix(base, path.Ext(base)), releasename.Hints{Size: f.Size}, show, nil, order, refs, NumberingUnsure)
+		// The reader takes ".TS" for telesync and only ".ts" for a file's ending.
+		p := ParseForShow(strings.TrimSuffix(base, path.Ext(base))+strings.ToLower(path.Ext(base)), releasename.Hints{Size: f.Size}, show, nil, order, refs, NumberingUnsure)
 		if p.Show == nil || p.Show.Conf == releasename.Guess || isPack(p) {
 			continue
 		}

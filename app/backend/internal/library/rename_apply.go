@@ -632,6 +632,7 @@ func (s *Service) handleRename(ctx context.Context, r *jobs.Run) error {
 			}
 		}
 		plan = sub
+		keepSharedSound(plan, &planRows{}) // a copy that was not picked may need it
 	}
 	n, err := s.applyRenameLocked(ctx, plan, r.Job.ID, by, func(done, total int) {
 		_ = r.Progress(ctx, float64(done)/float64(total), "")

@@ -36,11 +36,16 @@ func (h *Handlers) TitleAllowed(r *http.Request, t Title) bool {
 }
 
 // LibraryRating is the rating of the Library movie or show with that TMDB
-// id; false when it is not in the Library.
+// id; false when it is not in the Library. A show with a copied TMDB id is not
+// that show, so its rating is not used.
 func (h *Handlers) LibraryRating(ctx context.Context, kind, tmdbID string) (string, bool) {
 	var rating string
+	where, arg := "json_extract(source_ids, '$.tmdb') = ? AND "+TrustedTMDBSQL, any(tmdbID)
+	if id, ok := metadata.LibraryCard(tmdbID); ok {
+		where, arg = "id = ?", id
+	}
 	err := h.Store.Read().QueryRowContext(ctx, `SELECT rating FROM titles WHERE kind = ? AND state != 'removed'
-		AND json_extract(source_ids, '$.tmdb') = ? ORDER BY id LIMIT 1`, kind, tmdbID).Scan(&rating)
+		AND `+where+` ORDER BY id LIMIT 1`, kind, arg).Scan(&rating)
 	return rating, err == nil
 }
 
@@ -211,7 +216,7 @@ func (h *Handlers) KidAllowed(ctx context.Context, v metadata.View, refs []Ratin
 		known := make([]bool, len(batch))
 		var need []int
 		for j, ref := range batch {
-			if got[j], known[j] = h.KnownRating(ctx, ref); !known[j] && ref.TMDBID != "" && (ref.Kind == "movie" || ref.Kind == "show") {
+			if got[j], known[j] = h.KnownRating(ctx, ref); !known[j] && metadata.OnTMDB(ref.Kind, ref.TMDBID) {
 				need = append(need, j)
 			}
 		}
@@ -276,14 +281,15 @@ func (h *Handlers) KidMovies(ctx context.Context, v metadata.View, ms []metadata
 	return out
 }
 
-// KidShows keeps the looked-up shows v allows.
+// KidShows keeps the looked-up shows v allows. A copied TMDB id is not asked
+// for a rating, as that is another show's: without one of its own it is left out.
 func (h *Handlers) KidShows(ctx context.Context, v metadata.View, shows []metadata.Show) []metadata.Show {
 	if !v.Limited() {
 		return shows
 	}
 	refs := make([]RatingRef, len(shows))
 	for i, sh := range shows {
-		refs[i] = RatingRef{Kind: "show", TMDBID: sh.IDs["tmdb"], Rating: sh.Rating}
+		refs[i] = RatingRef{Kind: "show", TMDBID: TrustedTMDB("show", sh.IDs["tmdb"], sh.IDs["tvdb"], sh.IDs["tvmaze"]), Rating: sh.Rating}
 	}
 	ok := h.KidAllowed(ctx, v, refs, 0)
 	out := []metadata.Show{}

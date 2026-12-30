@@ -26,6 +26,10 @@ func TestExistingSeasonFolder(t *testing.T) {
 		{"specials", []string{"specials"}, 0, "Specials", "specials"},
 		{"season 00 for specials", []string{"Season 00"}, 0, "Specials", "Season 00"},
 		{"custom pattern any case", []string{"s01 extra"}, 1, "S01 Extra", "s01 extra"},
+		{"id tag no longer in the name", []string{"Season 1 {tmdb-7}"}, 1, "Season 1", "Season 1 {tmdb-7}"},
+		{"other season with an id tag", []string{"Season 2 {tmdb-7}"}, 1, "Season 1", "Season 1"},
+		{"another show's id tag", []string{"Season 1 {tvdb-7}"}, 1, "Season 1 {tvdb-8}", "Season 1 {tvdb-8}"},
+		{"no id tag yet", []string{"Season 01"}, 1, "Season 1 {tvdb-8}", "Season 01"},
 		{"folders off", []string{"Season 01"}, 1, "", ""},
 		{"file not dir", []string{}, 1, "Season 1", "Season 1"},
 	}

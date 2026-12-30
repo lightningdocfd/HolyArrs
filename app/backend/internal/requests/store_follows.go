@@ -1,5 +1,7 @@
 package requests
 
+import "github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
+
 // Statements of follows.go. The text is the exact SQL the server runs.
 const (
 	followSQL  = "SELECT kind FROM titles WHERE id = ? AND state != 'removed'"
@@ -18,7 +20,7 @@ const (
 	followingSQL   = `SELECT t.id, t.kind, t.name, t.year, f.created_at FROM follows f JOIN titles t ON t.id = f.title_id
 		WHERE f.user_id = ? AND t.state != 'removed' ORDER BY t.sort_name, t.id`
 	followingSQL2 = `SELECT 'show', tmdb_id, '', '', created_at FROM tmdb_follows tf WHERE user_id = ? AND kind = 'show'
-			AND NOT EXISTS (SELECT 1 FROM follows f JOIN titles t ON t.id = f.title_id WHERE f.user_id = tf.user_id AND t.kind = 'show' AND json_extract(t.source_ids, '$.tmdb') = tf.tmdb_id)
+			AND NOT EXISTS (SELECT 1 FROM follows f JOIN titles t ON t.id = f.title_id WHERE f.user_id = tf.user_id AND t.kind = 'show' AND json_extract(t.source_ids, '$.tmdb') = tf.tmdb_id AND ` + mediafiles.TrustedTMDBSQL + `)
 		UNION ALL SELECT 'movie', tmdb_id, '', '', created_at FROM tmdb_movie_follows mf WHERE user_id = ?
 			AND NOT EXISTS (SELECT 1 FROM follows f JOIN titles t ON t.id = f.title_id WHERE f.user_id = mf.user_id AND t.kind = 'movie' AND json_extract(t.source_ids, '$.tmdb') = mf.tmdb_id)
 		UNION ALL SELECT 'album', mbid, name, artist, created_at FROM album_follows WHERE user_id = ?

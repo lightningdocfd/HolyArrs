@@ -20,7 +20,8 @@ const adoptedOwnersQuery = `SELECT f.relative_path, v.title_id, json_array_lengt
 		WHERE v.library_folder_id = ? AND t.state != 'removed' AND f.state IN ('present','missing')`
 
 // AdoptedFileOwners identifies files independently of shared parent folders.
-// An empty only lists assigned copies. A targeted lookup also returns notes,
+// An empty only lists assigned copies, and the parts of a split movie that
+// has no File, in a folder shared with other movies. A targeted lookup also returns notes,
 // so adoption cannot silently create a second record for the same file.
 func AdoptedFileOwners(ctx context.Context, db database.Lister, libraryFolderID int64, fold bool, only string) (map[string]AdoptedFileOwner, error) {
 	query, args := adoptedOwnersQuery, []any{libraryFolderID}
@@ -28,7 +29,8 @@ func AdoptedFileOwners(ctx context.Context, db database.Lister, libraryFolderID 
 		query += " AND lower(f.relative_path) = lower(?)"
 		args = append(args, only)
 	} else {
-		query += " AND json_array_length(f.slot_ids) > 0"
+		query += ` AND (json_array_length(f.slot_ids) > 0 OR v.shared_folder = 1 AND f.leftover_reason = 'movie_more_than_one'
+			AND NOT EXISTS (SELECT 1 FROM slots s WHERE s.version_id = v.id AND s.file_id IS NOT NULL))`
 	}
 	return fileOwners(ctx, db, fold, query, args...)
 }

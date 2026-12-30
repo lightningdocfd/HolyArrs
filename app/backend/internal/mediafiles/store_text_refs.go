@@ -33,8 +33,7 @@ func TextRefs(ctx context.Context, q database.Lister, ids []int64) (map[int64][2
 			if rows.Scan(&id, &kind, &tmdb, &tvdb, &tvmaze) != nil {
 				continue
 			}
-			t := Title{Kind: kind, SourceIDs: map[string]string{"tmdb": tmdb, "tvdb": tvdb, "tvmaze": tvmaze}}
-			if ref := t.TrustedTMDB(); ref != "" {
+			if ref := TrustedTMDB(kind, tmdb, tvdb, tvmaze); ref != "" {
 				out[id] = [2]string{kind, ref}
 			}
 		}
@@ -71,7 +70,8 @@ func LocalNames(r *http.Request, p metadata.Provider, q database.Lister, ids []i
 }
 
 // ShowTMDBIDs is the shows' TMDB ids. Unlike TextRefs it keeps shows
-// the user renamed: their episode names are still TMDB's.
+// the user renamed: their episode names are still TMDB's. A copied id is left
+// out (TrustedTMDB).
 func ShowTMDBIDs(ctx context.Context, q database.Lister, ids []int64) map[int64]string {
 	out := map[int64]string{}
 	if len(ids) == 0 {
@@ -81,7 +81,8 @@ func ShowTMDBIDs(ctx context.Context, q database.Lister, ids []int64) map[int64]
 	for i, id := range ids {
 		args[i] = id
 	}
-	rows, err := q.QueryContext(ctx, `SELECT id, COALESCE(CAST(json_extract(source_ids, '$.tmdb') AS TEXT), '') FROM titles
+	rows, err := q.QueryContext(ctx, `SELECT id, COALESCE(CAST(json_extract(source_ids, '$.tmdb') AS TEXT), ''),
+		COALESCE(CAST(json_extract(source_ids, '$.tvdb') AS TEXT), ''), COALESCE(CAST(json_extract(source_ids, '$.tvmaze') AS TEXT), '') FROM titles
 		WHERE kind = 'show' AND id IN (?`+strings.Repeat(", ?", len(ids)-1)+`)`, args...)
 	if err != nil {
 		return out
@@ -89,9 +90,12 @@ func ShowTMDBIDs(ctx context.Context, q database.Lister, ids []int64) map[int64]
 	defer rows.Close()
 	for rows.Next() {
 		var id int64
-		var tmdb string
-		if rows.Scan(&id, &tmdb) == nil && tmdb != "" {
-			out[id] = tmdb
+		var tmdb, tvdb, tvmaze string
+		if rows.Scan(&id, &tmdb, &tvdb, &tvmaze) != nil {
+			continue
+		}
+		if ref := TrustedTMDB("show", tmdb, tvdb, tvmaze); ref != "" {
+			out[id] = ref
 		}
 	}
 	return out

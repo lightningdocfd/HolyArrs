@@ -170,7 +170,7 @@ func (h *SeasonHandlers) listEpisodeGroups(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	groups := []metadata.EpisodeGroupInfo{}
-	if tmdb := t.SourceIDs["tmdb"]; tmdb != "" && t.MetadataSource == "tmdb" && h.Lib != nil && h.Lib.EpisodeGroups != nil {
+	if tmdb := t.TrustedTMDB(); tmdb != "" && t.MetadataSource == "tmdb" && h.Lib != nil && h.Lib.EpisodeGroups != nil {
 		gs, err := h.Lib.EpisodeGroups.EpisodeGroups(r.Context(), tmdb)
 		switch {
 		case errors.Is(err, metadata.ErrShowNotFound), errors.Is(err, metadata.ErrNotFound):

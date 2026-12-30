@@ -378,7 +378,7 @@ func (s *Service) removeEmptyFolders(ctx context.Context, titleID int64, held []
 		var t mediafiles.Title
 		_ = database.Get(ctx, db, "titles", titleID, &t)
 		st = st.ForShow(t)
-		show := mediafiles.NameFacts{Title: t.Name, TMDB: t.SourceIDs["tmdb"], TVDB: t.SourceIDs["tvdb"], IMDB: t.SourceIDs["imdb"]}
+		show := mediafiles.NameFacts{Title: t.Name, TMDB: t.SourceIDs["tmdb"], TVDB: t.SourceIDs["tvdb"], TVmaze: t.SourceIDs["tvmaze"], IMDB: t.SourceIDs["imdb"]}
 		if t.Year != nil {
 			show.Year = *t.Year
 		}

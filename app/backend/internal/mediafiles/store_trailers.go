@@ -86,20 +86,22 @@ type trailerTitle struct {
 // it has none, or no TMDB id to find a trailer by.
 func readTrailerTitle(ctx context.Context, db database.Querier, titleID int64) (trailerTitle, bool, error) {
 	t := trailerTitle{ID: titleID}
-	var root, folder, rel string
+	var root, folder, rel, tvdb, tvmaze string
 	err := db.QueryRowContext(ctx, `SELECT t.kind, t.name, COALESCE(json_extract(t.source_ids, '$.tmdb'), ''),
+		COALESCE(json_extract(t.source_ids, '$.tvdb'), ''), COALESCE(json_extract(t.source_ids, '$.tvmaze'), ''),
 		COALESCE(t.original_language, ''), lf.path, v.folder_name, f.relative_path
 		FROM titles t JOIN versions v ON v.title_id = t.id JOIN library_folders lf ON lf.id = v.library_folder_id
 		JOIN files f ON f.version_id = v.id AND f.state = 'present' AND f.role = 'main'
 		WHERE t.id = ? AND t.kind IN ('movie', 'show') AND t.state <> 'removed' AND lf.stand_in = 0 AND lf.look_only = 0
 		ORDER BY v.is_main DESC, v.id, f.size DESC LIMIT 1`, titleID).
-		Scan(&t.Kind, &t.Name, &t.TMDB, &t.Language, &root, &folder, &rel)
+		Scan(&t.Kind, &t.Name, &t.TMDB, &tvdb, &tvmaze, &t.Language, &root, &folder, &rel)
 	if errors.Is(err, sql.ErrNoRows) {
 		return t, false, nil
 	}
 	if err != nil {
 		return t, false, err
 	}
+	t.TMDB = TrustedTMDB(t.Kind, t.TMDB, tvdb, tvmaze)
 	if folder != "" {
 		t.Folder = filepath.Join(root, folder)
 	}
@@ -115,6 +117,7 @@ const trailerRetry = 14 * 24 * time.Hour
 func trailersWanted(ctx context.Context, db database.Lister, kind string, limit int) ([]int64, error) {
 	rows, err := db.QueryContext(ctx, `SELECT t.id FROM titles t LEFT JOIN saved_trailers s ON s.title_id = t.id
 		WHERE t.kind = ? AND t.state <> 'removed' AND COALESCE(json_extract(t.source_ids, '$.tmdb'), '') <> ''
+		AND NOT (t.kind = 'show' AND json_extract(t.source_ids, '$.tmdb') IN (COALESCE(json_extract(t.source_ids, '$.tvdb'), ''), COALESCE(json_extract(t.source_ids, '$.tvmaze'), '')))
 		AND (s.title_id IS NULL OR (s.state IN ('none', 'failed') AND s.tried_at < ?))
 		AND EXISTS (SELECT 1 FROM versions v JOIN library_folders lf ON lf.id = v.library_folder_id
 			JOIN files f ON f.version_id = v.id AND f.state = 'present' AND f.role = 'main'

@@ -103,8 +103,8 @@ func jsonReason(body []byte) string {
 	return string(r[:min(len(r), 1000)])
 }
 
-// episodeRange is a run of episodes with no season before it ("E01-E16").
-var episodeRange = regexp.MustCompile(`(?i)\bEP?(\d{1,4})(?:v\d)?[ ._]?(?:[-~–]|to)[ ._]?(?:EP?)?(\d{1,3})(?:END|v\d)?\b`)
+// episodeRange is a run of episodes with no season before it ("E05-24").
+var episodeRange = regexp.MustCompile(`(?i)\bEP?(\d{1,4})(?:v\d)?[ ._]?(?:[-~–—～]|to)[ ._]?(?:EP?)?(\d{1,3})(?:END|v\d)?\b`)
 
 // rangeAsOne says whether a name holds a run of episodes but reads as only its
 // first: a search for that one episode would take a whole season.

@@ -2,7 +2,7 @@
 	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { t, tn } from '#lib/core/i18n/i18n.svelte.ts';
 	import { titleArtOf } from '#lib/mediafiles/index.ts';
-	import { decisionName, manyWords, mergeRest, removeBody, removeFilesWords, removeDeletesFiles, removeTitle, doneLine, doneInLibrary, hideDropsImport, finishedOwn, removeStart, releaseOf, withRelease, type ReleaseChoice, rowName, rowPath, type DownloaderSettings, type DownloaderView, type RemoveChoice, applyPatch, fromAnswer, isDl, mergeClient, wentStale, type Sync, dlPush, decisions, refreshDecisions, DlSections, ConfirmMatch, byDownload, AddTorrents, SteerSheet, BULK_DONE, byClient, oneByOne, type BulkAction, showsReview, mayRemove, hideJobs, hidesOnly, removedWords, skippedWords, expand, groupRows, spaceLine, type SpaceWait, SpaceWaits } from '#lib/downloads/index.ts';
+	import { decisionName, manyWords, mergeRest, removeBody, removeFilesWords, removeDeletesFiles, removeTitle, doneLine, doneInLibrary, finishedOwn, removeStart, releaseOf, withRelease, type ReleaseChoice, rowName, rowPath, type DownloaderSettings, type DownloaderView, type RemoveChoice, applyPatch, fromAnswer, isDl, mergeClient, wentStale, type Sync, dlPush, decisions, refreshDecisions, DlSections, ConfirmMatch, byDownload, AddTorrents, SteerSheet, BULK_DONE, byClient, oneByOne, type BulkAction, inReview, reviewReason, mayRemove, hidesOnly, skippedWords, expand, groupRows, spaceLine, type SpaceWait, SpaceWaits, hideDropsImport, hideJobs, removedWords } from '#lib/downloads/index.ts';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { to } from '#lib/core/paths.ts';
@@ -93,7 +93,7 @@
 			phase: 'needs_a_decision',
 			state: '',
 			label: t('downloads.status.review'),
-			text: '',
+			text: '', reviewWhy: reviewReason([d]),
 			progress: 0,
 			speed: 0,
 			active: false,
@@ -128,7 +128,7 @@
 	const popNotes = $derived([...notes, ...(watch ? [] : new Set(pendingSpace.map((w) => `${w.name} · ${spaceLine(w)}`)))]);
 	const spaceById = $derived(new Map(spaceWaits.map((w) => [w.download_id, w])));
 	const baseRows = $derived([
-		...groupRows(rows).map((r) => (spaceById.has(r.id) ? { ...r, spaceNote: spaceLine(spaceById.get(r.id)!) } : r)).map((r) => (showsReview(r, decisionsByDownload.has(r.id)) ? { ...r, phase: 'needs_a_decision', label: t('downloads.status.review') } : r)),
+		...groupRows(rows).map((r) => (spaceById.has(r.id) ? { ...r, spaceNote: spaceLine(spaceById.get(r.id)!) } : r)).map((r) => inReview(r, decisionsByDownload.get(r.id))),
 		...decisions.items.filter((d) => !(d.download_id && rowIds.has(d.download_id))).map(decisionRow)
 	]);
 	const allRows = $derived(held && openId === held.id && !baseRows.some((r) => r.id === held!.id) ? [...baseRows, held] : baseRows);

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: AI apps read your calendar better.** Imports leave titles out while their drive is not mounted, an added artist uses the folder it already has, and one odd name no longer hides an indexer's results. [See what's new](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: shows are no longer mixed up with other shows.** A copied ID number no longer borrows another show's name, season packs like E01-E16 count every episode, and a waiting download says why. [See what's new](https://holyarrs.com/whats-new/)
 
 > Every poster, trailer and score in your HolyArrs comes from a server I run and pay for myself, so it stays free for everyone. If HolyArrs made movie night a little better, a sponsor keeps the lights on for all of us 💛
 >

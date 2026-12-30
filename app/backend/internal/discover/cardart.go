@@ -113,7 +113,7 @@ func (c *CardArt) Fill(r *http.Request, items []ItemView) {
 	c.NoteLang(lang)
 	var keys [][2]string
 	for _, v := range items {
-		if (v.Kind == "movie" || v.Kind == "show") && v.TMDBID != "" {
+		if metadata.OnTMDB(v.Kind, v.TMDBID) {
 			keys = append(keys, [2]string{v.Kind, v.TMDBID})
 		}
 	}
@@ -255,7 +255,7 @@ func (c *CardArt) QueueItems(ctx context.Context, all []engine.Item) {
 	seen := map[string]bool{}
 	var items []engine.Item
 	for _, it := range all {
-		if (it.Kind == "movie" || it.Kind == "show") && it.TMDBID != "" && !seen[it.Key()] {
+		if metadata.OnTMDB(it.Kind, it.TMDBID) && !seen[it.Key()] {
 			seen[it.Key()] = true
 			items = append(items, it)
 		}

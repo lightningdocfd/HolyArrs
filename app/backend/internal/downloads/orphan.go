@@ -413,7 +413,10 @@ func (m *Manager) readFilesAgain(ctx context.Context, d domain.Download, gaveUp 
 		return false
 	}
 	stale := folderAsFile(d, dr)
-	if len(d.FilesSeen) > 0 && !stale && !importer.SwitchedOff(d, dr) {
+	// Files that are all missing may be in a folder that got another name.
+	off := importer.SwitchedOff(d, dr)
+	renamed := dr.Protocol == "torrent" && !stale && (!off || !hasPriority(d.FilesSeen)) && importer.NoneHere(mapLocal(d.SavePath, dr.PathMap), d.FilesSeen)
+	if len(d.FilesSeen) > 0 && !stale && !renamed && !off {
 		return false
 	}
 	e, err := m.engine(ctx, dr)
@@ -433,11 +436,20 @@ func (m *Manager) readFilesAgain(ctx context.Context, d domain.Download, gaveUp 
 		}
 	}
 	if err != nil && !errors.Is(err, ErrNotFound) {
-		return true
+		return !renamed // the import looks for the files as before
 	}
 	// A job the Downloader has not finished may hold half-written files.
 	if err != nil || j.State != StateFinished {
 		return false
+	}
+	if renamed && len(j.Files) == 0 {
+		found, lost := inRenamedFolder(d.FilesSeen, j, dr)
+		switch {
+		case found != nil:
+			j.SavePath, j.Files = parentDir(j.ContentPath), found
+		case !lost || d.FinishedAt != nil && m.now().Sub(*d.FinishedAt) < lostWait:
+			return false
+		}
 	}
 	if len(j.Files) == 0 {
 		j.SavePath, j.Files = rereadFolder(ctx, j, dr.PathMap, mapLocal(m.SavePath, dr.PathMap))
@@ -445,12 +457,17 @@ func (m *Manager) readFilesAgain(ctx context.Context, d domain.Download, gaveUp 
 	// A read its time limit cut short may hold half the files: none are stored.
 	// A folder above the stored one is what a drive that is away leaves.
 	moved := j.SavePath != "" && !strings.HasPrefix(d.SavePath, j.SavePath)
-	if len(j.Files) == 0 && !stale && (!moved || len(d.FilesSeen) > 0) || ctx.Err() != nil {
+	// A folder HolyArrs does not read: without the list the card asks for a path pair.
+	unread := renamed && j.SavePath == j.ContentPath
+	if len(j.Files) == 0 && !stale && !unread && (!moved || len(d.FilesSeen) > 0) || ctx.Err() != nil {
 		return false
 	}
 	seen := make([]domain.SeenFile, len(j.Files))
 	for i, f := range j.Files {
 		seen[i] = domain.SeenFile{Name: f.Name, Size: f.Size, Progress: f.Progress, Priority: f.Priority}
+	}
+	if renamed && len(seen) > 0 && biggest(seen) < biggest(d.FilesSeen) {
+		return false // the big files are still on their way
 	}
 	// The read finished in time: what it found is stored even if the limit passes now.
 	ctx = context.WithoutCancel(ctx)

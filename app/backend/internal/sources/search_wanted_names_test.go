@@ -94,3 +94,25 @@ func TestWithWanted(t *testing.T) {
 		t.Fatalf("english plus french: n %d wanted %d", q.other.n, q.other.wanted)
 	}
 }
+
+// A show with a copied TMDB id is searched by its own name only: the kept
+// names under that id are another show's.
+func TestWantedNamesSkipCopiedShowID(t *testing.T) {
+	old := mediafiles.TitleNamer
+	t.Cleanup(func() { mediafiles.TitleNamer = old })
+	mediafiles.TitleNamer = func(string, string, string) string { return "Fremd" }
+	ja := "ja"
+	for _, k := range []string{"tvdb", "tvmaze"} {
+		ti := mediafiles.Title{Kind: "show", Name: "Dark", OriginalLanguage: &ja, SourceIDs: map[string]string{"tmdb": "7", k: "7"}}
+		if got, _ := wantedNames(ti, []string{"fr"}, "de"); got != nil {
+			t.Errorf("%s copy: wanted names %q", k, got)
+		}
+		if got := originalName(ti); got != "" {
+			t.Errorf("%s copy: original name %q", k, got)
+		}
+		ti.SourceIDs[k] = "8"
+		if got, _ := wantedNames(ti, []string{"fr"}, "de"); len(got) == 0 || originalName(ti) != "Fremd" {
+			t.Errorf("real id: %q, original %q", got, originalName(ti))
+		}
+	}
+}

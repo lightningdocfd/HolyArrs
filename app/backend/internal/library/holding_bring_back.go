@@ -70,8 +70,13 @@ func (s *Service) bringBackHeld(ctx context.Context, lf mediafiles.LibraryFolder
 		if newest, herr := newAsideLook().heldUnnamed(ctx, db, lf, f.RelativePath); err == nil && herr == nil && newest != "" {
 			at = newest
 		}
-		if fi, serr := os.Stat(to); err == nil && serr == nil && (!removed && fi.Size() == f.Size || importer.SameContent(at, to, fi.Size())) {
-			continue // the Library has its file, this one is a spare
+		// A rescan stores the size of whatever is at a file's place, so the
+		// held copy needs that size too to be a spare.
+		if fi, serr := os.Stat(to); err == nil && serr == nil {
+			held, herr := os.Stat(at)
+			if !removed && fi.Size() == f.Size && herr == nil && held.Size() == f.Size || importer.SameContent(at, to, fi.Size()) {
+				continue // the Library has its file, this one is a spare
+			}
 		}
 		if err == nil && removed {
 			empty = false

@@ -16,7 +16,7 @@ import (
 const MemberBudget = 30
 
 // PoolVersion is the row set a pool was built with; an older pool is rebuilt.
-const PoolVersion = 2
+const PoolVersion = 3
 
 // maxCollections caps how many collections one pool looks up.
 const maxCollections = 8
@@ -387,7 +387,7 @@ func Build(ctx context.Context, src Source, in Input) (Pool, error) {
 		if nSeedRows == 10 || s.Weight <= 0 {
 			break
 		}
-		if !s.Recent {
+		if !s.Recent || s.NoSimilar {
 			continue
 		}
 		f := Item{TMDBID: s.TMDBID, Kind: s.Kind, Name: s.Name}.Franchise()

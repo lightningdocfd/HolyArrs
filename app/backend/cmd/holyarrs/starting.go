@@ -97,6 +97,7 @@ func keyHeldHandler(err error, configDir string) http.Handler {
 // restart policy starts the app with it.
 func holdForKey(ctx context.Context, swap *swapHandler, c config, named string, err error) error {
 	log.Printf("holyarrs: not started: %v", err)
+	waitIsNoFailedStart()
 	swap.set(webserver.UnderURLBase(c.URLBase, keyHeldHandler(err, c.ConfigDir)))
 	p := named
 	if p == "" {

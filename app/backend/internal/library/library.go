@@ -100,6 +100,10 @@ type Adoption struct {
 	File         string // relative to the Library folder; "" when there is none
 	Size         int64
 	MediaInfo    map[string]any
+	// Split says why the movie waits in Review without a File: the videos
+	// there are its Parts.
+	Split string
+	Parts []AdoptVideo
 }
 
 // errAdoptMoved says a tidy, an undo or a person moved the file after the scan.
@@ -460,6 +464,11 @@ func AddMovie(ctx context.Context, s *database.Store, m metadata.Movie, opt AddO
 		}
 		if opt.Adopt != nil && opt.Adopt.File != "" {
 			if err := adoptFile(ctx, tx, *opt.Adopt, *t, sl.ID, v.ID, prID, keep, now, by); err != nil {
+				return err
+			}
+		}
+		if opt.Adopt != nil && opt.Adopt.Split != "" {
+			if err := mediafiles.MoveSlotTx(tx, sl.ID, mediafiles.SlotNeedsADecision, opt.Adopt.Split, by); err != nil {
 				return err
 			}
 		}

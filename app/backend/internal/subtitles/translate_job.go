@@ -381,7 +381,7 @@ func (s *Service) siteSource(ctx context.Context, fc *fileCtx, req TranslateRequ
 	}
 	v := fc.videoFacts()
 	q := sites.Query{Kind: fc.item.Kind, Title: v.Title, Year: v.Year, Season: v.Season, Episode: v.Episode, ReleaseName: v.ReleaseName,
-		IMDb: fc.title.SourceIDs["imdb"], TMDB: fc.title.SourceIDs["tmdb"], TVDB: fc.title.SourceIDs["tvdb"], Languages: []string{req.From}}
+		IMDb: fc.title.SourceIDs["imdb"], TMDB: fc.title.TrustedTMDB(), TVDB: fc.title.SourceIDs["tvdb"], Languages: []string{req.From}}
 	turned := s.turnedDown(ctx, fc.file.ID)
 	pass := ReadSettings(ctx, s.Store.Read()).PassMark(fc.item.Kind)
 	var best *Scored

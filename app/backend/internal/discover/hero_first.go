@@ -31,7 +31,7 @@ func (c *CardArt) FillNow(r *http.Request, items []ItemView, max int, wait time.
 		lang := metadata.TextLanguage(r)
 		var keys [][2]string
 		for _, v := range items {
-			if (v.Kind == "movie" || v.Kind == "show") && v.TMDBID != "" {
+			if metadata.OnTMDB(v.Kind, v.TMDBID) {
 				keys = append(keys, [2]string{v.Kind, v.TMDBID})
 			}
 		}
@@ -40,7 +40,7 @@ func (c *CardArt) FillNow(r *http.Request, items []ItemView, max int, wait time.
 		seen := map[string]bool{}
 		for _, v := range items {
 			k := CardKey(v.Kind, v.TMDBID, lang)
-			if (v.Kind != "movie" && v.Kind != "show") || v.TMDBID == "" || seen[k] || len(todo) >= max {
+			if !metadata.OnTMDB(v.Kind, v.TMDBID) || seen[k] || len(todo) >= max {
 				continue
 			}
 			if _, ok := got[k]; ok {

@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/importer"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 )
 
@@ -227,8 +228,9 @@ func planTidy(ns mediafiles.NamingSettings, root string, kept tidyKept, flat boo
 			newBase := mediafiles.Folder(ns, mediafiles.NameFacts{Title: name, Year: year})
 			folder := path.Join(rel, newBase)
 			to := path.Join(folder, newBase+filepath.Ext(v))
-			// A second cut of the same movie keeps its own name in the folder.
-			if taken[strings.ToLower(to)] {
+			// A second cut of the same movie keeps its own name in the folder, and
+			// so do its parts (cd1, cd2): without it a half reads as the whole.
+			if taken[strings.ToLower(to)] || importer.PartOfAny(v, videos) {
 				newBase, to = base, path.Join(folder, v)
 			}
 			m := TidyMove{TidyFile: TidyFile{From: from, To: to}, Name: name, Year: year, Files: []TidyFile{}}

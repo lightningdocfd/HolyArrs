@@ -111,7 +111,9 @@ func matchArtist(p releasename.Result, lib []TitleRef) Match {
 	m := p.Music
 	names := []string{m.Artist}
 	for _, a := range m.Alts {
-		names = append(names, a.Artist)
+		if !slices.Contains(names, a.Artist) {
+			names = append(names, a.Artist)
+		}
 	}
 	for _, n := range names {
 		want := releasename.CleanName(n)

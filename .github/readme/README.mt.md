@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: l-apps tal-AI jaqraw il-kalendarju tiegħek aħjar.** L-importazzjonijiet iħallu barra t-titli sakemm id-disk tagħhom ma jkunx immuntat, artist miżjud juża l-fowlder li diġà għandu, u isem stramb wieħed ma għadux jaħbi r-riżultati ta' indexer. [Ara x'hemm ġdid](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: is-sensiliet m'għadhomx jitħalltu ma' sensiliet oħra.** Numru tal-ID kkupjat m'għadux jissellef l-isem ta' sensiela oħra, il-pakketti tal-istaġun bħal E01-E16 jgħoddu kull episodju, u download li qed jistenna jgħid għaliex. [Ara x'hemm ġdid](https://holyarrs.com/whats-new/)
 
 > Kull poster, trailer u klassifikazzjoni f'HolyArrs tiegħek jiġi minn server li nħaddem u nħallas għalih jien stess, biex kollox jibqa' b'xejn għal kulħadd. Jekk HolyArrs għamillek is-serata tal-films xi ftit isbaħ, sponsor iżomm id-dawl mixgħul għalina lkoll 💛
 >

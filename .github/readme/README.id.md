@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: aplikasi AI membaca kalendermu dengan lebih baik.** Impor melewati judul selama drive-nya belum terpasang, artis yang ditambahkan memakai folder yang sudah ada, dan satu nama aneh tidak lagi menyembunyikan hasil dari sebuah indexer. [Lihat yang baru](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: serial tidak lagi tertukar dengan serial lain.** Nomor ID yang disalin tidak lagi meminjam nama serial lain, paket musim seperti E01-E16 menghitung setiap episode, dan unduhan yang menunggu menyebutkan alasannya. [Lihat yang baru](https://holyarrs.com/whats-new/)
 
 > Setiap poster, trailer, dan skor di HolyArrs kamu berasal dari server yang saya jalankan dan bayar sendiri, supaya tetap gratis untuk semua orang. Kalau HolyArrs membuat malam nonton kamu sedikit lebih menyenangkan, sponsor membantu menjaga semuanya tetap menyala untuk kita semua 💛
 >

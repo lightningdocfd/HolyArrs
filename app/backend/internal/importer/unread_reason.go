@@ -178,13 +178,13 @@ func refusedMedia(plan []mediafiles.PlanStep) string {
 // taken as files still on their way rather than an empty download.
 const filesWait = 10 * time.Minute
 
-// waitForFiles turns a no-match reason into a wait when the folder read found
-// no file at all and the download finished a short while ago: on a network
+// waitForFiles turns a no-match reason into a wait when no file of the download
+// is in root and it finished a short while ago: on a network
 // share the job's folder can show up a moment after the Downloader is done.
 // The wait tries again on its own and reads the folder again; after
 // filesWait an empty read is the plain no-match decision again.
-func waitForFiles(d domain.Download, reason string, now time.Time) string {
-	if len(d.FilesSeen) > 0 || d.FinishedAt == nil || now.Sub(*d.FinishedAt) >= filesWait {
+func waitForFiles(d domain.Download, root, reason string, now time.Time) string {
+	if len(d.FilesSeen) > 0 && !NoneHere(root, d.FilesSeen) || d.FinishedAt == nil || now.Sub(*d.FinishedAt) >= filesWait {
 		return reason
 	}
 	if reason == noMovieWhy || reason == noEpisodeWhy || reason == noTrackWhy {

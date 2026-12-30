@@ -3,10 +3,11 @@ import { protocolOf } from './size.ts';
 import { partialPack, stageOf } from './status-tabs.ts';
 import type { DownloadRow } from '../core/types.ts';
 
-export type Problem = { text: string; tone: 'fail' | 'wait' };
+/** `said` is the full reason, shown in place of the words `text` stands for. */
+export type Problem = { text: string; tone: 'fail' | 'wait'; said?: string };
 
 type Bits = Pick<DownloadRow, 'phase' | 'state' | 'progress' | 'text'> &
-	Partial<Pick<DownloadRow, 'protocol' | 'downloader_kind' | 'tracker_problem' | 'availability' | 'seeds' | 'peers' | 'client_hint' | 'replaced' | 'pack'>>;
+	Partial<Pick<DownloadRow, 'protocol' | 'downloader_kind' | 'tracker_problem' | 'availability' | 'seeds' | 'peers' | 'client_hint' | 'replaced' | 'pack' | 'reviewWhy'>>;
 
 /** The message key that shows each problem's words in the picked language. */
 export const PROBLEM_KEY: Record<string, string> = {
@@ -28,8 +29,13 @@ export function waitingForFiles(r: Pick<DownloadRow, 'phase' | 'text'>): boolean
 	return r.phase === 'waiting_to_import' && !!r.text?.startsWith('Waiting for the files to arrive;');
 }
 
-/** The row's visible reason, or null when nothing is wrong. */
+/** The row's visible reason, or null when nothing is wrong. A row in Review says why it waits, before what the Downloader last wrote; `text` keeps that for the tooltip. */
 export function problem(r: Bits): Problem | null {
+	const p = found(r);
+	return r.reviewWhy && stageOf(r) === 'decide' ? { text: p?.text ?? 'import blocked', tone: 'fail', said: r.reviewWhy } : p;
+}
+
+function found(r: Bits): Problem | null {
 	const stage = stageOf(r);
 	if (stage === 'done' || stage === 'paused') return null;
 	// The importer retries automatically while a finished download's files arrive.

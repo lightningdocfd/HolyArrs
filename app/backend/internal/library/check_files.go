@@ -137,7 +137,14 @@ var factKeys = []string{"resolution", "video_codec", "audio_codec", "audio_chann
 
 // inspectMusic reads a music file's codec and channels and stores them, with why a read failed.
 func (s *Service) inspectMusic(ctx context.Context, full string, f mediafiles.File, by domain.Actor) (map[string]any, string, error) {
-	info := maps.Clone(f.MediaInfo)
+	info, reason := readMusicFacts(full, f.MediaInfo)
+	f.MediaInfo = info
+	return info, reason, s.Store.Write(ctx, func(tx *sql.Tx) error { return mediafiles.SetFileFactsTx(ctx, tx, f, s.now(), by) })
+}
+
+// readMusicFacts gives old with the codec and channels the file has now, and why a read failed.
+func readMusicFacts(full string, old map[string]any) (map[string]any, string) {
+	info := maps.Clone(old)
 	if info == nil {
 		info = map[string]any{}
 	}
@@ -162,8 +169,7 @@ func (s *Service) inspectMusic(ctx context.Context, full string, f mediafiles.Fi
 	default:
 		info["inspection_status"], reason = "error", readReason(err)
 	}
-	f.MediaInfo = info
-	return info, reason, s.Store.Write(ctx, func(tx *sql.Tx) error { return mediafiles.SetFileFactsTx(ctx, tx, f, s.now(), by) })
+	return info, reason
 }
 
 // videoReason is why a video's details are not all known after a read; "" when they are.

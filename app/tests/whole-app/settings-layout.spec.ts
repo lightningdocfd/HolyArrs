@@ -54,6 +54,86 @@ test('a long choice fits its select', async () => {
 	expect(short).toBeLessThanOrEqual(1);
 });
 
+async function after(first: string, next: string) {
+	await expect(page.locator(next)).toBeVisible();
+	// Both are read in one go: the sheet may still be sliding in.
+	const gap = await page.evaluate(([a, b]) => document.querySelector(b)!.getBoundingClientRect().top - document.querySelector(a)!.getBoundingClientRect().bottom, [first, next]);
+	expect(gap, `${next} under ${first}`).toBeGreaterThanOrEqual(-1);
+}
+
+test('help under several controls comes after the last one', async () => {
+	// A made-up member, so the edit form has someone to open.
+	const member = { id: 9999, name: 'Robin', role: 'member', state: 'active', perms: ['ask'], two_factor: false, password: true, links: [], created_at: '2026-01-01T00:00:00Z' };
+	await page.route('**/api/v1/users', (route) => route.fulfill({ json: { users: [member], perms: ['ask'] } }));
+	for (const width of [320, 390, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/settings/users');
+		await page.getByRole('button', { name: 'Invite someone' }).click();
+		await after('[data-testid="invite-access-movies"]', '[data-testid="invite-access-shows"]');
+		await after('[data-testid="invite-access-shows"]', '[data-testid="invite-access-music"]');
+		await after('[data-testid="invite-access-music"]', '#invite-access-hint');
+		await page.goto('/settings/users');
+		await page.getByRole('button', { name: 'Change Robin' }).click();
+		await after('[data-testid="edit-access-movies"]', '[data-testid="edit-access-shows"]');
+		await after('[data-testid="edit-access-shows"]', '[data-testid="edit-access-music"]');
+		await after('[data-testid="edit-access-music"]', '#edit-access-hint');
+		await page.goto('/settings/pick-rules/new');
+		await after('#pr-keep-add', '#pr-keep-hint');
+		await after('#pr-group-add', '#pr-group-hint');
+	}
+	await page.unroute('**/api/v1/users');
+	await page.setViewportSize({ width: 1920, height: 1080 });
+});
+
+test('the notes under the SABnzbd key never share a line', async () => {
+	let answer: Record<string, unknown> = {};
+	await page.route('**/api/v1/migrate/key-lookup', (route) => route.fulfill({ json: answer }));
+	const field = '.field:has(#dl-secret)';
+	const note = `${field} > .hint[role="status"]`;
+	const help = `${field} > .hint:not([role])`;
+	for (const width of [320, 390, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/settings/downloaders');
+		await page.getByRole('button', { name: 'Add a downloader' }).first().click();
+		await page.getByRole('radio', { name: /SABnzbd/ }).or(page.getByRole('button', { name: /SABnzbd/ })).first().click();
+		await page.locator('#dl-url').fill('http://sab.invalid:8080');
+		await after('#dl-secret', help);
+		const fetchGets = async (next: Record<string, unknown>, says: RegExp) => {
+			answer = next;
+			await page.getByTestId('dl-key-fetch').click();
+			await expect(page.locator(note)).toHaveText(says);
+			await after(note, help);
+		};
+		await fetchGets({}, /Couldn.t read the key/);
+		await after('#dl-secret', note);
+		await fetchGets({ need_login: true }, /asks for a sign-in/);
+		await after('[data-testid="dl-sab-pass"]', note);
+		await fetchGets({ problem: 'wrong_login' }, /didn.t accept/);
+		await after('[data-testid="dl-sab-pass"]', note);
+		await fetchGets({ key: 'abc123' }, /Got the key/);
+		await after('#dl-secret', note);
+	}
+	await page.unroute('**/api/v1/migrate/key-lookup');
+	await page.setViewportSize({ width: 1920, height: 1080 });
+});
+
+test('a unit stays inside its box, with the help under both', async () => {
+	for (const width of [320, 390, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/settings/health');
+		await expect(page.locator('#hs-low-unit')).toBeVisible();
+		const [box, unit] = [await page.locator('#hs-low').boundingBox(), await page.locator('#hs-low-unit').boundingBox()];
+		expect(unit!.y).toBeGreaterThanOrEqual(box!.y);
+		expect(unit!.y + unit!.height).toBeLessThanOrEqual(box!.y + box!.height);
+		await after('#hs-low', '#hs-low-hint');
+		await page.goto('/settings/naming');
+		// The example sits in a folded group.
+		await page.locator('#multi-style').evaluate((el) => { for (let d = el.closest('details'); d; d = d.parentElement!.closest('details')) d.open = true; });
+		await after('[data-testid="multi-style-example"]', '#multi-style-hint');
+	}
+	await page.setViewportSize({ width: 1920, height: 1080 });
+});
+
 test('frosted Glass pads each section', async () => {
 	await page.goto('/settings/api');
 	const section = page.locator('section.ui-settings').first();

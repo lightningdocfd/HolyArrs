@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { changed, firstField } from '#lib/ui/sheet-form.ts';
+	import { changed, firstField, formOpenings } from '#lib/ui/sheet-form.ts';
 	import { ask } from '#lib/ui/ask.svelte.ts';
 	import { appLocale, t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { serverWords } from '#lib/core/i18n/server-words.ts';
@@ -17,7 +17,7 @@
 	import Icon from '#lib/ui/Icon.svelte';
 	import IconButton from '#lib/ui/IconButton.svelte';
 	import TestTag from '#lib/ui/TestTag.svelte';
-	import { OwnedLibraries, PlexServerPick, ReadLibraries, TautulliImport, monitorsPlayback, ownsKind, setPlaybackSources, type MediaServerPath, type MediaServerView } from '#lib/mediaservers/index.ts';
+	import { OwnedLibraries, PlexServerPick, ReadLibraries, TautulliImport, monitorsPlayback, ownsKind, setPlaybackSources, serverKindGroups, blankServer, type MediaServerPath, type MediaServerView } from '#lib/mediaservers/index.ts';
 	import { to } from '#lib/core/paths.ts';
 	import { onMount, tick } from 'svelte';
 	import { api } from '#lib/core/api.ts';
@@ -41,41 +41,17 @@
 	let error = $state('');
 	let editing = $state<MediaServerView | null>(null);
 	let formOpen = $state(false); // `editing` is let go only once the sheet has closed
+	const forms = formOpenings(() => formOpen, () => [form, paths]);
 	// Counts saved changes: the library lists on the cards close, so they are read again from the server as it is now.
 	let changes = $state(0);
 	let isNew = $state(false);
 	let kindChosen = $state(false);
-	const kindGroups = $derived([
-		{ id: 'servers', title: t('settings.mediaServers.kind'), tiles: [
-			{ value: 'plex' as const, name: 'Plex', badge: 'Px', hue: 40 },
-			{ value: 'jellyfin' as const, name: 'Jellyfin', badge: 'Jf', hue: 275 },
-			{ value: 'emby' as const, name: 'Emby', badge: 'Em', hue: 135 },
-			{ value: 'subsonic' as const, name: 'Navidrome / Subsonic', badge: 'Nd', hue: 210 },
-			{ value: 'kodi' as const, name: 'Kodi', badge: 'Ko', hue: 195 },
-			{ value: 'silo' as const, name: 'Silo', badge: 'Si', hue: 0 },
-			{ value: 'plugin' as const, name: t('plugins.fromPlugin'), badge: '+', hue: 230 }
-		] }
-	]);
+	const kindGroups = $derived(serverKindGroups());
 	function pickKind(k: Kind) {
 		form.kind = k;
 		kindChosen = true;
 	}
-	const blank = () => ({
-		name: '',
-		kind: 'jellyfin' as Kind,
-		url: '',
-		token: '',
-		username: '',
-		enabled: true,
-		on_import: true,
-		on_rename: true,
-		on_delete: true,
-		allow_local_network: true,
-		web_url: '',
-		plain_password: false,
-		use_plex_sign_in: false
-	});
-	let form = $state(blank());
+	let form = $state(blankServer());
 	let busy = $state(false);
 	let formError = $state('');
 	let testing = $state(0);
@@ -331,10 +307,12 @@
 	}
 
 	function startAdd() {
+		forms.opened();
+		busy = false;
 		isNew = formOpen = true;
 		kindChosen = false;
-		editing = { ...blank(), ...emptyPath(), id: 0 } as MediaServerView;
-		form = blank();
+		editing = { ...blankServer(), ...emptyPath(), id: 0 } as MediaServerView;
+		form = blankServer();
 		paths = [emptyPath()];
 		pluginPick = '';
 		providers = null;
@@ -342,6 +320,8 @@
 	}
 
 	function startChange(m: MediaServerView) {
+		forms.opened();
+		busy = false;
 		isNew = false;
 		editing = m;
 		paths = serverPaths(m).map((pair) => ({ ...pair }));
@@ -358,6 +338,8 @@
 		busy = true;
 		formError = '';
 		const saved = editing?.id;
+		const sent = forms.sent();
+		const name = form.name;
 		try {
 			const rows = paths.filter((p) => p.path_from.trim() || p.path_to.trim()); // a blank row counts as none
 			const [first = emptyPath(), ...extra_path_mappings] = isNew && form.kind === 'subsonic' ? [] : rows;
@@ -369,17 +351,21 @@
 				results = Object.fromEntries(Object.entries(results).filter(([k]) => Number(k) !== saved));
 				changes++;
 			}
-			toasts.push(t('settings.mediaServers.saved', { name: form.name }), 'ok');
-			formOpen = false;
+			toasts.push(t('settings.mediaServers.saved', { name }), 'ok');
+			if (sent.shown()) formOpen = false;
 			await load();
+			// The same one opened again before the answer: show what was saved, not what was there before.
+			const now = servers.find((m) => m.id === saved);
+			if (now && !busy && editing?.id === now.id && sent.reopened()) startChange(now);
 			// The error on the card is from before this change: look again.
 			const failing = servers.find((m) => m.id === saved && m.enabled && m.last_error);
 			if (failing) void test(failing);
 			void recheckSettingsStatus();
 		} catch (err) {
-			formError = message(err);
+			if (sent.shown()) formError = message(err);
+			else toasts.push(t('ui.form.saveFailed', { name }), 'fail', { body: message(err) });
 		} finally {
-			busy = false;
+			if (sent.latest()) busy = false;
 		}
 	}
 

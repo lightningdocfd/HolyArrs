@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
@@ -66,6 +67,17 @@ func TestSavedTrailers(t *testing.T) {
 	}
 	movie := title("movie", "Heat", movies, "Heat (1995)", "Heat (1995).mkv")
 	show := title("show", "Dark: One", shows, "Dark", "S01E01.mkv")
+	// A show whose TMDB id is a copied TVDB or TVmaze id: that is another show's trailer.
+	for name, ids := range map[string]string{"Copy A": `{"tmdb":"77","tvdb":"77"}`, "Copy B": `{"tmdb":"78","tvmaze":"78"}`} {
+		id := title("show", name, shows, name, "S01E01.mkv")
+		insert("UPDATE titles SET source_ids = ? WHERE id = ?", ids, id)
+		if _, can, err := readTrailerTitle(ctx, st.Read(), id); can || err != nil {
+			t.Fatalf("%s: a trailer is offered by another show's id (%v)", name, err)
+		}
+		if l, err := trailersWanted(ctx, st.Read(), "show", 9); err != nil || slices.Contains(l, id) {
+			t.Fatalf("%s: waits for a trailer: %v %v", name, l, err)
+		}
+	}
 	theirs := title("movie", "Ran", movies, "Ran (1985)", "Ran.mkv")
 	own := filepath.Join(movies, "Ran", "Ran (1985)", "Ran-trailer.mkv")
 	if err := os.WriteFile(own, []byte("x"), 0o644); err != nil {

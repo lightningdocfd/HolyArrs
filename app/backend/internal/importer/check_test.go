@@ -221,6 +221,71 @@ func TestPluginCheckAlbum(t *testing.T) {
 	}
 }
 
+// Import again on a held album: the person decided for the tracks that wait,
+// also when the first one is already in. A track that was not held was never
+// looked at, so then the plugin is asked for the album.
+func TestImportAgainOfAHeldAlbum(t *testing.T) {
+	defer func(old bool) { canImportAlbums = old }(canImportAlbums)
+	canImportAlbums = true
+	files := []string{"01 - Dawn.flac", "02 - Glass River.flac", "03 - Night Train.flac"}
+	for _, c := range []struct {
+		name   string
+		track  int // the one that differs: its state and reason
+		state  string
+		reason string
+		asks   int
+		want   mediafiles.SlotState
+	}{
+		{"every track held", 0, "importing", ReviewHeldPrefix + ": fp: short", 0, mediafiles.SlotInLibrary},
+		{"first track done", 0, "in_library", "imported", 0, mediafiles.SlotInLibrary},
+		{"first track waits for something else", 0, "importing", SlowReadWhy, 1, mediafiles.SlotNeedsADecision},
+		{"last track waits for something else", 2, "importing", SlowReadWhy, 1, mediafiles.SlotNeedsADecision},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			w := albumSetup(t, 1, files...)
+			ctx := context.Background()
+			if err := w.s.Write(ctx, func(tx *sql.Tx) error {
+				if _, err := tx.Exec("UPDATE slots SET state = 'importing', last_reason = ?", ReviewHeldPrefix+": fp: short"); err != nil {
+					return err
+				}
+				_, err := tx.Exec("UPDATE slots SET state = ?, last_reason = ? WHERE id = ?", c.state, c.reason, w.slots[c.track])
+				return err
+			}); err != nil {
+				t.Fatal(err)
+			}
+			asks := 0
+			im := &Importer{Store: w.s, Check: func(context.Context, CheckAsk) CheckAnswer {
+				asks++
+				return CheckAnswer{Answer: CheckReview, Reason: "fp: short"}
+			}}
+			if _, err := im.Import(ctx, w.dlID, false, domain.Actor{Kind: "job", ID: 1}); err != nil {
+				t.Fatal(err)
+			}
+			if asks != c.asks || w.state(t, 1) != c.want || w.state(t, 2) != c.want {
+				t.Fatalf("asked %d times, tracks %s and %s", asks, w.state(t, 1), w.state(t, 2))
+			}
+			if c.asks == 0 {
+				return
+			}
+			// Held as a whole now: the next press lets every track in.
+			if err := w.s.Write(ctx, func(tx *sql.Tx) error {
+				_, err := tx.Exec("UPDATE slots SET state = 'importing' WHERE state = 'needs_a_decision'")
+				return err
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := im.Import(ctx, w.dlID, false, domain.Actor{Kind: "job", ID: 2}); err != nil {
+				t.Fatal(err)
+			}
+			for i := range files {
+				if st := w.state(t, i); asks != 1 || st != mediafiles.SlotInLibrary {
+					t.Fatalf("asked %d times, track %d is %s", asks, i+1, st)
+				}
+			}
+		})
+	}
+}
+
 // The files are free while a plugin looks: a download removed meanwhile
 // stops the import instead of placing from a stale read.
 func TestPluginCheckDownloadChangedMeanwhile(t *testing.T) {

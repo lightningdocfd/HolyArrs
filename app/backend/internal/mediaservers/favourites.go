@@ -95,7 +95,7 @@ func (l *Linker) favourite(ctx context.Context, m domain.MediaServer, f Favourit
 	if err := mediafiles.LoadTitle(ctx, db, f.TitleID, &t); err != nil {
 		return err
 	}
-	ids := showIDs(t.SourceIDs)
+	ids := showIDs(t.TrustedIDs())
 	if len(ids) == 0 {
 		return nil
 	}

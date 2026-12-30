@@ -1,5 +1,6 @@
 // Card and row shapes for explore grids, plus helpers that match cards to owned titles.
 import { pickFrom, type CardArtPick } from './card-art.ts';
+import { trustedIds } from './trusted-ids.ts';
 import type { Fresh } from './fresh.ts';
 import type { StatusKind } from './StatusPill.svelte';
 import { factsOf, titleStatus, type Audience } from './title-status.ts';
@@ -160,10 +161,12 @@ export function followsByTmdb(c: Pick<ExploreCard, 'kind' | 'titleId' | 'fresh' 
 	return !c.titleId && (c.kind === 'show' || c.fresh?.kind === 'coming' || (!!c.year && c.year > new Date().getFullYear()));
 }
 
-// Only TMDB refs of movies and shows give an id.
+// Only TMDB refs of movies and shows give an id. A Library show's own card id ("library-12") is not one:
+// nothing on TMDB can be asked or shown by it.
 export function cardTmdb(c: Pick<ExploreCard, 'kind' | 'ref'>): string {
 	if ((c.kind !== 'movie' && c.kind !== 'show') || !c.ref?.startsWith('tmdb:')) return '';
-	return c.ref.slice(5);
+	const id = c.ref.slice(5);
+	return id.startsWith('library-') ? '' : id;
 }
 
 export function discoverCard(d: ProviderItem, row: string): ExploreCard {
@@ -208,7 +211,7 @@ export function ownedIndex(titles: TitleView[]): OwnedIndex {
 	for (const t of titles) {
 		byId.set(t.id, t);
 		const mbid = t.artist?.mbid;
-		for (const k of ownedKeys(kindOf(t.kind), { ...(t.ids ?? {}), ...(mbid ? { musicbrainz: mbid } : {}) })) byRef.set(k, t);
+		for (const k of ownedKeys(kindOf(t.kind), { ...trustedIds(t.kind, t.ids), ...(mbid ? { musicbrainz: mbid } : {}) })) byRef.set(k, t);
 	}
 	return { byId, byRef };
 }

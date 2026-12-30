@@ -1,5 +1,7 @@
 {
 	"ui.chip.remove": "Remove {label}",
+	"ui.form.saveFailed": "Couldn't save {name}",
+	"ui.form.removeFailed": "Couldn't remove {name}",
 	"ui.confirm.confirmItSYou": "Confirm it's you first.",
 	"ui.confirm.holyArrsPasswordLabel": "HolyArrs password",
 	"ui.confirm.twoFactorCode": "Two-factor code",

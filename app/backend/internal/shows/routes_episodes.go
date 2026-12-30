@@ -254,7 +254,7 @@ func (h *EpisodeHandlers) listEpisodes(w http.ResponseWriter, r *http.Request) {
 	// Names in the page language. Seasons are asked a few at a time and the
 	// page waits at most seasonWait; a late season is cached for next time.
 	if t.MetadataSource == "tmdb" {
-		localizeEpisodes(r.Context(), h.Metadata, r, t.SourceIDs["tmdb"], out)
+		localizeEpisodes(r.Context(), h.Metadata, r, t.TrustedTMDB(), out)
 	}
 	webserver.WriteJSON(w, http.StatusOK, map[string]any{"episodes": out, "episode_order": t.EpisodeOrder})
 }

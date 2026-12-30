@@ -113,7 +113,7 @@ func (h *Handlers) libraryShelf(ctx context.Context, limit metadata.View, p meta
 	if clause != "" {
 		where += " AND " + clause
 	}
-	rows, err := h.Store.Read().QueryContext(ctx, `SELECT t.kind, COALESCE(json_extract(t.source_ids, '$.tmdb'), ''), t.people
+	rows, err := h.Store.Read().QueryContext(ctx, `SELECT t.kind, t.source_ids, t.people
 		FROM titles t WHERE `+where+` ORDER BY t.created_at DESC`, args...)
 	if err != nil {
 		return nil, err
@@ -121,12 +121,14 @@ func (h *Handlers) libraryShelf(ctx context.Context, limit metadata.View, p meta
 	type titleRef struct{ kind, tmdb string }
 	counts, order, recent := map[string]int{}, []string{}, []titleRef{}
 	for rows.Next() {
-		var kind, tmdb, raw string
-		if err := rows.Scan(&kind, &tmdb, &raw); err != nil {
+		var kind, ids, raw string
+		if err := rows.Scan(&kind, &ids, &raw); err != nil {
 			rows.Close()
 			return nil, err
 		}
-		if tmdb != "" && len(recent) < 40 {
+		t := mediafiles.Title{Kind: kind}
+		_ = json.Unmarshal([]byte(ids), &t.SourceIDs)
+		if tmdb := t.TrustedTMDB(); tmdb != "" && len(recent) < 40 {
 			recent = append(recent, titleRef{kind, tmdb})
 		}
 		var names []string

@@ -69,7 +69,7 @@ func (h *Handlers) TrailerPassTitles(ctx context.Context) [][2]string {
 	seen := map[[2]string]bool{}
 	for _, it := range items {
 		t := [2]string{it.Kind, it.TMDBID}
-		if (it.Kind == "movie" || it.Kind == "show") && it.TMDBID != "" && !seen[t] {
+		if metadata.OnTMDB(it.Kind, it.TMDBID) && !seen[t] {
 			seen[t] = true
 			out = append(out, t)
 		}

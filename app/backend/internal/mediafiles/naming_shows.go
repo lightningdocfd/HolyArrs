@@ -112,11 +112,12 @@ var EpisodeNamer func(tmdbID string, season int, lang string) map[int]string
 // language, where it has them. Only aired order: the other orders number
 // episodes differently than TMDB's seasons.
 func episodesInLanguage(s NamingSettings, f EpisodeFacts) EpisodeFacts {
-	if s.TitleLanguage == "" || s.TitleLanguage == "en" || f.TMDB == "" || EpisodeNamer == nil ||
+	id := TrustedTMDB("show", f.TMDB, f.TVDB, f.TVmaze)
+	if s.TitleLanguage == "" || s.TitleLanguage == "en" || id == "" || EpisodeNamer == nil ||
 		(f.Order != OrderAired && f.Order != "") || len(f.Titles) == 0 {
 		return f
 	}
-	names := EpisodeNamer(f.TMDB, f.Season, s.TitleLanguage)
+	names := EpisodeNamer(id, f.Season, s.TitleLanguage)
 	if len(names) == 0 {
 		return f
 	}

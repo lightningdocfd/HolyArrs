@@ -17,7 +17,7 @@ func FillTrailerKeys(r *http.Request, items []ItemView, kid bool, warmTitles fun
 	// opening or hovering it never makes the first outside call.
 	warm := make([][2]string, 0, len(items))
 	for _, v := range items {
-		if v.Kind == "movie" || v.Kind == "show" {
+		if metadata.OnTMDB(v.Kind, v.TMDBID) {
 			warm = append(warm, [2]string{v.Kind, v.TMDBID})
 		}
 	}
@@ -26,7 +26,7 @@ func FillTrailerKeys(r *http.Request, items []ItemView, kid bool, warmTitles fun
 		return
 	}
 	for i := range items {
-		if v := &items[i]; (v.Kind == "movie" || v.Kind == "show") && v.TMDBID != "" {
+		if v := &items[i]; metadata.OnTMDB(v.Kind, v.TMDBID) {
 			v.TrailerKey = knownKey(r.Context(), v.Kind, v.TMDBID, lang)
 		}
 	}

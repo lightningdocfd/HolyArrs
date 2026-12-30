@@ -96,7 +96,7 @@ func InfosOf(ctx context.Context, db database.Lister, ts []mediafiles.Title) (ma
 			ns := naming
 			si.NamingSeasonFolders = ns.SeasonFolders
 			ns.SeasonFolders = true
-			facts := mediafiles.NameFacts{Title: t.Name, TMDB: t.SourceIDs["tmdb"], TVDB: t.SourceIDs["tvdb"], IMDB: t.SourceIDs["imdb"]}
+			facts := mediafiles.NameFacts{Title: t.Name, TMDB: t.SourceIDs["tmdb"], TVDB: t.SourceIDs["tvdb"], TVmaze: t.SourceIDs["tvmaze"], IMDB: t.SourceIDs["imdb"]}
 			if t.Year != nil {
 				facts.Year = *t.Year
 			}

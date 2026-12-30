@@ -519,12 +519,13 @@ You declare your pages with `PUT /api/v1/plugin-hooks/pages` on every start:
 
 ### An action on a title
 
-Add `on_titles` (`movie`, `show`, or both) and the page is also offered in the More menu of those titles in the library. The entry reads as the page's `title` with your plugin's name under it (its id if the manifest has no name). Choosing it opens the page with the title in its address, such as `pick.html?theme=dark&title_id=123&kind=movie`.
+Add `on_titles` (any of `movie`, `show` and `episode`) and the page is also offered in the More menu of those titles in the library. The entry reads as the page's `title` with your plugin's name under it (its id if the manifest has no name). Choosing it opens the page with the title in its address, such as `pick.html?theme=dark&title_id=123&kind=movie`.
 
 - Only people who may open the page see the entry: the owner, plus whoever the owner chose for that page.
 - The same page can still be opened without a title, so handle a missing `title_id`.
 - Treat `title_id` as a hint from the address bar: your calls are still held to your permissions.
-- HolyArrs before 1.4.0 refuses a list with `on_titles` (400). If you support it, send the list again without it.
+- With `episode`, the page is also in the menu of each episode on a show's page, which only people who manage the library have. Its address then has the show's `title_id`, `kind=episode`, the `episode_id`, and one `file_id` for each file of that episode (none when it has no file, 20 at most): `title_id=123&kind=episode&episode_id=4567&file_id=890`. `title_id` is the show's there, so check `kind`. One file can hold several episodes, and an episode with several Versions can have a file for each. HolyArrs may have marked a file as missing: `GET /api/v1/titles/{id}/episodes` (`library.read`) says so with `file_missing` in the episode's `slots`.
+- HolyArrs before 1.4.0 refuses a list with `on_titles` (400). If you support it, send the list again without it. HolyArrs before 1.4.24 also refuses a list with `episode` in it, so send it again without that word first.
 
 ### A place in the sidebar
 

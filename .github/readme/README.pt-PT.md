@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: as apps de AI leem melhor o teu calendário.** As importações deixam de fora os títulos enquanto o disco deles não está montado, um artista adicionado usa a pasta que já tem e um nome estranho já não esconde os resultados de um indexador. [Veja as novidades](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: as séries já não são confundidas com outras séries.** Um número de ID copiado já não vai buscar o nome de outra série, os pacotes de temporada como E01-E16 contam todos os episódios e uma transferência em espera diz porquê. [Veja as novidades](https://holyarrs.com/whats-new/)
 
 > Todos os posters, trailers e classificações no teu HolyArrs vêm de um servidor que eu próprio giro e pago, para que continue gratuito para toda a gente. Se o HolyArrs tornou a tua noite de cinema um pouco melhor, um patrocínio mantém as luzes acesas para todos nós 💛
 >

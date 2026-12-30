@@ -116,14 +116,16 @@ func planOldEpisodes(files []mediafiles.File, old map[string][]OldEpisode, eps [
 		byID[e.ID] = e
 	}
 	named := indexEpisodes(eps)
+	onDays := onDaysHere(files, old, named)
 	found := map[int64][]int64{}
 	matched := 0
 	claims := map[int64]int{} // how many files the old list puts on each episode
 	for _, f := range files {
-		ids, starts := sameEpisodes(old[path.Base(f.RelativePath)], named, names)
-		if ids != nil {
+		base := path.Base(f.RelativePath)
+		if ids, _ := sameEpisodes(old[base], named, names); ids != nil && !onlyCounted(ids, old[base], named) {
 			matched++
 		}
+		ids, starts := sameEpisodes(onDays[base], named, names)
 		// A file with only a later part of an episode ("(2)") is not the
 		// episode: it waits, and the file with the first part takes it.
 		if starts {
@@ -287,9 +289,10 @@ var reCountingName = regexp.MustCompile(`^(episode|part|chapter|day|show|week)?\
 // ("Episode 18"), the episode with the old one's own season and number is it
 // if it aired the same day, or a day apart when nothing here aired on the
 // old day (a show dated a day off by time zone, not a daily show numbered
-// one off). When no episode here has the name, the one that day with the
-// same name but for a part number is it, and part is which part of it o is
-// ("(2)": 2), 0 for all of it. An id of 0 means unknown.
+// one off). The same holds when the name is that count itself and the episode
+// with that season and number has it. When no episode here has the name, the
+// one that day with the same name but for a part number is it, and part is
+// which part of it o is ("(2)": 2), 0 for all of it. An id of 0 means unknown.
 func sameEpisode(o OldEpisode, eps episodeIndex, names map[string]int) (id int64, part int) {
 	name := plainName(o.Title)
 	if o.AirDate == "" || name == "" {
@@ -308,6 +311,11 @@ func sameEpisode(o OldEpisode, eps episodeIndex, names map[string]int) (id int64
 	case len(day) == 0 && len(named) == 1 && names[name] == 1 && !reCountingName.MatchString(name) && daysApart(airDay(named[0]), o.AirDate) <= 1:
 		return named[0].ID, 0
 	case len(named) > 0:
+		// A name that only counts is in every season, so the old one's own
+		// season and number say which of them is meant, a day apart too.
+		if e, ok := eps.number[[2]int{o.Season, o.Number}]; len(day) == 0 && ok && e.Name != nil && plainName(*e.Name) == name {
+			return countedEpisode(o, eps), 0
+		}
 		return 0, 0
 	}
 	if id := countedEpisode(o, eps); id != 0 {

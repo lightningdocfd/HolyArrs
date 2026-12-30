@@ -4,7 +4,10 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
+
+	domain "github.com/HolyArrs/holyarrs/app/backend/internal/core/model"
 )
 
 // NotPresentYetWhy is an expected file in a visible download folder that has
@@ -42,6 +45,15 @@ func sourceNotPresent(root string, cands []Candidate, file string) bool {
 		}
 	}
 	return false
+}
+
+// NoneHere reports whether files names some, and none of them is in root.
+func NoneHere(root string, files []domain.SeenFile) bool {
+	cands, _ := candidates(root, files)
+	return root != "" && len(cands) > 0 && !slices.ContainsFunc(cands, func(c Candidate) bool {
+		_, err := os.Lstat(c.Path)
+		return !errors.Is(err, fs.ErrNotExist)
+	})
 }
 
 // copyInProgress compares a present file with its expected size before

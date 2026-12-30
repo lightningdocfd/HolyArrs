@@ -290,3 +290,27 @@ func TestSavingAPathPairLeavesAPackWithAHeldEpisode(t *testing.T) {
 		}
 	}
 }
+
+// A search on one episode of a pack asks for its import again and leaves the
+// episode a plugin held where it is: only its own button lets it in.
+func TestSearchLeavesAHeldEpisodeOfThePack(t *testing.T) {
+	w, m, id, ids := packWorld(t)
+	w.exec(t, "UPDATE downloads SET state = 'finished', progress = 1 WHERE id = ?", id)
+	for i, sid := range ids {
+		reason := importer.SlowReadWhy
+		if i == 1 {
+			reason = importer.ReviewHeldPrefix + ": checker: look at this"
+		}
+		w.exec(t, "UPDATE slots SET state = 'needs_a_decision', last_reason = ?, active_download_id = ? WHERE id = ?", reason, id, sid)
+	}
+	asked := false
+	m.QueueImport = func(context.Context, int64) error { asked = true; return nil }
+	if got := m.RetryImportFirst(context.Background(), []int64{ids[0]}, luis); !got[ids[0]] || !asked {
+		t.Fatalf("the import was not asked again: %v", got)
+	}
+	for i, s := range slotStates(t, w, ids) {
+		if left := s == string(mediafiles.SlotNeedsADecision); left != (i == 1) {
+			t.Fatalf("episode %d is %s", i+1, s)
+		}
+	}
+}

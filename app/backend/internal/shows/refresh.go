@@ -113,7 +113,7 @@ func (s *Service) refreshShow(ctx context.Context, titleID int64, switchTo strin
 	s.fillFromTMDB(ctx, &sh, refused)
 	s.applyEpisodeGroup(metadata.NoCache(ctx), t, &sh)
 	out.AltStale = sh.AltStale
-	was := t.MetadataSource
+	was, wasTMDB := t.MetadataSource, t.TrustedTMDB()
 	if was != source { // files may move between episodes
 		unlock, err := s.Store.LockFilesCtx(ctx)
 		if err != nil {
@@ -166,10 +166,13 @@ func (s *Service) refreshShow(ctx context.Context, titleID int64, switchTo strin
 		s.Emit(ctx, &domain.Event{Actor: by, Kind: domain.EventSourceSwitched, TitleID: &titleID, JobID: jobID,
 			Summary: t.Name + " now follows " + sourceName(source), Data: map[string]any{"from": was, "to": source}, GroupKey: library.GroupKey(titleID)})
 	}
+	data := map[string]any{"details_source": source, "status": t.Status, "seasons_added": out.SeasonsAdded, "episodes_added": out.EpisodesAdded,
+		"episodes_changed": out.EpisodesChanged, "episodes_removed": out.EpisodesRemoved, "episodes_dropped": out.EpisodesDropped}
+	if v := t.TrustedTMDB(); v != "" && v != wasTMDB {
+		data["new_tmdb"] = v // people may wait for the show under this id
+	}
 	s.Emit(ctx, &domain.Event{Actor: by, Kind: domain.EventTitleRefreshed, TitleID: &titleID, JobID: jobID,
-		Summary: "Refreshed details of " + t.Name + " from " + sourceName(source), GroupKey: library.GroupKey(titleID),
-		Data: map[string]any{"details_source": source, "status": t.Status, "seasons_added": out.SeasonsAdded, "episodes_added": out.EpisodesAdded,
-			"episodes_changed": out.EpisodesChanged, "episodes_removed": out.EpisodesRemoved, "episodes_dropped": out.EpisodesDropped}})
+		Summary: "Refreshed details of " + t.Name + " from " + sourceName(source), GroupKey: library.GroupKey(titleID), Data: data})
 	if out.SeasonsAdded+out.EpisodesAdded+out.EpisodesRemoved+out.EpisodesDropped > 0 {
 		s.Emit(ctx, &domain.Event{Actor: by, Kind: domain.EventEpisodesChanged, TitleID: &titleID, JobID: jobID,
 			Summary: fmt.Sprintf("%s: %d new seasons, %d new episodes, %d removed, %d no longer listed but kept", t.Name,

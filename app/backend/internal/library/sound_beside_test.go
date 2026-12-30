@@ -23,11 +23,11 @@ func TestSoundBeside(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if got, err := soundBeside(filepath.Join(dir, "Movie (2020).mkv")); got != want || err != nil {
+		if got, _, err := soundBeside(filepath.Dir(dir), filepath.Join(dir, "Movie (2020).mkv")); got != want || err != nil {
 			t.Errorf("%s: %v %v", name, got, err)
 		}
 	}
-	if _, err := soundBeside(filepath.Join(t.TempDir(), "gone", "Movie.mkv")); err == nil {
+	if _, _, err := soundBeside(os.TempDir(), filepath.Join(t.TempDir(), "gone", "Movie.mkv")); err == nil {
 		t.Error("a folder that cannot be read says nothing")
 	}
 }

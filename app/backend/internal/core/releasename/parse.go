@@ -37,7 +37,7 @@ var (
 	reLastBrack  = regexp.MustCompile(`\[([^\[\]]+)\]\s*$`)
 	reBitDepth   = regexp.MustCompile(`(?i)^(8|10|12)-bit,?$`)
 	reCRC        = regexp.MustCompile(`\s*\[[0-9A-Fa-f]{8}\]\s*$`)
-	reNumNext    = regexp.MustCompile(`(?i)^[EXS]?\d{1,4}(?:E\d{1,4})?$`)
+	reNumNext    = regexp.MustCompile(`(?i)^(?:EP?|[XS])?\d{1,4}(?:E\d{1,4}|v\d|END)?$`)
 	reLeadBrack  = regexp.MustCompile(`^\[([^\[\]]+)\]\s*`) // a group name may hold spaces: [Lab Fansub]
 	reResWord    = regexp.MustCompile(`^(480|576|720|1080|2160)[pi]$`)
 	reYear       = regexp.MustCompile(`^(19|20)\d\d$`)
@@ -57,7 +57,7 @@ var (
 // siteTags are sites whose tag ends a name in brackets.
 var siteTags = setOf("rarbg", "eztv", "ettv", "tgx", "yts")
 
-var videoExt = map[string]bool{"mkv": true, "mp4": true, "avi": true, "m4v": true, "wmv": true, "mov": true}
+var videoExt = map[string]bool{"mkv": true, "mp4": true, "avi": true, "m4v": true, "wmv": true, "mov": true, "webm": true, "mpg": true, "mpeg": true, "strm": true}
 
 var exeExt = setOf("exe", "scr", "bat", "cmd", "msi", "msp", "lnk", "js", "jse", "vbs", "vbe", "ps1", "psm1", "com", "pif",
 	"hta", "jar", "wsf", "wsh", "cpl", "msc", "reg", "scf", "inf", "application", "gadget", "appref-ms", "dll", "sys")
@@ -305,7 +305,7 @@ func Parse(name string, h Hints) Result {
 	}
 
 	// Known extensions at the end. A program extension after a video one hides a program.
-	sawExe, tsOver := false, false
+	sawExe, tsOver, file := false, false, false
 	for {
 		i := strings.LastIndexByte(s, '.')
 		if i < 0 {
@@ -325,11 +325,12 @@ func Parse(name string, h Hints) Result {
 			}
 		default:
 			i = -1
+			file = file || ext == "ts" || ext == "m2ts" // a file or telesync
 		}
 		if i < 0 {
 			break
 		}
-		s = s[:i]
+		s, file = s[:i], true
 	}
 	if sawExe {
 		flags["executable"] = true
@@ -435,7 +436,7 @@ func Parse(name string, h Hints) Result {
 		// not a group. One reader decides, so a new episode form needs no
 		// second pattern here.
 		if !compound && reNumNext.MatchString(after[0]) {
-			if _, _, end, ok := findShow(strings.ReplaceAll(s, "_", " "), false, false); ok && end > i {
+			if _, _, end, ok := findShow(strings.ReplaceAll(s, "_", " "), false, h.Show, file); ok && end > i {
 				compound = true
 			}
 		}
@@ -511,10 +512,10 @@ func Parse(name string, h Hints) Result {
 	sh, pre, kana, post, isShow, backwards := bracketTitleShow(body, lead != "", h.Show)
 	if !isShow && !backwards {
 		var start, end int
-		if sh, start, end, isShow = findShow(body, lead != "", h.Show); isShow {
+		if sh, start, end, isShow = findShow(body, lead != "", h.Show, file); isShow {
 			pre, post = body[:start], body[end:]
 		} else if glued := spaceGluedNumber(body); dotted && h.Show && glued != body {
-			if sh, start, end, isShow = findShow(glued, true, true); isShow {
+			if sh, start, end, isShow = findShow(glued, true, true, file); isShow {
 				pre, post = glued[:start], glued[end:]
 			}
 		}

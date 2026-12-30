@@ -166,6 +166,33 @@ for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) 
 	});
 }
 
+// The same page in an episode's menu opens with the show, the episode and its files.
+for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+	test(`a plugin's action sits in an episode's menu and opens its page with the episode (${size.width})`, async ({ page }) => {
+		test.setTimeout(300_000);
+		await signedIn(page);
+		await page.setViewportSize(size);
+		for (const [episode, address] of [[1, 'title_id=2&kind=episode&episode_id=1&file_id=1'], [2, 'title_id=2&kind=episode&episode_id=2']] as const) {
+			await page.goto('/library/2');
+			await page.getByRole('button', { name: /^Episode actions for/ }).nth(episode - 1).click();
+			const entry = page.getByRole('menuitem', { name: /Player/ });
+			await entry.scrollIntoViewIfNeeded();
+			// The whole menu is on the screen, and so is its last entry.
+			for (const it of [page.getByRole('menu'), entry]) {
+				const box = (await it.boundingBox())!;
+				expect(box.x).toBeGreaterThanOrEqual(0);
+				expect(box.y).toBeGreaterThanOrEqual(0);
+				expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+				expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+			}
+			await page.screenshot({ path: test.info().outputPath(`episode-menu-${episode}.png`) });
+			await entry.click();
+			await expect(page).toHaveURL(new RegExp(`/add-ons/player/player\\?${address}$`));
+			await expect(page.locator('iframe')).toHaveAttribute('src', new RegExp(`${address}$`));
+		}
+	});
+}
+
 // The address a page loads its files from ends ten minutes after its last renewal, so the app renews it while the page
 // is open: the same address every time, since a new one would reload the page and lose what the person did in it.
 test('an open plugin page has its address renewed and loads files without reloading', async ({ page }) => {

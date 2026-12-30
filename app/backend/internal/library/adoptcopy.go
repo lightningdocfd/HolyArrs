@@ -74,7 +74,7 @@ func (s *Service) adoptMovieCopy(ctx context.Context, titleID, versionID int64, 
 	if err != nil || !fi.Mode().IsRegular() || !videoExt[strings.ToLower(filepath.Ext(abs))] && !image {
 		return f, fmt.Errorf("%w: choose an existing video file", ErrCopyChoice)
 	}
-	facts := importer.InspectFacts(abs, t.Original())
+	facts, _ := withSoundBeside(lf.Path, abs, importer.InspectFacts(abs, t.Original()))
 	edition := importer.FileEdition(rel)
 	source := "name"
 	if edition == "" {

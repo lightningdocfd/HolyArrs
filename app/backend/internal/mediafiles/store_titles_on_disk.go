@@ -20,11 +20,12 @@ type TitleOnDisk struct {
 }
 
 // TitlesOnDisk lists the movies and shows that have files and a TMDB id,
-// biggest first.
+// biggest first. A show whose TMDB id is copied is left out: what is asked
+// about it by that id would be another show's.
 func TitlesOnDisk(ctx context.Context, db database.Lister) ([]TitleOnDisk, error) {
 	rows, err := db.QueryContext(ctx, `SELECT t.id, t.kind, t.name, COALESCE(t.year, 0), json_extract(t.source_ids, '$.tmdb'), SUM(f.size), COUNT(f.id)
 		FROM titles t JOIN versions v ON v.title_id = t.id JOIN files f ON f.version_id = v.id
-		WHERE t.kind IN ('movie', 'show') AND t.state != 'removed' AND COALESCE(json_extract(t.source_ids, '$.tmdb'), '') != ''
+		WHERE t.kind IN ('movie', 'show') AND t.state != 'removed' AND COALESCE(json_extract(t.source_ids, '$.tmdb'), '') != '' AND NOT `+CopiedTMDB("t.")+`
 		GROUP BY t.id ORDER BY SUM(f.size) DESC, t.id`)
 	if err != nil {
 		return nil, err

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 	import { api } from '#lib/core/api.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
@@ -24,6 +24,8 @@
 
 	// The setup page reads its Downloaders again every few seconds, and the list with them: the pickers stay on screen until another Downloader shows.
 	let shownFor = 0;
+	let gone = false;
+	onDestroy(() => (gone = true));
 	// What the pre-fill below put in, chosen by nobody yet.
 	let filled: Partial<Record<'movies' | 'shows' | 'music', string>> = {};
 	$effect(() => {
@@ -36,6 +38,8 @@
 		shownFor = want;
 		api.get<{ listed: boolean; categories: string[]; picks?: Record<string, string> }>(`/downloaders/${want}/categories`)
 			.then((r) => {
+				// The form was closed or shows another Downloader: these categories are not its own.
+				if (gone || want !== id) return;
 				// A list already read stays when the app is too busy to answer again.
 				if (r.listed || !listed) {
 					cats = r.categories ?? [];
@@ -55,7 +59,9 @@
 					}
 				}
 			})
-			.catch(() => (listed ??= false));
+			.catch(() => {
+				if (!gone && want === id) listed ??= false;
+			});
 	});
 
 	// With ownOnly turned on, a pre-filled category may be another app's: it goes back to the main one.

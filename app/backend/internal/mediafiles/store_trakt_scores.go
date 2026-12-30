@@ -68,7 +68,7 @@ func SaveTraktRating(ctx context.Context, s *database.Store, titleID int64, rati
 // none.
 func TraktRatingByTMDB(ctx context.Context, db database.Lister, kind, tmdbID string) (float64, int, bool, error) {
 	rows, err := db.QueryContext(ctx, `SELECT trakt_rating, trakt_votes FROM titles
-		WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ? AND trakt_rating IS NOT NULL
+		WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ? AND `+TrustedTMDBSQL+` AND trakt_rating IS NOT NULL
 		ORDER BY id LIMIT 1`, kind, tmdbID)
 	if err != nil {
 		return 0, 0, false, err

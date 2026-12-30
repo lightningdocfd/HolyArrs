@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Noddwyr"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: mae apiau AI yn darllen eich calendr yn well.** Mae mewnforio yn gadael teitlau allan tra nad yw eu gyriant wedi'i osod, mae artist a ychwanegir yn defnyddio'r ffolder sydd ganddo eisoes, ac nid yw un enw od bellach yn cuddio canlyniadau mynegeiwr. [Gweld beth sy'n newydd](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: nid yw sioeau'n cael eu cymysgu â sioeau eraill mwyach.** Nid yw rhif ID a gopïwyd yn benthyg enw sioe arall mwyach, mae pecynnau cyfres fel E01-E16 yn cyfrif pob pennod, ac mae lawrlwythiad sy'n aros yn dweud pam. [Gweld beth sy'n newydd](https://holyarrs.com/whats-new/)
 
 > Daw pob poster, trelar a sgôr yn eich HolyArrs o weinydd rwy'n ei redeg ac yn talu amdano fy hun, felly mae'n aros yn rhad ac am ddim i bawb. Os gwnaeth HolyArrs noson ffilm ychydig yn well, mae nawdd yn cadw'r goleuadau ymlaen i ni i gyd 💛
 >

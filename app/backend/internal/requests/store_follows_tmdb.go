@@ -1,13 +1,17 @@
 package requests
 
+import "github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
+
 // Statements of follows_tmdb.go. The text is the exact SQL the server runs.
+// A Library show whose TMDB id is copied is not the show under that number
+// (mediafiles.TrustedTMDBSQL), so a follow by TMDB id never means it.
 const (
-	libraryShowSQL         = "SELECT id FROM titles WHERE kind = 'show' AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ?"
+	libraryShowSQL         = "SELECT id FROM titles WHERE kind = 'show' AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ? AND " + mediafiles.TrustedTMDBSQL
 	followShowTMDBSQL      = "INSERT INTO tmdb_follows (user_id, kind, tmdb_id, created_at) VALUES (?, 'show', ?, ?) ON CONFLICT DO NOTHING"
 	unfollowShowTMDBSQL    = "DELETE FROM tmdb_follows WHERE user_id = ? AND kind = 'show' AND tmdb_id = ?"
 	unfollowShowTMDBSQL2   = "DELETE FROM follows WHERE user_id = ? AND title_id = ?"
 	isFollowingShowTMDBSQL = `SELECT (SELECT count(*) FROM tmdb_follows WHERE user_id = ? AND kind = 'show' AND tmdb_id = ?)
-		+ (SELECT count(*) FROM follows f JOIN titles t ON t.id = f.title_id WHERE f.user_id = ? AND t.kind = 'show' AND t.state != 'removed' AND json_extract(t.source_ids, '$.tmdb') = ?)`
+		+ (SELECT count(*) FROM follows f JOIN titles t ON t.id = f.title_id WHERE f.user_id = ? AND t.kind = 'show' AND t.state != 'removed' AND json_extract(t.source_ids, '$.tmdb') = ? AND ` + mediafiles.TrustedTMDBSQL + `)`
 	libraryMovieSQL         = "SELECT id FROM titles WHERE kind = 'movie' AND state != 'removed' AND json_extract(source_ids, '$.tmdb') = ?"
 	followMovieTMDBSQL      = "INSERT INTO tmdb_movie_follows (user_id, tmdb_id, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING"
 	unfollowMovieTMDBSQL    = "DELETE FROM tmdb_movie_follows WHERE user_id = ? AND tmdb_id = ?"
@@ -31,7 +35,7 @@ const (
 		ORDER BY t.id, u.id`
 	tellMovieFollowsSQL2 = "DELETE FROM tmdb_movie_follows WHERE user_id = ? AND tmdb_id = ?"
 	tellMovieFollowsSQL3 = "INSERT INTO messages (created_at, user_id, kind, text, title_id) VALUES (?, ?, 'ready', ?, ?)"
-	landTMDBFollowsSQL   = "SELECT name, coalesce(json_extract(source_ids, '$.tmdb'), ''), kind FROM titles WHERE id = ? AND kind IN ('show', 'movie')"
+	landTMDBFollowsSQL   = "SELECT name, coalesce(CASE WHEN " + mediafiles.TrustedTMDBSQL + " THEN json_extract(source_ids, '$.tmdb') END, ''), kind FROM titles WHERE id = ? AND kind IN ('show', 'movie')"
 	landTMDBFollowsSQL2  = `SELECT u.id, u.name, coalesce(x.email, ''), coalesce(x.discord_id, ''), coalesce(x.pushover_key, ''), coalesce(x.new_episodes, 1), u.max_rating
 		FROM tmdb_follows f JOIN users u ON u.id = f.user_id LEFT JOIN user_ask_settings x ON x.user_id = u.id
 		WHERE f.kind = 'show' AND f.tmdb_id = ? AND u.state != 'disabled' ORDER BY u.id`

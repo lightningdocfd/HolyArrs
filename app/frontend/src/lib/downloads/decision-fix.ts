@@ -34,9 +34,14 @@ const slowRead = (r: string) => /^\s*reading the download folder took too long; 
 // The source was no file. A download stored before 1.4.20 may list a folder as one file, which Import again reads again.
 const notPlain = (r: string) => /could not be placed: the source is not a plain file \(a symlink or something else\)\.?\s*$/i.test(r);
 
+// A plugin held the download: Import again is the person deciding, and that import skips the check (importer.ReviewHeldPrefix).
+const pluginHeld = (r: string) => /^\s*held for review by a plugin/i.test(r);
+// So the button says it goes past the plugin.
+export const againLabel = (d: Pick<D, 'reason'>): string => t(pluginHeld(d.reason ?? '') ? 'migrate.moveAnyway' : 'downloads.act.importAgain');
+
 export function canImportAgain(d: D): boolean {
 	const r = d.reason ?? '';
-	return !!d.download_id && (noSaveFolder(r) || unreadFolder(r) || notPlain(r) || noAccess(r) || gaveUp(r) || slowRead(r));
+	return !!d.download_id && (noSaveFolder(r) || unreadFolder(r) || notPlain(r) || noAccess(r) || gaveUp(r) || slowRead(r) || pluginHeld(r));
 }
 
 // No file matched: the same download can also be imported again from the menu (its archives are unpacked again); Import files by hand still leads.
@@ -87,6 +92,8 @@ export function refusedLine(r: string): string {
 
 export function decisionFix(d: D): Fix {
 	const r = d.reason ?? '';
+	// Before the rest: what follows are the plugin's own words.
+	if (d.download_id && pluginHeld(r)) return d.kind === 'movie' && d.import_file ? 'import' : 'again';
 	// The path pair is added there first; Import again sits beside it.
 	if (noSaveFolder(r) || unreadFolder(r)) return 'folder';
 	// A file HolyArrs did not place sits where this one goes: Replace it leads, Keep the one there sits beside it.

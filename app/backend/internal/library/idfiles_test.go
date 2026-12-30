@@ -98,3 +98,52 @@ func TestFileRulesIDFiles(t *testing.T) {
 		t.Fatal("an unknown id_files was taken")
 	}
 }
+
+// A copied TMDB id would match the folder to another show, so neither file
+// has it, and a file written with it before is corrected. A movie keeps its id.
+func TestIDFilesCopiedID(t *testing.T) {
+	for _, ids := range []map[string]string{{"tmdb": "7", "tvdb": "7", "imdb": "tt1"}, {"tmdb": "7", "tvmaze": "7", "tvdb": "8"}} {
+		files := idFilesFor(mediafiles.Title{Kind: "show", Name: "Dark", SourceIDs: ids}, IDFilesBoth)
+		pm, nfo := string(files[plexmatchName]), string(files[showNFOName])
+		if strings.Contains(pm, "TmdbId") || !strings.Contains(pm, "TvdbId: "+ids["tvdb"]+"\n") {
+			t.Errorf("%v .plexmatch:\n%s", ids, pm)
+		}
+		if strings.Contains(nfo, "tmdb") || strings.Contains(nfo, "themoviedb") || !strings.Contains(nfo, "thetvdb.com/?tab=series&id="+ids["tvdb"]) {
+			t.Errorf("%v tvshow.nfo:\n%s", ids, nfo)
+		}
+		old := []byte("# " + idFileMark + " from its ids.\nTmdbId: 7\n")
+		p := filepath.Join(t.TempDir(), plexmatchName)
+		writeFile(t, p, string(old))
+		if ok, err := writeIDFile(p, files[plexmatchName]); !ok || err != nil {
+			t.Errorf("%v: the wrong file stays: %v", ids, err)
+		}
+	}
+	movie := idFilesFor(mediafiles.Title{Kind: "movie", Name: "Dark", SourceIDs: map[string]string{"tmdb": "7", "tvdb": "7"}}, IDFilesNFO)
+	if !strings.Contains(string(movie[movieNFOName]), "themoviedb.org/movie/7") {
+		t.Errorf("movie.nfo:\n%s", movie[movieNFOName])
+	}
+}
+
+// A file HolyArrs wrote is the person's own once it has the line its first
+// comment names: neither written over nor removed.
+func TestIDFilesTurnedOff(t *testing.T) {
+	body := idFilesFor(mediafiles.Title{Kind: "show", Name: "Dark", SourceIDs: map[string]string{"tvdb": "8"}}, IDFilesPlex)[plexmatchName]
+	dir := t.TempDir()
+	p := filepath.Join(dir, plexmatchName)
+	for _, off := range []string{"# holyarrs: off", "#HolyArrs: OFF\r"} {
+		kept := string(body) + off + "\nTvdbId: 9\n"
+		writeFile(t, p, kept)
+		if ok, err := writeIDFile(p, body); ok || err != nil {
+			t.Errorf("%q: written over (%v)", off, err)
+		}
+		removeIDFiles(dir)
+		if b, _ := os.ReadFile(p); string(b) != kept {
+			t.Errorf("%q: now %q", off, b)
+		}
+	}
+	writeFile(t, p, string(body))
+	removeIDFiles(dir)
+	if _, err := os.Stat(p); err == nil {
+		t.Error("HolyArrs' own file stays")
+	}
+}

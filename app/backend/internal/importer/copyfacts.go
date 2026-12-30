@@ -270,6 +270,9 @@ func AudioMeets(facts map[string]any, wanted []string) bool {
 			}
 		}
 	}
+	for _, l := range mediafiles.SoundLanguages(facts) {
+		actual[l] = true
+	}
 	for _, l := range wanted {
 		if !actual[l] {
 			return false

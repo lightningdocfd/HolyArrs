@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Abaxhasi"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: ii-app ze-AI zifunda ikhalenda yakho ngcono.** Ukungenisa kuzishiya ngaphandle izihloko ezidrayivu yazo ingaqhagamshelwanga, igcisa elongeziweyo lisebenzisa ifolda esele linayo, yaye igama elinye elingaqhelekanga alisazifihli iziphumo ze-indexer. [Bona okutsha](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: iinkqubo azisaxutywa nezinye iinkqubo.** Inombolo ye-ID ekhutshelweyo ayisaboleki igama lenye inkqubo, iiphakethi zesizini ezifana ne-E01-E16 zibala isiqendu ngasinye, kwaye idawunlowudi elindileyo ithi kutheni. [Bona okutsha](https://holyarrs.com/whats-new/)
 
 > Zonke iiposta, iitreyila nemilinganiselo ekwi-HolyArrs yakho zivela kwiseva endiyiqhubayo nendiyihlawulela ngokwam, ukuze ihlale isimahla kuye wonke umntu. Ukuba i-HolyArrs yenze ubusuku bakho beemuvi bamnandi nangakumbi, inkxaso yakho igcina izibane zikhanya kuthi sonke 💛
 >

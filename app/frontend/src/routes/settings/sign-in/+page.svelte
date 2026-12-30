@@ -13,6 +13,7 @@
 	import FormActions from '#lib/ui/FormActions.svelte';
 	import TestTag from '#lib/ui/TestTag.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
+	import { formOpenings } from '#lib/ui/sheet-form.ts';
 	import LoadError from '#lib/ui/LoadError.svelte';
 	import { LocalSkipCard, SsoCard, closePlexWindow, openPlexWindow, sendToPlex, type LocalSkip } from '#lib/accounts/index.ts';
 	import { onMount } from 'svelte';
@@ -151,6 +152,7 @@
 	}
 	let importFor = $state<WayName | ''>('');
 	let importOpen = $state(false);
+	const imports = formOpenings(() => importOpen);
 	let importName = $state('');
 	let importPass = $state('');
 	let importBusy = $state(false);
@@ -164,6 +166,8 @@
 		importNote = '';
 		importName = '';
 		importPass = '';
+		imports.opened();
+		importBusy = false;
 		importOpen = true;
 		if (w === 'plex') void preview();
 	}
@@ -171,34 +175,40 @@
 		e?.preventDefault();
 		if (!importFor) return;
 		const w = importFor;
+		const sent = imports.sent();
 		importBusy = true;
 		importNote = '';
 		try {
 			const body = w === 'plex' ? {} : { name: importName, password: importPass };
 			const r = await api.post<{ people: Candidate[] }>(`/auth/import/${w}/preview`, body);
+			// Closed or opened for another server meanwhile: this list is not that window's.
+			if (!sent.shown()) return;
 			importPass = '';
 			candidates = r.people;
 			lastCount[w] = r.people.length;
 			picked = Object.fromEntries(r.people.map((p) => [p.id, { on: !p.linked_to, kid: p.kid }]));
 		} catch (err) {
-			importNote = strongNote(err);
+			if (sent.shown()) importNote = strongNote(err);
 		} finally {
-			importBusy = false;
+			if (sent.latest()) importBusy = false;
 		}
 	}
 	const pickedCount = $derived(candidates ? candidates.filter((p) => !p.linked_to && picked[p.id]?.on).length : 0);
 	async function runImport() {
 		if (!candidates || !importFor) return;
 		const people = candidates.filter((p) => !p.linked_to && picked[p.id]?.on).map((p) => ({ id: p.id, kid: picked[p.id].kid }));
+		const from = importFor;
+		const sent = imports.sent();
 		importBusy = true;
 		try {
 			const r = await api.post<{ made: string[]; skipped: number }>(`/auth/import/${importFor}`, { people });
 			toasts.push(r.made.length ? t(r.made.length === 1 ? 'settings.signIn.madeOne' : 'settings.signIn.madeOther', { n: r.made.length }) : t('settings.signIn.nobodyNew'), 'ok', r.made.length ? { body: r.made.join(', ') } : undefined);
-			importOpen = false;
+			if (sent.shown()) importOpen = false;
 		} catch (err) {
-			importNote = strongNote(err);
+			if (sent.shown()) importNote = strongNote(err);
+			else toasts.push(t('settings.signIn.importFrom', { app: wayWord[from] }), 'fail', { body: strongNote(err) });
 		} finally {
-			importBusy = false;
+			if (sent.latest()) importBusy = false;
 		}
 	}
 

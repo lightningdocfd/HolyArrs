@@ -317,13 +317,15 @@ func (s *Service) TellMovieFollows(ctx context.Context) (int, error) {
 }
 
 // WatchTMDBFollows moves the waiting follows of a show onto its Library
-// title once it is added, and tells those people it landed. From then on
+// title once it is added or a refresh finds its TMDB id, and tells those
+// people it landed. From then on
 // they hear about its new episodes and seasons like any follower. Old
 // asks for the title find it again too (WatchRelink).
 func (s *Service) WatchTMDBFollows() {
 	s.WatchRelink()
 	s.Store.OnEvent(func(e domain.Event) {
-		if (e.Kind != domain.EventTitleAdded && e.Kind != domain.EventMatchChanged) || e.TitleID == nil {
+		newID := e.Kind == domain.EventTitleRefreshed && e.Data["new_tmdb"] != nil
+		if (e.Kind != domain.EventTitleAdded && e.Kind != domain.EventMatchChanged && !newID) || e.TitleID == nil {
 			return
 		}
 		id := *e.TitleID

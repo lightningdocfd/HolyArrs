@@ -16,6 +16,9 @@ type LibTitle struct {
 	Added              time.Time
 	// Watched is when the member last watched it; zero when they did not.
 	Watched time.Time
+	// NoSimilar means TMDB cannot be asked for titles like it: it counts for
+	// the member's taste only.
+	NoSimilar bool
 }
 
 // AskSeed is one ask by one person. Kid marks an ask made by a Kid.
@@ -36,6 +39,8 @@ type Seed struct {
 	Weight             float64
 	// Recent means added or asked within a year, so it may name a Because row.
 	Recent bool
+	// NoSimilar is LibTitle's.
+	NoSimilar bool
 }
 
 // Key returns the kind and TMDB id joined, which is unique per title.
@@ -80,9 +85,9 @@ func Seeds(member int64, kid bool, lib []LibTitle, asks []AskSeed, now time.Time
 		if now.Sub(t.Added) <= 365*24*time.Hour {
 			w = 1.0
 		}
-		add(Seed{TMDBID: t.TMDBID, Kind: t.Kind, Name: t.Name, Year: t.Year, Genres: t.Genres, People: t.People, Recent: w == 1.0}, w*decay(now, t.Added))
+		add(Seed{TMDBID: t.TMDBID, Kind: t.Kind, Name: t.Name, Year: t.Year, Genres: t.Genres, People: t.People, NoSimilar: t.NoSimilar, Recent: w == 1.0}, w*decay(now, t.Added))
 		if !t.Watched.IsZero() {
-			add(Seed{TMDBID: t.TMDBID, Kind: t.Kind, Name: t.Name, Year: t.Year, Genres: t.Genres, People: t.People, Recent: now.Sub(t.Watched) <= 365*24*time.Hour}, WatchWeight*decay(now, t.Watched))
+			add(Seed{TMDBID: t.TMDBID, Kind: t.Kind, Name: t.Name, Year: t.Year, Genres: t.Genres, People: t.People, NoSimilar: t.NoSimilar, Recent: now.Sub(t.Watched) <= 365*24*time.Hour}, WatchWeight*decay(now, t.Watched))
 		}
 	}
 	for _, a := range asks {

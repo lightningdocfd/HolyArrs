@@ -104,9 +104,12 @@ func leftoverHeld(t *testing.T, f showFix) (map[int64]bool, error) {
 
 func addLeftoverFile(t *testing.T, f showFix, release string) {
 	t.Helper()
-	reason := "name_disagrees"
+	reason, ending := "name_disagrees", ".mkv"
+	if strings.HasSuffix(release, ".TS") {
+		ending = ""
+	}
 	err := f.s.Write(context.Background(), func(tx *sql.Tx) error {
-		_, err := database.Insert(tx, "files", &mediafiles.File{SlotIDs: []int64{}, VersionID: f.verID, RelativePath: "Copper Valley/" + release + ".mkv",
+		_, err := database.Insert(tx, "files", &mediafiles.File{SlotIDs: []int64{}, VersionID: f.verID, RelativePath: "Copper Valley/" + release + ending,
 			Size: 1 << 30, AddedAt: time.Now().UTC(), Languages: []string{}, MediaInfo: map[string]any{}, ReleaseName: &release, Origin: "found",
 			PlacedBy: "none", Role: "main", State: "present", LeftoverReason: &reason}, domain.System)
 		return err
@@ -133,11 +136,16 @@ func TestLeftoverHoldReadsNamesLikeImport(t *testing.T) {
 			exec(t, f.fixture, `UPDATE titles SET episode_order = 'absolute' WHERE id = ?`, f.titleID)
 			exec(t, f.fixture, `UPDATE items SET numbers = json_set(numbers, '$.absolute', 5) WHERE id = ?`, f.items["S02E01"])
 		}, []string{"S02E01"}},
+		{"running number before a .TS ending", "[Group] Copper Valley - 05.TS", func(t *testing.T, f showFix) {
+			exec(t, f.fixture, `UPDATE titles SET episode_order = 'absolute' WHERE id = ?`, f.titleID)
+			exec(t, f.fixture, `UPDATE items SET numbers = json_set(numbers, '$.absolute', 5) WHERE id = ?`, f.items["S02E01"])
+		}, []string{"S02E01"}},
 		{"air day", "", nil, []string{"S01E01"}},
 		{"air day of two episodes holds both", "", func(t *testing.T, f showFix) {
 			exec(t, f.fixture, `UPDATE items SET air_day = (SELECT air_day FROM items WHERE id = ?) WHERE id = ?`, f.items["S01E01"], f.items["S01E02"])
 		}, []string{"S01E01", "S01E02"}},
 		{"double episode", "Copper Valley S01E02E03 1080p", nil, []string{"S01E02", "S01E03"}},
+		{"episode 1 of 3 holds no other", "Copper Valley E01-03 1080p", nil, []string{"S01E01"}},
 		{"whole season name holds nothing", "Copper Valley S01 1080p WEB", nil, nil},
 		{"no numbers holds nothing", "Copper Valley behind the scenes", nil, nil},
 		{"an episode the show lacks holds nothing", "Copper Valley S09E01 1080p", nil, nil},

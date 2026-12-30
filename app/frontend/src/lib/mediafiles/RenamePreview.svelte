@@ -154,7 +154,7 @@
 							</div>
 							{#each s.subtitles ?? [] as sub (sub.from)}
 								<p class="tp-sub" data-testid="rename-subtitle">
-									{sub.to ? t('mediafiles.rename.subMoves', { from: fileName(sub.from), to: fileName(sub.to) }) : t('mediafiles.rename.subStays', { from: fileName(sub.from), why: sub.skip ?? '' })}
+									{sub.to ? t(sub.sound ? 'mediafiles.rename.soundMoves' : 'mediafiles.rename.subMoves', { from: fileName(sub.from), to: fileName(sub.to) }) : t(sub.sound ? 'mediafiles.rename.soundStays' : 'mediafiles.rename.subStays', { from: fileName(sub.from), why: sub.skip ?? '' })}
 								</p>
 							{/each}
 							{#if s.folder_to}<p class="tp-sub" data-testid="rename-folder-moves">{t('mediafiles.rename.folderMoves', { from: s.folder_from ?? '', to: s.folder_to })}</p>{/if}
@@ -215,7 +215,7 @@
 						</div>
 						{#each s.subtitles ?? [] as sub (sub.from)}
 							<p class="xs muted" data-testid="rename-subtitle">
-								{sub.to ? t('mediafiles.rename.subFollows', { from: fileName(sub.from), to: fileName(sub.to) }) : t('mediafiles.rename.subStays', { from: fileName(sub.from), why: sub.skip ?? '' })}
+								{sub.to ? t(sub.sound ? 'mediafiles.rename.soundFollows' : 'mediafiles.rename.subFollows', { from: fileName(sub.from), to: fileName(sub.to) }) : t(sub.sound ? 'mediafiles.rename.soundStays' : 'mediafiles.rename.subStays', { from: fileName(sub.from), why: sub.skip ?? '' })}
 							</p>
 						{/each}
 						{#if s.folder_to}<p class="xs muted" data-testid="rename-folder-moves">{t('mediafiles.rename.folderMoves', { from: s.folder_from ?? '', to: s.folder_to })}</p>{/if}

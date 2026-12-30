@@ -73,7 +73,7 @@ type nameAsk struct {
 // a profile's wanted languages to every search: a French copy is released
 // under the French name. english says the list starts with the English name.
 func wantedNames(ti mediafiles.Title, langs []string, titleLang string) (names []string, english bool) {
-	tmdb := ti.SourceIDs["tmdb"]
+	tmdb := ti.TrustedTMDB()
 	if mediafiles.TitleNamer == nil || tmdb == "" || (ti.Kind != "movie" && ti.Kind != "show") {
 		return nil, false
 	}
@@ -152,7 +152,7 @@ func (s *Searcher) addNames(ctx context.Context, q *Query, ti mediafiles.Title, 
 // originalName is the title's name in its original language ("" when that is
 // English or not known, or the name is the title's own).
 func originalName(ti mediafiles.Title) string {
-	tmdb := ti.SourceIDs["tmdb"]
+	tmdb := ti.TrustedTMDB()
 	if mediafiles.TitleNamer == nil || tmdb == "" || ti.OriginalLanguage == nil || (ti.Kind != "movie" && ti.Kind != "show") {
 		return ""
 	}

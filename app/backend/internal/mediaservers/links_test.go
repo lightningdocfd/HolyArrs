@@ -32,7 +32,7 @@ func itemServer(t *testing.T, reads *atomic.Int32) *httptest.Server {
 			_, _ = w.Write([]byte(`{"Items":[{"Id":"other","ProviderIds":{"Tmdb":"1"}},{"Id":"mv-9","ProviderIds":{"Tmdb":"329865"}}]}`))
 		case r.URL.Path == "/Items" && r.URL.Query().Get("IncludeItemTypes") == "Series":
 			reads.Add(1)
-			_, _ = w.Write([]byte(`{"Items":[{"Id":"sr-7","ProviderIds":{"Tvdb":"100"}}]}`))
+			_, _ = w.Write([]byte(`{"Items":[{"Id":"sr-other","ProviderIds":{"Tmdb":"7"}},{"Id":"sr-7","ProviderIds":{"Tvdb":"100"}}]}`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -84,6 +84,11 @@ func TestWatchLinks(t *testing.T) {
 				if strings.Contains(got[0].URL, srv.URL) {
 					t.Fatal("link holds HolyArrs' own address for the server")
 				}
+			}
+			// A copied TMDB id is another show's there: no link to that one.
+			setTitleIDs(t, w, show, map[string]string{"tmdb": "7", "tvdb": "7"})
+			if got, err := l.WatchLinks(ctx, show); err != nil || len(got) != 0 {
+				t.Fatalf("opens another show: %+v %v", got, err)
 			}
 			n := reads.Load()
 			if _, err := l.WatchLinks(ctx, w.title); err != nil || reads.Load() != n {

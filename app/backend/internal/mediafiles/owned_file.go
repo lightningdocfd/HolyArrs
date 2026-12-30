@@ -176,6 +176,14 @@ func withAudio(p *releasename.Result, mediaInfo map[string]any, v Version) {
 // track has its sound in a file of its own beside it.
 const SoundBeside = "sound_beside"
 
+// SoundBesideLanguages are the languages the names of those files give.
+const SoundBesideLanguages = "sound_beside_languages"
+
+// SoundLanguages are the stored SoundBesideLanguages.
+func SoundLanguages(mediaInfo map[string]any) []string {
+	return FileLanguages(map[string]any{"audio_languages": mediaInfo[SoundBesideLanguages]}, nil)
+}
+
 // NoAudioTrack reports that the stored facts show a file without any audio
 // track. Only a complete read of Matroska or MP4 says so: the AVI and TS
 // readers can miss a track and still call the read complete. A video in the

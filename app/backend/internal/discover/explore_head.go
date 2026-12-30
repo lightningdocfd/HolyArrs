@@ -60,6 +60,10 @@ func (h *Handlers) explorePage(ctx context.Context, r *http.Request, member int6
 			return engine.Page{}, false, err
 		}
 	}
+	if pool != nil && pool.Version != engine.PoolVersion {
+		// Its cards may name another show. The Library's own head stands in.
+		pool = nil
+	}
 	if pool != nil {
 		got, ok := e.Page(key)
 		if ok && now.Sub(got.At) < ExplorePageTTL && got.Built.Equal(pool.Built) {
@@ -230,14 +234,16 @@ func (h *Handlers) seedNames(r *http.Request, rows []engine.Row) map[string]stri
 	return out
 }
 
-// ownNamed are the TMDB ids among ids whose title has a name the user set.
+// ownNamed are the TMDB ids among ids whose title keeps its stored name: the
+// user set it, or it is a show whose TMDB id is copied (TrustedTMDB).
 func (h *Handlers) ownNamed(ctx context.Context, kind string, ids []string) ([]string, error) {
 	raw, err := json.Marshal(ids)
 	if err != nil {
 		return nil, err
 	}
 	rows, err := h.Store.Read().QueryContext(ctx, `SELECT json_extract(source_ids, '$.tmdb') FROM titles
-		WHERE custom_name IS NOT NULL AND kind = ? AND json_extract(source_ids, '$.tmdb') IN (SELECT value FROM json_each(?))`, kind, string(raw))
+		WHERE kind = ? AND json_extract(source_ids, '$.tmdb') IN (SELECT value FROM json_each(?)) AND (custom_name IS NOT NULL
+		OR kind = 'show' AND json_extract(source_ids, '$.tmdb') IN (COALESCE(json_extract(source_ids, '$.tvdb'), ''), COALESCE(json_extract(source_ids, '$.tvmaze'), '')))`, kind, string(raw))
 	if err != nil {
 		return nil, err
 	}

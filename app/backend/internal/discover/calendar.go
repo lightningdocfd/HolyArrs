@@ -13,6 +13,7 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/parts"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/library"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediaservers"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/music"
@@ -262,7 +263,8 @@ func (h *Handlers) calendarArt(r *http.Request, rows []calendarRow) {
 	for len(args) > 0 {
 		chunk := args[:min(len(args), 500)]
 		args = args[len(chunk):]
-		q, err := db.QueryContext(r.Context(), `SELECT id, kind, COALESCE(CAST(json_extract(source_ids, '$.tmdb') AS TEXT), '') FROM titles
+		q, err := db.QueryContext(r.Context(), `SELECT id, kind, COALESCE(CAST(json_extract(source_ids, '$.tmdb') AS TEXT), ''),
+			COALESCE(CAST(json_extract(source_ids, '$.tvdb') AS TEXT), ''), COALESCE(CAST(json_extract(source_ids, '$.tvmaze') AS TEXT), '') FROM titles
 			WHERE id IN (?`+strings.Repeat(", ?", len(chunk)-1)+`)`, chunk...)
 		if err != nil {
 			return
@@ -270,9 +272,9 @@ func (h *Handlers) calendarArt(r *http.Request, rows []calendarRow) {
 		for q.Next() {
 			var id int64
 			var kind string
-			var tmdb string
-			if q.Scan(&id, &kind, &tmdb) == nil {
-				ids[id] = kind + ":" + tmdb
+			var tmdb, tvdb, tvmaze string
+			if q.Scan(&id, &kind, &tmdb, &tvdb, &tvmaze) == nil {
+				ids[id] = kind + ":" + mediafiles.TrustedTMDB(kind, tmdb, tvdb, tvmaze)
 			}
 		}
 		_ = q.Close()

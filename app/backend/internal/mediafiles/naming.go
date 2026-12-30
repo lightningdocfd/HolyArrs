@@ -297,6 +297,7 @@ type NameFacts struct {
 	Genre   string // the first genre; only GroupByGenre uses it
 	TMDB    string
 	TVDB    string
+	TVmaze  string // only to tell a copied TMDB id; no naming word
 	IMDB    string
 	Release string // the release name, without extension
 	Torrent string // the name of the download the file came in; "" when not known
@@ -325,8 +326,10 @@ type NameFacts struct {
 var TitleNamer func(kind, tmdbID, lang string) string
 
 // inLanguage swaps f's title for its name in s's title language, when set
-// and kept; kind is "movie" or "show".
+// and kept; kind is "movie" or "show". A copied TMDB id is another show's
+// (TrustedTMDB): the show keeps its name and {tmdb} is left empty.
 func inLanguage(s NamingSettings, kind string, f NameFacts) NameFacts {
+	f.TMDB = TrustedTMDB(kind, f.TMDB, f.TVDB, f.TVmaze)
 	if s.TitleLanguage == "" || s.TitleLanguage == "en" || f.TMDB == "" || TitleNamer == nil {
 		return f
 	}
@@ -771,7 +774,7 @@ func reserved(n string) bool {
 func FactsFrom(title string, year int, ids map[string]string, p releasename.Result, release, ext string) NameFacts {
 	f := NameFacts{Title: title, Year: year, Step: StepFor(p), Group: p.Group.Value, Release: release, Ext: ext,
 		Audio: AudioLabel(p.Audio.Format), HDR: HDRLabel(strings.Join(p.HDR.Value, " ")),
-		TMDB: ids["tmdb"], TVDB: ids["tvdb"], IMDB: ids["imdb"]}
+		TMDB: ids["tmdb"], TVDB: ids["tvdb"], TVmaze: ids["tvmaze"], IMDB: ids["imdb"]}
 	if len(p.Edition) > 0 {
 		f.Edition = strings.Join(p.Edition, " ")
 	}

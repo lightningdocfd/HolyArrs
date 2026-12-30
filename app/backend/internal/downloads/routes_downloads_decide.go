@@ -122,7 +122,7 @@ type DecisionView struct {
 	Year        *int          `json:"year,omitempty"`
 	Version     string        `json:"version"`
 	Versions    int           `json:"versions"` // how many Versions the Title has
-	Why         string        `json:"why"`      // ran_out, conflict, not_replaced, not_sent, link_refused, taken
+	Why         string        `json:"why"`      // ran_out, conflict, not_replaced, not_sent, link_refused, taken, other
 	Reason      string        `json:"reason"`
 	ReleaseID   *int64        `json:"release_id,omitempty"`
 	ReleaseName string        `json:"release_name,omitempty"`
@@ -166,11 +166,18 @@ type DecisionCopy struct {
 	Runtime int                  `json:"runtime,omitempty"`
 }
 
-// why sorts a Slot's last reason into the ways it ends up waiting.
+// why sorts a Slot's last reason into the ways it ends up waiting. One it does
+// not know is "other", never "ran_out": the Why box then shows the reason itself.
 func why(reason string) string {
 	// A Pick rules name at the end of a reason is a person's own words, never a sign of why.
 	reason = importer.WithoutRulesName(reason)
 	switch {
+	case strings.HasPrefix(reason, importer.ReviewHeldPrefix):
+		// First: what follows are the plugin's own words.
+		return "conflict"
+	case strings.HasPrefix(reason, "no Source "), strings.HasPrefix(reason, "Indexer "):
+		// These hold an Indexer's name and its error, which may say anything.
+		return "other"
 	case strings.Contains(reason, "not replaced (setting)"):
 		return "not_replaced"
 	case strings.HasPrefix(reason, "not sent: the Release link"):
@@ -184,12 +191,21 @@ func why(reason string) string {
 		// The unpack reasons (importer/unpack.go): the import could not finish, Releases did not run out.
 		strings.Contains(reason, "RAR file"), strings.Contains(reason, "archive file"), strings.HasPrefix(reason, "Packed in "), strings.HasPrefix(reason, "Not enough free space to unpack"),
 		// The file was refused in place of the copy, or its edition was not settled (importer/upgrade.go, copyfacts.go).
-		strings.Contains(reason, "copy in place"), strings.HasPrefix(reason, "edition "),
-		// The file is not the whole movie, or may be another one (importer/split_movie.go, file_checks.go).
-		strings.HasPrefix(reason, "the movie came in "), strings.HasPrefix(reason, "it plays "):
+		strings.Contains(reason, "copy in place"), strings.HasPrefix(reason, "edition "), strings.HasPrefix(reason, "file and release name disagree about the edition"),
+		// The file is not the whole movie (importer/split_movie.go).
+		strings.HasPrefix(reason, "the movie came in "),
+		// The files arrived and a check held them for a person (importer/unread_reason.go, copyfacts.go, file_checks.go), or reading them took too long.
+		strings.HasPrefix(reason, "HolyArrs refused "), reason == importer.SlowReadWhy,
+		strings.HasPrefix(reason, "inspected audio does not establish"), strings.HasPrefix(reason, "the first audio track is "),
+		reason == "the file holds no video track", reason == "the file holds no audio track", strings.HasPrefix(reason, "it plays "):
 		return "conflict"
+	case strings.HasPrefix(reason, "no ") && strings.HasSuffix(reason, " Downloader is set up"), reason == "automatic downloads are off", reason == ErrOutsideTorrent.Error():
+		// A new search found Releases that nothing takes (sources/no_downloader.go), or the Downloader holds the torrent outside HolyArrs.
+		return "not_sent"
+	case reason == "", strings.Contains(reason, "passed the Pick rules"):
+		return "ran_out"
 	}
-	return "ran_out"
+	return "other"
 }
 
 // downloaded says whether the card waits on files that arrived: a Release

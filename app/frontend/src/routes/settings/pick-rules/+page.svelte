@@ -11,6 +11,7 @@
 	import Menu from '#lib/ui/Menu.svelte';
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
+	import { formOpenings } from '#lib/ui/sheet-form.ts';
 	import { OwnTraits } from '#lib/downloads/index.ts';
 	import { NameCheck } from '#lib/mediafiles/index.ts';
 	import { kindChoices, usedWords } from '#lib/downloads/index.ts';
@@ -53,7 +54,10 @@
 	}
 	onMount(load);
 
+	const removals = formOpenings(() => removeOpen);
 	function askRemove(r: PickRulesView) {
+		removals.opened();
+		removeBusy = false;
 		removing = r;
 		removeError = '';
 		removeUse = '';
@@ -64,22 +68,24 @@
 		e.preventDefault();
 		if (!removing) return;
 		const r = removing;
+		const sent = removals.sent();
 		removeBusy = true;
 		removeError = '';
 		removeUse = '';
 		try {
 			await api.del(`/pick-rules/${r.id}`);
 			rules = (rules ?? []).filter((x) => x.id !== r.id);
-			removeOpen = false;
+			if (sent.shown()) removeOpen = false;
 			toasts.push(t('settings.pickRules.removed', { name: r.name }), 'ok');
 		} catch (err) {
+			if (!sent.shown()) return void toasts.push(t('ui.form.removeFailed', { name: r.name }), 'fail', { body: message(err) });
 			removeError = message(err);
 			if (err instanceof ApiError && err.status === 409) {
 				const use = err.body.in_use;
 				removeUse = typeof use === 'number' || (use && typeof use === 'object') ? usedWords(use as PickRulesUse | number) : '';
 			}
 		} finally {
-			removeBusy = false;
+			if (sent.latest()) removeBusy = false;
 		}
 	}
 </script>

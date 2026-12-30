@@ -46,15 +46,27 @@ func knownBesides(ctx context.Context, db Reader, lf mediafiles.LibraryFolder, t
 	return known, nil
 }
 
-// keepUsedSubtitles leaves the subtitles of a file that goes when another video
+// goingWith are the files a delete takes, by full path: the held ones and the
+// sound files beside them, which are no copies that stay.
+func goingWith(held []RemoveFile) map[string]bool {
+	going := map[string]bool{}
+	for _, h := range held {
+		going[filepath.Join(h.root, filepath.FromSlash(h.Path))] = true
+		for _, m := range h.Subtitles {
+			if m.Sound && m.Skip == "" {
+				going[filepath.Join(h.root, filepath.FromSlash(m.From))] = true
+			}
+		}
+	}
+	return going
+}
+
+// keepUsedSubtitles leaves the subtitles and sound files of a file that goes when another video
 // with its name and another extension stays beside it: they are that one's too.
 func keepUsedSubtitles(p *RemovePlan) {
-	going := map[string]bool{}
+	going := goingWith(p.Held)
 	full := func(h RemoveFile) string { return filepath.Join(h.root, filepath.FromSlash(h.Path)) }
 	stem := func(n string) string { return strings.TrimSuffix(n, filepath.Ext(n)) }
-	for _, h := range p.Held {
-		going[full(h)] = true
-	}
 	for i, h := range p.Held {
 		base := stem(filepath.Base(full(h)))
 		if len(h.Subtitles) > 0 && mediaStays(filepath.Dir(full(h)), going, func(n string) bool { return strings.EqualFold(stem(n), base) }) {

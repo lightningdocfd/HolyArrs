@@ -4,6 +4,29 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.4.24] - 2026-12-29
+### Added
+- Plugins: a plugin can offer its own page in an episode's menu. ([#3064](https://github.com/HolyArrs/HolyArrs/pull/3064), [#2516](https://github.com/HolyArrs/HolyArrs/issues/2516)) [@mandopatriot]
+### Changed
+- Downloads: a download waiting in Review says why on its row. ([#3325](https://github.com/HolyArrs/HolyArrs/pull/3325), [#3531](https://github.com/HolyArrs/HolyArrs/pull/3531), [#2971](https://github.com/HolyArrs/HolyArrs/issues/2971)) [@baptiste-gislot]
+### Fixed
+- Shows: a copied TMDB number no longer gives a show another show's name, trailers or age rating. ([#3449](https://github.com/HolyArrs/HolyArrs/pull/3449), [#3529](https://github.com/HolyArrs/HolyArrs/pull/3529), [#3399](https://github.com/HolyArrs/HolyArrs/issues/3399)) [@zeezey]
+- Explore: a copied TMDB number no longer shows or follows another show. ([#3484](https://github.com/HolyArrs/HolyArrs/pull/3484), [#3552](https://github.com/HolyArrs/HolyArrs/pull/3552), [#3483](https://github.com/HolyArrs/HolyArrs/issues/3483)) [@zeezey]
+- Subtitles: a copied TMDB number no longer fetches another show's subtitles. ([#3469](https://github.com/HolyArrs/HolyArrs/pull/3469), [#3468](https://github.com/HolyArrs/HolyArrs/issues/3468)) [@zeezey]
+- Indexers: a season pack named like E01-E16 counts all its episodes, not only episode 1. ([#3498](https://github.com/HolyArrs/HolyArrs/pull/3498), [#3485](https://github.com/HolyArrs/HolyArrs/issues/3485)) [@jcharette]
+- Downloads: the "Why" box names the real reason, and a download a plugin holds can be imported anyway. ([#3295](https://github.com/HolyArrs/HolyArrs/pull/3295), [#3538](https://github.com/HolyArrs/HolyArrs/pull/3538), [#3288](https://github.com/HolyArrs/HolyArrs/issues/3288)) [@zeezey]
+- Downloads: finds a torrent Decypharr finished in a renamed folder. ([#3464](https://github.com/HolyArrs/HolyArrs/pull/3464), [#3533](https://github.com/HolyArrs/HolyArrs/pull/3533), [#3457](https://github.com/HolyArrs/HolyArrs/issues/3457)) [@NickWalters]
+- Music: finds releases named with brackets, live albums and albums named by a number. ([#3472](https://github.com/HolyArrs/HolyArrs/pull/3472), [#3528](https://github.com/HolyArrs/HolyArrs/pull/3528), [#3458](https://github.com/HolyArrs/HolyArrs/issues/3458)) [@zeezey] [@brubakerjm]
+- Import: episodes named only "Episode N" are matched when their date is a day off. ([#3476](https://github.com/HolyArrs/HolyArrs/pull/3476), [#3537](https://github.com/HolyArrs/HolyArrs/pull/3537), [#3426](https://github.com/HolyArrs/HolyArrs/issues/3426)) [@jasonkim] [@zeezey]
+- Import: a movie split in parts waits for you in Review. ([#3475](https://github.com/HolyArrs/HolyArrs/pull/3475), [#3530](https://github.com/HolyArrs/HolyArrs/pull/3530), [#3398](https://github.com/HolyArrs/HolyArrs/issues/3398)) [@zeezey]
+- Library: rename and delete take a sound file beside a video along. ([#3448](https://github.com/HolyArrs/HolyArrs/pull/3448), [#3486](https://github.com/HolyArrs/HolyArrs/pull/3486), [#3336](https://github.com/HolyArrs/HolyArrs/issues/3336)) [@zeezey]
+- Library: a rescan stores the new size of music files changed outside HolyArrs, and clean-up keeps a held copy. ([#3408](https://github.com/HolyArrs/HolyArrs/pull/3408), [#3532](https://github.com/HolyArrs/HolyArrs/pull/3532), [#3401](https://github.com/HolyArrs/HolyArrs/issues/3401)) [@cinamo]
+- Library: Video codecs no longer jumps back or loads twice when you page or filter. ([#3266](https://github.com/HolyArrs/HolyArrs/pull/3266), [#2962](https://github.com/HolyArrs/HolyArrs/issues/2962)) [@zeezey]
+- Settings: a slow save only touches the window it came from. ([#3462](https://github.com/HolyArrs/HolyArrs/pull/3462), [#3527](https://github.com/HolyArrs/HolyArrs/pull/3527), [#3397](https://github.com/HolyArrs/HolyArrs/issues/3397)) [@zeezey]
+- Settings: help text sits under its own controls on a phone. ([#3271](https://github.com/HolyArrs/HolyArrs/pull/3271), [#3536](https://github.com/HolyArrs/HolyArrs/pull/3536), [#2961](https://github.com/HolyArrs/HolyArrs/issues/2961)) [@zeezey]
+- Updates: waiting for the master key file no longer sends a new version back. ([#3465](https://github.com/HolyArrs/HolyArrs/pull/3465), [#3534](https://github.com/HolyArrs/HolyArrs/pull/3534), [#3400](https://github.com/HolyArrs/HolyArrs/issues/3400)) [@zeezey]
+- Requests: shutting down no longer hangs when a followed show arrives at that moment. ([#3555](https://github.com/HolyArrs/HolyArrs/pull/3555))
+
 ## [1.4.23] - 2026-12-29
 ### Changed
 - AI apps: the calendar includes the last day asked for, uses your server's time zone, and no longer stops at 25 dates. ([#3251](https://github.com/HolyArrs/HolyArrs/pull/3251), [#3454](https://github.com/HolyArrs/HolyArrs/pull/3454), [#3211](https://github.com/HolyArrs/HolyArrs/issues/3211)) [@SparshKesari] [@zeezey]

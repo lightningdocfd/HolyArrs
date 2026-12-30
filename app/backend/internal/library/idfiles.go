@@ -155,7 +155,8 @@ func (s *Service) WriteIDFiles(ctx context.Context, titleID int64, mode string) 
 		return 0, nil
 	}
 	want := idFilesFor(t, mode)
-	if len(want) == 0 {
+	copied := t.TrustedTMDB() != t.SourceIDs["tmdb"]
+	if len(want) == 0 && !copied {
 		return 0, nil
 	}
 	vs, err := database.Select[mediafiles.Version](ctx, db, "versions", "title_id = ?", titleID)
@@ -174,6 +175,10 @@ func (s *Service) WriteIDFiles(ctx context.Context, titleID int64, mode string) 
 		if fi, err := os.Stat(dir); err != nil || !fi.IsDir() || !importer.InsideReal(lf.Path, dir) {
 			continue // no folder yet: nothing is in it to match
 		}
+		if len(want) == 0 { // its only id was a copy: files written from it go
+			removeIDFiles(dir)
+			continue
+		}
 		for name, body := range want {
 			ok, err := writeIDFile(filepath.Join(dir, name), body)
 			if err != nil {
@@ -188,11 +193,13 @@ func (s *Service) WriteIDFiles(ctx context.Context, titleID int64, mode string) 
 }
 
 // idFilesFor is each ID file's name and contents for the title in mode.
-// A title with no id gets none.
+// A title with no id gets none, and a copied TMDB id is left out: a media
+// server would match the folder to another show by it.
 func idFilesFor(t mediafiles.Title, mode string) map[string][]byte {
 	ids := map[string]string{}
+	trusted := t.TrustedIDs()
 	for _, k := range []string{"tmdb", "tvdb", "imdb"} {
-		if v := strings.TrimSpace(t.SourceIDs[k]); v != "" {
+		if v := strings.TrimSpace(trusted[k]); v != "" {
 			ids[k] = v
 		}
 	}
@@ -332,8 +339,14 @@ func liveEpisodeLine(dir string, b []byte) bool {
 	return false
 }
 
-// ownIDFile says whether an ID file holds HolyArrs' mark near its start.
+// ownIDFile says whether an ID file holds HolyArrs' mark near its start and
+// no line of its own turning HolyArrs off (the mark's line only names it).
 func ownIDFile(b []byte) bool {
+	for _, line := range strings.Split(string(b), "\n") {
+		if strings.EqualFold(strings.Trim(line, "# \t\r"), plexmatchOff) {
+			return false
+		}
+	}
 	if len(b) > 512 {
 		b = b[:512]
 	}

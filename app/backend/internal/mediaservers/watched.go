@@ -79,7 +79,7 @@ func (l *Linker) AdvancePacks(ctx context.Context, titles []int64, advance Advan
 			if w.failed {
 				continue
 			}
-			nums, err := l.watchedEpisodes(ctx, w, id, showIDs(t.SourceIDs))
+			nums, err := l.watchedEpisodes(ctx, w, id, showIDs(t.TrustedIDs()))
 			if err != nil {
 				if ctx.Err() != nil {
 					return ctx.Err()

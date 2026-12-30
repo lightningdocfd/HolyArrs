@@ -202,6 +202,13 @@ func (s *Service) rescanFolderChunked(ctx context.Context, id int64, res *Rescan
 				}
 			}
 		}
+		if lf.Kind == "music" && statErr == nil {
+			if info := changedMusicFacts(lf.Path, f, fi); info != nil {
+				seen := f
+				seen.State = "present" // a missing file found again is marked present first
+				inspected = append(inspected, fileInspect{f: seen, info: info})
+			}
+		}
 		if f.State == "present" {
 			present++
 		}
@@ -291,6 +298,9 @@ func (s *Service) rescanFolderChunked(ctx context.Context, id int64, res *Rescan
 				update := s.updateFileInspection
 				if ins.replaced {
 					update = s.updateReplacedFile
+				}
+				if lf.Kind == "music" {
+					update = s.updateMusicFile
 				}
 				if err := update(ctx, cur.ID, ins.info, by); err != nil {
 					return err

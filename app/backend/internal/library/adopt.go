@@ -488,6 +488,7 @@ func PlanAdoptFrom(ctx context.Context, db Reader, md metadata.Provider, folderI
 				c.Status, c.Why = "matched", fmt.Sprintf("%s (%d) at %.0f%%", c.Match.Name, c.Match.Year, c.Match.Score*100)
 			}
 		}
+		noteSplitPlan(ctx, md, lf.Path, &c)
 		p.Folders = append(p.Folders, c)
 		p.Counts[c.Status]++
 	}
@@ -641,10 +642,7 @@ func (s *Service) adoptOne(ctx context.Context, lf mediafiles.LibraryFolder, c A
 			return 0, "", err
 		}
 		if owner := owners[FolderKey(c.Folder, fold)]; owner.TitleID != 0 {
-			if err := checkAdoptedOwner(ctx, s.Store.Read(), owner, c.TMDB); err != nil {
-				return 0, "", err
-			}
-			return owner.TitleID, c.Folder, nil
+			return s.adoptedBefore(ctx, lf, c, owner)
 		}
 	} else if len(collectionFiles(filepath.Join(lf.Path, c.Folder))) > 0 {
 		return 0, "", errors.New("this folder holds several movies; scan again and choose the individual files")
@@ -676,6 +674,7 @@ func (s *Service) adoptOne(ctx context.Context, lf mediafiles.LibraryFolder, c A
 	if v, ok := RecordedMovieVideo(lf.Path, c.Folder, c.File, names...); ok && !fileOnly {
 		a.File, a.Size = v.Path, v.Size
 	}
+	s.holdIfSplit(ctx, lf.Path, c.Folder, a, m.Runtime, names...)
 	return s.adoptAs(ctx, lf, c, m, a, by)
 }
 
@@ -711,7 +710,9 @@ func (s *Service) adoptLoose(ctx context.Context, lf mediafiles.LibraryFolder, c
 	if err != nil {
 		return 0, "", fmt.Errorf("TMDB %s: %w", c.TMDB, err)
 	}
-	return s.adoptAs(ctx, lf, c, m, &Adoption{FolderName: "", File: vids[0].Path, Size: vids[0].Size}, by)
+	a := &Adoption{FolderName: "", File: vids[0].Path, Size: vids[0].Size}
+	s.holdIfSplit(ctx, lf.Path, vids[0].Path, a, m.Runtime, append([]string{m.Name}, m.OtherNames...)...)
+	return s.adoptAs(ctx, lf, c, m, a, by)
 }
 
 // adoptAs adds the movie m with the found files a, and stores its poster.
@@ -724,6 +725,11 @@ func (s *Service) adoptAs(ctx context.Context, lf mediafiles.LibraryFolder, c Ad
 		ReleaseGate: c.ReleaseGate, GateDelayDays: c.GateDelayDays}, s.DownloadFolders(ctx), s.now(), by)
 	if err != nil {
 		return 0, "", err
+	}
+	if a.Split != "" && (a.SharedFolder || a.FolderName == "") {
+		if err := s.recordParts(ctx, lf, id, a.Parts, by); err != nil {
+			return 0, "", err
+		}
 	}
 	// The details came with the lookup; the poster is stored now, as a
 	// show's is when added, so the movie has one without a refresh.

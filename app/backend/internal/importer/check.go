@@ -76,8 +76,8 @@ type CheckAnswer struct {
 // answer. It lets the import go on (pass) when nothing is wired, the
 // plugin is down or its answer is unusable: that is the plugin's problem,
 // raised elsewhere, never a reason to lose the download.
-func (im *Importer) askCheck(ctx context.Context, sl mediafiles.Slot, d domain.Download, dr domain.Downloader, kind, title, root string, importing []string, by domain.Actor) CheckAnswer {
-	if im.Check == nil || (sl.LastReason != nil && strings.HasPrefix(*sl.LastReason, ReviewHeldPrefix)) {
+func (im *Importer) askCheck(ctx context.Context, sl mediafiles.Slot, decided bool, d domain.Download, dr domain.Downloader, kind, title, root string, importing []string, by domain.Actor) CheckAnswer {
+	if im.Check == nil || decided {
 		// A person pressed Import again on a held download: they have decided.
 		return CheckAnswer{Answer: CheckPass}
 	}
@@ -113,11 +113,13 @@ func (im *Importer) checkBeforeImport(ctx context.Context, d domain.Download, dr
 	// Ask when any Slot of the download still waits for it, not only the
 	// first one: the others of a pack or album may be live while it is not.
 	var live []int64
+	decided := true // a person let every waiting Slot in after a hold; one that was not held is still asked about
 	for _, id := range d.SlotIDs {
 		var s mediafiles.Slot
 		if mediafiles.LoadSlot(ctx, im.Store.Read(), id, &s) == nil && (s.State == mediafiles.SlotDownloading || s.State == mediafiles.SlotImporting) &&
 			(s.ActiveDownloadID == nil || *s.ActiveDownloadID == d.ID) {
 			live = append(live, id)
+			decided = decided && s.LastReason != nil && strings.HasPrefix(*s.LastReason, ReviewHeldPrefix)
 		}
 	}
 	if len(live) == 0 {
@@ -140,7 +142,7 @@ func (im *Importer) checkBeforeImport(ctx context.Context, d domain.Download, dr
 	if !all {
 		importing = []string{}
 	}
-	ans := im.askCheck(ctx, sl, d, dr, kind, titleOf(ctx, im.Store.Read(), sl.ItemID), root, importing, by)
+	ans := im.askCheck(ctx, sl, decided, d, dr, kind, titleOf(ctx, im.Store.Read(), sl.ItemID), root, importing, by)
 	if ans.Answer == CheckReview || ans.Answer == CheckReject {
 		dropUnpack(root, d.ID) // kept for the plugin; no import follows now
 		// Hold or refuse under the files lock, so no other import of this

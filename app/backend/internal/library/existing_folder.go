@@ -384,7 +384,7 @@ func matchName(dirs []string, name, clean string, year int, offByOne bool) (stri
 
 // TitleFacts gathers what FindFolder uses from a title.
 func TitleFacts(t *mediafiles.Title, year int) FolderFacts {
-	f := FolderFacts{Name: t.Name, Year: year, IDs: t.SourceIDs}
+	f := FolderFacts{Name: t.Name, Year: year, IDs: t.TrustedIDs()}
 	if t.OriginalName != nil {
 		f.Other = append(f.Other, *t.OriginalName)
 	}

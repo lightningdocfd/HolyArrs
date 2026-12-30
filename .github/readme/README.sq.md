@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsorët"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.23: aplikacionet AI e lexojnë më mirë kalendarin tuaj.** Importet i lënë jashtë titujt kur disku i tyre nuk është montuar, një artist i shtuar përdor dosjen që ka tashmë dhe një emër i çuditshëm nuk i fsheh më rezultatet e një indeksuesi. [Shih çfarë ka të re](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.24: serialet nuk ngatërrohen më me seriale të tjera.** Një numër ID i kopjuar nuk e merr më hua emrin e një seriali tjetër, paketat e sezonit si E01-E16 numërojnë çdo episod dhe një shkarkim në pritje tregon pse. [Shih çfarë ka të re](https://holyarrs.com/whats-new/)
 
 > Çdo poster, trailer dhe vlerësim në HolyArrs-in tënd vjen nga një server që e mbaj dhe e paguaj vetë, ndaj mbetet falas për të gjithë. Nëse HolyArrs ta bëri pak më të mirë mbrëmjen e filmit, një sponsor i mban dritat ndezur për të gjithë ne 💛
 >

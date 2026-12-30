@@ -1,14 +1,12 @@
 <script lang="ts">
 	import { ask as askSure } from '#lib/ui/ask.svelte.ts';
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
-	import { serverWords } from '#lib/core/i18n/server-words.ts';
-	import serverLines from '#lib/core/i18n/messages/en/server-lines.json';
-	import { cap } from './history-lines.ts';
 	// Choices for a download that needs a decision: one reason, one primary fix, the rest under More, and the plan behind Why. A season pack or album gets the same shape for the whole pack.
 	import Button from '#lib/ui/Button.svelte';
 	import Menu, { type MenuItem } from '#lib/ui/Menu.svelte';
 	import { decisionName, groupDecisions, manyWords, whyWords, type DecisionGroup } from './downloaders.ts';
-	import { importAgainBeside, retryMinutes, decisionFix, packImportAgain, noMatchKind, reasonKind, reasonWords, refusedLine, type Fix } from './decision-fix.ts';
+	import { againLabel, importAgainBeside, retryMinutes, decisionFix, packImportAgain, reasonKind, reasonWords, type Fix } from './decision-fix.ts';
+	import { packWaits, reasonLine } from './decision-reason.ts';
 	import { refreshDecisions } from './decisions.svelte.ts';
 	import { editionDecisionBody, readTags } from '../mediafiles/index.ts';
 		import { to } from '../core/paths.ts';
@@ -131,29 +129,11 @@
 	}
 
 	const primary = (d: Decision): Fix => decisionFix(d);
-	// The decision API capitalizes the stored line and adds a full stop. Only this refusal replaces the tag advice.
-	const pausedRetry = cap(serverLines['server.downloads.this-earlier-torrent-is-still-paused']) + '.';
-	// Set edition only for an edition refusal; a file refused in place of the copy points to another Version.
-	function reasonLine(d: Decision): string {
-		if (d.reading) return t('downloads.dp.readingFolder');
-		const k = reasonKind(d);
-		if (k === 'edition') return t('downloads.dp.editionUnknown');
-		if (k === 'copy') return t('downloads.dp.copyInPlace');
-		// A file missing from the download says so, as Sonarr and Lidarr do; it is never blamed on another app.
-		if (k === 'taken' && !d.reason) return whyWords(d);
-		if (d.why === 'link_refused' && d.reason) return serverWords(d.reason.replace(/^not sent: /, ''));
-		if (k === 'nomatch') {
-			const m = noMatchKind(d.reason);
-			return t(m === 'episode' ? 'downloads.dp.noMatchEpisode' : m === 'track' ? 'downloads.dp.noMatchTrack' : 'downloads.dp.noMatchMovie');
-		}
-		// The server line, in the picked language (server-lines.json), names the refused file.
-		if (k === 'refused') return refusedLine(d.reason);
-		const r = d.reason ? reasonWords(plainReason(d.reason).text) : '';
-		return r || whyWords(d);
-	}
 	// Import files by hand, opened on the download's folder so its files can be matched.
 	const byHandHref = (d: Decision) => to(`/library/import-files?path=${encodeURIComponent(d.import_folder ?? '')}`);
 	const versionLabel = (d: Decision) => (d.versions > 1 ? t('downloads.dp.anotherVersion') : t('downloads.dp.addVersion'));
+	// The general line of a way it waits, or the reason itself when that line would be wrong: a reason the server does not sort, or a Release that was not sent for something else than the title's tags.
+	const whyLine = (d: Decision) => (d.reason && (d.why === 'other' || (d.why === 'not_sent' && !/^\s*not sent:/i.test(d.reason))) ? reasonLine(d) : whyWords(d));
 	function more(d: Decision, key: string, fix: Fix): MenuItem[] {
 		const out: MenuItem[] = [];
 				if (d.import_file && fix !== 'import') out.push({ label: t('downloads.dp.importFile'), onselect: () => importFile(d, key) });
@@ -201,22 +181,16 @@
 			busy = '';
 		}
 	}
-
-	function packLine(g: DecisionGroup): string {
-		const all = g.lead.pack ?? [];
-		const w = manyWords(g.lead.kind);
-		return t('downloads.dp.packLine', { n: g.items.length, total: all.length, many: w ? w.many : t('downloads.many.episodes') });
-	}
 </script>
 
 {#snippet whyBtn(key: string)}
 	<button class="whyb" type="button" aria-expanded={!!whyOpen[key]} aria-controls="why-{key}" onclick={() => (whyOpen[key] = !whyOpen[key])} data-testid="decision-why">{t('downloads.dp.why')}</button>
 {/snippet}
 
-{#snippet why(d: Decision, key: string)}
+{#snippet why(d: Decision, key: string, all: Decision[] = [d])}
 	{@const r = d.reason ? plainReason(d.reason) : null}
 	<div class="raw" id="why-{key}" hidden={!whyOpen[key]} data-testid="decision-why-box">
-		<p>{d.why === 'not_sent' && d.reason === pausedRetry ? reasonLine(d) : whyWords(d)}</p>
+		{#each new Set(all.map(whyLine)) as line (line)}<p>{line}</p>{/each}
 		{#if r && reasonKind(d) !== 'plain'}<p>{reasonWords(r.text)}</p>{/if}
 		{#if d.has_copy}<p>{t('downloads.dp.hasCopy')}</p>{/if}
 		{#if admin && d.release_name}<p class="mono">{t('downloads.dp.releaseColon', { name: d.release_name })}</p>{/if}
@@ -265,7 +239,7 @@
 					<Button size="sm" variant="primary" onclick={() => inTheWay(d, key, 'replace_in_the_way')} disabled={busy === key} busy={busy === key} data-testid="decision-fix">{t('downloads.dp.replaceIt')}</Button>
 					<Button size="sm" onclick={() => inTheWay(d, key, 'keep_in_the_way')} disabled={busy === key} data-testid="decision-keep-there">{t('downloads.dp.keepThere')}</Button>
 				{:else if fix === 'again'}
-					<Button size="sm" variant="primary" onclick={() => importAgain(d, key)} disabled={busy === key || !!d.reading} busy={busy === key} data-testid="decision-fix">{t('downloads.act.importAgain')}</Button>
+					<Button size="sm" variant="primary" onclick={() => importAgain(d, key)} disabled={busy === key || !!d.reading} busy={busy === key} data-testid="decision-fix">{againLabel(d)}</Button>
 				{:else if fix === 'match'}
 					<Button size="sm" variant="primary" href={byHandHref(d)} data-testid="decision-fix">{t('downloads.dp.importByHand')}</Button>
 				{:else if fix === 'hand'}
@@ -274,7 +248,7 @@
 					<Button size="sm" variant="primary" onclick={() => act(d, 'search', false, key)} disabled={busy === key} busy={busy === key} data-testid="decision-fix">{t('downloads.dp.searchAgain')}</Button>
 				{/if}
 				{#if importAgainBeside(d, fix)}
-					<Button size="sm" onclick={() => importAgain(d, key)} disabled={busy === key || !!d.reading} busy={busy === key} data-testid="decision-again">{t('downloads.act.importAgain')}</Button>
+					<Button size="sm" onclick={() => importAgain(d, key)} disabled={busy === key || !!d.reading} busy={busy === key} data-testid="decision-again">{againLabel(d)}</Button>
 				{/if}
 				<Menu label={t('downloads.dp.moreChoices')} variant="button" text={t('downloads.dp.more')} icon="chevronDown" items={more(d, key, fix)} width={240} align="start" />
 				{@render whyBtn(key)}
@@ -300,18 +274,18 @@
 			{@const again = packImportAgain(g.items)}
 			{@const pair = again && decisionFix(d) === 'folder'}
 			<div class="dec" data-testid="decision-pack">
-				<p class="line"><span class="why">{packLine(g)}.</span> <span class="sub">· {d.kind === 'artist' ? t('downloads.hp.album') : t('downloads.dp.seasonPack')} · {ago(d.since)}</span></p>
+				<p class="line"><span class="why">{packWaits(g.items)}.</span> <span class="sub">· {d.kind === 'artist' ? t('downloads.hp.album') : t('downloads.dp.seasonPack')} · {ago(d.since)}</span></p>
 				<div class="acts">
 					{#if pair}<Button size="sm" variant="primary" href={to('/settings/downloaders')}>{t('downloads.dp.openDownloaders')}</Button>{/if}
 					{#if again}
-						<Button size="sm" variant={pair ? undefined : 'primary'} onclick={() => importAgain(d, g.key)} disabled={busy === g.key || g.items.some((x) => x.reading)} busy={busy === g.key} data-testid="decision-pack-fix">{t('downloads.act.importAgain')}</Button>
+						<Button size="sm" variant={pair ? undefined : 'primary'} onclick={() => importAgain(d, g.key)} disabled={busy === g.key || g.items.some((x) => x.reading)} busy={busy === g.key} data-testid="decision-pack-fix">{againLabel(d)}</Button>
 					{:else}
 						<Button size="sm" variant="primary" onclick={() => act(d, 'search', true, g.key)} disabled={busy === g.key} busy={busy === g.key} data-testid="decision-pack-fix">{t('downloads.dp.searchThese', { many: w?.many ?? '' })}</Button>
 					{/if}
 					<Menu label={t('downloads.dp.moreChoices')} variant="button" text={t('downloads.dp.more')} icon="chevronDown" items={packMore(d, g.key, again)} width={260} align="start" />
 					{@render whyBtn(g.key)}
 				</div>
-				{@render why(d, g.key)}
+				{@render why(d, g.key, g.items)}
 				<ul class="subs">
 					{#each g.items as x (x.slot_id)}<li>{@render one(x, `slot-${x.slot_id}`, true)}</li>{/each}
 				</ul>

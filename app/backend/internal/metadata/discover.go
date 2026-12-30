@@ -33,6 +33,27 @@ type DiscoverItem struct {
 	Lang string `json:"lang,omitempty"`
 }
 
+// LibraryCardPrefix starts the TMDBID of the card of a Library show whose
+// stored TMDB id is copied from TVDB or TVmaze and so is another show's. The
+// Library title id follows: "library-12" is still the card's own id, but
+// nothing can be looked up by it.
+const LibraryCardPrefix = "library-"
+
+// LibraryCard is the Library title id in such a card id.
+func LibraryCard(id string) (int64, bool) {
+	n, ok := strings.CutPrefix(id, LibraryCardPrefix)
+	if !ok {
+		return 0, false
+	}
+	v, err := strconv.ParseInt(n, 10, 64)
+	return v, err == nil
+}
+
+// OnTMDB says whether TMDB can be asked about a card.
+func OnTMDB(kind, id string) bool {
+	return (kind == "movie" || kind == "show") && id != "" && !strings.HasPrefix(id, LibraryCardPrefix)
+}
+
 // Discoverer lists discover rows and looks up details pages. Kind is
 // "movie" or "show"; ref is a TMDB id (similar); genre is a genre name.
 type Discoverer interface {

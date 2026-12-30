@@ -466,10 +466,10 @@ func fileMeetsVersionChoices(v mediafiles.Version, f mediafiles.File) bool {
 // checkGroup makes sure id is one of the TMDB episode orders of a show
 // that follows TMDB, and that the order itself can be read.
 func (s *Service) checkGroup(ctx context.Context, t mediafiles.Title, id string) error {
-	if s.EpisodeGroups == nil || t.MetadataSource != "tmdb" || t.SourceIDs["tmdb"] == "" || !metadata.ValidGroupID(id) {
+	if s.EpisodeGroups == nil || t.MetadataSource != "tmdb" || t.TrustedTMDB() == "" || !metadata.ValidGroupID(id) {
 		return ErrBadEpisodeGroup
 	}
-	gs, err := s.EpisodeGroups.EpisodeGroups(ctx, t.SourceIDs["tmdb"])
+	gs, err := s.EpisodeGroups.EpisodeGroups(ctx, t.TrustedTMDB())
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrEpisodeGroupUnread, err)
 	}

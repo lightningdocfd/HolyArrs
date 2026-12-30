@@ -20,7 +20,19 @@ var (
 	reYearNext = regexp.MustCompile(`^[\s\[(]*(?:19|20)\d\d\b`)
 	// reExtraEnd is a name that ends in a kind of extra, or in a season: the
 	// number after it is not an episode of the show's first season.
-	reExtraEnd   = regexp.MustCompile(`(?i)\b(?:OVA|OAD|SP|Specials?|Movie|(?:NC)?OP|(?:NC)?ED|PV|CM|Menu|II|III|IV|(?:\d(?:st|nd|rd|th)|Second|Third|Fourth|Final)[\s._]+Season)[\s._]*$`)
+	reExtraEnd = regexp.MustCompile(`(?i)\b(?:OVA|OAD|SP|Specials?|Movie|(?:NC)?OP|(?:NC)?ED|PV|CM|Menu|II|III|IV|(?:\d(?:st|nd|rd|th)|Second|Third|Fourth|Final)[\s._]+Season)[\s._]*$`)
+	// bareJoin joins two episodes: "-", " to ", "&", or nothing. Only a space or
+	// a dot does not: "E03.E10.Protocol" is episode 3.
+	bareJoin = `(?:` + sep + `?(?:[-~–—～&+]|to)` + sep + `?)?`
+	// reBareEps is reBareEp and every later episode that has its own E: "E01-E16",
+	// "E01 to E16", "E01E02", "E01-E16END".
+	reBareEps  = regexp.MustCompile(`(?i)\b(?:E|Ep|Episode` + sep + `?)(\d{1,4})(?:v(\d))?(` + bareJoin + `Ep?\d{1,4}(?:v\d)?(?:(?:` + bareJoin + `|` + sep + `)Ep?\d{1,4}(?:v\d)?)*)(?:END|FIN)?\b`)
+	reBareNext = regexp.MustCompile(`(?i)([-~–—～]|to)?` + sep + `?Ep?(\d{1,4})(?:v(\d))?`)
+	// reBareTo is the last episode as a plain number: "-16", ".to.16", "-16END".
+	reBareTo = regexp.MustCompile(`(?i)^(?:[-~–—～]|` + sep + `to` + sep + `)(\d{1,4})(?:v(\d))?(END|FIN)?\b`)
+	// reRunWord is a word that may stand between a run and its tags: the end of
+	// a batch, or the channel or service it came from.
+	reRunWord    = regexp.MustCompile(`(?i)^(?:END|Fin|Final|Complete|Batch|Netflix|Disney(?:\+|Plus)?|Coupang|Play|KBS\d?|MBC|SBS|tvN|JTBC|OCN|ENA|HQ|VIU|Viki|TVING|Wavve|iQIYI|WeTV|Youku|Kocowa|Bilibili|Subbed|VOSTFR)$`)
 	reQuotedFile = regexp.MustCompile(`"([^"]+)\.([A-Za-z0-9]{2,4})"`)
 )
 
@@ -72,4 +84,59 @@ func QuotedFile(name string) (string, bool) {
 		}
 	}
 	return file, true
+}
+
+// bareEpisodes reads episodes with no season before them. "E01-E16" is a run,
+// for each end says it is an episode. "E01-16" is one only when it starts at 1
+// and the tags follow: "E05-24" may be episode 5 of 24, and the 3 of "E01-3",
+// shorter than the 01, the start of its name. On a file, "E01-16" may
+// be episode 1 of 16, and stays that one. fix is the highest version's.
+func bareEpisodes(s string, file bool) (eps []int, fix, start, end int, ok bool) {
+	m := reBareEp.FindStringSubmatchIndex(s)
+	if r := reBareEps.FindStringSubmatchIndex(s); r != nil && (m == nil || r[0] <= m[0]) {
+		eps, fix = []int{atoi(s[r[2]:r[3]])}, showHit{}.version(s, r[4:6]).fix
+		for _, x := range reBareNext.FindAllStringSubmatch(s[r[6]:r[7]], -1) {
+			last, n := eps[len(eps)-1], atoi(x[2])
+			switch {
+			case n <= last || n-eps[0] > 2000:
+				continue
+			case x[1] == "":
+				last = n - 1
+			}
+			for ; last < n; last++ {
+				eps = append(eps, last+1)
+			}
+			fix = max(fix, atoi(x[3])-1)
+		}
+		return eps, fix, r[0], r[1], true
+	}
+	if m == nil {
+		return nil, 0, 0, 0, false
+	}
+	eps, fix, start, end = []int{atoi(s[m[2]:m[3]])}, showHit{}.version(s, m[4:6]).fix, m[0], m[1]
+	t := reBareTo.FindStringSubmatchIndex(s[end:])
+	if t == nil || file || eps[0] != 1 {
+		return eps, fix, start, end, true
+	}
+	num, rest := s[end+t[2]:end+t[3]], s[end+t[1]:]
+	last := atoi(num)
+	if last < 2 || last > 500 || len(num) < m[3]-m[2] || isYearNum(num) || tagNumbers[last] || reListChannels.MatchString(rest) ||
+		t[6] < 0 && !tagsNext(rest) {
+		return eps, fix, start, end, true
+	}
+	return span(1, last), max(fix, showHit{}.version(s[end:], t[4:6]).fix), start, end + t[1], true
+}
+
+// tagsNext says the name ends here or goes on with its tags. A language or a
+// run word may start an episode's name ("E01-7.German.Spies"), so the word
+// after it decides.
+func tagsNext(rest string) bool {
+	for {
+		rest = strings.TrimLeft(rest, " ._-[]()")
+		w := reListNext.FindString(rest)
+		if !reRunWord.MatchString(w) && !isLangWord(w) {
+			return knownNext(rest)
+		}
+		rest = rest[len(w):]
+	}
 }

@@ -26,8 +26,9 @@ type OwnedItem struct {
 }
 
 // ownedSQL reads every Library title and album with its slot counts, its
-// active downloads' progress and open asks, in one statement.
-const ownedSQL = `WITH st AS (
+// active downloads' progress and open asks, in one statement. The last
+// column marks a show whose TMDB id is copied (TrustedTMDB).
+var ownedSQL = `WITH st AS (
 	SELECT i.title_id, i.part_id, s.state, d.progress FROM slots s JOIN items i ON i.id = s.item_id
 	LEFT JOIN downloads d ON d.id = s.active_download_id AND s.state IN ('downloading', 'importing', 'stalled')),
 agg AS (SELECT title_id, part_id,
@@ -39,11 +40,12 @@ tagg AS (SELECT title_id, SUM(have) AS have, SUM(lack) AS lack, SUM(dl) AS dl, A
 ask AS (SELECT DISTINCT a.title_id FROM asks a WHERE a.title_id IS NOT NULL AND a.state IN ('asked', 'approved')
 	AND (? OR EXISTS (SELECT 1 FROM ask_people p WHERE p.ask_id = a.id AND p.user_id = ?)))
 SELECT t.kind, COALESCE(json_extract(t.source_ids, '$.tmdb'), ''), COALESCE(json_extract(t.source_ids, '$.musicbrainz'), ''), t.id, COALESCE(t.rating, ''),
-	COALESCE(g.have, 0), COALESCE(g.lack, 0), COALESCE(g.dl, 0), g.pct, ask.title_id IS NOT NULL, COALESCE(t.genres, '[]')
+	COALESCE(g.have, 0), COALESCE(g.lack, 0), COALESCE(g.dl, 0), g.pct, ask.title_id IS NOT NULL, COALESCE(t.genres, '[]'),
+	COALESCE(` + CopiedTMDB("t.") + `, 0)
 FROM titles t LEFT JOIN tagg g ON g.title_id = t.id LEFT JOIN ask ON ask.title_id = t.id WHERE t.state != 'removed'
 UNION ALL
 SELECT 'album', '', COALESCE(json_extract(p.source_ids, '$.musicbrainz'), ''), t.id, '',
-	COALESCE(g.have, 0), COALESCE(g.lack, 0), COALESCE(g.dl, 0), g.pct, 0, '[]'
+	COALESCE(g.have, 0), COALESCE(g.lack, 0), COALESCE(g.dl, 0), g.pct, 0, '[]', 0
 FROM parts p JOIN titles t ON t.id = p.title_id AND t.kind = 'artist' AND t.state != 'removed'
 LEFT JOIN agg g ON g.part_id = p.id WHERE p.kind = 'album' AND p.included = 1`
 
@@ -102,9 +104,9 @@ func (a *OwnedHandlers) titlesOwned(w http.ResponseWriter, r *http.Request) {
 		var mbid, rating string
 		var have, lack, dl int64
 		var pct sql.NullFloat64
-		var asked bool
+		var asked, copied bool
 		var genres string
-		if err := rows.Scan(&it.Kind, &it.TMDB, &mbid, &it.ID, &rating, &have, &lack, &dl, &pct, &asked, &genres); err != nil {
+		if err := rows.Scan(&it.Kind, &it.TMDB, &mbid, &it.ID, &rating, &have, &lack, &dl, &pct, &asked, &genres, &copied); err != nil {
 			webserver.Internal(w, "api", err)
 			return
 		}
@@ -122,6 +124,10 @@ func (a *OwnedHandlers) titlesOwned(w http.ResponseWriter, r *http.Request) {
 			_ = json.Unmarshal([]byte(genres), &it.Genres)
 			if it.Genres == nil {
 				it.Genres = []string{}
+			}
+			// A copied id is another show's: the row goes without it.
+			if copied {
+				it.TMDB = ""
 			}
 		}
 		switch {

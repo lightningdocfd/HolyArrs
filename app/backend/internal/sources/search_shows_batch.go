@@ -54,7 +54,7 @@ func newSlotCurrentBatch(ctx context.Context, db *sql.DB, ti mediafiles.Title, v
 	}
 	if hasEmpty && (ti.Kind == "movie" || ti.Kind == "show") && mediafiles.UpgradesOverServer(ctx, db, ti.ID) {
 		b.serverUpgrade = true
-		copies, err := mediafiles.ServerCopies(ctx, db, ti.Kind, ti.SourceIDs)
+		copies, err := mediafiles.ServerCopies(ctx, db, ti.Kind, ti.TrustedIDs())
 		if err != nil {
 			log.Printf("sources: server copies of title %d: %v", ti.ID, err)
 			b.oneByOne = true
@@ -182,7 +182,7 @@ func currentOfServerCopy(ctx context.Context, db *sql.DB, ti mediafiles.Title, i
 			episode = *it.Numbers.Episode
 		}
 	}
-	c, ok, err := mediafiles.ServerCopyOf(ctx, db, ti.Kind, ti.SourceIDs, season, episode)
+	c, ok, err := mediafiles.ServerCopyOf(ctx, db, ti.Kind, ti.TrustedIDs(), season, episode)
 	if err != nil {
 		log.Printf("sources: server copies of title %d: %v", ti.ID, err)
 	}

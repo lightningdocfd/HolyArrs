@@ -9,6 +9,7 @@ import (
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 
+	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
 	engine "github.com/HolyArrs/holyarrs/app/backend/internal/suggest"
 )
@@ -268,10 +269,11 @@ func (h *Handlers) genreBuild(ctx context.Context, r *http.Request, kind, genre 
 }
 
 // genreSeed is the newest Library title of kind in the genre (a Kid's
-// limit applies).
+// limit applies). A show whose TMDB id is copied is passed over: titles like
+// it would be another show's.
 func (h *Handlers) genreSeed(ctx context.Context, r *http.Request, kind, genre string) (engine.Item, bool) {
 	rows, err := h.Store.Read().QueryContext(ctx, `SELECT json_extract(source_ids, '$.tmdb'), name, rating FROM titles
-		WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') IS NOT NULL
+		WHERE kind = ? AND state != 'removed' AND json_extract(source_ids, '$.tmdb') IS NOT NULL AND NOT `+mediafiles.CopiedTMDB("")+`
 		AND EXISTS (SELECT 1 FROM json_each(titles.genres) WHERE value = ?) ORDER BY created_at DESC, id DESC LIMIT 20`, kind, genre)
 	if err != nil {
 		return engine.Item{}, false

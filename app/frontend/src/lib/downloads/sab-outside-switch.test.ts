@@ -7,7 +7,7 @@ const src = readFileSync(new URL('../../routes/settings/downloaders/+page.svelte
 describe('Settings > Downloaders: other apps Usenet jobs', () => {
 	it('has the switch in each Usenet Downloader panel, saving downloads_sab_outside, on until the server says', () => {
 		expect(src).toContain('bind:checked={outsideJobs}');
-		expect(src).toContain('downloads_sab_outside: outsideJobs');
+		expect(src).toContain('downloads_sab_outside: wanted');
 		expect(src).toMatch(/downloads_sab_outside: true/);
 		expect(t('settings.downloaders.outsideJobs')).toBe('Show jobs other apps sent');
 		expect(t('settings.downloaders.sabOutsideHint')).not.toBe('settings.downloaders.sabOutsideHint');

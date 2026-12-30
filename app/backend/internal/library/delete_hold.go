@@ -14,16 +14,23 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/importer"
 )
 
-// holdSubtitles plans where the beside subtitles of rel go in the holding folder.
+// holdSubtitles plans where the subtitles and sound files beside rel go in the
+// holding folder.
 // Each goes to its own free place in the same day of the holding folder. The
 // two files of a VobSub pair get the same free name (name.N.idx and
-// name.N.sub when name is taken), so they still match once held.
+// name.N.sub when name is taken), so they still match once held. A sound file
+// is numbered the same way, as it comes back under the name it is held by.
 func holdSubtitles(root, rel string, now time.Time) []SubtitleMove {
 	var out []SubtitleMove
-	for _, group := range besideSubtitles(root, rel) {
+	groups := besideSubtitles(root, rel)
+	ents, _ := os.ReadDir(filepath.Join(root, filepath.FromSlash(path.Dir(rel))))
+	for _, n := range besideSound(strings.TrimSuffix(path.Base(rel), path.Ext(rel)), ents, false) {
+		groups = append(groups, []string{path.Join(path.Dir(rel), n)})
+	}
+	for _, group := range groups {
 		ms := make([]SubtitleMove, len(group))
 		for i, sub := range group {
-			ms[i] = SubtitleMove{From: sub, pair: i > 0}
+			ms[i] = SubtitleMove{From: sub, Sound: isSoundFile(sub), pair: i > 0}
 		}
 		for n := 0; n < 1000; n++ {
 			free, skip := true, ""
@@ -53,7 +60,7 @@ func holdSubtitles(root, rel string, now time.Time) []SubtitleMove {
 				}
 				break
 			}
-			if free || len(group) == 1 {
+			if free || len(group) == 1 && !ms[0].Sound {
 				break
 			}
 		}

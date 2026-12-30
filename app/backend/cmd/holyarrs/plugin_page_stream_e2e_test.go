@@ -84,11 +84,24 @@ func startPageApp(t *testing.T, ln net.Listener) *pageApp {
 	if err := os.WriteFile(movie, body, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	// Title 1 (a movie) and 2 (a show), for the page's action in their menus.
+	// Title 1 (a movie) and 2 (a show), for the page's action in their menus. The show has episode 1 with a file and
+	// episode 2 without one.
 	if err := st.Write(ctx, func(tx *sql.Tx) error {
 		_, err := tx.Exec(`INSERT INTO titles (created_at, created_by, updated_at, updated_by, kind, name, sort_name, year, source_ids, genres, metadata_source, why_added, state)
 			VALUES ('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', 'movie', 'Dune', 'dune', 2021, '{}', '[]', 'local', 'by_hand', 'active'),
 			('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', 'show', 'Silo', 'silo', 2023, '{}', '[]', 'local', 'by_hand', 'active')`)
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(`
+			INSERT INTO library_folders (created_at, created_by, updated_at, updated_by, path, kind, label, health, same_disk_as) VALUES ('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', ?, 'show', 'TV', 'ok', '[]');
+			INSERT INTO parts (created_at, created_by, updated_at, updated_by, title_id, kind, number, name, keep_up_to_date, source_ids, pressings) VALUES ('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', 2, 'season', 1, 'Season 1', 1, '{}', '[]');
+			INSERT INTO versions (created_at, created_by, updated_at, updated_by, title_id, label, pick_rules_id, library_folder_id, folder_name, is_main)
+				SELECT '2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', 2, 'Main', (SELECT min(id) FROM pick_rules), max(id), 'Silo (2023)', 1 FROM library_folders;
+			INSERT INTO items (created_at, created_by, updated_at, updated_by, title_id, part_id, kind, numbers, name, keep_up_to_date, source_ids) VALUES
+				('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', 2, 1, 'episode', '{"season":1,"episode":1}', 'One', 1, '{}'), ('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', 2, 1, 'episode', '{"season":1,"episode":2}', 'Two', 1, '{}');
+			INSERT INTO files (created_at, created_by, updated_at, updated_by, slot_ids, version_id, relative_path, size, added_at, origin, placed_by) VALUES ('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', '[1]', 1, 'Silo (2023)/one.mkv', 1, '2026-01-01T00:00:00Z', 'imported', 'copy');
+			INSERT INTO slots (created_at, created_by, updated_at, updated_by, item_id, version_id, state, file_id) VALUES ('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', 1, 1, 'in_library', 1), ('2026-01-01T00:00:00Z', '{}', '2026-01-01T00:00:00Z', '{}', 2, 1, 'wanted', NULL)`, t.TempDir())
 		return err
 	}); err != nil {
 		t.Fatal(err)
@@ -116,7 +129,7 @@ func startPageApp(t *testing.T, ln net.Listener) *pageApp {
 	tok := accounts.IssuePluginToken("player", []string{"pages.add", "media.stream"})
 	t.Cleanup(func() { accounts.RevokePluginToken("player"); reg.Drop("player") })
 	p := stubPlugin{t: t, base: srv.URL, tok: tok}
-	if code, b := p.do("PUT", "/api/v1/plugin-hooks/pages", []hooks.Page{{ID: "player", Title: "Player", File: "index.html", OnTitles: []string{"movie", "show"}},
+	if code, b := p.do("PUT", "/api/v1/plugin-hooks/pages", []hooks.Page{{ID: "player", Title: "Player", File: "index.html", OnTitles: []string{"movie", "show", "episode"}},
 		{ID: "night", Title: "Night", File: "night.html"}, {ID: "own", Title: "Own", File: "own.html"}, {ID: "meta", Title: "Meta", File: "meta.html"}, {ID: "paper", Title: "Paper", File: "paper.html"}, {ID: "fade", Title: "Fade", File: "fade.html"}, {ID: "late", Title: "Late", File: "late.html"}}); code != http.StatusNoContent {
 		t.Fatalf("pages: %d %s", code, b)
 	}
@@ -145,6 +158,9 @@ func TestPluginPagePlayerStreamsForTheSignedInPerson(t *testing.T) {
 	}
 	decodeJSON(t, owner.call("POST", "/api/v1/auth/setup", `{"name":"luis","password":"long enough pass 123"}`, 201), &setup)
 	owner.csrf = setup.CSRF
+	// The browser spec opens these pages; a plain test run says when their data can't be read.
+	owner.call("GET", "/api/v1/titles/2", "", 200)
+	owner.call("GET", "/api/v1/titles/2/episodes?season=1&files=1", "", 200)
 	owner.call("POST", "/api/v1/plugin-pages/player/player/open", "", 200)
 
 	var play struct{ URL string }

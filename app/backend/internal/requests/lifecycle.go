@@ -258,10 +258,9 @@ func (s *Service) CheckReady(ctx context.Context) (int, error) {
 	return n, nil
 }
 
-// Wait waits for Alerts still being sent (tests and shutdown).
+// Wait waits for Alerts still being sent (tests and shutdown). It must not hold
+// sendMu: work it waits for may still have an alert to send.
 func (s *Service) Wait() {
-	s.sendMu.Lock()
-	defer s.sendMu.Unlock()
 	s.sending.Wait()
 }
 

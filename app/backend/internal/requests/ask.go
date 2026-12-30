@@ -178,7 +178,7 @@ type Service struct {
 	fill     askFill
 	sendMu   sync.Mutex
 	sendTail <-chan struct{}
-	sending  sync.WaitGroup
+	sending  running
 }
 
 func (s *Service) now() time.Time {
