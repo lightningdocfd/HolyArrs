@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: Serien werden nicht mehr mit anderen Serien verwechselt.** Eine kopierte ID-Nummer übernimmt nicht mehr den Namen einer anderen Serie, Staffelpakete wie E01-E16 zählen jede Folge, und ein wartender Download nennt den Grund. [Was ist neu](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: Große Bibliotheken suchen und öffnen viel schneller.** Bei Filmsuchen, Serien- und Künstlersuchen und Entdecken musst du nicht mehr warten, und der Besitzer kann die E-Mail-Adresse einer Person hinzufügen. [Was ist neu](https://holyarrs.com/whats-new/)
 
 > Jedes Poster, jeder Trailer und jede Bewertung in deinem HolyArrs kommt von einem Server, den ich selbst betreibe und bezahle, damit es für alle kostenlos bleibt. Wenn HolyArrs deinen Filmabend ein bisschen schöner gemacht hat, hält ein Sponsoring für uns alle das Licht an 💛
 >

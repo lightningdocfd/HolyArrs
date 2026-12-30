@@ -613,7 +613,7 @@
 	.it.l-error::before, .it.l-warning::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); z-index: 1; }
 	.rw time { grid-area: t; font: 12px var(--font-mono, ui-monospace, Consolas, monospace); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 	.lt3 { grid-area: l; font: 600 12px var(--font-mono, ui-monospace, Consolas, monospace); color: var(--c); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.ar { display: inline-block; box-sizing: border-box; grid-area: a; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); white-space: nowrap; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; height: var(--tag-h); padding: var(--tag-pad); border-radius: var(--tag-r); font: var(--tag-font); line-height: var(--tag-h); }
+	.ar { display: inline-block; box-sizing: border-box; grid-area: a; color: var(--text); background: color-mix(in srgb, var(--c) 14%, transparent); white-space: nowrap; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; height: var(--tag-h); padding: var(--tag-pad); border-radius: var(--tag-r); font: var(--tag-font); line-height: var(--tag-h); }
 	.ms { grid-area: m; font: 12px/16px var(--font-mono, ui-monospace, Consolas, monospace); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 	.mn:not(.wrap) { overflow-x: auto; overflow-y: hidden; display: grid; grid-template-columns: minmax(max-content, 1fr); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 	.mn:not(.wrap) .hd { position: static; }

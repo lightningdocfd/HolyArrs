@@ -95,6 +95,8 @@ export interface Plugin {
 	/** The installed version's asked caps, and the owner's own caps. */
 	resources?: PluginResources;
 	owner_limits?: PluginResources;
+	/** What it gets for each limit the owner leaves empty, lowered to what the server has. */
+	default_limits?: PluginResources;
 }
 
 /** One install line: an area, read or read and change, the exact scopes and the red warnings. */

@@ -27,7 +27,7 @@
 	import { fetchSabKey } from '#lib/downloads/index.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
 	import { plainMessage as message } from '#lib/core/settings.ts';
-	import { ago } from '#lib/core/format.ts';
+	import { ago, protocolWord } from '#lib/core/format.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { live } from '#lib/core/live.svelte.ts';
 
@@ -515,7 +515,7 @@
 							<span class="name">{d.name}</span>
 							{#if results[d.id]}<TestTag ok={results[d.id].ok} text={results[d.id].text} app={kindWords[d.kind]} testid="downloader-version" />{/if}
 						</div>
-						<div class="sub">{kindWords[d.kind]} · {d.protocol === 'direct' ? 'HTTP / HTTPS' : d.protocol === 'soulseek' ? 'Soulseek' : d.protocol === 'usenet' ? t('settings.downloaders.usenetWord') : d.protocol === 'torrent' ? t('settings.downloaders.torrentsWord') : d.protocol}</div>
+						<div class="sub">{kindWords[d.kind]} · {d.protocol === 'usenet' ? t('settings.downloaders.usenetWord') : d.protocol === 'torrent' ? t('settings.downloaders.torrentsWord') : protocolWord(d.protocol)}</div>
 						<div class="sr-only">{hostOf(d.url)} · 
 							{t('settings.downloaders.priorityCategory', { priority: d.priority, category: d.category })}
 							{#if d.tags?.length}{' · '}<span data-testid="downloader-tags">{t('settings.downloaders.tagsList', { tags: d.tags.join(', ') })}</span>{/if}

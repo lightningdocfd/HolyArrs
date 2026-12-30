@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"regexp"
 	"strconv"
 )
@@ -19,7 +20,7 @@ const (
 	resourcesSince = "1.3.0"
 )
 
-// ErrResources refuses caps above what this server has.
+// ErrResources refuses an owner's caps above what this server has.
 var ErrResources = errors.New("plugin resources refused")
 
 // Resources is what a manifest asks for, or what the owner set; a zero field
@@ -120,15 +121,17 @@ func resourcesNeedOK(asked, approved *Resources) bool {
 	return !a.within(approved.orDefault(defaultResources))
 }
 
-// hostTotals are this server's memory and CPUs; zero when unknown.
+// hostTotals are this server's memory, CPUs and open files; zero when unknown.
 type hostTotals struct {
 	MemoryMiB int
 	CPUs      int
+	OpenFiles int
 }
 
 // limitsFor are a start's caps: the asked values over the defaults, the
-// owner's over both, refused when above what the server has.
-func limitsFor(asked, owner *Resources, host hostTotals) (Limits, error) {
+// owner's over both, lowered to what the server has. It never refuses, so a
+// plugin keeps running after a move to a smaller server.
+func limitsFor(asked, owner *Resources, host hostTotals) Limits {
 	r := defaultResources
 	if asked != nil {
 		r = asked.orDefault(r)
@@ -136,13 +139,45 @@ func limitsFor(asked, owner *Resources, host hostTotals) (Limits, error) {
 	if owner != nil {
 		r = owner.orDefault(r)
 	}
+	if host.MemoryMiB > 0 {
+		r.MemoryMiB = min(r.MemoryMiB, host.MemoryMiB)
+	}
+	if host.CPUs > 0 {
+		r.CPUs = min(r.CPUs, host.CPUs)
+	}
+	if host.OpenFiles > 0 {
+		r.OpenFiles = min(r.OpenFiles, host.OpenFiles)
+	}
+	return Limits{MemoryMax: int64(r.MemoryMiB) << 20, CPUs: r.CPUs, Processes: r.Processes, OpenFiles: r.OpenFiles}
+}
+
+// startLimits are id's caps on this server; the log says when they were lowered.
+func startLimits(id string, asked, owner *Resources) Limits {
+	got := limitsFor(asked, owner, readHostTotals())
+	if got != limitsFor(asked, owner, hostTotals{}) {
+		slog.Info("plugins: limits lowered to what this server has", "plugin", id, "memory_mib", got.MemoryMax>>20, "cpus", got.CPUs, "open_files", got.OpenFiles)
+	}
+	return got
+}
+
+// limitsWithout are the caps a plugin gets while the owner sets none.
+func limitsWithout(asked *Resources) *Resources {
+	l := limitsFor(asked, nil, readHostTotals())
+	return &Resources{MemoryMiB: int(l.MemoryMax >> 20), CPUs: l.CPUs, Processes: l.Processes, OpenFiles: l.OpenFiles}
+}
+
+// checkOwnerLimits refuses to save an owner's number above what the server has.
+func checkOwnerLimits(r *Resources, host hostTotals) error {
+	if r == nil {
+		return nil
+	}
 	if host.MemoryMiB > 0 && r.MemoryMiB > host.MemoryMiB {
-		return Limits{}, fmt.Errorf("%w: %d MiB of memory is more than this server has (%d MiB)", ErrResources, r.MemoryMiB, host.MemoryMiB)
+		return fmt.Errorf("%w: %d MiB of memory is more than this server has (%d MiB)", ErrResources, r.MemoryMiB, host.MemoryMiB)
 	}
 	if host.CPUs > 0 && r.CPUs > host.CPUs {
-		return Limits{}, fmt.Errorf("%w: %d CPUs is more than this server has (%d)", ErrResources, r.CPUs, host.CPUs)
+		return fmt.Errorf("%w: %d CPUs is more than this server has (%d)", ErrResources, r.CPUs, host.CPUs)
 	}
-	return Limits{MemoryMax: int64(r.MemoryMiB) << 20, CPUs: r.CPUs, Processes: r.Processes, OpenFiles: r.OpenFiles}, nil
+	return nil
 }
 
 // cgroupValues are the cgroup files one start's caps write.

@@ -20,20 +20,20 @@ html {
 	scrollbar-gutter: stable;
 	-webkit-text-size-adjust: 100%;
 	/* A field scrolled to (by focus, a link or a search jump) never lands
-	   under the sticky top bar, nor under the save bar while it shows. */
+	   under the sticky top bar, nor under the save bar or an import's progress while it shows. */
 	scroll-padding-top: calc(var(--topbar) + 8px);
 }
-/* The scrollbar's strip lies outside the top bar, so its track carries the bar's colour and line on to the screen edge. */
+/* The scrollbar's strip lies outside the top bar, so its track carries the bar's colour and line on to the screen edge. It keeps one width while the bar is away, so the page never moves sideways; only the track colour leaves with the bar. */
 @media (min-width: 768px) {
 	/* The app-wide scrollbar-color switches the ::-webkit rules off, so it is undone here first. */
-	@supports selector(::-webkit-scrollbar) { html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='page']) { scrollbar-color: auto; } }
+	@supports selector(::-webkit-scrollbar) { html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='away'], [data-topbar='page']) { scrollbar-color: auto; } }
 	/* A page too short to scroll keeps the strip empty; an always-on scrollbar lets the track paint there too. */
-	@supports selector(::-webkit-scrollbar) { html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='page']):not(.scroll-held) { overflow-y: scroll; } }
-	html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='page'])::-webkit-scrollbar { width: 14px; background: transparent; }
+	@supports selector(::-webkit-scrollbar) { html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='away'], [data-topbar='page']):not(.scroll-held) { overflow-y: scroll; } }
+	html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='away'], [data-topbar='page'])::-webkit-scrollbar { width: 14px; background: transparent; }
 	html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='page'])::-webkit-scrollbar-track { background: linear-gradient(var(--sidebar-bg) calc(var(--topbar) - 1px), var(--line) 0 var(--topbar), transparent 0); }
-	html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='page'])::-webkit-scrollbar-thumb { min-height: 48px; border: 4px solid transparent; border-radius: 99px; background: color-mix(in srgb, var(--text) 26%, transparent) padding-box; }
+	html:not([data-controls='classic']):is([data-topbar='bar'], [data-topbar='away'], [data-topbar='page'])::-webkit-scrollbar-thumb { min-height: 48px; border: 4px solid transparent; border-radius: 99px; background: color-mix(in srgb, var(--text) 26%, transparent) padding-box; }
 }
-html:has(.savebar) {
+html:has(.savebar, .import-progress) {
 	scroll-padding-bottom: 96px;
 }
 @media (max-width: 767px) {
@@ -41,7 +41,7 @@ html:has(.savebar) {
 	html {
 		scroll-padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 8px);
 	}
-	html:has(.savebar) {
+	html:has(.savebar, .import-progress) {
 		scroll-padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 104px);
 	}
 }
@@ -517,6 +517,8 @@ html[data-tint] .ui-tabbar {
 	transition: background-color var(--dur-slow) var(--ease-out), border-color var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out);
 }
 html[data-tint='album'] { color-scheme: dark; scrollbar-color: rgb(255 255 255 / 28%) var(--tint-bg); }
+/* The page scrollbar's thumb takes its colour from the theme, which a light theme makes dark on the dark album page. */
+html[data-tint='album'][data-topbar]:not([data-controls='classic'])::-webkit-scrollbar-thumb { background-color: rgb(255 255 255 / 28%); }
 html[data-tint='album'] body { background: var(--tint-bg); }
 html[data-tint='album'] .ui-sidebar,
 html[data-tint='album'] .ui-topbar,

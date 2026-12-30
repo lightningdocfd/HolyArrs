@@ -30,6 +30,34 @@ test('the Search tabs stay put when the type changes', async ({ page }) => {
 	}
 });
 
+test('the page stays put when the top bar hides and comes back', async ({ page }) => {
+	await signIn(page, owner());
+	await page.goto('/settings');
+	await page.addStyleTag({ content: 'main { min-height: 3000px; }' });
+	const html = page.locator('html');
+	await expect(html).toHaveAttribute('data-topbar', 'bar');
+	const before = await places(page, 'main');
+	expect(before).toHaveLength(1);
+	await page.mouse.move(700, 300);
+	await page.mouse.wheel(0, 600);
+	await expect(html).toHaveAttribute('data-topbar', 'away');
+	expect(await places(page, 'main')).toEqual(before);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBe(600);
+	await page.mouse.wheel(0, -200);
+	await expect(html).toHaveAttribute('data-topbar', 'bar');
+	expect(await places(page, 'main')).toEqual(before);
+});
+
+test('an album page keeps a light scrollbar on a light theme', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'light' });
+	await signIn(page, owner());
+	await page.goto('/settings');
+	const thumb = () => page.evaluate(() => getComputedStyle(document.documentElement, '::-webkit-scrollbar-thumb').backgroundColor);
+	await expect(page.locator('html')).toHaveAttribute('data-topbar', 'bar');
+	await page.evaluate(() => (document.documentElement.dataset.tint = 'album'));
+	expect(await thumb()).toBe('rgba(255, 255, 255, 0.28)');
+});
+
 test('phone pages do not jump as they load', async ({ browser }) => {
 	const ctx = await browser.newContext({ ...devices['Pixel 7'] });
 	const page = await ctx.newPage();

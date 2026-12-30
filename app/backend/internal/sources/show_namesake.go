@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -15,6 +16,10 @@ import (
 // doubt is why a Release may be another show's, and the rule that says so;
 // empty when nothing does.
 type doubt struct{ rule, why string }
+
+// unreadRule marks a doubt that only says the Library could not be read. It
+// is no reason to drop a Release that waits.
+const unreadRule = "namesake_unread"
 
 // idsAre says the TVDB or IMDb id a Source gives for a Release is among ids.
 func idsAre(ids map[string]string, it Item) bool {
@@ -41,10 +46,11 @@ func imdbOf(ids map[string]string) string {
 // sure. What settles it, in this order: the year, the day it was posted, the
 // name of the episode, the Source's id, which show the name is the main one
 // of, and whether the other show ended before it had that many episodes. The other shows, and episode names, are read once, when the first
-// Release needs them.
+// Release needs them. A failed read gives a doubt of unreadRule, and the next
+// Release reads again.
 func (s *Searcher) namesakes(ctx context.Context, t mediafiles.TitleRef) func(f found, p releasename.Result, sameID bool) doubt {
 	var shows []mediafiles.TitleRef
-	read := false
+	read, failed := false, false
 	called := map[string][]mediafiles.TitleRef{} // by the name as read; a search returns few different ones
 	// calledAs is the other shows ok takes, worked out once for each key.
 	calledAs := func(key string, ok func(mediafiles.TitleRef) bool) []mediafiles.TitleRef {
@@ -71,6 +77,7 @@ func (s *Searcher) namesakes(ctx context.Context, t mediafiles.TitleRef) func(f 
 		if !ok {
 			items, err := mediafiles.EpisodesOfTitle(ctx, s.Store.Read(), id)
 			if err != nil {
+				failed = true
 				return nil
 			}
 			for _, it := range items {
@@ -101,7 +108,7 @@ func (s *Searcher) namesakes(ctx context.Context, t mediafiles.TitleRef) func(f 
 		}
 		return doubt{}
 	}
-	return func(f found, p releasename.Result, sameID bool) doubt {
+	judge := func(f found, p releasename.Result, sameID bool) doubt {
 		if f.otherID != "" {
 			return doubt{sourceIDRule, f.otherID}
 		}
@@ -114,15 +121,18 @@ func (s *Searcher) namesakes(ctx context.Context, t mediafiles.TitleRef) func(f 
 		// The year fits this show; only another show of the same year is left.
 		dated := byName && p.Year.Value > 0 && t.Year > 0
 		if !read {
-			read = true
-			for _, o := range s.otherTitleRefs(ctx, t.ID) {
+			others := s.otherTitleRefs(ctx, t.ID)
+			shows = nil
+			for _, o := range others {
 				if o.Kind == "show" {
 					shows = append(shows, o)
 				}
 			}
-			if t.HasSeasonNames() {
-				mediafiles.AddSeasonNames(ctx, s.Store.Read(), shows)
+			if others == nil || t.HasSeasonNames() && !mediafiles.AddSeasonNames(ctx, s.Store.Read(), shows) {
+				failed = true
+				return doubt{}
 			}
+			read = true
 		}
 		if !byName {
 			// Only the id says it is this show's, and ids are sometimes wrong:
@@ -199,6 +209,20 @@ func (s *Searcher) namesakes(ctx context.Context, t mediafiles.TitleRef) func(f 
 		}
 		return manyShows(n, p.Title.Value)
 	}
+	return func(f found, p releasename.Result, sameID bool) doubt {
+		failed = false
+		d := judge(f, p, sameID)
+		if failed {
+			return doubt{unreadRule, "the Library could not be read to see whether another show has this name"}
+		}
+		return d
+	}
+}
+
+// couldNotTell says a Release was refused with the Library unread, which says
+// nothing new about one already stored.
+func couldNotTell(v mediafiles.Verdict) bool {
+	return slices.ContainsFunc(v.Reasons, func(r mediafiles.Reason) bool { return r.Rule == unreadRule })
 }
 
 func postedBefore(posted time.Time, o mediafiles.TitleRef) bool {

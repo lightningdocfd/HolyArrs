@@ -189,20 +189,20 @@ func (e *Engine) promotePending(id string) error {
 	if err != nil {
 		return err
 	}
-	_ = e.stopProc(id)
 	dir := e.store.pendingDir(id)
 	acc := &Accepted{Manifest: m, FilePath: filepath.Join(dir, programName), ListCounter: st.ListCounter, BlockCounter: st.BlockCounter}
 	if in.Pending.Test {
 		acc.Kind, acc.ListCounter = KindTest, st.TestCounter
 	}
-	if err := e.store.Install(acc); err != nil {
-		return err
-	}
 	raw, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
 	if err != nil {
 		return err
 	}
+	if err := e.store.Install(acc); err != nil {
+		return err
+	}
 	e.saveManifest(id, raw)
+	_ = e.stopProc(id) // only now: a failed install leaves the old version running
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	base := FileBase(id, m.Version, e.platform())
@@ -226,10 +226,12 @@ func (in *ApproveInput) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	in.Folders, in.OwnerHosts, in.Limits, in.ImportCheckHold = raw.Folders, raw.OwnerHosts, nil, raw.Hold
-	if l := strings.TrimSpace(string(raw.Limits)); l != "" && l != "null" && strings.ReplaceAll(l, " ", "") != "{}" {
+	if l := strings.TrimSpace(string(raw.Limits)); l != "" {
 		var r Resources
-		if err := json.Unmarshal(raw.Limits, &r); err != nil {
-			return err
+		if l != "null" && strings.ReplaceAll(l, " ", "") != "{}" {
+			if err := json.Unmarshal(raw.Limits, &r); err != nil {
+				return err
+			}
 		}
 		in.Limits = &r
 	}

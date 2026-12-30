@@ -36,7 +36,7 @@ export { default as SearchOutcomeLine } from './SearchOutcomeLine.svelte';
 export { every } from './lists.ts';
 export { firstTab } from './ask-words.ts';
 export { hasFile } from './reports.ts';
-export { kindAsks, limitValue } from './ask-words.ts';
+export { kindAsks, limitValue, limitBody } from './ask-words.ts';
 export { libraryMoments } from './ask-words.ts';
 export { limitKinds } from './ask-words.ts';
 export { limitLines, limitSummary } from './ask-words.ts';

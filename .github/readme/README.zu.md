@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Abaxhasi"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: izinhlelo azisaxutshwa nezinye izinhlelo.** Inombolo ye-ID ekopishiwe ayisaboleki igama lolunye uhlelo, amaphakethe esizini anjenge-E01-E16 abala isiqephu ngasinye, futhi ukulanda okulindile kusho ukuthi kungani. [Bona okusha](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: imitapo yezincwadi emikhulu isesha futhi ivuleke ngokushesha okukhulu.** Ukusesha amamuvi, ukusesha izinhlelo nabaculi kanye ne-Hlola akusakulindisi, futhi umnikazi angangeza i-imeyili yomuntu. [Bona okusha](https://holyarrs.com/whats-new/)
 
 > Wonke ama-poster, ama-trailer nezikolo ku-HolyArrs yakho kuvela kuseva engiyiqhuba futhi ngiyikhokhele ngokwami, ngakho ihlala imahhala kuwo wonke umuntu. Uma i-HolyArrs yenze ubusuku bakho be-movie baba ngcono kancane, umxhasi ugcina izibani zikhanya kithi sonke 💛
 >

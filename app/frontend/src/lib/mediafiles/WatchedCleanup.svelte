@@ -48,7 +48,7 @@
 </script>
 
 {#if list?.enabled && list.people.length}
-	<section class="tp-sheet cleanup" data-testid="watched-cleanup">
+	<section class="tp-sheet tp-pad cleanup" data-testid="watched-cleanup">
 		<h2 class="fh">{t('library.stats.cleanup')}</h2>
 		<p class="hint">{t('library.stats.cleanupDesc')}</p>
 		<label class="days">{t('library.stats.cleanupDays')} <input type="number" min="0" max="3650" inputmode="numeric" bind:value={days} onchange={refresh} data-testid="cleanup-days" /></label>

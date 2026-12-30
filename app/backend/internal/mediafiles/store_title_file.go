@@ -30,9 +30,11 @@ func EmptySlotsOfFileTx(ctx context.Context, tx *sql.Tx, fileID int64, reason st
 
 // GoneSlotSQL matches a Slot (s) In library whose File is gone from disk and
 // not protected: what a person's search takes besides the Slots looking.
-const GoneSlotSQL = `(s.state = 'in_library' AND s.file_id IN (SELECT id FROM files WHERE state = 'missing' AND protected = 0))`
+// Unary + keeps SQLite from turning OR against s.state into a global slots_state scan.
+const GoneSlotSQL = `(+s.state = 'in_library' AND EXISTS (SELECT 1 FROM files mf WHERE mf.id = s.file_id AND mf.state = 'missing' AND mf.protected = 0))`
 
 // NoFileSQL matches a Slot (s) with no File on disk, as far as is known.
+// Kept as IN (...) so full-library Missing lists can use MULTI-INDEX OR on slots_file.
 const NoFileSQL = `(s.file_id IS NULL OR s.file_id IN (SELECT id FROM files WHERE state = 'missing'))`
 
 // MissingFileIDs are a title's files the disk check recorded as missing.

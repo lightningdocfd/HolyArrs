@@ -26,6 +26,11 @@ func summarise(p mediafiles.Part, ps []domain.AlbumPressing, ts []trackState) Al
 	}
 	downloading, failed := 0, 0
 	for _, t := range ts {
+		// An included release no longer counts a track its edition dropped.
+		// A release left out still shows what it holds (all of it dropped).
+		if t.dropped && p.Included {
+			continue
+		}
 		a.Tracks++
 		switch mediafiles.SlotState(t.state) {
 		case mediafiles.SlotInLibrary, mediafiles.SlotBetterWanted:

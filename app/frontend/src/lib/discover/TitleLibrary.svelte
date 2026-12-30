@@ -24,7 +24,7 @@
 	import { addedOn, airWords, finaleEpisode, epFile, fileLangs as langs, pathEnd, titleFacts, anyMissing, epQuality, epTone, getAllMissingShown, emptySearchKey, showOffHint, qOrder, qHints, subsCodes } from './title-library-words.ts'; import SeasonPacksRow from './SeasonPacksRow.svelte'; import DetailsSourceRow from './DetailsSourceRow.svelte'; import OwnTitleRow from './OwnTitleRow.svelte'; import SearchWordsRow from './SearchWordsRow.svelte'; import SeasonFoldersRow from './SeasonFoldersRow.svelte'; import TitleLeftovers from './TitleLeftovers.svelte'; import { SeasonLists } from './season-lists.svelte.ts';
 	import { ShowVersions, SeasonToolsSheet, EpisodeSheet, chosenWhy, type SheetEpisode } from '#lib/shows/index.ts';
 	import { downloadTone, FilePoints, editedLine } from '#lib/downloads/index.ts';
-	import { followJob, ticksKey, ticksMoved, leftInDownloader, fileDetails, fileGone, fileHere, qualityBadges, readTags, saveHref, seasonLook, ShowDeleteDialog, splitSteps, standInFolder, TitleHeldCopies, type JobView, type RenameStep } from '#lib/mediafiles/index.ts';
+	import { followJob, ticksKey, ticksMoved, leftInDownloader, fileDetails, fileGone, fileHere, qualityBadges, readTags, saveHref, saveClick, seasonLook, ShowDeleteDialog, splitSteps, standInFolder, TitleHeldCopies, type JobView, type RenameStep } from '#lib/mediafiles/index.ts';
 	import { copyBadges, MovieVersions } from '#lib/movies/index.ts';
 	import { SubtitlePanel, SubtitleChips, subtitleChips, type TitleSubtitles } from '#lib/subtitles/index.ts';
 	import { page } from '$app/state';
@@ -486,7 +486,7 @@
 							{#if f.audio.length || f.subs.length}
 								<p class="vlangs">{#if f.audio.length}<span class="muted">{t('discover.titleLibrary.audio')}</span>{#each f.audio as l (l)}<span class="vlang">{l}</span>{/each}{/if}{#if f.subs.length}<span class="muted">{t('discover.titleLibrary.subtitles')}</span><SubtitleChips chips={f.subs} />{/if}</p>
 							{/if}
-							{#if f.name}<p class="vfile-name" title={f.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><span>{f.name}</span></p>{/if}{#if f.save}<p class="vacts"><PillButton small icon="download" href={f.save} download data-testid="save-to-device">{t('discover.titleLibrary.saveToDevice')}</PillButton></p>{/if}
+							{#if f.name}<p class="vfile-name" title={f.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><span>{f.name}</span></p>{/if}{#if f.save}<p class="vacts"><PillButton small icon="download" href={f.save} download onclick={saveClick} data-testid="save-to-device">{t('discover.titleLibrary.saveToDevice')}</PillButton></p>{/if}
 						</article>
 					{:else}
 						<p class="muted">{t('discover.titleLibrary.noFileYet2')}</p>

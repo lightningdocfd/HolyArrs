@@ -117,7 +117,8 @@ Select **Apply** to set the same request permissions on the members already here
 1. Open **Settings > People** and pick the person.
 2. Change the role or permissions. A new role ticks its defaults before you save.
 3. Optional: set weekly request limits for movies, shows and music, 0 to 1000 each. Empty uses the default from **Settings > Requests**; 0 means no limit. People who can approve have no limit.
-4. Select **Save**.
+4. Optional: type the person's **Email**, change it or empty it. It is the one they see in **My account**, and what was saved last counts. It is only used to send them messages, never to sign in or to match accounts. An admin only sees the emails of members.
+5. Select **Save**.
 
 **Turn off** signs the person out everywhere, removes their API keys and blocks sign-in until you turn them on. The account stays.
 

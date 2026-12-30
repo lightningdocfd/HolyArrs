@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: les sèries ja no es confonen amb altres sèries.** Un número d'ID copiat ja no agafa prestat el nom d'una altra sèrie, els paquets de temporada com E01-E16 compten tots els episodis i una baixada en espera diu per què. [Mira què hi ha de nou](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: les biblioteques grans cerquen i s'obren molt més de pressa.** Les cerques de pel·lícules, de sèries i d'artistes i Explora ja no et fan esperar, i el propietari pot afegir el correu electrònic d'una persona. [Mira què hi ha de nou](https://holyarrs.com/whats-new/)
 
 > Cada pòster, tràiler i puntuació del teu HolyArrs ve d'un servidor que porto i pago jo mateix, perquè segueixi sent gratuït per a tothom. Si HolyArrs t'ha fet la nit de pel·lícula una mica millor, un patrocini ens manté els llums encesos a tots 💛
 >

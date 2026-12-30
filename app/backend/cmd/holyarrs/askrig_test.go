@@ -53,7 +53,7 @@ func newAskRig(t *testing.T) *askRig {
 	if err != nil {
 		t.Fatal(err)
 	}
-	au := accounts.New(st, accounts.Options{Vault: v})
+	au := accounts.New(st, accounts.Options{Vault: v, Emails: emailsOf(st)})
 	md := &metadata.Static{Movies: []metadata.Movie{metadata.Lab().Movies[0],
 		{Name: "Paper Harbour", Year: 2023, IDs: map[string]string{"tmdb": "900002"}},
 		{Name: "Quiet Orchard", Year: 2022, IDs: map[string]string{"tmdb": "900003"}}}}

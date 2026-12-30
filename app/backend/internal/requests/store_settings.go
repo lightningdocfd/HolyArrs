@@ -14,8 +14,12 @@ const (
 	setPersonQualitiesSQL = `INSERT INTO user_ask_settings (user_id, qualities) VALUES (?, ?)
 			ON CONFLICT (user_id) DO UPDATE SET qualities = excluded.qualities`
 	readTargetsSQL = "SELECT email, discord_id, new_episodes = 1, pushover_key FROM user_ask_settings WHERE user_id = ?"
-	saveTargetsSQL = `INSERT INTO user_ask_settings (user_id, email, discord_id) VALUES (?, ?, ?)
-			ON CONFLICT (user_id) DO UPDATE SET email = excluded.email, discord_id = excluded.discord_id`
+	saveTargetsSQL = `INSERT INTO user_ask_settings (user_id, discord_id) VALUES (?, ?)
+			ON CONFLICT (user_id) DO UPDATE SET discord_id = excluded.discord_id`
+	emailsSQL    = "SELECT user_id, email FROM user_ask_settings WHERE email != ''"
+	readEmailSQL = "SELECT email FROM user_ask_settings WHERE user_id = ?"
+	saveEmailSQL = `INSERT INTO user_ask_settings (user_id, email) VALUES (?, ?)
+			ON CONFLICT (user_id) DO UPDATE SET email = excluded.email`
 	saveTargetsPushoverSQL = "UPDATE user_ask_settings SET pushover_key = ? WHERE user_id = ?"
 	saveTargetsSQL2        = "UPDATE user_ask_settings SET new_episodes = ? WHERE user_id = ?"
 	personFoldersSQL       = "SELECT movie_folder_id, show_folder_id, music_folder_id FROM user_ask_settings WHERE user_id = ?"

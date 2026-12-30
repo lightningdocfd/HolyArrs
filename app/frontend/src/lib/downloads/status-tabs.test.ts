@@ -144,6 +144,7 @@ describe('emptyOf', () => {
 		expect(emptyOf('active', '', '  dune ')).toMatchObject({ title: 'No matches for “dune”', action: { act: 'clear' } });
 		expect(emptyOf('done', '', '', 'artist')).toMatchObject({ title: 'No music downloads', action: { act: 'all' } });
 		expect(emptyOf('active', '', '', '', TABS, 'usenet').title).toBe('No Usenet downloads');
+		expect(emptyOf('active', '', '', '', TABS, 'soulseek').title).toBe('No Soulseek downloads');
 	});
 });
 

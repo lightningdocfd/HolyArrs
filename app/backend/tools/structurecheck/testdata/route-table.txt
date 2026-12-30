@@ -200,6 +200,7 @@ GET /api/v1/library/leaving-soon auth=signed_in scope=read assurance=false part=
 GET /api/v1/library/search auth=signed_in scope=read assurance=false part=media
 GET /api/v1/library/stats auth=manage_library scope=admin assurance=false part=media
 GET /api/v1/library/stats/watched auth=manage_library scope=admin assurance=false part=media
+GET /api/v1/library/stats/watched/{server}/{account}/picture auth=manage_library scope=admin assurance=false part=media
 GET /api/v1/library/unmatched-music auth=manage_library scope=admin assurance=false part=music
 GET /api/v1/library/watched-by-anyone auth=users scope=admin assurance=false part=media
 GET /api/v1/library/watched-cleanup auth=users scope=admin assurance=false part=media

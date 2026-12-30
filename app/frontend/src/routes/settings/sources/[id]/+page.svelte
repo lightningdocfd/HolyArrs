@@ -17,7 +17,7 @@
 	import { to } from '#lib/core/paths.ts';
 	import { api } from '#lib/core/api.ts';
 	import { plainMessage as message } from '#lib/core/settings.ts';
-	import { ago, words } from '#lib/core/format.ts';
+	import { ago, protocolWord, words } from '#lib/core/format.ts';
 	import { testCount } from '#lib/core/test-tag.ts';
 
 	let src = $state<SourceView | null>(null);
@@ -97,7 +97,7 @@
 <PageHeader
 	back={{ href: to('/settings/sources'), label: t('settings.sourceDetail.sources') }}
 	title={src?.name ?? t('settings.sourceDetail.source')}
-	subtitle={src ? t('settings.sourceDetail.subtitle', { format: src.format === 'rss' ? 'RSS' : src.format === 'site' ? t('settings.sources.badgeBuiltIn') : words(src.format), protocol: words(src.protocol), priority: src.priority, uses: uses(src) }) : undefined}
+	subtitle={src ? t('settings.sourceDetail.subtitle', { format: src.format === 'rss' ? 'RSS' : src.format === 'site' ? t('settings.sources.badgeBuiltIn') : words(src.format), protocol: protocolWord(src.protocol), priority: src.priority, uses: uses(src) }) : undefined}
 >
 	{#snippet actions()}
 		{#if src}

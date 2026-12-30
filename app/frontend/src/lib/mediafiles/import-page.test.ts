@@ -10,7 +10,7 @@ describe('Import a library while the parts are being sent', () => {
 	it('asks before the tab closes or the person moves to another page only while parts are still being handed over, and then says it may close (#712)', () => {
 		expect(page).toMatch(/<svelte:window onbeforeunload=\{\(e\) => \{ if \(adopting && !handed\) e\.preventDefault\(\); \}\}[^\n]*\/>/);
 		expect(page).toMatch(/beforeNavigate\(\(nav\) => \{\n\t\tif \(!adopting \|\| handed \|\| nav\.willUnload\) return;[\s\S]*?confirm\(t\(importKey\('leaveAsk', flat\)\)\)[\s\S]*?nav\.cancel\(\)/);
-		expect(page).toContain("t(handed ? 'library.import.closeOk' : 'library.import.keepOpen')");
+		expect(page).toMatch(/<ImportProgress [^\n]*\{handed\}/);
 		// Told once the sending ends with a part on the server.
 		expect(page).toContain('() => (handed = true)');
 	});
@@ -28,6 +28,15 @@ describe('Import a library while the parts are being sent', () => {
 	});
 	it("moves the number inside a part from the job's own progress", () => {
 		expect(page).toContain('throughNow(sent, scanCount(job?.ProgressNote))');
+	});
+	it('keeps the progress on screen wherever the page is scrolled (#2853)', () => {
+		// Last in the page frame, outside every section: a sticky box never leaves the element it sits in.
+		expect(page).toMatch(/<\/PageLoader>\n\{#if sent\}<ImportProgress [^\n]*\/>\{\/if\}\n<\/LibraryToolPage>/);
+		expect(read('./ImportProgress.svelte')).toMatch(/\.import-progress \{\s*position: sticky;\s*bottom: /);
+	});
+	it('takes the person to the results, with any problem beside them, when the folder list goes (#2853)', () => {
+		expect(page).toMatch(/plan = null;\n\t+void showDone\(\);/);
+		expect(page).toMatch(/<h2 id="h-done"[^>]*tabindex="-1">[^\n]*\n\t+\{@render problem\(\)\}/);
 	});
 	it('leads back to the folders that did not go through, and asks before ticks are lost', () => {
 		expect(page).toContain('scanFromFirstLeft(order, results, scanFrom)');

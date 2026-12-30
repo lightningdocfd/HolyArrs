@@ -55,6 +55,7 @@ export { presetPerms } from './presets.ts';
 export { presetOptions, presetsFor } from './presets.ts';
 export { permNeeds, tickPerm } from './perm-ticks.ts';
 export { default as PermLine } from './PermLine.svelte';
+export { default as PersonEmail } from './PersonEmail.svelte';
 export { profile } from './profile.svelte.ts';
 export { providerTiles } from './signin-art.ts';
 export { ratingChoices } from './kid.ts';

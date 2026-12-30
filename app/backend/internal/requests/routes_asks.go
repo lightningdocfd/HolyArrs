@@ -764,7 +764,7 @@ func (h *AskHandlers) putMyAlerts(w http.ResponseWriter, r *http.Request) {
 	if !webserver.Decode(w, r, &t, `send {"email": "...", "discord_id": "...", "pushover_key": "...", "new_episodes": true}`) {
 		return
 	}
-	t.Email, t.DiscordID = strings.TrimSpace(t.Email), strings.TrimSpace(t.DiscordID)
+	t.DiscordID = strings.TrimSpace(t.DiscordID)
 	if err := SaveTargets(r.Context(), h.Store, h.Person(r).UserID, t); err != nil {
 		h.askError(w, err)
 		return

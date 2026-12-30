@@ -1,7 +1,6 @@
 package sources
 
 import (
-	"context"
 	"fmt"
 	"regexp"
 	"strings"
@@ -15,19 +14,25 @@ import (
 // was for, as Radarr does, when no other Title in the library, movie or show,
 // goes by that name. Then it is the searched movie, never surer than likely;
 // otherwise it stays for a person to pick.
-func (s *Searcher) nameShared(ctx context.Context, id int64, p releasename.Result, m mediafiles.Match) mediafiles.Match {
+func nameShared(p releasename.Result, m mediafiles.Match, loadOthers func() []mediafiles.TitleRef) mediafiles.Match {
 	if !sameArticle(p.Original, m.Title.Name) {
 		return m // "Beast" for "The Beast" may be another film (#1911)
 	}
 	if looseBracket(p.Original) {
 		return m // "[BD] [Returns]": a word set apart after the tags may name a sequel
 	}
-	for _, o := range s.otherTitleRefs(ctx, id) {
+	others := loadOthers()
+	if others == nil {
+		m.Detail += "; the Library could not be read to see if another Title has that name"
+		return m
+	}
+	fits := mediafiles.NameFits(p)
+	for _, o := range others {
 		if o.Kind == "artist" {
 			continue
 		}
 		o.Kind = "" // a show of the same name counts as well
-		if mediafiles.MatchTitle(p, []mediafiles.TitleRef{o}).Title != nil && !mediafiles.SpelledCloser(p, *m.Title, o) {
+		if fits(o) && !mediafiles.SpelledCloser(p, *m.Title, o) {
 			m.Detail = fmt.Sprintf("%s; %q is also called that", m.Detail, o.Name)
 			return m
 		}

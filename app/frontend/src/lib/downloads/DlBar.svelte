@@ -26,6 +26,7 @@
 		filteredCount,
 		kindCount,
 		srcCount,
+		sources,
 		actions,
 		watch = false,
 		term = $bindable(''),
@@ -54,6 +55,8 @@
 		filteredCount?: number;
 		kindCount: (k: string) => number;
 		srcCount: (k: string) => number;
+		/** The networks that can be picked. */
+		sources: { key: string; label: string }[];
 		actions: Act[];
 		watch?: boolean;
 		term?: string;
@@ -157,10 +160,6 @@
 
 	const KIND_ICON: Record<string, IconName> = { movie: 'film', show: 'tv', artist: 'music' };
 	const kinds = $derived(KIND_TABS.filter((k) => k.key).map((k) => ({ key: k.key as string, label: k.label, icon: KIND_ICON[k.key] })));
-	const sources: { key: string; label: string; icon: IconName }[] = [
-		{ key: 'usenet', label: 'Usenet', icon: 'usenet' },
-		{ key: 'torrent', label: 'Torrent', icon: 'torrent' }
-	];
 
 	const pickKind = (k: string) => (kindOn = kindOn === k ? '' : k);
 	const pickSrc = (k: string) => (srcOn = srcOn === k ? '' : k);

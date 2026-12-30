@@ -7,7 +7,7 @@
 	import ReleaseTags from './ReleaseTags.svelte';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { api, message, ApiError } from '#lib/core/api.ts';
-	import { bytes, agoLong } from '#lib/core/format.ts';
+	import { bytes, agoLong, protocolWord } from '#lib/core/format.ts';
 	import type { Choice, LastSearch, ReleasePage, ReleaseView } from '#lib/core/types.ts';
 	import { fileCount, type ReleaseFiles } from './release-files.ts';
 	import { t, tn } from '#lib/core/i18n/i18n.svelte.ts';
@@ -357,7 +357,7 @@
 								{#if r.double_upload}<span class="rs-free" data-testid="release-double-upload">{t('mediafiles.release.doubleUpload')}</span>{/if}
 								{#if r.protocol === 'torrent' && r.id > 0}<button type="button" class="rs-filesbtn" aria-expanded={filesId === r.id} aria-controls={filesId === r.id ? `rs-files-${r.id}` : undefined} onclick={() => toggleFiles(r)} data-testid="release-files">{fileCount(r) ? tn('mediafiles.unit.file', fileCount(r)) : t('mediafiles.releaseSheet.files')}<Icon name={filesId === r.id ? 'chevronUp' : 'chevronDown'} size={12} /></button>{:else if fileCount(r)}<span>{tn('mediafiles.unit.file', fileCount(r))}</span>{/if}
 								<span>{r.source_name}</span>
-								<span>{r.protocol === 'usenet' ? 'Usenet' : 'Torrent'}</span>
+								<span>{protocolWord(r.protocol)}</span>
 								{#if r.passed || r.points}<span data-testid="release-points">{t('mediafiles.release.points', { n: r.points })}</span>{/if}
 								{#if r.published_at}<span>{releaseAge(r.published_at)}</span>{/if}
 							</p>

@@ -26,11 +26,15 @@ export type Peer = { address: string; client: string; progress: number; speed: n
 export type Det = { id: number; detail?: Detail; files?: TFile[]; filesErr?: string; trackers?: Tracker[]; peers?: Peer[]; swarmErr?: string; usenet?: UsenetView; usenetErr?: string };
 export type Fact = { k: string; v: string; tid?: string; path?: boolean; wrap?: boolean };
 
-// The detail tabs follow the download's kind: a torrent has peers and trackers, a Usenet job its servers. Usenet steps sit at the top of its Log.
+// The detail tabs follow the download's kind: a torrent has peers and trackers, a Usenet job its servers, any other network neither. Usenet steps sit at the top of its Log.
 export const TORRENT_TABS = ['Info', 'Files', 'Peers', 'Trackers', 'Log'] as const;
 
 export const USENET_TABS = ['Info', 'Servers', 'Log'] as const;
-export const tabsOf = (r: DownloadRow): readonly PaneTab[] => (protocolOf(r) === 'torrent' ? TORRENT_TABS : USENET_TABS);
+const OTHER_TABS = ['Info', 'Log'] as const;
+export function tabsOf(r: DownloadRow): readonly PaneTab[] {
+	const p = protocolOf(r);
+	return p === 'torrent' ? TORRENT_TABS : p === 'usenet' ? USENET_TABS : OTHER_TABS;
+}
 
 export const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 export const PRIOS: { v: number; label: string }[] = [{ v: 0, get label() { return say('downloads.prio.skip'); } }, { v: 1, get label() { return say('downloads.prio.normal'); } }, { v: 6, get label() { return say('downloads.prio.high'); } }, { v: 7, get label() { return say('downloads.prio.max'); } }];

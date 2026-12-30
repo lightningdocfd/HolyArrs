@@ -5,7 +5,7 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import Menu, { type MenuItem } from '#lib/ui/Menu.svelte';
-	import { fileDetails, fileGone, fileHere, qualityBadges, saveHref } from '#lib/mediafiles/index.ts';
+	import { fileDetails, fileGone, fileHere, qualityBadges, saveClick, saveHref } from '#lib/mediafiles/index.ts';
 	import { SubtitlePanel, SubtitleChips, subtitleChips } from '#lib/subtitles/index.ts';
 	import type { TitleSubtitles } from '#lib/subtitles/index.ts';
 	import { HistoryLine as CompactRow, isRoutine, groupDownloads, FilePoints } from '#lib/downloads/index.ts';
@@ -222,7 +222,7 @@
 					{/if}
 					{#if manage && slot}<FilePoints {titleId} slotId={slot.id} />{/if}
 					<p class="es-name" title={fileFacts.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><span>{fileFacts.name}</span></p>
-					{#if save}<p><a class="es-btn" href={save} download data-testid="episode-save"><Icon name="download" size={15} />{t('shows.sheet.saveToDevice')}</a></p>{/if}
+					{#if save}<p><a class="es-btn" href={save} download onclick={saveClick} data-testid="episode-save"><Icon name="download" size={15} />{t('shows.sheet.saveToDevice')}</a></p>{/if}
 				</article>
 			{/if}
 

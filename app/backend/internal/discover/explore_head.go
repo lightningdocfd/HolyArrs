@@ -12,6 +12,8 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/webserver"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/accounts"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/core/startup"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/metadata"
 	engine "github.com/HolyArrs/holyarrs/app/backend/internal/suggest"
 )
@@ -270,14 +272,38 @@ func (h *Handlers) exploreCount(ctx context.Context, member int64, field string,
 	})
 }
 
-// exploreShown counts the rows an answer shows in the background, so the
-// page never waits for another write. A count still waiting after 5 seconds
-// is dropped.
-func (h *Handlers) exploreShown(ctx context.Context, member int64, types []string) {
+// exploreShown counts the rows and title layers an answer shows in one
+// background write.
+func (h *Handlers) exploreShown(ctx context.Context, member int64, types, layers []string) {
+	var keep []string
+	if startup.FeatureOn(startup.RowTitleStats) {
+		keep = validTitleLayers(layers)
+	}
+	if len(types) == 0 && len(keep) == 0 {
+		return
+	}
+	day := engine.Day(h.Explore.Now())
+	writeBehind(ctx, h.Store, func(ctx context.Context, tx *sql.Tx) error {
+		if len(types) > 0 {
+			if err := accounts.AddRowCounts(ctx, tx, member, day, "shown", types); err != nil {
+				return err
+			}
+		}
+		if len(keep) > 0 {
+			return accounts.AddLayerCounts(ctx, tx, member, day, "shown", keep)
+		}
+		return nil
+	})
+}
+
+// writeBehind writes what a page can do without in the background, so the
+// page never waits for another write or fails with it. A write still waiting
+// after 5 seconds is dropped.
+func writeBehind(ctx context.Context, store *database.Store, fn func(context.Context, *sql.Tx) error) {
 	go func() {
 		bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
-		h.exploreCount(bg, member, "shown", types)
+		_ = store.Write(bg, func(tx *sql.Tx) error { return fn(bg, tx) })
 	}()
 }
 
@@ -355,8 +381,7 @@ func (h *Handlers) exploreHead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st.Mark("views")
-	h.exploreShown(r.Context(), me, rowTypes(head))
-	ExploreTitleCount(r.Context(), h.Store, h.Explore.Now(), me, "shown", RowLayers(head))
+	h.exploreShown(r.Context(), me, rowTypes(head), RowLayers(head))
 	st.Mark("counts")
 	for i := range head {
 		h.FillTrailerKeys(r, head[i].Items)
@@ -398,8 +423,7 @@ func (h *Handlers) exploreTail(w http.ResponseWriter, r *http.Request) {
 		webserver.Internal(w, "api", err)
 		return
 	}
-	h.exploreShown(r.Context(), me, rowTypes(rows))
-	ExploreTitleCount(r.Context(), h.Store, h.Explore.Now(), me, "shown", RowLayers(rows))
+	h.exploreShown(r.Context(), me, rowTypes(rows), RowLayers(rows))
 	for i := range rows {
 		h.FillTrailerKeys(r, rows[i].Items)
 	}

@@ -8,6 +8,7 @@ import (
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/database"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/core/secrets"
 	"github.com/HolyArrs/holyarrs/app/backend/internal/health"
+	"github.com/HolyArrs/holyarrs/app/backend/internal/requests"
 	setupmod "github.com/HolyArrs/holyarrs/app/backend/internal/setup"
 )
 
@@ -24,7 +25,7 @@ func startAuth(ctx context.Context, s *database.Store, vault *secrets.Vault, c c
 		return nil, nil, err
 	}
 	au := accounts.New(s, accounts.Options{Vault: vault, SafeMode: c.SafeMode, SSO: sso, ConfigUnmapped: unmapped,
-		DiscreetSignin: func(ctx context.Context) bool { return health.DiscreetSigninOn(ctx, s) }})
+		DiscreetSignin: func(ctx context.Context) bool { return health.DiscreetSigninOn(ctx, s) }, Emails: emailsOf(s)})
 	if err := au.ApplyEnvSetup(ctx, env); err != nil {
 		au.Close()
 		return nil, nil, err
@@ -36,6 +37,13 @@ func startAuth(ctx context.Context, s *database.Store, vault *secrets.Vault, c c
 		return nil, nil, err
 	}
 	return au, file, nil
+}
+
+// emailsOf hands the accounts the email of each person, which Requests keeps.
+func emailsOf(s *database.Store) accounts.Emails {
+	return accounts.Emails{Save: requests.SaveEmail, All: func(ctx context.Context) (map[int64]string, error) {
+		return requests.Emails(ctx, s.Read())
+	}}
 }
 
 // authRefused holds the plain failure page for an owner or API key variable a

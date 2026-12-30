@@ -222,8 +222,8 @@ func (c *Cleanup) readWatchFirst(ctx context.Context) {
 }
 
 // Watched sums what each account watched, most plays first. An account
-// linked to a person here carries that person; any other keeps only its
-// media-server name.
+// linked to a person here carries that person and their picture; any other
+// keeps only its media-server name.
 func Watched(ctx context.Context, q watchReader) (WatchedSummary, error) {
 	out, err := watchedRows(ctx, q)
 	if err != nil {
@@ -257,6 +257,18 @@ func Watched(ctx context.Context, q watchReader) (WatchedSummary, error) {
 		}
 		if ok {
 			p.Linked, p.UserID, p.UserName = true, &lp.ID, lp.Name
+		}
+	}
+	pictures, err := accounts.AvatarURLs(ctx, q)
+	if err != nil {
+		return out, err
+	}
+	for i := range out.People {
+		if p := &out.People[i]; p.UserID != nil {
+			p.Avatar = pictures[*p.UserID]
+		}
+		if p := &out.People[i]; p.Avatar == nil && hasPictures(p.ServerKind) {
+			p.Avatar = serverPicture(p.server, p.account)
 		}
 	}
 	return out, nil

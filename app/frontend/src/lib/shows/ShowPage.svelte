@@ -27,7 +27,7 @@
 	import '#lib/ui/title-page.css';
 	import { extrasIdOf } from '#lib/ui/library-art.ts';
 	import { lookupShowOf } from '#lib/ui/trusted-ids.ts';
-	import { RenamePreview, ShowDeleteDialog, ChangeMatchSheet, ShowReleases, CopyControls, artName, crumbFor, fileGone, qualityBadges, saveHref, slotKind, staleWhileImporting, type ReleaseScope } from '../mediafiles/index.ts';
+	import { RenamePreview, ShowDeleteDialog, ChangeMatchSheet, ShowReleases, CopyControls, artName, crumbFor, fileGone, qualityBadges, saveClick, saveHref, slotKind, staleWhileImporting, type ReleaseScope } from '../mediafiles/index.ts';
 	import { SubtitlePanel } from '../subtitles/index.ts';
 	import { groupDownloads, HistoryLine as CompactRow, isRoutine, NoDownloaderNote } from '../downloads/index.ts';
 	import ShowVersions from './ShowVersions.svelte';
@@ -579,7 +579,7 @@
 					{/snippet}
 					{#snippet action(i: number)}
 						{@const save = saveHref(title.id, eps[i].slots.find((x) => x.file_id && !x.file_missing)?.file_id)}
-						{#if save}<IconButton icon="download" size="sm" label={t('shows.page.saveToDevice')} href={save} data-testid="episode-save" />{/if}
+						{#if save}<IconButton icon="download" size="sm" label={t('shows.page.saveToDevice')} href={save} onclick={saveClick} data-testid="episode-save" />{/if}
 						{#if staff}<Menu label={t('shows.page.episodeActions', { name: episodeLabel(eps[i], order) })} items={episodeItems(eps[i])} width={250} />{/if}
 					{/snippet}
 					{#snippet after(i: number)}

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsor"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: sérial ora manèh kecampur karo sérial liyané.** Nomer ID sing disalin ora manèh nyilih jeneng sérial liya, paket mangsa kaya E01-E16 ngétung saben épisode, lan undhuhan sing ngentèni ngandhani sebabé. [Deleng apa sing anyar](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: pustaka gedhé saiki luwih cepet digolèki lan dibukak.** Nggolèki film, sérial lan artis, uga Jelajah, ora manèh nggawé sampéyan ngentèni, lan sing nduwé bisa nambahaké email wong. [Deleng apa sing anyar](https://holyarrs.com/whats-new/)
 
 > Saben poster, trailer lan skor ing HolyArrs sampéyan asalé saka server sing daklakokaké lan dakbayar dhéwé, supaya tetep gratis kanggo kabèh wong. Yèn HolyArrs gawé acara nonton film ing omah dadi luwih nyenengaké, sponsor njaga supaya serveré tetep urip kanggo kita kabèh 💛
 >

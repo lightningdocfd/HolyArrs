@@ -236,7 +236,8 @@ func (e *Engine) protectedPaths() (protected, inside []string) {
 type ApproveInput struct {
 	Folders    map[string]string `json:"folders"`
 	OwnerHosts *[]string         `json:"owner_hosts,omitempty"`
-	// Limits are the owner's caps for this plugin; nil keeps the saved ones.
+	// Limits are the owner's caps for this plugin; nil keeps the saved ones,
+	// empty ones clear them.
 	Limits *Resources `json:"limits,omitempty"`
 	// ImportCheckHold sets Approval.ImportCheckHold; nil keeps it.
 	ImportCheckHold *bool `json:"import_check_hold,omitempty"`
@@ -273,19 +274,24 @@ func (e *Engine) Approve(id string, in ApproveInput) error {
 	return e.start(id)
 }
 
-// approve checks and stores the approval; withHosts also approves the
-// installed version's hosts. Called with opMu held.
+// approve checks and stores the approval of the waiting update, else of the
+// installed version; withHosts also approves its hosts. Called with opMu held.
 func (e *Engine) approve(id string, in ApproveInput, withHosts bool) error {
-	if err := e.promotePending(id); err != nil {
+	if err := checkOwnerLimits(in.Limits, readHostTotals()); err != nil {
 		return err
 	}
 	p, err := e.installed(id)
 	if err != nil {
 		return err
 	}
-	m := e.readManifest(id)
-	if m == nil || m.Version != p.Version {
-		return fmt.Errorf("%w: no manifest for %s", ErrNotInstalled, id)
+	m := e.pendingManifest(id, p)
+	if m == nil {
+		if err := e.promotePending(id); err != nil {
+			return err // the waiting update is unreadable
+		}
+		if m = e.readManifest(id); m == nil || m.Version != p.Version {
+			return fmt.Errorf("%w: no manifest for %s", ErrNotInstalled, id)
+		}
 	}
 	a := approvalFor(p, m)
 	if withHosts {
@@ -296,10 +302,10 @@ func (e *Engine) approve(id string, in ApproveInput, withHosts bool) error {
 	a.Scopes = append([]string(nil), m.Access.Actions...)
 	a.Resources = m.Resources
 	if in.Limits != nil {
-		if _, err := limitsFor(m.Resources, in.Limits, readHostTotals()); err != nil {
-			return err
-		}
 		a.OwnerLimits = in.Limits
+		if *in.Limits == (Resources{}) {
+			a.OwnerLimits = nil
+		}
 	}
 	sort.Strings(a.Scopes)
 	grants := map[string]FolderGrant{}
@@ -328,11 +334,7 @@ func (e *Engine) approve(id string, in ApproveInput, withHosts bool) error {
 		grants[f.Name] = g
 	}
 	for name := range in.Folders {
-		found := false
-		for _, f := range m.Access.Folders {
-			found = found || f.Name == name
-		}
-		if !found {
+		if !slices.ContainsFunc(m.Access.Folders, func(f FolderReq) bool { return f.Name == name }) {
 			return fmt.Errorf("%w: %s does not ask for a folder named %q", ErrFolderRefused, id, name)
 		}
 	}
@@ -351,6 +353,13 @@ func (e *Engine) approve(id string, in ApproveInput, withHosts bool) error {
 		if f.Required && a.Grants[f.Name].Path == "" {
 			return fmt.Errorf("%w: choose a folder for %s", ErrFolderRefused, f.Name)
 		}
+	}
+	// Last, so a refused answer leaves a waiting update and the running version alone.
+	if err := e.promotePending(id); err != nil {
+		return err
+	}
+	if now := e.readManifest(id); now == nil || now.Version != m.Version {
+		return fmt.Errorf("%w: no manifest for %s", ErrNotInstalled, id)
 	}
 	return e.store.SetApproval(id, &a)
 }
@@ -553,9 +562,7 @@ func (e *Engine) startAccess(id string, env []string) (StartAccess, error) {
 	if m != nil {
 		asked = m.Resources
 	}
-	if acc.Limits, err = limitsFor(asked, a.OwnerLimits, readHostTotals()); err != nil {
-		return StartAccess{}, err
-	}
+	acc.Limits = startLimits(id, asked, a.OwnerLimits)
 	folders, err := openGrants(grantsFor(m, a), a)
 	if err != nil {
 		slog.Warn("plugins: not started", "plugin", id, "err", err)
@@ -610,6 +617,7 @@ func (e *Engine) showAccess(p *Plugin, in *Installed, m *Manifest) {
 		p.ImportCheckHold = a.ImportCheckHold
 		p.Resources, p.OwnerLimits = m.Resources, a.OwnerLimits
 	}
+	p.DefaultLimits = limitsWithout(p.Resources)
 	p.BlockedCount, p.BlockedRecent = e.proxy().Blocked(p.ID)
 }
 

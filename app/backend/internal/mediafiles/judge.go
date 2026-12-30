@@ -212,7 +212,6 @@ func MatchTitle(p releasename.Result, lib []TitleRef) Match {
 		return matchArtist(p, lib)
 	}
 	names := titleReadings(p)
-	name, sides := names[0], names[1:]
 	var cands []*TitleRef
 	for i := range lib {
 		t := &lib[i]
@@ -222,19 +221,17 @@ func MatchTitle(p releasename.Result, lib []TitleRef) Match {
 		if yearInName(p, t) {
 			return Match{Title: t, Conf: releasename.Sure, Detail: t.Name + " by clean name"}
 		}
-		if nameMatch(t, name) || slices.ContainsFunc(sides, func(n string) bool { return nameMatch(t, n) }) {
+		if goesBy(t, names) {
 			cands = append(cands, t)
 		}
 	}
 	if cands = spelledFirst(p, names, cands); p.IsShow() {
-		cands = withTaggedShows(p, name, lib, cands)
+		cands = withTaggedShows(p, names[0], lib, cands)
 	}
 	if len(cands) == 0 && !p.IsShow() {
-		r, bracketed := readAgain(p.Original)
-		head, native := nativeHead(p.Original)
+		again := secondReading(p)
 		for i := range lib {
-			t := &lib[i]
-			if t.Kind != "show" && t.Kind != "artist" && (bracketed && r.names(t) || native && nativeThenSubtitle(t, head)) {
+			if t := &lib[i]; again(t) {
 				cands = append(cands, t)
 			}
 		}

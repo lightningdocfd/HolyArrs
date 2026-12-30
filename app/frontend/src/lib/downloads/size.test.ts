@@ -1,4 +1,4 @@
-import { protocolOf, size, freeSize } from './size.ts';
+import { networksOf, protocolOf, size, freeSize } from './size.ts';
 import { describe, expect, it } from 'vitest';
 
 describe('size', () => {
@@ -19,7 +19,17 @@ describe('size', () => {
 		expect(protocolOf({ downloader_kind: 'qbittorrent' })).toBe('torrent');
 		expect(protocolOf({ downloader_kind: 'rtorrent' })).toBe('torrent');
 		expect(protocolOf({ downloader_kind: 'aria2' })).toBe('torrent');
+		expect(protocolOf({ protocol: 'soulseek', downloader_kind: 'plugin' })).toBe('soulseek');
 		expect(protocolOf({})).toBe('');
+	});
+	it('lists the networks a plugin brings after Usenet and Torrent', () => {
+		expect(networksOf([]).map((n) => n.key)).toEqual(['usenet', 'torrent']);
+		expect(networksOf(['torrent', 'soulseek', '', undefined, 'Soulseek', 'direct'])).toEqual([
+			{ key: 'usenet', label: 'Usenet' },
+			{ key: 'torrent', label: 'Torrent' },
+			{ key: 'direct', label: 'HTTP / HTTPS' },
+			{ key: 'soulseek', label: 'Soulseek' }
+		]);
 	});
 });
 

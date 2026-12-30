@@ -200,10 +200,14 @@ type Plugin struct {
 	BlockedRecent   []BlockedHit `json:"blocked_recent,omitempty"`
 	// ScopeGroups are the listed version's API scopes as install lines.
 	ScopeGroups []ScopeGroup `json:"scope_groups,omitempty"`
-	// Resources are the installed version's asked caps; OwnerLimits the
-	// owner's own.
+	// Resources are the caps the shown version asks for: the installed one's,
+	// or the listed one's before a first install, which approves them.
+	// OwnerLimits are the owner's own.
 	Resources   *Resources `json:"resources,omitempty"`
 	OwnerLimits *Resources `json:"owner_limits,omitempty"`
+	// DefaultLimits are what an installed one gets for each limit the owner
+	// leaves empty: what it asks for, lowered to what the server has.
+	DefaultLimits *Resources `json:"default_limits,omitempty"`
 	// Dev is a plugin in the developer folder (installed from it, or
 	// ready to be); DevError says why its files can't be read.
 	Dev      bool   `json:"dev,omitempty"`
@@ -217,11 +221,11 @@ type Plugin struct {
 	ThemeWarnings []string `json:"theme_warnings,omitempty"` // skipped theme files and why (themes.go)
 }
 
-// show copies a manifest's display fields and access onto the row.
+// show copies a manifest's display fields, access and asked caps onto the row.
 func (p *Plugin) show(m *Manifest) {
 	p.Name, p.Author, p.Description, p.Icon, p.IconURL, p.Details = m.Name, m.Author, m.Description, m.Icon, m.IconURL, m.Details
 	a := m.Access
-	p.Access, p.DownloadTypes = &a, m.DownloadTypes
+	p.Access, p.DownloadTypes, p.Resources = &a, m.DownloadTypes, m.Resources
 }
 
 // Overview is the answer of the plugin list route.
@@ -575,9 +579,6 @@ func (e *Engine) install(ctx context.Context, id string, ap *ApproveInput) (*Ins
 	if held, err := e.holdUpdate(id, acc, manRaw); held {
 		return nil, err // the running version keeps running until the owner approves
 	}
-	if err := e.stopProc(id); err != nil {
-		return nil, fmt.Errorf("stopping plugin: %w", err)
-	}
 	fresh, err := e.keepApproval(id)
 	if err != nil {
 		return nil, err
@@ -585,12 +586,16 @@ func (e *Engine) install(ctx context.Context, id string, ap *ApproveInput) (*Ins
 	if err := e.store.Install(acc); err != nil {
 		return nil, err
 	}
+	e.saveManifest(id, manRaw)
+	// Only now: a failed install leaves the old version running, from its own copy.
+	if err := e.stopProc(id); err != nil {
+		return nil, fmt.Errorf("stopping plugin: %w", err)
+	}
 	_ = e.store.SetPending(id, nil)
 	_ = os.RemoveAll(e.store.pendingDir(id))
 	if err := e.store.SetKey(id, keyHex(key)); err != nil {
 		return nil, err
 	}
-	e.saveManifest(id, manRaw)
 	e.saveThemes(ctx, id, acc.Manifest, func(rel string) ([]byte, error) { return e.fetch(ctx, base+rel) })
 	if fresh {
 		if err := e.firstApproval(id, ap); err != nil {

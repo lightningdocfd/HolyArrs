@@ -32,7 +32,7 @@
 	let busy = $state(false);
 	// What was loaded or last saved, so Save turns red only once something changed, as on the pages with a save bar.
 	let saved = $state('');
-	// The owner's caps for this plugin; an empty box keeps what it asks for.
+	// The owner's caps for this plugin; an empty box keeps what it asks for, shown in grey as far as the server has it.
 	const limitKeys = [['memory_mib', 'plugins.limitMemory'], ['cpus', 'plugins.limitCpus'], ['processes', 'plugins.limitProcesses'], ['open_files', 'plugins.limitOpenFiles']] as const;
 	let limits = $state<Record<string, string>>({});
 	// The Library's folders are the ones worth offering; if the list cannot be read, every box stays free text.
@@ -169,7 +169,7 @@
 			{#each limitKeys as [k, label] (k)}
 				<label class="row lim">
 					<span class="small lab">{t(label)}</span>
-					<input class="input" type="number" inputmode="numeric" min="1" dir="ltr" bind:value={limits[k]} data-testid={`plugin-limit-${k}`} />
+					<input class="input" type="number" inputmode="numeric" min="1" dir="ltr" placeholder={String(p.default_limits?.[k] ?? '')} bind:value={limits[k]} data-testid={`plugin-limit-${k}`} />
 				</label>
 			{/each}
 			{#if p.installed}

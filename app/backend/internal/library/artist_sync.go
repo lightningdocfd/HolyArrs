@@ -4,7 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/HolyArrs/holyarrs/app/backend/internal/mediafiles"
@@ -75,9 +77,15 @@ func syncAlbumsTx(ctx context.Context, tx *sql.Tx, t mediafiles.Title, a metadat
 			if e.DroppedAt == nil && EqStr(e.ReleaseType, str(typ)) && slices.Equal(e.SecondaryTypes, sec) {
 				continue
 			}
+			back := e.DroppedAt != nil && e.Included
 			e.DroppedAt, e.ReleaseType, e.SecondaryTypes = nil, str(typ), sec
 			if err := database.Update(tx, "parts", e, by); err != nil {
 				return out, err
+			}
+			if back {
+				if err := restoreTracksTx(ctx, tx, e.ID, now, by); err != nil {
+					return out, err
+				}
 			}
 			out.AlbumsChanged++
 		}
@@ -98,6 +106,11 @@ func syncAlbumsTx(ctx context.Context, tx *sql.Tx, t mediafiles.Title, a metadat
 				p.KeepUpToDate = included && newAlbumKeep(t, date)
 				if _, err := tx.Exec("UPDATE items SET keep_up_to_date = ? WHERE part_id = ? AND kind = 'track'", p.KeepUpToDate, p.ID); err != nil {
 					return out, err
+				}
+				if included {
+					if err := restoreTracksTx(ctx, tx, p.ID, now, by); err != nil {
+						return out, err
+					}
 				}
 			}
 			p.Name, p.ReleaseType, p.SecondaryTypes, p.ReleaseDate, p.Disambiguation, p.DroppedAt, p.Included = al.Name, str(typ), sec, date, str(al.Disambiguation), nil, included
@@ -409,6 +422,36 @@ func keptEditionsTx(tx *sql.Tx, p mediafiles.Part) (map[string]bool, error) {
 	return out, rows.Err()
 }
 
+// restoreTracksTx clears the flags that leaving a release out set, when it
+// is included again, so its Files count at once, before a refresh has read
+// its Pressings. Only the chosen Pressing's tracks come back: a track an
+// edition switch dropped stays dropped. With no chosen Pressing to tell them
+// apart, every held track comes back.
+func restoreTracksTx(ctx context.Context, tx *sql.Tx, partID int64, now time.Time, by domain.Actor) error {
+	items, err := albumTrackRows(ctx, tx, partID)
+	if err != nil {
+		return err
+	}
+	chosen, err := database.Select[domain.AlbumPressing](ctx, tx, "pressings", "part_id = ? AND chosen = 1", partID)
+	if err != nil {
+		return err
+	}
+	var claimed map[int64]bool
+	if len(chosen) > 0 && len(chosen[0].Tracks) > 0 {
+		claimed = matchTracks(items, chosen[0].Tracks).claimed
+	}
+	for _, it := range items {
+		if it.DroppedAt == nil || claimed != nil && !claimed[it.ID] {
+			continue
+		}
+		if _, err := tx.Exec("UPDATE items SET dropped_at = NULL, updated_at = ?, updated_by = ? WHERE id = ?",
+			database.FormatTime(now), ActorText(by), it.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // syncTracksTx makes an album's track rows the tracks given (the chosen
 // Pressing's). Rows match by track id, recording id, title or number (see
 // matchTracks), so their Slots and Files stay; tracks no longer there are
@@ -494,4 +537,26 @@ func musicRulesTx(tx *sql.Tx, id int64) bool {
 		return false
 	}
 	return mediafiles.IsMusicRules(pr.Body)
+}
+
+// pressingLabel names a Pressing for people: "First Light (2020, XW, Digital Media, 2 tracks)".
+func pressingLabel(p domain.AlbumPressing) string {
+	parts := []string{}
+	if p.Date != "" {
+		parts = append(parts, p.Date[:min(4, len(p.Date))])
+	}
+	if p.Country != "" {
+		parts = append(parts, p.Country)
+	}
+	formats := []string{}
+	for _, f := range p.Formats {
+		if f != "" && !slices.Contains(formats, f) {
+			formats = append(formats, f)
+		}
+	}
+	if len(formats) > 0 {
+		parts = append(parts, strings.Join(formats, ", "))
+	}
+	parts = append(parts, fmt.Sprintf("%d tracks", p.TrackCount))
+	return p.Name + " (" + strings.Join(parts, ", ") + ")"
 }

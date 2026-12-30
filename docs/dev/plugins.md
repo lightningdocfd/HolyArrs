@@ -32,6 +32,7 @@ Each published version has a `manifest.json`. The release tools build it from `h
 | `support_email`, `support_url` | How people reach the author for help. A listed plugin needs at least one; the URL must be https. The Plugins page shows them under Contact |
 | `size` | Size of the plugin file in bytes for that CPU type. Added by the release tools |
 | `download_types` | Optional. Download types the plugin brings itself, beyond torrent and usenet, such as `["soulseek"]`. Up to 4, each 2 to 31 lowercase letters, digits and dashes, starting with a letter. See [Own download types](#own-download-types) |
+| `resources` | Optional. Limits of its own, where the usual ones in [The sandbox](#the-sandbox) do not fit, for example `{"memory_mib": 1024}`. Whole numbers: `memory_mib` 64 to 65536, `cpus` 1 to 64, `processes` 16 to 4096, `open_files` 64 to 65536. Needs `min_app_version` 1.4.25 or newer to be published: older apps turn the plugin off when it asks for more than the server has. The app lists these under Can access before the plugin is installed. Installing approves them, and an update that raises a limit above both the usual one and the approved one waits for the owner. A plugin that asks for more memory, CPUs or open files than the server has gets what the server has |
 | `themes` | Optional, HolyArrs 1.4.0 or newer. Theme files the plugin brings, such as `["themes/sunset.json"]`. See [Themes](#themes) |
 
 The Plugins page shows these lists to the owner before install. Installing approves the websites and events; each folder gets a real folder only once the owner picks one. An update that asks for more (a new website, event or folder, or `read_write` where `read` was approved) is installed but held until the owner approves it. An update that asks for less starts at once.
@@ -606,7 +607,7 @@ button { background: var(--ha-accent-fill, #d42d24); color: var(--ha-on-accent, 
 
 ## The sandbox
 
-Plugins run only when HolyArrs runs on Linux, which includes the Docker image. Each running plugin gets:
+Plugins run only when HolyArrs runs on Linux, which includes the Docker image. Each running plugin gets these, unless its `resources` or the owner sets other limits:
 
 - Memory: up to 512 MB.
 - Processor: up to 1 CPU core.

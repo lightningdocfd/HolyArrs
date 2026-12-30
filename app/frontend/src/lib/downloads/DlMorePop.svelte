@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '#lib/core/i18n/i18n.svelte.ts';
 	import Popover from '#lib/ui/Popover.svelte';
+	import { protocolWord } from '../core/format.ts';
 	import { freeSize, size as bytes } from './size.ts';
 	import { CONN_HINT, CONN_WORD } from './pane-facts.ts';
 	import type { Downloaders } from './clients.svelte.ts';
@@ -23,7 +24,7 @@
 				<div class="mch">
 					<i class="dot {tone}" role="img" aria-label={hint} title={hint}></i>
 					<b class="cname">{c.name}</b>
-					<span class="kind">{usenet ? 'Usenet' : 'Torrent'}</span>
+					<span class="kind">{protocolWord(c.protocol ?? '')}</span>
 					{#if c.error}<button type="button" class="xbn quiet retry" onclick={() => void dls.read()} data-testid="sb-retry">{t('health.sections.tryAgain')}</button>{/if}
 				</div>
 				{#if word && !c.error}<p class="cstate" data-testid="sb-connection">{word}</p>{/if}

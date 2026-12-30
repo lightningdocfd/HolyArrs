@@ -13,8 +13,8 @@
 	import type { MenuItem } from '#lib/ui/Menu.svelte';
 	import { densityLabels, loadDensity, loadPosterSize, posterLabels, saveDensity, savePosterSize, type Density, type PosterSize } from '#lib/ui/library-art.ts';
 	import { DlFind } from '#lib/downloads/index.ts';
-	import { ImportList, ImportToolbar, adoptInParts, askThrough, canAdopt, cutFromJobs, cutKeyOf, cutsGone, findCut, findKept, holdWhile, importKey, itemsAreFiles, foldersThenNotes, jobForgotten, notesThenLocks, scansGone, staleCuts, keepAsking, partEnd, lookFail, quiet, scanEnd, scanFromFirstLeft, throughNow, type Cut, type PartResult, LibraryToolPage, PosterLightbox, TidyFolders, choices, fileName, findFolders, finished, followJob, throughJobs, scanCount, waitOf, lookupIdHint, lookupMatches, matchKey, canCopy, canTick, pickedOf, readImportView, showIdOf, sortFolders, startPicks, statusCounts, statusLabel, tickCounts, type AdoptCandidate, type AdoptPlan, type AdoptResult, type ImportFilter, type ImportView, type JobView, type Named, type TidyResult } from '#lib/mediafiles/index.ts';
-	import { onDestroy, onMount } from 'svelte';
+	import { ImportList, ImportProgress, ImportToolbar, adoptInParts, askThrough, canAdopt, cutFromJobs, cutKeyOf, cutsGone, findCut, findKept, holdWhile, importKey, itemsAreFiles, foldersThenNotes, jobForgotten, notesThenLocks, scansGone, staleCuts, keepAsking, partEnd, lookFail, quiet, scanEnd, scanFromFirstLeft, throughNow, type Cut, type PartResult, LibraryToolPage, PosterLightbox, TidyFolders, choices, fileName, findFolders, finished, followJob, throughJobs, scanCount, waitOf, lookupIdHint, lookupMatches, matchKey, canCopy, canTick, pickedOf, readImportView, showIdOf, sortFolders, startPicks, statusCounts, statusLabel, tickCounts, type AdoptCandidate, type AdoptPlan, type AdoptResult, type ImportFilter, type ImportView, type JobView, type Named, type TidyResult } from '#lib/mediafiles/index.ts';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import { to } from '#lib/core/paths.ts';
 	import { ApiError, api, message } from '#lib/core/api.ts';
@@ -517,6 +517,7 @@
 			retryFrom = scanFromFirstLeft(order, results, scanFrom);
 			restFrom = plan?.more ? (plan.next ?? '') : '';
 			plan = null;
+			void showDone();
 		} catch (e) {
 			error = message(e);
 		} finally {
@@ -526,6 +527,14 @@
 			job = null;
 			sent = null;
 		}
+	}
+
+	// The long folder list is gone: whoever was down in it is taken to what came of it. The cursor follows only when the Adopt button dropped it.
+	async function showDone() {
+		await tick();
+		const h = document.getElementById('h-done');
+		h?.scrollIntoView({ block: 'start' });
+		if (document.activeElement === document.body) h?.focus({ preventScroll: true });
 	}
 
 	// Scanning the rest clears the ticks here: ask first when some are ticked.
@@ -539,6 +548,7 @@
 
 <svelte:head><title>{t('library.import.title')} · HolyArrs</title></svelte:head>
 
+{#snippet problem()}{#if error}<p class="form-error" role="alert">{error}</p>{/if}{/snippet}
 <LibraryToolPage title={t('library.import.title')}>
 
 <p class="tp-msg good" data-testid="nothing-moved">
@@ -568,27 +578,21 @@
 			{@const cutFlat = !!folders.find((f) => f.id === cut?.lf)?.flat}
 			<p class="notice bad" role="status" data-testid="adopt-cut">{t(importKey(cut.key, cutFlat), { done: cut.done.toLocaleString(appLocale()), total: cut.total.toLocaleString(appLocale()) })}</p>
 		{/if}
-		{#if sent}
-			{@const through = throughNow(sent, scanCount(job?.ProgressNote))}
-			<div aria-live="polite" data-testid="adopt-progress">
-				<div class="bar"><ProgressBar value={sent.total ? (through / sent.total) * 100 : 0} label={t('library.import.progress')} /></div>
-				<p class="xs muted">{t('library.import.adoptCount', { done: through.toLocaleString(appLocale()), total: sent.total.toLocaleString(appLocale()) })} {t(handed ? 'library.import.closeOk' : 'library.import.keepOpen')}</p>
-				{#if waiting}<p class="xs muted" role="status" data-testid="adopt-waiting">{t('library.import.waiting', { left: waiting.left.toLocaleString(appLocale()), min: waiting.min.toLocaleString(appLocale()) })}</p>{/if}
-			</div>
-		{:else if running}
+		{#if running && !sent}
 			<div aria-live="polite">
 				<div class="bar"><ProgressBar value={(job?.Progress ?? 0) * 100} label={t('library.import.progress')} /></div>
 				<p class="xs muted">{scanned ? t(importKey('readCount', flat), { done: scanned.done.toLocaleString(appLocale()), total: scanned.total.toLocaleString(appLocale()) }) : job?.ProgressNote || (scanning ? t('library.import.reading', { word: w }) : t('library.import.adopting'))}</p>
 			</div>
 		{/if}
-		{#if silent}<p class="xs bad-text" role="status" data-testid="not-answering">{t('library.import.stillTrying')}</p>{/if}
-		{#if error}<p class="form-error" role="alert">{error}</p>{/if}
+		{#if silent && !sent}<p class="xs bad-text" role="status" data-testid="not-answering">{t('library.import.stillTrying')}</p>{/if}
+		{#if !plan && !results}{@render problem()}{/if}
 		<p class="xs muted"><Words key="library.import.noMatchFiles" links={{ a: to('/library/import-files') }} /></p>
 	</section>
 
 	{#if results}
 		<section class="tp-sheet tp-pad" aria-labelledby="h-done" data-testid="adopt-results">
-			<h2 id="h-done" class="h2">{t('library.import.done')}</h2>
+			<h2 id="h-done" class="h2" tabindex="-1">{t('library.import.done')}</h2>
+			{@render problem()}
 			<p class="small">{t(okCount === 1 ? 'library.import.nowOne' : 'library.import.nowMany', { n: okCount.toLocaleString(appLocale()), word: w, words: ws })}</p>
 			{#if results.length > okCount + unknownCount + extraCount}<p class="small bad-text" data-testid="adopt-not-count">{t('library.import.notCount', { n: (results.length - okCount - unknownCount - extraCount).toLocaleString(appLocale()) })}</p>{/if}
 			{#if extraCount}<p class="small" data-testid="adopt-extra-count">{t('library.import.extraCount', { n: extraCount.toLocaleString(appLocale()) })}</p>{/if}
@@ -679,10 +683,12 @@
 					{t(picks.length === 1 ? 'library.import.adoptOne' : 'library.import.adoptMany', { n: picks.length.toLocaleString(appLocale()), word: w, words: ws })}
 				</Button>
 			</div>
+			{@render problem()}
 		</section>
 	{/if}
 {/if}
 </PageLoader>
+{#if sent}<ImportProgress done={throughNow(sent, scanCount(job?.ProgressNote))} total={sent.total} {handed} {waiting} {silent} />{/if}
 </LibraryToolPage>
 
 {#if lookFolder}
@@ -733,10 +739,7 @@
 		margin-bottom: 0;
 	}
 	.follow-all { margin-inline-end: auto; }
-	.bar {
-		width: 100%;
-		margin-top: var(--s-4);
-	}
+	.bar { width: 100%; margin-top: var(--s-4); }
 	/* The toolbar and the folders sit a step under the intro, as on the Library page. */
 	.checkbar { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin-top: 14px; }
 	.checkbar.held { opacity: 0.6; }

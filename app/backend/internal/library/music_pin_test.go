@@ -69,6 +69,9 @@ func TestT10PinAlbumsSummaryGolden(t *testing.T) {
 	}
 	var tracks, inLib, better, notOut, missing int
 	for _, a := range got {
+		if !a.Included || a.Dropped {
+			continue
+		}
 		tracks += a.Tracks
 		inLib += a.InLibrary
 		better += a.BetterWanted

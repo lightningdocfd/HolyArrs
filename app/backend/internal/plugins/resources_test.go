@@ -48,34 +48,48 @@ func TestManifestResources(t *testing.T) {
 func TestLimitsFor(t *testing.T) {
 	host := hostTotals{MemoryMiB: 8192, CPUs: 4}
 	for _, c := range []struct {
-		name    string
-		asked   *Resources
-		owner   *Resources
-		want    Limits
-		refused bool
+		name  string
+		asked *Resources
+		owner *Resources
+		host  hostTotals
+		want  Limits
 	}{
-		{"defaults", nil, nil, Limits{MemoryMax: 512 << 20, CPUs: 1, Processes: 256, OpenFiles: 1024}, false},
-		{"asked", &Resources{MemoryMiB: 2048, CPUs: 2}, nil, Limits{MemoryMax: 2048 << 20, CPUs: 2, Processes: 256, OpenFiles: 1024}, false},
-		{"owner wins", &Resources{MemoryMiB: 2048, CPUs: 2}, &Resources{MemoryMiB: 1024, Processes: 64}, Limits{MemoryMax: 1024 << 20, CPUs: 2, Processes: 64, OpenFiles: 1024}, false},
-		{"owner raises", nil, &Resources{CPUs: 3}, Limits{MemoryMax: 512 << 20, CPUs: 3, Processes: 256, OpenFiles: 1024}, false},
-		{"above memory", &Resources{MemoryMiB: 16384}, nil, Limits{}, true},
-		{"above cpus", &Resources{CPUs: 8}, nil, Limits{}, true},
-		{"owner above", nil, &Resources{MemoryMiB: 9000}, Limits{}, true},
+		{"defaults", nil, nil, host, Limits{MemoryMax: 512 << 20, CPUs: 1, Processes: 256, OpenFiles: 1024}},
+		{"asked", &Resources{MemoryMiB: 2048, CPUs: 2}, nil, host, Limits{MemoryMax: 2048 << 20, CPUs: 2, Processes: 256, OpenFiles: 1024}},
+		{"owner wins", &Resources{MemoryMiB: 2048, CPUs: 2}, &Resources{MemoryMiB: 1024, Processes: 64}, host, Limits{MemoryMax: 1024 << 20, CPUs: 2, Processes: 64, OpenFiles: 1024}},
+		{"owner raises", nil, &Resources{CPUs: 3}, host, Limits{MemoryMax: 512 << 20, CPUs: 3, Processes: 256, OpenFiles: 1024}},
+		{"asked above memory", &Resources{MemoryMiB: 16384}, nil, host, Limits{MemoryMax: 8192 << 20, CPUs: 1, Processes: 256, OpenFiles: 1024}},
+		{"asked above cpus", &Resources{CPUs: 8}, nil, host, Limits{MemoryMax: 512 << 20, CPUs: 4, Processes: 256, OpenFiles: 1024}},
+		{"owner below a lowered ask", &Resources{MemoryMiB: 16384, CPUs: 8}, &Resources{CPUs: 2}, host, Limits{MemoryMax: 8192 << 20, CPUs: 2, Processes: 256, OpenFiles: 1024}},
+		{"owner saved on a bigger server", nil, &Resources{MemoryMiB: 9000, CPUs: 6}, host, Limits{MemoryMax: 8192 << 20, CPUs: 4, Processes: 256, OpenFiles: 1024}},
+		{"server below the defaults", nil, nil, hostTotals{MemoryMiB: 480, CPUs: 1}, Limits{MemoryMax: 480 << 20, CPUs: 1, Processes: 256, OpenFiles: 1024}},
+		{"above open files", &Resources{OpenFiles: 65536}, nil, hostTotals{OpenFiles: 4096}, Limits{MemoryMax: 512 << 20, CPUs: 1, Processes: 256, OpenFiles: 4096}},
+		{"unknown totals", &Resources{MemoryMiB: 65536, CPUs: 64}, nil, hostTotals{}, Limits{MemoryMax: 65536 << 20, CPUs: 64, Processes: 256, OpenFiles: 1024}},
 	} {
-		got, err := limitsFor(c.asked, c.owner, host)
-		if c.refused {
-			if !errors.Is(err, ErrResources) {
-				t.Errorf("%s: err %v, want refused", c.name, err)
-			}
-			continue
-		}
-		if err != nil || got != c.want {
-			t.Errorf("%s: %+v %v, want %+v", c.name, got, err, c.want)
+		if got := limitsFor(c.asked, c.owner, c.host); got != c.want {
+			t.Errorf("%s: %+v, want %+v", c.name, got, c.want)
 		}
 	}
-	// Unknown totals (not Linux) skip the ceiling.
-	if _, err := limitsFor(&Resources{MemoryMiB: 65536}, nil, hostTotals{}); err != nil {
-		t.Errorf("unknown totals: %v", err)
+}
+
+func TestCheckOwnerLimits(t *testing.T) {
+	host := hostTotals{MemoryMiB: 8192, CPUs: 4}
+	for _, c := range []struct {
+		name string
+		r    *Resources
+		host hostTotals
+		ok   bool
+	}{
+		{"none sent", nil, host, true},
+		{"none", &Resources{}, host, true},
+		{"all of it", &Resources{MemoryMiB: 8192, CPUs: 4}, host, true},
+		{"above memory", &Resources{MemoryMiB: 8193}, host, false},
+		{"above cpus", &Resources{CPUs: 5}, host, false},
+		{"unknown totals", &Resources{MemoryMiB: 65536, CPUs: 64}, hostTotals{}, true},
+	} {
+		if err := checkOwnerLimits(c.r, c.host); (err == nil) != c.ok || (err != nil && !errors.Is(err, ErrResources)) {
+			t.Errorf("%s: %v, want ok %v", c.name, err, c.ok)
+		}
 	}
 }
 

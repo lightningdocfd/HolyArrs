@@ -22,6 +22,7 @@ export { default as MusicTileGrid } from './MusicTileGrid.svelte';
 export { default as MusicTrendingRows } from './MusicTrendingRows.svelte';
 export { default as UnmatchedMusicNote } from './UnmatchedMusicNote.svelte';
 export { extraKinds } from './labels.ts';
+export { listedTracks } from './labels.ts';
 export { fetchMusicExplore } from './music-trending.ts';
 export { fetchMusicGenre } from './music-trending.ts';
 export { forgetMusicPrefetch } from './music-prefetch.ts';

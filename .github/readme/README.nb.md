@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: serier blandes ikke lenger sammen med andre serier.** Et kopiert ID-nummer låner ikke lenger navnet til en annen serie, sesongpakker som E01-E16 teller hver episode, og en nedlasting som venter, sier hvorfor. [Se hva som er nytt](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: store biblioteker søker og åpner mye raskere.** Filmsøk, serie- og artistsøk og Utforsk får deg ikke lenger til å vente, og eieren kan legge til en persons e-post. [Se hva som er nytt](https://holyarrs.com/whats-new/)
 
 > Hver eneste plakat, trailer og vurdering i HolyArrs kommer fra en server jeg drifter og betaler for selv, slik at det forblir gratis for alle. Hvis HolyArrs har gjort filmkvelden din litt bedre, holder en sponsor lyset på for oss alle 💛
 >

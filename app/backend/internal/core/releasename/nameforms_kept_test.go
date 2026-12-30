@@ -47,7 +47,7 @@ func TestNameFormsKeptConcurrentAndCapped(t *testing.T) {
 	formsMu.RLock()
 	n := len(formsKept)
 	formsMu.RUnlock()
-	if n > 50_000 {
-		t.Fatalf("kept %d names, cap is 50000", n)
+	if n > 200_000 {
+		t.Fatalf("kept %d names, cap is 200000", n)
 	}
 }

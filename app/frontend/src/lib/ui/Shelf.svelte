@@ -20,6 +20,7 @@
 		anchor,
 		onseeall,
 		tools,
+		listKey = '',
 		items,
 		card,
 		key: keyOf = (_it: T, i: number) => i,
@@ -39,6 +40,8 @@
 		anchor?: string;
 		onseeall?: () => void;
 		tools?: Snippet;
+		/** A new value draws a fresh card row, scrolled to its start; the header and tools stay. */
+		listKey?: string;
 		items?: readonly T[];
 		card?: Snippet<[T, number]>;
 		key?: (it: T, i: number) => string | number;
@@ -71,6 +74,11 @@
 
 	const shown = $derived(items ? (items.length > limit ? items.slice(0, limit) : items) : []);
 	const more = $derived(!!items && items.length > limit);
+
+	$effect.pre(() => {
+		void listKey;
+		limit = ROW_FIRST;
+	});
 
 	$effect(() => {
 		if (!defer) mounted = true;
@@ -142,6 +150,7 @@
 	{#if !mounted || (waiting && !items?.length)}
 		<div class="sk {placeholder}" class:one={lines === 1} aria-hidden="true"></div>
 	{:else}
+	{#key listKey}
 	<div class="wrap" class:whole class:few={whole && centerFew && few} style={whole && per ? `--per: ${per}` : undefined}>
 		{#if whole}<span class="probe" bind:this={probe} aria-hidden="true"></span>{/if}
 		<div class="row" use:dragScroll use:rove bind:this={scroller} onscroll={measure} role="group" aria-labelledby="{id}-t">
@@ -150,6 +159,7 @@
 		<span class="arrow left" class:hide={atStart}><IconButton icon="chevronLeft" label={t('ui.shelf.scrollBack', { title })} variant="tinted" size="lg" tabindex={-1} tooltip={false} onclick={() => page(-1)} /></span>
 		<span class="arrow right" class:hide={atEnd}><IconButton icon="chevronRight" label={t('ui.shelf.scrollForward', { title })} variant="tinted" size="lg" tabindex={-1} tooltip={false} onclick={() => page(1)} /></span>
 	</div>
+	{/key}
 	{/if}
 </section>
 

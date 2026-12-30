@@ -227,6 +227,10 @@ func (s *Service) RunNextStep(ctx context.Context, r *jobs.Run, titleID int64) e
 	return fmt.Errorf("unknown next step %q", kind)
 }
 
+// lookingSlotsSQL finds one title's looking Slots from its items, with the +
+// for the same reason as in gateSlotsSQL.
+const lookingSlotsSQL = "item_id IN (SELECT id FROM items WHERE title_id = ?) AND +state IN ('wanted', 'better_wanted') ORDER BY id"
+
 // searchTitle queues a search for each of the Title's Slots that is past its
 // gate and looking (wanted or better_wanted). Slots not out yet are skipped.
 func (s *Service) searchTitle(ctx context.Context, titleID int64, by domain.Actor) error {
@@ -238,7 +242,7 @@ func (s *Service) searchTitle(ctx context.Context, titleID int64, by domain.Acto
 		return nil // albums are searched from stage 3.3
 	}
 	slots, err := database.Select[mediafiles.Slot](ctx, s.Store.Read(), "slots",
-		"item_id IN (SELECT id FROM items WHERE title_id = ?) AND state IN ('wanted', 'better_wanted') ORDER BY id", titleID)
+		lookingSlotsSQL, titleID)
 	if err != nil {
 		return err
 	}

@@ -217,15 +217,19 @@ type WatchedPerson struct {
 	// Name is the account's name on the media server.
 	Name string `json:"name"`
 	// Linked says the account belongs to a person here (UserID, UserName).
-	Linked        bool    `json:"linked"`
-	UserID        *int64  `json:"user_id,omitempty"`
-	UserName      string  `json:"user_name,omitempty"`
+	Linked   bool   `json:"linked"`
+	UserID   *int64 `json:"user_id,omitempty"`
+	UserName string `json:"user_name,omitempty"`
+	// Avatar is the address of that person's picture here, or else of the
+	// account's own on the media server, which may turn out to have none.
+	Avatar        *string `json:"avatar,omitempty"`
 	Movies        int     `json:"movies"`
 	Shows         int     `json:"shows"`
 	Episodes      int     `json:"episodes"`
 	Plays         int     `json:"plays"`
 	LastWatchedAt *string `json:"last_watched_at,omitempty"`
 
+	server  int64
 	account string // the account's id on the server
 	// provider is the kind its links are kept under (see linkKind).
 	provider string
@@ -281,12 +285,11 @@ func watchedRows(ctx context.Context, q watchReader) (WatchedSummary, error) {
 	for rows.Next() {
 		var p WatchedPerson
 		var last sql.NullString
-		var server int64
 		var addr string
-		if err := rows.Scan(&server, &p.Server, &p.ServerKind, &addr, &p.account, &p.Name, &p.Movies, &p.Shows, &p.Episodes, &p.Plays, &last); err != nil {
+		if err := rows.Scan(&p.server, &p.Server, &p.ServerKind, &addr, &p.account, &p.Name, &p.Movies, &p.Shows, &p.Episodes, &p.Plays, &last); err != nil {
 			return out, err
 		}
-		p.Key = strconv.FormatInt(server, 10) + "/" + p.account
+		p.Key = strconv.FormatInt(p.server, 10) + "/" + p.account
 		p.provider = linkKind(domain.MediaServer{Kind: p.ServerKind, URL: addr})
 		if last.Valid {
 			p.LastWatchedAt = &last.String

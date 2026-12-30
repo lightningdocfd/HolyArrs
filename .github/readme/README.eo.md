@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsoroj"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: serioj ne plu estas miksataj kun aliaj serioj.** Kopiita ID-numero ne plu pruntas la nomon de alia serio, sezonaj pakoj kiel E01-E16 kalkulas ĉiun epizodon, kaj atendanta elŝuto diras, kial. [Vidu la novaĵojn](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: grandaj bibliotekoj serĉas kaj malfermiĝas multe pli rapide.** Serĉoj de filmoj, serĉoj de serioj kaj artistoj kaj Explore ne plu atendigas vin, kaj la posedanto povas aldoni la retpoŝtadreson de persono. [Vidu la novaĵojn](https://holyarrs.com/whats-new/)
 
 > Ĉiu afiŝo, filmanonco kaj takso en via HolyArrs venas el servilo, kiun mi mem prizorgas kaj pagas, por ke ĝi restu senpaga por ĉiuj. Se HolyArrs iom plibeligis vian filmvesperon, via sponsorado helpas, ke la lumoj ne estingiĝu por ni ĉiuj 💛
 >

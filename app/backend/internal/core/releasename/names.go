@@ -68,7 +68,7 @@ func NameForms(libName string) []string {
 		return f // no real name is this long; not kept
 	}
 	formsMu.Lock()
-	if len(formsKept) >= 50_000 { // about 5 MB; names of removed Titles go too, refilled on use
+	if len(formsKept) >= 200_000 { // at most about 45 MB, reached only by a very large library; names of removed Titles go too, refilled on use
 		clear(formsKept)
 	}
 	formsKept[libName] = f

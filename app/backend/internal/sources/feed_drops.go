@@ -85,21 +85,27 @@ func matchFeedItem(it Item, refs []mediafiles.TitleRef, hasShow, hasArtist bool)
 	return m
 }
 
+// titleRef turns one Title into the small record a feed or search is matched with.
+// A Title field added here goes into otherTitleRefRow too.
+func titleRef(title mediafiles.Title) mediafiles.TitleRef {
+	ref := mediafiles.TitleRef{ID: title.ID, Name: title.SearchName(), Aliases: title.SearchAliases(), Tags: title.Tags, SourceIDs: title.SourceIDs, Ended: title.Status == "ended"}
+	if title.Year != nil {
+		ref.Year = *title.Year
+	}
+	if title.OriginalLanguage != nil {
+		ref.OriginalLanguage = *title.OriginalLanguage
+	}
+	if title.Kind == "show" || title.Kind == "artist" {
+		ref.Kind = title.Kind
+	}
+	return ref
+}
+
 // titleRefs turns Titles into the small records a feed is matched with.
 func titleRefs(titles []mediafiles.Title) []mediafiles.TitleRef {
 	refs := make([]mediafiles.TitleRef, 0, len(titles))
 	for _, title := range titles {
-		ref := mediafiles.TitleRef{ID: title.ID, Name: title.SearchName(), Aliases: title.SearchAliases(), Tags: title.Tags, SourceIDs: title.SourceIDs, Ended: title.Status == "ended"}
-		if title.Year != nil {
-			ref.Year = *title.Year
-		}
-		if title.OriginalLanguage != nil {
-			ref.OriginalLanguage = *title.OriginalLanguage
-		}
-		if title.Kind == "show" || title.Kind == "artist" {
-			ref.Kind = title.Kind
-		}
-		refs = append(refs, ref)
+		refs = append(refs, titleRef(title))
 	}
 	return refs
 }

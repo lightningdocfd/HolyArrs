@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { DownloadRow } from '../core/types.ts';
-import { infoGroups, usenetGroups } from './pane-facts.ts';
+import { infoGroups, tabsOf, usenetGroups } from './pane-facts.ts';
 
 const row = { progress: 0.5, size: 1000, speed: 10, up_speed: 0, eta: 60, ratio: 0.2 } as unknown as DownloadRow;
+
+describe('tabsOf', () => {
+	it('shows Servers only for Usenet, and peers and trackers only for a torrent', () => {
+		const tabs = (protocol: string, downloader_kind = 'plugin') => tabsOf({ protocol, downloader_kind } as DownloadRow);
+		expect(tabs('torrent')).toEqual(['Info', 'Files', 'Peers', 'Trackers', 'Log']);
+		expect(tabs('usenet')).toEqual(['Info', 'Servers', 'Log']);
+		expect(tabs('', 'sabnzbd')).toEqual(['Info', 'Servers', 'Log']);
+		for (const p of ['soulseek', 'direct', 'constructor', '']) expect(tabs(p)).toEqual(['Info', 'Log']);
+	});
+});
 
 describe('infoGroups / usenetGroups', () => {
 	it('orders facts for downloading and seeding', () => {

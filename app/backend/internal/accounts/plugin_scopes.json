@@ -518,6 +518,7 @@
   "GET /api/v1/irc/networks/{id}/rules",
   "GET /api/v1/irc/networks/{id}/rules/{rule_id}",
   "GET /api/v1/irc/networks/{id}/status",
+  "GET /api/v1/library/stats/watched/{server}/{account}/picture",
   "GET /api/v1/logs/download",
   "GET /api/v1/mcp",
   "GET /api/v1/media-servers/playback-sources",

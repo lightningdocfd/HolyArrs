@@ -131,6 +131,29 @@ func TestLinuxSandboxStopKillsLeftChildren(t *testing.T) {
 	t.Error("child still running after Stop")
 }
 
+// A plugin that asks for more open files than the server allows still starts.
+func TestLinuxSandboxOpenFilesAboveTheServer(t *testing.T) {
+	if landlockABI() < 1 {
+		t.Skip("kernel has no Landlock; sandbox test skipped")
+	}
+	if os.Getenv("HOLYARRS_LOW_NOFILE") == "" { // the lowered limit needs a process of its own
+		c := exec.Command("sh", "-c", `ulimit -n 512 && exec "$0" -test.v -test.run "^TestLinuxSandboxOpenFilesAboveTheServer$"`, os.Args[0])
+		c.Env = append(os.Environ(), "HOLYARRS_LOW_NOFILE=1")
+		if out, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return
+	}
+	_, data, probe := probeDirs(t)
+	p, err := (ExecRunner{Sandbox: LinuxSandbox{}}).Start(context.Background(), Spec{Program: probe, Args: []string{"write", filepath.Join(data, "ok.txt")}, DataDir: data, Limits: startLimits("probe", &Resources{OpenFiles: 65536}, nil)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Wait(); err != nil {
+		t.Errorf("did not start: %v", err)
+	}
+}
+
 func requireCgroup(t *testing.T) {
 	t.Helper()
 	if landlockABI() < 1 {

@@ -305,6 +305,9 @@ type Linker struct {
 	// default tracks choice they were last checked for and when.
 	jellyTracked sync.Map
 
+	// pictures keeps where each server has its accounts' pictures.
+	pictures sync.Map
+
 	// watch keeps each server's movie and series lists for WatchLinks.
 	watch watchCache
 	// Favs says which arrived titles become Jellyfin or Emby favourites.

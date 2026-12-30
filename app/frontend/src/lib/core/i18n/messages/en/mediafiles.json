@@ -885,5 +885,7 @@
 	"mediafiles.trailer.present": "A trailer file is already there",
 	"mediafiles.trailer.none": "No trailer found for this title",
 	"mediafiles.trailer.failed": "Couldn't download it. Try again later.",
-	"mediafiles.trailer.couldNot": "Couldn't start the download"
+	"mediafiles.trailer.couldNot": "Couldn't start the download",
+	"mediafiles.save.failed": "Couldn't save the file",
+	"mediafiles.save.missing": "Couldn't save the file. It may have been moved or deleted, or its drive isn't connected."
 }

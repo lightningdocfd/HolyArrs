@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Luchd-taice"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: chan eil prògraman gam measgachadh le prògraman eile tuilleadh.** Cha toir àireamh ID air a copaigeadh ainm prògraim eile air iasad tuilleadh, cunntaidh pacaidean seusain mar E01-E16 a h-uile eapasod, agus innsidh luchdadh a-nuas a tha a’ feitheamh carson. [Faic na tha ùr](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: nì leabharlannan mòra lorg agus fosglaidh iad fada nas luaithe.** Cha toir lorg fhilmichean, lorg phrògraman is luchd-ciùil no Explore ort feitheamh tuilleadh, agus is urrainn dhan t-sealbhadair post-d neach a chur ris. [Faic na tha ùr](https://holyarrs.com/whats-new/)
 
 > Thig gach postair, trèilear is rangachadh san HolyArrs agad o fhrithealaiche a ruitheas mi is a phàigheas mi fhìn, gus am fuirich e an-asgaidh dhan a h-uile duine. Ma rinn HolyArrs oidhche nam filmichean beagan na b’ fheàrr dhut, cumaidh an taic agad an solas air dhuinn uile 💛
 >

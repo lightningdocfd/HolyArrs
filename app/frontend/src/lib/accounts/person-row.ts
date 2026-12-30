@@ -15,6 +15,7 @@ export interface User {
 	avatar?: string | null;
 	last_seen_at?: string;
 	max_rating?: string;
+	email?: string;
 	rating_country?: string;
 	off_reason?: string;
 	hidden_parts?: string[];

@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: sarjat eivät enää sekoitu muihin sarjoihin.** Kopioitu ID-numero ei enää lainaa toisen sarjan nimeä, E01-E16:n kaltaiset kausipaketit laskevat jokaisen jakson, ja odottava lataus kertoo syyn. [Katso mitä uutta](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: suuret kirjastot hakevat ja avautuvat paljon nopeammin.** Elokuvahaut, sarja- ja artistihaut sekä Explore eivät enää pane sinua odottamaan, ja omistaja voi lisätä henkilön sähköpostiosoitteen. [Katso mitä uutta](https://holyarrs.com/whats-new/)
 
 > Jokainen julisteesi, traileri ja arvosana HolyArrsissa tulee palvelimelta, jota ylläpidän ja maksan itse, jotta se pysyy kaikille ilmaisena. Jos HolyArrs paransi elokuvailtaasi edes vähän, sponsorointi pitää valot päällä meille kaikille 💛
 >

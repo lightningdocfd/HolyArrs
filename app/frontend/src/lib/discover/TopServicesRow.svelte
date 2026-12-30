@@ -64,6 +64,12 @@
 	const source = $derived(!row ? '' : genre ? t('discover.topServicesRow.popularInGenre', { genre: genre.name.toLowerCase(), name: row.name }) : serviceLabel(row));
 	const title = $derived(genre ? t('discover.topServicesRow.trendingGenre', { genre: genre.name.toLowerCase() }) : type === 'movies' ? t('discover.topServicesRow.trendingMovies') : type === 'shows' ? t('discover.topServicesRow.trendingShows') : t('discover.topServicesRow.trending'));
 
+	// A picked chip that was cut off at the edge comes fully into view, clear of the side margin.
+	let strip = $state<HTMLElement>();
+	$effect(() => {
+		if (picked !== null) strip?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+	});
+
 	let gone: AbortController | undefined;
 	async function load() {
 		gone?.abort();
@@ -125,7 +131,7 @@
 
 {#snippet tools()}
 	<div class="top-tools">
-		<div class="chips" role="group" aria-label={t('discover.topServicesRow.services')} use:edgeFade>
+		<div class="chips" bind:this={strip} role="group" aria-label={t('discover.topServicesRow.services')} use:edgeFade>
 			{#each chips as c (c.service)}
 				<Chip label={c.name} selected={row?.service === c.service} onclick={() => (picked = c.service)} />
 			{/each}
@@ -136,27 +142,25 @@
 <!-- With no list at all (a cold metadata server) the row is left out, never shown empty. -->
 {#if (loading && hold) || chips.length > 0}
 	<section class="top" data-testid="top-services-row" data-row="top_services">
-		<!-- A new list starts at rank 1, not where the last one was scrolled to. -->
-		{#key `${row?.service ?? ''}|${type}|${genre?.id ?? ''}`}
-			<!-- While loading, the source line and chips keep their space so nothing below moves. -->
-			<Shelf {title} subtitle={source || (loading ? ' ' : undefined)} {tools} href={seeAll} item={ranked ? 'calc(var(--explore-item, 180px) / 0.68)' : 'var(--explore-item, 180px)'} items={cards} waiting={loading} key={(c) => c.key} placeholder="poster">
-				{#snippet card(raw: Ranked)}
-					{@const c = owned ? { ...matchOwned(raw, owned), rank: raw.rank } : raw}
-					{@const mark = ownedMark(c, owned ? ownedTitle(c, owned) : undefined, who)}
-					{@const preview = c.ref?.startsWith('tmdb:') && (c.kind === 'movie' || c.kind === 'show') ? { kind: c.kind, tmdb: c.ref.slice(5), year: c.year, titleId: c.titleId } : undefined}
-					{#snippet cardAsk()}{@render ask?.(c)}{/snippet}
-					{#if ranked}
-						<div class="ranked">
-							<span class="rank" class:two={c.rank > 9} aria-hidden="true">{c.rank}</span>
-							<div class="pc"><PosterCard title={c.name} href={href(c)} image={c.image ?? c.art?.art ?? null} kind={c.kind} owned={mark} fresh={c.fresh} {preview} action={ask ? cardAsk : undefined} actionOnHover followTmdb={followsByTmdb(c)} /></div>
-							<span class="sr">{t('discover.topServicesRow.number', { rank: c.rank })}</span>
-						</div>
-					{:else}
-						<PosterCard title={c.name} href={href(c)} image={c.image ?? c.art?.art ?? null} kind={c.kind} owned={mark} fresh={c.fresh} {preview} action={ask ? cardAsk : undefined} actionOnHover followTmdb={followsByTmdb(c)} />
-					{/if}
-				{/snippet}
-			</Shelf>
-		{/key}
+		<!-- A new list starts at rank 1; only the cards are redrawn, so the chips keep their scroll. -->
+		<!-- While loading, the source line and chips keep their space so nothing below moves. -->
+		<Shelf {title} subtitle={source || (loading ? ' ' : undefined)} {tools} listKey={`${row?.service ?? ''}|${type}|${genre?.id ?? ''}`} href={seeAll} item={ranked ? 'calc(var(--explore-item, 180px) / 0.68)' : 'var(--explore-item, 180px)'} items={cards} waiting={loading} key={(c) => c.key} placeholder="poster">
+			{#snippet card(raw: Ranked)}
+				{@const c = owned ? { ...matchOwned(raw, owned), rank: raw.rank } : raw}
+				{@const mark = ownedMark(c, owned ? ownedTitle(c, owned) : undefined, who)}
+				{@const preview = c.ref?.startsWith('tmdb:') && (c.kind === 'movie' || c.kind === 'show') ? { kind: c.kind, tmdb: c.ref.slice(5), year: c.year, titleId: c.titleId } : undefined}
+				{#snippet cardAsk()}{@render ask?.(c)}{/snippet}
+				{#if ranked}
+					<div class="ranked">
+						<span class="rank" class:two={c.rank > 9} aria-hidden="true">{c.rank}</span>
+						<div class="pc"><PosterCard title={c.name} href={href(c)} image={c.image ?? c.art?.art ?? null} kind={c.kind} owned={mark} fresh={c.fresh} {preview} action={ask ? cardAsk : undefined} actionOnHover followTmdb={followsByTmdb(c)} /></div>
+						<span class="sr">{t('discover.topServicesRow.number', { rank: c.rank })}</span>
+					</div>
+				{:else}
+					<PosterCard title={c.name} href={href(c)} image={c.image ?? c.art?.art ?? null} kind={c.kind} owned={mark} fresh={c.fresh} {preview} action={ask ? cardAsk : undefined} actionOnHover followTmdb={followsByTmdb(c)} />
+				{/if}
+			{/snippet}
+		</Shelf>
 	</section>
 {/if}
 
@@ -164,7 +168,7 @@
 	.top { position: relative; }
 	.top-tools { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 	.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter); }
-	.chips { min-height: 36px; }
+	.chips { min-height: 36px; scroll-padding-inline: var(--gutter); }
 	@media (pointer: coarse) { .chips { min-height: 48px; } }
 	.chips::-webkit-scrollbar { display: none; }
 	.chips :global(.ui-chip) { flex: none; }

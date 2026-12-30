@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Borge"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: programme word nie meer met ander programme verwar nie.** 'n Gekopieerde ID-nommer leen nie meer 'n ander program se naam nie, seisoenpakke soos E01-E16 tel elke episode, en 'n wagtende aflaai sê hoekom. [Kyk wat is nuut](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: groot biblioteke soek en open baie vinniger.** Fliekse soektogte, soektogte na programme en kunstenaars en Verken laat jou nie meer wag nie, en die eienaar kan 'n persoon se e-pos byvoeg. [Kyk wat is nuut](https://holyarrs.com/whats-new/)
 
 > Elke plakkaat, voorskou en telling in jou HolyArrs kom van 'n bediener wat ek self bestuur en self voor betaal, sodat dit vir almal gratis bly. As HolyArrs fliekaand 'n bietjie beter gemaak het, hou 'n borg die ligte aan vir ons almal 💛
 >

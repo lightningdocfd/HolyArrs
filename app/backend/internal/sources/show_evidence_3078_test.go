@@ -51,7 +51,7 @@ func doubtOf(t *testing.T, sr *Searcher, set showSet, it found) string {
 		t.Fatal(err)
 	}
 	for _, r := range vs[0].Reasons {
-		if r.Effect == "fail" && (r.Rule == "namesake" || r.Rule == sourceIDRule) {
+		if r.Effect == "fail" && (r.Rule == "namesake" || r.Rule == unreadRule || r.Rule == sourceIDRule) {
 			return r.Detail
 		}
 	}

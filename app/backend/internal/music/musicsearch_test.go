@@ -255,3 +255,53 @@ func searchSource(t *testing.T, s *database.Store) {
 		t.Fatal(err)
 	}
 }
+
+// A whole-artist search by hand takes an album whose file is gone from disk,
+// but not one still there, nor a protected file.
+func TestArtistSearchTakesGoneFiles(t *testing.T) {
+	t.Parallel()
+	srv, s, lib, _ := musicSetup(t)
+	u := srv.URL + "/api/v1"
+	searchSource(t, s)
+	ctx := context.Background()
+	var added struct {
+		Title struct {
+			ID int64 `json:"id"`
+		} `json:"title"`
+	}
+	_ = json.Unmarshal(do(t, "POST", u+"/artists", `{"id":"mbid:`+apiArtist+`","albums":"latest"}`, 201), &added)
+	id := added.Title.ID
+	if _, err := lib.RefreshArtist(ctx, id, domain.System, nil); err != nil {
+		t.Fatal(err)
+	}
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if err := s.Write(ctx, func(tx *sql.Tx) error { _, err := tx.Exec(q, args...); return err }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mine := "SELECT s.id FROM slots s JOIN items i ON i.id = s.item_id WHERE i.title_id = ?"
+	exec(`INSERT INTO files (created_at, created_by, updated_at, updated_by, slot_ids, version_id, relative_path, size, added_at, origin, placed_by, state)
+		SELECT created_at, '{}', created_at, '{}', '[]', version_id, 'track' || id, 1, created_at, 'imported', 'copy', 'present' FROM slots WHERE id IN (`+mine+`)`, id)
+	exec("UPDATE slots SET state = 'in_library', file_id = (SELECT f.id FROM files f WHERE f.relative_path = 'track' || slots.id) WHERE id IN ("+mine+")", id)
+	albums := func() int {
+		t.Helper()
+		exec("UPDATE jobs SET state = 'done'")
+		var out struct {
+			JobIDs []int64 `json:"job_ids"`
+		}
+		_ = json.Unmarshal(do(t, "POST", fmt.Sprintf("%s/titles/%d/search", u, id), "", 202), &out)
+		return len(out.JobIDs)
+	}
+	if n := albums(); n != 0 {
+		t.Fatalf("every file there: %d albums searched", n)
+	}
+	exec("UPDATE files SET state = 'missing'")
+	if n := albums(); n != 1 {
+		t.Fatalf("files gone: %d albums searched, want the one kept up to date", n)
+	}
+	exec("UPDATE files SET protected = 1")
+	if n := albums(); n != 0 {
+		t.Fatalf("protected files gone: %d albums searched", n)
+	}
+}

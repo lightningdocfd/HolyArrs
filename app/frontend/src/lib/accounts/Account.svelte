@@ -206,7 +206,10 @@
 		tgBusy = true;
 		tgError = '';
 		try {
-			targets = await api.put('/my/alerts', targets);
+			// The email only when it was changed here: the owner may have typed one since this page was opened.
+			const { email, ...rest } = targets;
+			const was = savedTargets ? JSON.parse(savedTargets).email : '';
+			targets = await api.put('/my/alerts', email === was ? rest : targets);
 			savedTargets = JSON.stringify(targets);
 			toasts.push(t('accounts.account.alertsSaved'), 'ok');
 		} catch (err) {

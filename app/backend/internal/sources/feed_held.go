@@ -24,7 +24,7 @@ func (s *Searcher) freeFailedHeld(ctx context.Context, by domain.Actor, held map
 	for slotID, relID := range held {
 		for k := range cands {
 			lost := lostToLimit(vs[k])
-			if cands[k].relID != relID || vs[k].Passed && !lost {
+			if cands[k].relID != relID || vs[k].Passed && !lost || couldNotTell(vs[k]) {
 				continue
 			}
 			why := "Held Release no longer passes"
@@ -110,7 +110,11 @@ func (s *Searcher) grabHeld(ctx context.Context, by domain.Actor, jobID *int64, 
 
 		// The show's year or names changed during the wait, or the Release waited from before the year was checked.
 		// Or its torrent turned up under unrelated names.
-		if s.heldShowMiss(ctx, sl, rel) || s.heldFake(ctx, sl.ID, rel.ID) {
+		miss, unread := s.heldShowMiss(ctx, sl, rel)
+		if unread {
+			continue // it keeps waiting, and the next check asks again
+		}
+		if miss || s.heldFake(ctx, sl.ID, rel.ID) {
 			_ = s.Store.Write(ctx, func(tx *sql.Tx) error {
 				if err := passOverHeldReleaseTx(tx, rel.ID, by); err != nil {
 					return err

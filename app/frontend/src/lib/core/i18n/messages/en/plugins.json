@@ -111,6 +111,7 @@
 	"plugins.about.flaresolverr": "Gets Indexers past a site's bot check (Cloudflare, DDoS-Guard) with the FlareSolverr you run.",
 	"plugins.about.ha-sync": "Sends HolyArrs events, sensor counts, and upcoming releases to Home Assistant.",
 	"plugins.about.hymnarr": "Needs its own helper container. Downloads the music from your Spotify and YouTube links and keeps playlists in step.",
+	"plugins.about.integrity": "Finds damaged video files, can check downloads before import and helps you find a new copy.",
 	"plugins.about.jemplex": "Jemplex: Jellyfin, Emby and Plex in one now playing page, Tautulli style. Who's watching what, plus history and stats.",
 	"plugins.about.language-checker": "Turns down releases HolyArrs refuses for a missing audio language, so they are blocklisted for that movie or episode and searched again.",
 	"plugins.about.media-toolbox": "Transcode video, tidy audio and subtitles.",

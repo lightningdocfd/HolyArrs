@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Mpanohana"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: tsy mifangaro amin'ny andian-tantara hafa intsony ny andian-tantara.** Tsy mindrana ny anaran'ny andian-tantara hafa intsony ny laharana ID nadika, manisa ny fizarana tsirairay ny fonosana vanim-potoana toy ny E01-E16, ary milaza ny antony ny fisintonana miandry. [Jereo ny vaovao](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: haingana lavitra ny fikarohana sy ny fisokafan'ny tranomboky lehibe.** Tsy mampiandry anao intsony ny fikarohana sarimihetsika, andian-tantara sy mpanakanto ary ny Fitsidihana, ary afaka manampy ny mailaky ny olona iray ny tompony. [Jereo ny vaovao](https://holyarrs.com/whats-new/)
 
 > Avy amin'ny lohamilina ampandehaniko sy aloako ny afisy, santionany ary naoty rehetra ao amin'ny HolyArrs-nao, ka maimaim-poana ho an'ny rehetra foana izany. Raha nataon'ny HolyArrs nahafinaritra kokoa ny fotoana fijerenao sarimihetsika, dia ny mpanohana no mitazona azy handeha ho an'ny rehetra 💛
 >

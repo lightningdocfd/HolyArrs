@@ -13,6 +13,7 @@ import (
 // the watch history switch is the owner's and starts off.
 // route: GET /api/v1/library/stats
 // route: GET /api/v1/library/stats/watched
+// route: GET /api/v1/library/stats/watched/{server}/{account}/picture
 // route: POST /api/v1/library/stats/check
 // route: GET /api/v1/settings/watch-history
 // route: PUT /api/v1/settings/watch-history
@@ -39,6 +40,8 @@ func TestLibraryStatsAndWatchHistoryOverHTTP(t *testing.T) {
 	r.ana.call("POST", check, `{"file_ids":[1]}`, 403)
 	r.ana.call("GET", "/api/v1/library/stats", "", 403)
 	r.ana.call("GET", "/api/v1/library/stats/watched", "", 403)
+	r.ana.call("GET", "/api/v1/library/stats/watched/1/1/picture", "", 403)
+	r.owner.call("GET", "/api/v1/library/stats/watched/1/1/picture", "", 404)
 	r.ana.call("GET", "/api/v1/settings/watch-history", "", 403)
 	r.ana.call("PUT", "/api/v1/settings/watch-history", `{"enabled":true}`, 403)
 

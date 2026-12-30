@@ -116,7 +116,8 @@ export function albumStateOf(a: Pick<AlbumSummary, 'state' | 'release_date' | 'f
 /** Sums an artist up: "3 of 12 tracks in the Library · 9 missing". */
 export function artistProgress(a: ArtistInfo | undefined): string {
 	if (!a) return '';
-	if (!a.tracks) return t('music.ofAlbumsIncludedTracks', { included: a.included, albums: a.albums });
+	// With no release that counts, no tracks are on their way.
+	if (!a.tracks && a.included) return t('music.ofAlbumsIncludedTracks', { included: a.included, albums: a.albums });
 	const parts = [t('music.ofTracksInThe', { n: a.in_library, total: a.tracks })];
 	if (a.missing) parts.push(t('music.missing2', { n: a.missing }));
 	if (a.file_missing) parts.push(`${t('mediafiles.state.missingFile')}: ${a.file_missing}`);
@@ -184,9 +185,25 @@ export function discography<T extends Pick<AlbumSummary, 'type' | 'secondary_typ
 }
 
 // betterCopies counts the tracks the artist search would look for a better copy of:
-// below Good enough in an album that is included and kept up to date (the search skips the rest).
-export function betterCopies(albums: Pick<AlbumSummary, 'included' | 'keep_up_to_date' | 'better_wanted'>[]): number {
-	return albums.reduce((n, a) => n + (a.included && a.keep_up_to_date ? a.better_wanted : 0), 0);
+// below Good enough in an album that is counted and kept up to date (the search skips the rest).
+export function betterCopies(albums: Pick<AlbumSummary, 'included' | 'dropped' | 'keep_up_to_date' | 'better_wanted'>[]): number {
+	return countedAlbums(albums).reduce((n, a) => n + (a.keep_up_to_date ? a.better_wanted : 0), 0);
+}
+
+/** The tracks a release's row opens to. One that counts its tracks leaves out those its edition dropped, as its count does. */
+export function listedTracks<T extends { dropped?: boolean }>(album: Pick<AlbumSummary, 'included' | 'tracks'>, tracks: T[]): T[] {
+	return album.included && album.tracks ? tracks.filter((x) => !x.dropped) : tracks;
+}
+
+/** The releases an artist's counts cover: included and still listed. */
+export function countedAlbums<T extends Pick<AlbumSummary, 'included' | 'dropped'>>(albums: T[]): T[] {
+	return albums.filter((a) => a.included && !a.dropped);
+}
+
+/** The releases the artist's status card sums up: the counted ones, or, when none is listed any more, the included ones that still hold files. */
+export function cardAlbums<T extends Pick<AlbumSummary, 'included' | 'dropped'>>(albums: T[]): T[] {
+	const counted = countedAlbums(albums);
+	return counted.length ? counted : albums.filter((a) => a.included);
 }
 
 /** The address of a Library album's cover, served from the artwork cache. */

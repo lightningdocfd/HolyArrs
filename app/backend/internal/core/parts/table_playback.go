@@ -12,4 +12,5 @@ func init() {
 	} {
 		routeOwners[r] = Core
 	}
+	routeOwners["GET /api/v1/library/stats/watched/{server}/{account}/picture"] = Media
 }

@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator } from '@playwright/test';
 import { noSidewaysScroll, signIn } from '../helpers/helpers.ts';
 
 // A plugin acting as a media server: the owner adds it "From a plugin", Test asks the plugin, its watch history
@@ -77,7 +77,21 @@ test('a plugin serves a media server: add, test, watch history, owner-only link,
 	await expect(ana.getByText('fake-ms, as Ana on Tofa')).toBeVisible();
 	await expect(ana.getByRole('button', { name: 'Unlink' })).toHaveCount(0);
 	expect((await (await ana.request.get('/api/v1/auth/media-link')).json()).servers ?? []).toEqual([]);
+	const { csrf: anaCsrf } = (await (await ana.request.get('/api/v1/auth/me')).json()) as { csrf: string };
+	const picture = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+	expect((await ana.request.put('/api/v1/account/avatar', { headers: { 'X-CSRF-Token': anaCsrf, 'Content-Type': 'application/octet-stream' }, data: picture })).ok()).toBe(true);
 	await ana.close();
+
+	// Who watched what: the linked member's own picture, a placeholder for the person nobody linked.
+	await page.goto('/library/stats?tab=watched');
+	const people = page.getByTestId('stats-person');
+	const face = people.filter({ hasText: member.name }).locator('.ui-avatar img');
+	await expect.poll(() => face.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+	await expect(people.filter({ hasText: 'Bo on Tofa' }).locator('.ui-avatar')).toBeVisible();
+	await expect(people.filter({ hasText: 'Bo on Tofa' }).locator('.ui-avatar img')).toHaveCount(0);
+	// The clean-up card's text starts where the names above it start their row.
+	const inset = (l: Locator) => l.evaluate((el) => getComputedStyle(el).paddingInlineStart);
+	expect(await inset(page.getByTestId('watched-cleanup'))).toBe(await inset(people.first()));
 
 	// The plugin stops: Test says the plugin is not running, and the watch rows stay.
 	expect((await page.request.post(`${control}/stop`)).ok()).toBe(true);

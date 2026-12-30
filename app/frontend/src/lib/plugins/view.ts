@@ -22,11 +22,11 @@ export function pluginState(p: Plugin): PluginState {
 }
 
 /** Whether Start is offered for an off plugin: the owner stopped it, it exited on its own (a retry, for example
- * after its settings are corrected), or the owner allowed it to run without the missing lock. */
+ * after its settings are corrected), an older version refused its limits, or the owner allowed it to run without the missing lock. */
 export function canStart(p: Plugin, ov: PluginOverview | null): boolean {
 	const reason = p.disabled_reason;
 	return !reason || reason === 'stopped by the owner' || reason === 'signed out by the owner'
-		|| reason === 'stopped on its own' || reason.startsWith('stopped on its own (')
+		|| reason === 'stopped on its own' || reason.startsWith('stopped on its own (') || reason.startsWith('plugin resources refused')
 		|| (!!ov?.allow_no_file_lock && reason.includes('(Landlock)'))
 		|| (!!ov?.allow_no_net_lock && reason.includes('(seccomp user-notify)'));
 }

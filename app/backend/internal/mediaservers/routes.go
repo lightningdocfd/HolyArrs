@@ -61,6 +61,7 @@ func (h *Handlers) Routes(m *http.ServeMux) {
 	m.HandleFunc("GET /api/v1/settings/watch-history", h.getWatchHistory)
 	m.HandleFunc("PUT /api/v1/settings/watch-history", h.putWatchHistory)
 	m.HandleFunc("GET /api/v1/library/stats/watched", h.watched)
+	m.HandleFunc("GET /api/v1/library/stats/watched/{server}/{account}/picture", h.watchedPicture)
 	// Where a Library title opens on the Jellyfin and Emby servers.
 	m.HandleFunc("GET /api/v1/media-servers/watch-links", h.watchLinks)
 	m.HandleFunc("PUT /api/v1/titles/{id}/watched", h.putWatched)

@@ -31,6 +31,7 @@
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { session } from '#lib/core/session.svelte.ts';
 	import { t, tn } from '#lib/core/i18n/i18n.svelte.ts';
+	import Avatar from '#lib/ui/Avatar.svelte';
 	import { LibraryToolPage, WatchedCleanup, statFacts as factOrder, statValue as valueLabel, statUnit as unitWord, type KindStats, type Watched } from '#lib/mediafiles/index.ts';
 
 	// Library stats: what the files are (Your files) and who watched what on the media servers.
@@ -238,7 +239,7 @@
 			<ul class="tp-rows people">
 				{#each watched.people as p (p.key)}
 					<li class="person" data-testid="stats-person">
-						<span class="av" aria-hidden="true">{(p.user_name || p.name).slice(0, 1).toUpperCase()}</span>
+						<Avatar name={p.user_name || p.name} src={p.avatar} size={36} />
 						<div class="who">
 							<span class="name">{p.linked && p.user_name ? p.user_name : p.name}</span>
 							<span class="tp-sub">{p.server}{p.linked && p.user_name && p.user_name !== p.name ? ` · ${p.name}` : ''}{#if !p.linked}{' '}<span class="chip">{t('library.stats.notLinked')}</span>{/if}</span>
@@ -350,7 +351,6 @@
 	.stat-files code { color: var(--text-muted); user-select: all; }
 	.help { margin: 0; color: var(--text-muted); font: var(--t-callout); max-width: 70ch; }
 	.person { display: flex; align-items: center; gap: 12px; }
-	.av { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); font-weight: 600; }
 	.who { flex: 1; min-width: 0; display: flex; flex-direction: column; font: var(--t-callout); }
 	.name { font-weight: 600; overflow-wrap: anywhere; }
 	.counts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; font: var(--t-footnote); font-variant-numeric: tabular-nums; white-space: nowrap; }

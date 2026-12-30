@@ -1,5 +1,6 @@
 // Sizes in plain units with 1000-based steps: 999 KB, 1 MB, 1.7 GB, 18 GB, 1 TB.
 import { t } from '#lib/core/i18n/i18n.svelte.ts';
+import { protocolWord } from '../core/format.ts';
 
 export type KindKey = '' | 'movie' | 'show' | 'artist';
 
@@ -33,14 +34,20 @@ export function freeSize(n: number | null | undefined): string {
 	return i < 3 ? `${Math.round(v)} ${UNITS[i]}` : `${(Math.round(v * 10) / 10).toFixed(1)} ${UNITS[i]}`;
 }
 
-/** A Downloader's protocol from what the row carries. */
-export function protocolOf(r: { protocol?: string; downloader_kind?: string }): 'torrent' | 'usenet' | '' {
+/** A Downloader's protocol from what the row carries; a plugin may bring its own, such as soulseek. */
+export function protocolOf(r: { protocol?: string; downloader_kind?: string }): string {
 	const p = (r.protocol || '').toLowerCase();
-	if (p === 'torrent' || p === 'usenet') return p;
+	if (p) return p;
 	const k = (r.downloader_kind || '').toLowerCase();
 	if (k === 'sabnzbd' || k === 'nzbget') return 'usenet';
 	if (k === 'qbittorrent' || k === 'transmission' || k === 'deluge' || k === 'rtorrent' || k === 'aria2') return 'torrent';
 	return '';
+}
+
+/** The networks to filter by: Usenet and Torrent always, then each other one in use, by name. */
+export function networksOf(inUse: Iterable<string | undefined>): { key: string; label: string }[] {
+	const others = new Set([...inUse].map((p) => (p ?? '').toLowerCase()).filter((p) => p && p !== 'usenet' && p !== 'torrent'));
+	return ['usenet', 'torrent', ...[...others].sort()].map((key) => ({ key, label: protocolWord(key) }));
 }
 
 // Getters, so each word follows the language picked when it is read.

@@ -55,7 +55,7 @@ See [Downloaders](../downloads/downloaders/) and [Indexers](../downloads/sources
 
 **Fix:**
 
-1. Give HolyArrs and the downloader the same download folder at the same path, such as `/downloads`, or set **Downloader's path** and **HolyArrs' path** on the downloader.
+1. Give HolyArrs and the downloader the same download folder at the same path, such as `/downloads`, or add a path pair under **Path mapping** on the downloader (under **More options** for qBittorrent).
 2. Run the doctor and fix any `FAIL` on the download or Library folders.
 3. Open **Downloads > Problems > Review**, open the row and choose what to do.
 

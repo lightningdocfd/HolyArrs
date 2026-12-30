@@ -1,5 +1,6 @@
 // The status tabs on the Downloads table: All, Waiting, In progress, Problems, Done, with sub-statuses under Waiting, In progress and Problems (All and Done have none). Pure, so it can be tested.
 import { t } from '#lib/core/i18n/i18n.svelte.ts';
+import { protocolWord } from '../core/format.ts';
 import type { DownloadRow } from '../core/types.ts';
 
 export type Stage = 'checking' | 'queued' | 'paused' | 'downloading' | 'stalled' | 'importing' | 'done' | 'seeding' | 'failed' | 'decide';
@@ -192,7 +193,7 @@ export function withRest(c: Counted[], groups: { key: string; stages: Stage[] }[
 }
 
 /** What the page says about torrents it has not loaded, for the source filter on (src) and whether another filter is on (partial). */
-export function moreOf(o: { rest: Rest; src: '' | 'usenet' | 'torrent'; partial: boolean; loaded: number; canMore: boolean }) {
+export function moreOf(o: { rest: Rest; src: string; partial: boolean; loaded: number; canMore: boolean }) {
 	const left = restSum(o.rest, o.src);
 	const n = restTotal(left);
 	return {
@@ -351,8 +352,8 @@ export function emptyOf(tab: string, sub = '', term = '', kind = '', tabs: Tab[]
 	if (kind && KIND_NOUN[kind]) {
 		return { title: t('downloads.empty.noKind', { kind: KIND_NOUN[kind] }), text: '', glyph: 'filter', action: { label: t('downloads.empty.showAll'), act: 'all' } };
 	}
-	if (source && KIND_NOUN[source]) {
-		return { title: t('downloads.empty.noKind', { kind: KIND_NOUN[source] }), text: '', glyph: 'filter', action: { label: t('downloads.empty.showAll'), act: 'all' } };
+	if (source) {
+		return { title: t('downloads.empty.noKind', { kind: KIND_NOUN[source] ?? protocolWord(source) }), text: '', glyph: 'filter', action: { label: t('downloads.empty.showAll'), act: 'all' } };
 	}
 	const tb = tabs.find((x) => x.key === tab) ?? tabs[0];
 	const s = tb.subs.find((x) => x.key === sub);

@@ -30,3 +30,9 @@ func SkipEpisodesTx(ctx context.Context, tx *sql.Tx, titleID int64, season int, 
 		strings.TrimSuffix(strings.Repeat("?,", len(episodes)), ",")+")", args...)
 	return true, err
 }
+
+// UnkeepTracksTx turns Keep up to date off for an album's tracks.
+func UnkeepTracksTx(ctx context.Context, tx *sql.Tx, partID int64) error {
+	_, err := tx.ExecContext(ctx, "UPDATE items SET keep_up_to_date = 0 WHERE part_id = ? AND kind = 'track'", partID)
+	return err
+}

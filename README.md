@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: shows are no longer mixed up with other shows.** A copied ID number no longer borrows another show's name, season packs like E01-E16 count every episode, and a waiting download says why. [See what's new](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: big libraries search and open much faster.** Movie searches, show and artist searches and Explore no longer make you wait, and the owner can add a person's email. [See what's new](https://holyarrs.com/whats-new/)
 
 > Every poster, trailer and score in your HolyArrs comes from a server I run and pay for myself, so it stays free for everyone. If HolyArrs made movie night a little better, a sponsor keeps the lights on for all of us 💛
 >

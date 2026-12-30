@@ -229,6 +229,8 @@ var RouteScopes = map[string]string{
 	"GET /api/v1/migrate/moves/{id}/report": webserver.ScopeAdmin,
 	"POST /api/v1/migrate/moves/{id}/undo":  webserver.ScopeAdmin,
 	"DELETE /api/v1/migrate/moves/{id}":     webserver.ScopeAdmin,
+
+	"GET /api/v1/library/stats/watched/{server}/{account}/picture": webserver.ScopeAdmin,
 }
 
 // ReadRoutes are the GET routes a read key may use. A GET route listed

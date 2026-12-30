@@ -9,11 +9,11 @@ import (
 
 // AddSeasonNames gives the shows among refs the real names of their seasons,
 // so a name that gives a season by its name finds its show. A failed read
-// leaves the refs as they are, and the names are simply not read.
-func AddSeasonNames(ctx context.Context, q database.Lister, refs []TitleRef) {
+// leaves the refs as they are and returns false.
+func AddSeasonNames(ctx context.Context, q database.Lister, refs []TitleRef) bool {
 	parts, err := database.Select[Part](ctx, q, "parts", "kind = 'season' AND name <> ''")
 	if err != nil {
-		return
+		return false
 	}
 	byTitle := map[int64][]Part{}
 	for _, p := range parts {
@@ -24,6 +24,7 @@ func AddSeasonNames(ctx context.Context, q database.Lister, refs []TitleRef) {
 			refs[i].NameSeasons(byTitle[refs[i].ID])
 		}
 	}
+	return true
 }
 
 // WithSeasonNames is the show with the names of its seasons; a failed read

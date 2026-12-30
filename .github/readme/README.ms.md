@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: siri tidak lagi bercampur dengan siri lain.** Nombor ID yang disalin tidak lagi meminjam nama siri lain, pek musim seperti E01-E16 mengira setiap episod, dan muat turun yang menunggu menyatakan sebabnya. [Lihat perkara baharu](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: pustaka besar kini mencari dan dibuka jauh lebih pantas.** Carian filem, carian siri dan artis serta Teroka tidak lagi membuat anda menunggu, dan pemilik boleh menambah e-mel seseorang. [Lihat perkara baharu](https://holyarrs.com/whats-new/)
 
 > Setiap poster, treler dan skor dalam HolyArrs anda datang daripada pelayan yang saya jalankan dan bayar sendiri, supaya ia kekal percuma untuk semua orang. Jika HolyArrs menjadikan malam menonton filem anda sedikit lebih baik, seorang penaja membantu menghidupkan lampu untuk kita semua 💛
 >

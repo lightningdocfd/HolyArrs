@@ -4,6 +4,30 @@ All notable changes to HolyArrs are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.4.25] - 2026-12-29
+### Added
+- People: the owner can add or change a person's email, so they get email Alerts. ([#3067](https://github.com/HolyArrs/HolyArrs/pull/3067), [#3576](https://github.com/HolyArrs/HolyArrs/pull/3576), [#3050](https://github.com/HolyArrs/HolyArrs/issues/3050)) [@mandopatriot]
+### Changed
+- Integrity Check 0.4.3 is new in the plugins list: it finds damaged video files. ([HolyArrs-Plugins#25](https://github.com/HolyArrs/HolyArrs-Plugins/pull/25)) [@lightningdocfd]
+- Postarr 1.0.5 is in the plugins list. ([HolyArrs-Plugins#23](https://github.com/HolyArrs/HolyArrs-Plugins/pull/23)) [@ArChAnG3LsFuRy]
+### Fixed
+- Search: a movie search is much faster on a big Library when releases give no year. ([#3341](https://github.com/HolyArrs/HolyArrs/pull/3341), [#3338](https://github.com/HolyArrs/HolyArrs/issues/3338)) [@jcharette]
+- Search and Calendar: searching one show or artist, title pages and Requests are much faster on big Libraries. ([#3342](https://github.com/HolyArrs/HolyArrs/pull/3342), [#3569](https://github.com/HolyArrs/HolyArrs/pull/3569), [#3339](https://github.com/HolyArrs/HolyArrs/issues/3339)) [@jcharette]
+- Explore: opening it no longer waits for, or fails on, another save. ([#3344](https://github.com/HolyArrs/HolyArrs/pull/3344), [#3570](https://github.com/HolyArrs/HolyArrs/pull/3570), [#3340](https://github.com/HolyArrs/HolyArrs/issues/3340)) [@jcharette]
+- Shows: a failed Library read no longer lets another show's release through. ([#3581](https://github.com/HolyArrs/HolyArrs/pull/3581))
+- Music: an artist's track count leaves out releases that are not included or no longer listed. ([#3216](https://github.com/HolyArrs/HolyArrs/pull/3216), [#3575](https://github.com/HolyArrs/HolyArrs/pull/3575), [#3082](https://github.com/HolyArrs/HolyArrs/issues/3082)) [@zeezey] [@mquestier1]
+- Import a library: the progress stays on screen, and the page opens at the results when it ends. ([#3478](https://github.com/HolyArrs/HolyArrs/pull/3478), [#2853](https://github.com/HolyArrs/HolyArrs/issues/2853)) [@GrahamJenkins]
+- Downloads: the filter and rows list the networks plugins bring, and the app no longer calls them Torrent. ([#2767](https://github.com/HolyArrs/HolyArrs/pull/2767), [#2766](https://github.com/HolyArrs/HolyArrs/issues/2766)) [@mbartsch]
+- Plugins: a published plugin keeps its memory and processor limits, and shows them before you install it. ([#3270](https://github.com/HolyArrs/HolyArrs/pull/3270), [#3063](https://github.com/HolyArrs/HolyArrs/issues/3063)) [@zeezey]
+- Plugins: a refused approval or failed update leaves the running version alone. ([#3583](https://github.com/HolyArrs/HolyArrs/pull/3583), [#3582](https://github.com/HolyArrs/HolyArrs/issues/3582))
+- Library Stats: Who watched what shows profile pictures, from HolyArrs, Plex, Jellyfin or Emby. ([#2927](https://github.com/HolyArrs/HolyArrs/pull/2927), [#3566](https://github.com/HolyArrs/HolyArrs/pull/3566), [#2895](https://github.com/HolyArrs/HolyArrs/issues/2895)) [@baptiste-gislot] [@IonBazan]
+- Explore: picking a streaming service keeps the chips where you scrolled them. ([#3392](https://github.com/HolyArrs/HolyArrs/pull/3392), [#3572](https://github.com/HolyArrs/HolyArrs/pull/3572), [#3391](https://github.com/HolyArrs/HolyArrs/issues/3391)) [@drn]
+- Logs: the small area names are easy to read in every theme. ([#2858](https://github.com/HolyArrs/HolyArrs/pull/2858), [#3568](https://github.com/HolyArrs/HolyArrs/pull/3568), [#2837](https://github.com/HolyArrs/HolyArrs/issues/2837)) [@jcharette]
+- The page no longer shifts sideways when the top bar hides or comes back. ([#3049](https://github.com/HolyArrs/HolyArrs/pull/3049), [#3579](https://github.com/HolyArrs/HolyArrs/pull/3579), [#3048](https://github.com/HolyArrs/HolyArrs/issues/3048)) [@roormonger] [@cinamo]
+- Save to device says so when a file can't be saved, instead of doing nothing. ([#3480](https://github.com/HolyArrs/HolyArrs/pull/3480), [#3361](https://github.com/HolyArrs/HolyArrs/issues/3361))
+### Docs
+- The docs use the same Path mapping names as the Downloader settings. ([#3267](https://github.com/HolyArrs/HolyArrs/pull/3267), [#3574](https://github.com/HolyArrs/HolyArrs/pull/3574), [#2965](https://github.com/HolyArrs/HolyArrs/issues/2965)) [@zeezey]
+
 ## [1.4.24] - 2026-12-29
 ### Added
 - Plugins: a plugin can offer its own page in an episode's menu. ([#3064](https://github.com/HolyArrs/HolyArrs/pull/3064), [#2516](https://github.com/HolyArrs/HolyArrs/issues/2516)) [@mandopatriot]

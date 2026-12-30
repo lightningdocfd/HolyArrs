@@ -55,6 +55,20 @@ describe('topbar CSS selectors', () => {
 	});
 });
 
+describe('page scrollbar', () => {
+	it('keeps its width when the top bar scrolls away', () => {
+		const appCss = readFileSync(new URL('../../app.css', import.meta.url), 'utf8');
+		const rules = appCss.split('\n').filter((line) => line.includes('[data-topbar='));
+		const track = rules.filter((line) => line.includes('::-webkit-scrollbar-track'));
+		const sized = rules.filter((line) => !line.includes('::-webkit-scrollbar-track'));
+
+		expect(sized).toHaveLength(4);
+		for (const rule of sized) expect(rule).toContain("[data-topbar='away']");
+		expect(track).toHaveLength(1);
+		expect(track[0]).not.toContain("[data-topbar='away']");
+	});
+});
+
 describe('HomeOverview System board', () => {
 	it('keeps the board ready but only polls while System is shown', () => {
 		const overview = readFileSync(new URL('../(home)/HomeOverview.svelte', import.meta.url), 'utf8');

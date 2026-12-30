@@ -30,7 +30,7 @@
 	import { api } from '#lib/core/api.ts';
 	import { recheckSettingsStatus } from '#lib/alerts/index.ts';
 	import { isHeld, plainMessage as message } from '#lib/core/settings.ts';
-	import { ago, words } from '#lib/core/format.ts';
+	import { ago, protocolWord, words } from '#lib/core/format.ts';
 	import { testCount } from '#lib/core/test-tag.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 
@@ -560,7 +560,7 @@
 							{#if s.tags?.length}{' · '}<span data-testid="source-tags">{t('settings.sources.tagsList', { tags: s.tags.join(', ') })}</span>{/if}
 						</div>
 				<dl class="facts">
-					<div><dt>{t('settings.sources.colType')}</dt><dd>{s.format === 'rss' ? 'RSS' : s.format === 'irc' ? 'IRC' : s.format === 'site' ? (siteByID(s.site ?? '')?.name ?? t('settings.sources.site')) : words(s.format)} · {words(s.protocol)}</dd></div>
+					<div><dt>{t('settings.sources.colType')}</dt><dd>{s.format === 'rss' ? 'RSS' : s.format === 'irc' ? 'IRC' : s.format === 'site' ? (siteByID(s.site ?? '')?.name ?? t('settings.sources.site')) : words(s.format)} · {protocolWord(s.protocol)}</dd></div>
 					<div><dt>{t('settings.sources.colPriority')}</dt><dd>{s.priority}</dd></div>
 					<div><dt>{t('settings.sources.colSpeed')}</dt><dd>{#if s.summary.calls_24h > 0 && s.summary.avg_ms_24h}<span title={t('settings.sources.lastAnswer', { ago: s.summary.last_success ? ago(s.summary.last_success) : t('settings.sources.never'), failed: s.summary.failures_24h, calls: s.summary.calls_24h })}>{ms(s.summary.avg_ms_24h)}</span>{:else}<span class="muted">–</span>{/if}</dd></div>
 					<div><dt>{t('settings.sources.colPicks')}</dt><dd><span data-testid="source-picked" title={t('settings.sources.pickedTitle', { n: s.summary.grabs_30d ?? 0, pick: s.summary.last_grab ? ago(s.summary.last_grab) : t('settings.sources.never'), result: s.summary.last_result ? ago(s.summary.last_result) : t('settings.sources.never') })}>{s.summary.grabs_30d ?? 0}</span></dd></div>

@@ -23812,6 +23812,41 @@
         "x-holyarrs-scope": "admin"
       }
     },
+    "/api/v1/library/stats/watched/{server}/{account}/picture": {
+      "get": {
+        "description": "The picture an account in Who watched what has on its own Plex, Jellyfin or Emby server, read by HolyArrs. The browser never gets the server's address or token.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "server",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture."
+          },
+          "404": {
+            "description": "The account has no picture, or its server did not answer."
+          }
+        },
+        "summary": "Read a watcher's media server picture",
+        "x-holyarrs-part": "media",
+        "x-holyarrs-permission": "manage_library",
+        "x-holyarrs-scope": "admin"
+      }
+    },
     "/api/v1/library/unmatched-music": {
       "get": {
         "description": "How many found music files fit no track, with the count per artist. Needs Manage Library.",
@@ -27943,7 +27978,7 @@
         "x-holyarrs-scope": "read"
       },
       "put": {
-        "description": "Empty values turn that way off.",
+        "description": "Empty values turn that way off. Leave out email to keep it as it is.",
         "operationId": "putMyAlerts",
         "requestBody": {
           "content": {
@@ -45024,7 +45059,7 @@
     },
     "/api/v1/users": {
       "get": {
-        "description": "Every account with role, state, permissions and age-rating limit (max_rating, rating_country).",
+        "description": "Every account with role, state, permissions and age-rating limit (max_rating, rating_country). email is where messages reach a person, and is only there for people you may change.",
         "operationId": "listUsers",
         "responses": {
           "200": {
@@ -45423,7 +45458,7 @@
         "x-holyarrs-scope": "admin"
       },
       "put": {
-        "description": "Role, permissions, state and age-rating limit; the owner cannot be changed here. max_rating is a Kid's age-rating limit: one value from G, PG, PG-13, R, NC-17 or TV-Y, TV-Y7, TV-G, TV-PG, TV-14, TV-MA, or empty for no limit. rating_country is US (only US ratings are known for now). An empty max_rating clears the limit and a left-out one keeps it. Only members can have a limit; making someone an admin clears it. An unknown rating, a country other than US, or a limit on an admin answers 400. A person with a limit may hold only the ask and auto-approve permissions; any other permission with a limit answers 400 \"A Kid account can only ask for titles.\"",
+        "description": "Role, permissions, state, age-rating limit and email; the owner cannot be changed here. email is one plain address, or empty for none; a left-out one stays as it is. max_rating is a Kid's age-rating limit: one value from G, PG, PG-13, R, NC-17 or TV-Y, TV-Y7, TV-G, TV-PG, TV-14, TV-MA, or empty for no limit. rating_country is US (only US ratings are known for now). An empty max_rating clears the limit and a left-out one keeps it. Only members can have a limit; making someone an admin clears it. An unknown rating, a country other than US, or a limit on an admin answers 400. A person with a limit may hold only the ask and auto-approve permissions; any other permission with a limit answers 400 \"A Kid account can only ask for titles.\"",
         "operationId": "editUser",
         "parameters": [
           {
@@ -45442,6 +45477,9 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "email": {
+                    "type": "string"
+                  },
                   "max_rating": {
                     "type": "string"
                   },

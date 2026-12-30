@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -274,15 +275,14 @@ func TestSync_PollerPanicDegradesAndRecovers(t *testing.T) {
 	run := func(ctx context.Context) { r.m.Run(context.WithValue(ctx, managerCall{}, true)) }
 	go func() { r.s.Around(ctx, run); close(done) }()
 	waitUntil(t, "a fresh read", func() bool { return r.s.Store.Current(r.dlID).Fresh })
-	r.client.mu.Lock()
-	r.client.panicN = 1
-	r.client.mu.Unlock()
-	waitUntil(t, "the poller to panic", func() bool {
-		r.client.mu.Lock()
-		defer r.client.mu.Unlock()
-		return r.client.panicN == 0
+	setPanics := func(n int) { r.client.mu.Lock(); r.client.panicN = n; r.client.mu.Unlock() }
+	// Every read panics until the fallback shows: after a single one the poller can be back before a busy machine lets the Manager look.
+	setPanics(math.MaxInt)
+	waitUntil(t, "the Manager's fallback list", func() bool {
+		c := r.s.Store.Current(r.dlID)
+		return c.Failed && c.Fallback // Failed: the poller did panic, it was not only late
 	})
-	waitUntil(t, "the Manager's fallback list", func() bool { return r.s.Store.Current(r.dlID).Fallback })
+	setPanics(0)
 	waitUntil(t, "fresh again after the restart", func() bool {
 		c := r.s.Store.Current(r.dlID)
 		return c.Fresh && c.Running

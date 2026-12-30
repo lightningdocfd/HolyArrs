@@ -130,7 +130,7 @@ func mailRig(t *testing.T, moments []string) (*rig, Person, func() []gotMail) {
 	}
 	// My account: ana and bo give an address, cy gives none.
 	for id, e := range map[int64]string{r.ana.UserID: "ana@lab.test", r.bo.UserID: "bo@lab.test"} {
-		if err := SaveTargets(ctx, r.st, id, Targets{Email: e}); err != nil {
+		if err := SaveTargets(ctx, r.st, id, Targets{Email: &e}); err != nil {
 			t.Fatal(err)
 		}
 	}

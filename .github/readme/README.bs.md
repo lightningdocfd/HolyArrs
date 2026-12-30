@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponzori"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: serije se više ne miješaju s drugim serijama.** Kopirani ID broj više ne posuđuje naziv druge serije, paketi sezona poput E01-E16 broje svaku epizodu, a preuzimanje koje čeka kaže zašto. [Pogledaj šta je novo](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: velike biblioteke pretražuju i otvaraju se mnogo brže.** Pretrage filmova, serija i izvođača te Istraži više ne tjeraju na čekanje, a vlasnik može dodati nečiju e-poštu. [Pogledaj šta je novo](https://holyarrs.com/whats-new/)
 
 > Svaki poster, trailer i ocjena u tvom HolyArrsu dolazi sa servera koji sam vodim i plaćam, da ostane besplatan za sve. Ako ti je HolyArrs malo uljepšao filmsko veče, sponzorstvo drži svjetla upaljena za sve nas 💛
 >

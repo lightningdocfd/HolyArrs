@@ -200,6 +200,7 @@ GET /api/v1/library/leaving-soon see
 GET /api/v1/library/search see
 GET /api/v1/library/stats see
 GET /api/v1/library/stats/watched see
+GET /api/v1/library/stats/watched/{server}/{account}/picture see
 GET /api/v1/library/unmatched-music see
 GET /api/v1/library/watched-by-anyone see
 GET /api/v1/library/watched-cleanup see

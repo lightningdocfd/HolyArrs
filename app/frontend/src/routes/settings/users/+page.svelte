@@ -16,16 +16,16 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import { formOpenings } from '#lib/ui/sheet-form.ts';
 	import MoreOptions from '#lib/ui/MoreOptions.svelte';
-	import { choosePreset, presetOf, presetOptions, tickPerm, type Mix, Sessions, AppTokens, UserMediaLink, DeletePersonAsk, focusAfterAsk, InviteLinks, InviteMediaPicker, NewPeopleCard, PermLine, type NewPeople, type Invite, kidLabel, ratingChoices, defaults, issuerHost, type User } from '#lib/accounts/index.ts';
+	import { choosePreset, presetOf, presetOptions, tickPerm, type Mix, Sessions, AppTokens, UserMediaLink, DeletePersonAsk, focusAfterAsk, InviteLinks, InviteMediaPicker, NewPeopleCard, PermLine, PersonEmail, type NewPeople, type Invite, kidLabel, ratingChoices, defaults, issuerHost, type User } from '#lib/accounts/index.ts';
 	import type { AskSettings, LimitKind, LimitRow, PersonQualities, QualityLine } from '#lib/requests/index.ts';
-	import { PersonFolders, QualityPicker, kindAsks, limitValue } from '#lib/requests/index.ts';
+	import { PersonFolders, QualityPicker, kindAsks, limitBody } from '#lib/requests/index.ts';
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { to } from '#lib/core/paths.ts';
 	import { api, ApiError } from '#lib/core/api.ts';
 	import { plainMessage as message } from '#lib/core/settings.ts';
 	import { partOff } from '#lib/mediafiles/index.ts';
-	import { session, type Perm, type Role } from '#lib/core/session.svelte.ts';
+	import { session, type Perm } from '#lib/core/session.svelte.ts';
 	import { toasts } from '#lib/core/toasts.svelte.ts';
 	import { shownPerson } from '#lib/core/plain.ts';
 	import { ago } from '#lib/core/format.ts';
@@ -115,9 +115,11 @@
 	let editMax = $state('');
 	let editHidden = $state<string[]>([]);
 	let editPersonal = $state(false);
+	let editEmail = $state('');
+	let emailError = $state('');
 	let saving = $state(false);
 	let editOpen = $state(false);
-	const edits = formOpenings(() => editOpen, () => [editRole, editPerms, editMax, editHidden, editPersonal, editLimits, editQualities, editFolders]);
+	const edits = formOpenings(() => editOpen, () => [editRole, editPerms, editMax, editHidden, editPersonal, editLimits, editQualities, editFolders, editEmail]);
 
 	const isOwner = $derived(session.s.role === 'owner');
 	// Only the owner may invite another admin.
@@ -181,9 +183,7 @@
 				limits = Object.fromEntries(r.limits.map((l) => [l.user_id, l]));
 				qualityLines = r.lines ?? null;
 			})
-			.catch(() => {
-				limits = {};
-			});
+			.catch(() => {}); // what was read before stays: an open sheet saves from it
 	}
 
 	function pickRole(r: 'admin' | 'member') {
@@ -290,6 +290,8 @@
 		editMax = u.max_rating ?? '';
 		editHidden = [...(u.hidden_parts ?? [])];
 		editPersonal = !!u.personal_view;
+		editEmail = u.email ?? '';
+		emailError = '';
 		const l = limits[u.id];
 		editLimits = {
 			movies: l?.movies_per_week == null ? '' : String(l.movies_per_week),
@@ -308,10 +310,8 @@
 			await api.put(`/users/${u.id}`, body);
 			toasts.push(done, 'ok');
 			await load();
-			return true;
 		} catch (e) {
 			toasts.push(t('settings.users.couldntSave'), 'fail', { body: message(e) });
-			return false;
 		} finally {
 			if (latest()) saving = false;
 		}
@@ -323,25 +323,35 @@
 		const body: Record<string, unknown> = $state.snapshot({ perms: editPerms, max_rating: editRole === 'admin' ? '' : editMax, rating_country: 'US', hidden_parts: editHidden, personal_view: editPersonal });
 		if (isOwner) body.role = editRole;
 		const u = editing;
+		// Only when it was changed here: they may have saved another one meanwhile.
+		if (editEmail.trim() !== (u.email ?? '')) body.email = editEmail.trim();
 		const sent = edits.sent();
 		const row = limits[u.id];
-		if (row) {
-			// People who approve have no weekly limit to edit: their stored values go back as they are, beside the qualities.
-			const own = row.no_limit
-				? { movies_per_week: row.movies_per_week, shows_per_week: row.shows_per_week, music_per_week: row.music_per_week, qualities: editQualities, folders: editFolders }
-				: { movies_per_week: limitValue(editLimits.movies), shows_per_week: limitValue(editLimits.shows), music_per_week: limitValue(editLimits.music), qualities: editQualities, folders: editFolders };
-			if (Object.values(own).includes(undefined)) {
-				toasts.push(t('settings.users.limitInvalid'), 'fail', { body: t('settings.users.limitInvalidBody') });
-				return;
-			}
-			try {
-				await api.put(`/ask-limits/${u.id}`, own);
-			} catch (err) {
-				toasts.push(t('settings.users.couldntSave'), 'fail', { body: message(err) });
-				return;
-			}
+		const own = row ? $state.snapshot(limitBody(row, editLimits, editQualities, editFolders)) : null;
+		if (own === undefined) {
+			toasts.push(t('settings.users.limitInvalid'), 'fail', { body: t('settings.users.limitInvalidBody') });
+			return;
 		}
-		if (!(await put(u, body, t('settings.users.saved', { name: u.name }), sent.latest))) return;
+		saving = true;
+		emailError = '';
+		try { // The person first: a wrong email is refused before anything is saved.
+			await api.put(`/users/${u.id}`, body);
+			if (u.email !== undefined && 'email' in body) u.email = String(body.email); // stored now, also when the next line fails
+			if (own) await api.put(`/ask-limits/${u.id}`, own);
+			toasts.push(t('settings.users.saved', { name: u.name }), 'ok');
+			await load();
+		} catch (err) {
+			if (err instanceof ApiError && err.body.code === 'email' && sent.shown()) {
+				emailError = message(err);
+				document.getElementById('edit-email')?.focus();
+				return;
+			}
+			toasts.push(t('settings.users.couldntSave'), 'fail', { body: message(err) });
+			void load(); // the person may be saved already
+			return;
+		} finally {
+			if (sent.latest()) saving = false;
+		}
 		if (sent.shown()) editOpen = false;
 		// The same person opened again before the answer: show what was saved, not what was there before.
 		const now = users.find((x) => x.id === u.id);
@@ -603,6 +613,9 @@
 					<legend class="label">{t('settings.users.personalView')}</legend>
 					<label class="checkline"><input type="checkbox" data-testid="edit-personal-view" bind:checked={editPersonal} /><span>{t('settings.users.personalViewText')}</span></label>
 				</fieldset>
+			{/if}
+			{#if editing.email !== undefined}
+				<PersonEmail bind:value={editEmail} bind:error={emailError} />
 			{/if}
 			{#if !requestsOff && limits[editing.id] && !limits[editing.id].no_limit}
 				<fieldset class="field" aria-describedby="limits-hint">

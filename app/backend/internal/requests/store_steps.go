@@ -18,10 +18,12 @@ const (
 	// asked album left out of the artist).
 	// IS 1, not = 1: a slot with no switch of its own (NULL) must not turn
 	// the whole test NULL, which NOT would leave out.
+	// The + keeps SQLite off the state index: it starts from the one title,
+	// not from every wanted Slot in the Library.
 	stepNotKeptSQL = `SELECT count(*)
 		FROM slots s JOIN items i ON i.id = s.item_id JOIN versions v ON v.id = s.version_id JOIN titles t ON t.id = i.title_id
 		LEFT JOIN parts p ON p.id = i.part_id
-		WHERE i.title_id = ? AND s.state IN ('wanted', 'failed', 'rejected') AND i.dropped_at IS NULL AND t.state = 'active'
+		WHERE i.title_id = ? AND +s.state IN ('wanted', 'failed', 'rejected') AND i.dropped_at IS NULL AND t.state = 'active'
 		AND (i.part_id IS NULL OR p.dropped_at IS NULL)
 		AND NOT (COALESCE(s.keep_up_to_date, i.keep_up_to_date = 1 AND v.keep_up_to_date = 1, 0) = 1
 			AND (t.kind = 'movie' OR t.keep_up_to_date IS 1)

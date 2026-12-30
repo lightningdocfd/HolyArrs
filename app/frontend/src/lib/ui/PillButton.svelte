@@ -16,7 +16,7 @@
 </script>
 
 {#if href}
-	<a class="pill" class:primary class:small {href} {download} data-testid={rest['data-testid' as keyof typeof rest] as string | undefined}>{#if icon}<Icon name={icon} size={small ? 15 : 16} />{/if}{@render children()}</a>
+	<a class="pill" class:primary class:small {href} {download} onclick={rest.onclick as ((e: MouseEvent) => void) | undefined} data-testid={rest['data-testid' as keyof typeof rest] as string | undefined}>{#if icon}<Icon name={icon} size={small ? 15 : 16} />{/if}{@render children()}</a>
 {:else}
 	<button class="pill" class:primary class:small {type} {...rest}>{#if icon}<Icon name={icon} size={small ? 15 : 16} />{/if}{@render children()}</button>
 {/if}

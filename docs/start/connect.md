@@ -57,7 +57,7 @@ HolyArrs puts its downloads in one category and only watches that one. qBittorre
 
 ### Downloader in another container
 
-If the downloader sees the download folder under another name, set **Downloader's path** and **HolyArrs' path**, such as `/data/torrents` and `/downloads`. With the shared layout from [Folders](../folders/) you need neither.
+If the downloader sees the download folder under another name, add a path pair under **Path mapping** on the downloader (under **More options** for qBittorrent), such as `/data/torrents` under **What qBittorrent sees** (the form puts your downloader app's name there) and `/downloads` under **What HolyArrs sees**. With the shared layout from [Folders](../folders/) you need neither.
 
 ### Prowlarr or Jackett
 

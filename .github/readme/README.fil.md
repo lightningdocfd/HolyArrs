@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: hindi na naihahalo ang mga serye sa ibang serye.** Hindi na hinihiram ng kinopyang ID number ang pangalan ng ibang serye, binibilang ng mga season pack gaya ng E01-E16 ang bawat episode, at sinasabi ng naghihintay na download kung bakit. [Tingnan ang mga bago](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: mas mabilis nang maghanap at magbukas ang malalaking library.** Hindi ka na pinaghihintay ng paghahanap ng pelikula, ng serye at artist, at ng Explore, at maaaring idagdag ng owner ang email ng isang tao. [Tingnan ang mga bago](https://holyarrs.com/whats-new/)
 
 > Ang bawat poster, trailer at score sa HolyArrs mo ay galing sa server na ako mismo ang nagpapatakbo at nagbabayad, kaya nananatili itong libre para sa lahat. Kung napaganda nang kaunti ng HolyArrs ang movie night mo, ang sponsor ang nagpapanatiling bukas ang ilaw para sa ating lahat 💛
 >

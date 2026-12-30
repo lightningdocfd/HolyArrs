@@ -170,6 +170,22 @@ func TestAddSeasonCountsMixedOrderAndMainVersion(t *testing.T) {
 		t.Fatalf("missing file: have=%d, want 1", again[0].SeasonHave)
 	}
 
+	// The calendar says wanted for the gone episode and leaves the others alone.
+	exec(`UPDATE items SET air_day = '2026-06-15' WHERE id IN (?, ?, ?)`, ep21, ep22, ep23)
+	june := time.Date(2026, 6, 15, 0, 0, 0, 0, time.UTC)
+	days, err := CalendarEpisodes(ctx, s.Read(), june, june.AddDate(0, 0, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	onDay := map[int64]CalendarEntry{}
+	for _, e := range days {
+		onDay[e.ItemID] = e
+	}
+	if len(days) != 3 || onDay[ep21].State != "wanted" || onDay[ep22].State != "wanted" || onDay[ep23].State != "better_wanted" ||
+		len(onDay[ep22].Versions) != 2 || onDay[ep22].Versions[1].State != "in_library" {
+		t.Fatalf("calendar with a gone file: %+v", days)
+	}
+
 	// Radarr/Sonarr API counts: SeasonCounts follows the same rule.
 	counts, err := SeasonCounts(ctx, s.Read(), []int64{stdID}, time.Now())
 	if err != nil {

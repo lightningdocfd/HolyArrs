@@ -2,6 +2,7 @@ package plugins_test
 
 import (
 	"net/http"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -100,5 +101,65 @@ func TestResourcesAppliedAndOwnerWins(t *testing.T) {
 	call(t, m, "POST", "/api/v1/plugins/tailscale/install", http.StatusUnprocessableEntity)
 	if n := needs(t, m); len(n) != 1 || n[0] != "resources" {
 		t.Fatalf("needs = %v", n)
+	}
+}
+
+// A plugin that asks for more than the server has runs with what the server
+// has, on a first install and after an update the owner approved.
+func TestAskingAboveTheServerStillRuns(t *testing.T) {
+	ls, pub := newListServer(t)
+	e, run := newEngine(t, ls, pub)
+	m := mux(e)
+	ask := func(cpus int) func(map[string]any) {
+		return func(man map[string]any) {
+			man["min_app_version"] = "1.3.0"
+			man["resources"] = map[string]any{"cpus": cpus}
+		}
+	}
+	runs := func(when string) {
+		t.Helper()
+		if got, want := run.Starts[len(run.Starts)-1].Limits.CPUs, min(64, runtime.NumCPU()); got != want {
+			t.Fatalf("%s: started with %d CPUs, want %d", when, got, want)
+		}
+		p := row(t, call(t, m, "GET", "/api/v1/plugins", http.StatusOK), "tailscale")
+		if p["running"] != true {
+			t.Fatalf("%s: not running: %v", when, p)
+		}
+		if got := p["default_limits"].(map[string]any)["cpus"]; got != float64(min(64, runtime.NumCPU())) {
+			t.Fatalf("%s: the page shows %v CPUs", when, got)
+		}
+	}
+	ls.publishWith("1.0.0", []byte("v100r"), 2, ask(64))
+	call(t, m, "POST", "/api/v1/plugins/tailscale/install", http.StatusOK)
+	runs("first install")
+	ls.publishWith("1.0.1", []byte("v101r"), 3, func(man map[string]any) {
+		ask(64)(man)
+		man["resources"].(map[string]any)["processes"] = 512
+	})
+	call(t, m, "POST", "/api/v1/plugins/tailscale/install", http.StatusUnprocessableEntity)
+	callBody(t, m, "POST", "/api/v1/plugins/tailscale/approve", `{"folders":{}}`, http.StatusOK)
+	runs("approved update")
+}
+
+// A limit the server can't give is refused before a waiting update is
+// touched: the approved version keeps running and the update keeps waiting.
+func TestRefusedLimitKeepsTheHeldUpdate(t *testing.T) {
+	ls, pub := newListServer(t)
+	e, _ := newEngine(t, ls, pub)
+	m := mux(e)
+	call(t, m, "POST", "/api/v1/plugins/tailscale/install", http.StatusOK)
+	ls.publishWith("1.0.1", []byte("v101r"), 3, func(man map[string]any) {
+		man["min_app_version"] = "1.3.0"
+		man["resources"] = map[string]any{"processes": 1024}
+	})
+	call(t, m, "POST", "/api/v1/plugins/tailscale/install", http.StatusUnprocessableEntity)
+	callBody(t, m, "POST", "/api/v1/plugins/tailscale/approve", `{"folders":{},"limits":{"memory_mib":65536,"cpus":64}}`, http.StatusUnprocessableEntity)
+	p := row(t, call(t, m, "GET", "/api/v1/plugins", http.StatusOK), "tailscale")
+	if p["running"] != true || p["installed_version"] != "1.0.0" {
+		t.Fatalf("the approved version did not keep running: %v", p)
+	}
+	callBody(t, m, "POST", "/api/v1/plugins/tailscale/approve", `{"folders":{}}`, http.StatusOK)
+	if p = row(t, call(t, m, "GET", "/api/v1/plugins", http.StatusOK), "tailscale"); p["running"] != true || p["installed_version"] != "1.0.1" {
+		t.Fatalf("the update could not be approved afterwards: %v", p)
 	}
 }

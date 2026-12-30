@@ -23,7 +23,7 @@
 <p align="center"><a href="https://holyarrs.com/sponsor"><img src="https://holyarrs.com/sponsors/banner.gif" alt="Sponsors"></a></p>
 
 > [!NOTE]
-> **HolyArrs 1.4.24: seriāli vairs netiek jaukti ar citiem seriāliem.** Nokopēts ID numurs vairs neaizņemas cita seriāla nosaukumu, sezonu pakās, piemēram, E01-E16, tiek skaitīta katra sērija, un lejupielāde, kas gaida, pasaka, kāpēc. [Skaties, kas jauns](https://holyarrs.com/whats-new/)
+> **HolyArrs 1.4.25: lielās bibliotēkas meklē un atveras daudz ātrāk.** Meklējot filmas, seriālus un izpildītājus, kā arī sadaļā Izpētīt vairs nav jāgaida, un īpašnieks var pievienot cilvēka e-pastu. [Skaties, kas jauns](https://holyarrs.com/whats-new/)
 
 > Katrs plakāts, treileris un vērtējums tavā HolyArrs nāk no servera, ko es pats uzturu un apmaksāju, lai tas paliktu bezmaksas visiem. Ja HolyArrs ir padarījis filmu vakaru mazliet labāku, sponsors palīdz mums visiem uzturēt gaismu 💛
 >
